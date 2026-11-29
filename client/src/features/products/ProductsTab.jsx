@@ -581,7 +581,7 @@ export default function ProductsTab({ ctx }) {
                   <button onClick={() => setLinkReviewOpen(true)}
                     className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit stock links</button>
                 )}
-                {linkReviewOpen && <StockLinkReview apiFetch={apiFetch} inventory={inventory} onClose={() => setLinkReviewOpen(false)} onApplied={fetchData} />}
+                {linkReviewOpen && <StockLinkReview apiFetch={apiFetch} inventory={inventory} exportPdf={exportStockLinkAuditPDF} onClose={() => setLinkReviewOpen(false)} onApplied={fetchData} />}
                 {BUSINESS_TYPE === 'log' && can('products.manage') && (
                   <button onClick={() => exportStockLinkAuditPDF?.()} title="Run the stock link audit and download the results"
                     className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit PDF</button>

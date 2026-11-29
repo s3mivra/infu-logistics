@@ -292,7 +292,9 @@ export default function makeReportExports(deps) {
 
   // Catalog stock-link audit (log): every product must sell exactly 1 pc of
   // its stock item. Runs the audit and prints what it found.
-  const exportStockLinkAuditPDF = async () => {
+  const exportStockLinkAuditPDF = async (review = null) => {
+    // review (from the review tab): { pick: productId -> invId, checked: productId -> bool }.
+    const invName = (id) => { const it = (inventory || []).find(x => String(x._id) === String(id)); return it ? `${it.itemName}${it.itemCode ? ` (${it.itemCode})` : ''}` : ''; };
     const res = await apiFetch('/api/products/stock-link-audit');
     const r = await res.json();
     if (!res.ok || !r.success) return ui.alert(r.error || 'Could not run the audit.');
@@ -309,17 +311,21 @@ export default function makeReportExports(deps) {
         ['Products checked', String(r.checked)],
         ['Linked 1 pc = 1 pc', String(r.ok)],
         ['Need attention', String(r.issues.length)],
-        ['Fixable in one click', String(r.issues.filter(i => i.fixable).length)],
+        ['With a suggested stock item', String(r.issues.filter(i => i.productId && i.itemId).length)],
       ],
       columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
     });
     autoTable(doc, {
       startY: (doc.lastAutoTable?.finalY || 34) + 8, theme: 'grid', headStyles: { fillColor: [30, 30, 30] }, styles: { fontSize: 8 },
-      head: [['#', 'Product', 'Code', 'Problem', 'Details', 'Fix']],
+      head: [['#', 'Product', 'Code', 'Problem', 'Details', 'Link to stock item', 'Status']],
       body: r.issues.length
-        ? r.issues.map((i, n) => [n + 1, i.product || '-', i.code || '-', KIND[i.kind] || i.kind, i.message, i.fixable ? 'Auto' : 'By hand'])
-        : [[{ content: 'No problems found - every catalog product sells exactly 1 pc of its stock.', colSpan: 6, styles: { halign: 'center' } }]],
-      columnStyles: { 0: { cellWidth: 8 }, 4: { cellWidth: 80 } },
+        ? r.issues.map((i, n) => {
+          const chosen = i.productId ? (review?.pick?.[i.productId] ?? i.itemId) : null;
+          const status = !i.productId ? 'By hand' : review ? (review.checked?.[i.productId] && chosen ? 'Ticked to apply' : chosen ? 'Not ticked' : 'Pick one') : (chosen ? 'Suggested' : 'Pick one');
+          return [n + 1, i.product || '-', i.code || '-', KIND[i.kind] || i.kind, i.message, chosen ? (invName(chosen) || i.item || '-') : '-', status];
+        })
+        : [[{ content: 'No problems found - every catalog product sells exactly 1 pc of its stock.', colSpan: 7, styles: { halign: 'center' } }]],
+      columnStyles: { 0: { cellWidth: 7 }, 4: { cellWidth: 62 }, 5: { cellWidth: 34 } },
     });
     doc.save(`stock-link-audit-${todayStr()}.pdf`);
   };

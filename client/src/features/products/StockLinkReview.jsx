@@ -12,7 +12,7 @@ const KIND = {
   'no-link': 'Not linked', multi: 'Several stock items', shared: 'Shared stock item',
 };
 
-export default function StockLinkReview({ apiFetch, inventory, onClose, onApplied }) {
+export default function StockLinkReview({ apiFetch, inventory, onClose, onApplied, exportPdf }) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
   const [pick, setPick] = useState({});      // productId -> invId
@@ -128,6 +128,7 @@ export default function StockLinkReview({ apiFetch, inventory, onClose, onApplie
 
         <div className="flex items-center gap-2 p-4 border-t border-white/10">
           <span className="text-xs text-fg/70 flex-1">{selected.length} selected</span>
+          {exportPdf && <button onClick={() => exportPdf({ pick, checked })} title="Download this review, with the stock item and tick on each row" className="px-4 py-2 rounded-lg bg-white/8 text-fg/80 text-xs font-bold">PDF</button>}
           <button onClick={onClose} className="px-4 py-2 rounded-lg bg-white/8 text-fg/80 text-xs font-bold">Close</button>
           <button onClick={apply} disabled={busy || !selected.length}
             className="px-4 py-2 rounded-lg bg-brand text-on-brand text-xs font-black uppercase disabled:opacity-40">
