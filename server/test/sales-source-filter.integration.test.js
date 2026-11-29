@@ -1,13 +1,14 @@
 // The sales reports can be narrowed to backdated sales (entered after the fact,
 // or imported) or to live ones (the till, the portal). Left alone they cover
 // both, as they always did - a backdated sale is a sale.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
 
 let ctx, app, tok, live, back;
 const auth = (m, p) => request(app)[m](p).set('Authorization', `Bearer ${tok}`);
-const today = new Date().toISOString().slice(0, 10);
+const today = businessDateStr();
 const range = `start=${today}&end=${today}`;
 
 beforeAll(async () => {

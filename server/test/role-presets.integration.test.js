@@ -1,5 +1,6 @@
 // The ready-made job roles: created once, and each opens what that job needs
 // and nothing past it.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -9,7 +10,7 @@ import { ROLE_PRESETS } from '../lib/authz.js';
 let ctx, app;
 const tok = {};
 const as = (who, m, p) => request(app)[m](p).set('Authorization', `Bearer ${tok[who]}`);
-const day = new Date().toISOString().slice(0, 10);
+const day = businessDateStr();
 
 beforeAll(async () => {
   ctx = await bootApp({ businessType: 'log' });

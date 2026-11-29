@@ -25,6 +25,10 @@ beforeAll(async () => {
   app = ctx.app;
   await makeUser({ name: 'DsOwner', role: 'superadmin' });
   tok = await loginStaff(app, 'DsOwner');
+  // The import runs in transactions; a collection or index still being built
+  // right after boot fails them with "catalog changes". Wait for every model.
+  await Promise.all(mongoose.modelNames().map((n) => mongoose.model(n).init()));
+  for (const n of mongoose.modelNames()) await mongoose.model(n).createCollection().catch(() => {});
 }, 120000);
 
 afterAll(async () => { await ctx.stop(); });
@@ -40,7 +44,7 @@ describe('daily sales summary import', () => {
   it('imports each day as cash, bank and Grab sales, settles Grab less commission, and posts the deposits', async () => {
     const res = await post({ rows: days, bankMethod: 'Bank Transfer', postDeposits: true });
     expect(res.status, JSON.stringify(res.body)).toBe(200);
-    expect(res.body.imported).toBe(2);
+    expect(res.body.imported, JSON.stringify(res.body).slice(0, 1500)).toBe(2);
     expect(res.body.results.every((r) => !r.failed.length)).toBe(true);
 
     const orders = await M('Order').find({ importRef: /^DSR-/ }).lean();

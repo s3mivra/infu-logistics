@@ -11,13 +11,19 @@
 // so once the sales are made through the till their dates (and the stock card
 // lines they wrote) are moved back across the month. Each order keeps exactly
 // what it sold and what it took from stock.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { bootApp, makeUser, loginStaff, trialBalance } from './helpers/harness.js';
 
 const DAY = 86400000;
-const ago = (d, h = 10) => new Date(Date.now() - d * DAY + (h - 12) * 3600000);
+// d calendar days ago (Manila) at hour h - never later than now. Counting back
+// 24-hour blocks from "now" put "yesterday" two days back just after midnight.
+const ago = (d, h = 10) => {
+  const noonToday = Date.parse(`${businessDateStr()}T12:00:00+08:00`);
+  return new Date(Math.min(noonToday - d * DAY + (h - 12) * 3600000, Date.now() - 60000));
+};
 const M = (n) => mongoose.model(n);
 let ctx, auth;
 const ok = (res, what) => {

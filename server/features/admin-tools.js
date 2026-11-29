@@ -606,7 +606,10 @@ async function createBackdatedSale(payload, actorName) {
 
   const dt = new Date(date);
   if (!date || isNaN(dt.getTime())) throw fail(400, 'A valid date is required.');
-  if (dt.getTime() > Date.now()) throw fail(400, 'A backdated sale must be in the past, not the future.');
+  // Compared as business days: a date-only "2026-11-30" parses as UTC midnight,
+  // 08:00 in Manila, which before 8 am refused a sale backdated to today.
+  const saleDay = /^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? String(date) : businessDateStr(dt);
+  if (saleDay > businessDateStr()) throw fail(400, 'A backdated sale must be in the past, not the future.');
 
   // A bulk Excel import carries the sheet's own transaction/invoice reference
   // as importRef - re-importing the same (or an overlapping) file must skip

@@ -8,6 +8,7 @@
 // The valid-values sheet exists for the same reason. Guessing a plausible
 // label ("Rent", "Miscellaneous Expense") where a CODE was wanted is a real
 // failure that costs someone an afternoon of typing.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -119,7 +120,7 @@ describe('exporting the ledger', () => {
       { date: new Date(), reference: 'NOW-1', lines: [{ accountCode: '111000', accountName: 'C', debit: 1, credit: 0 }, { accountCode: '410000', accountName: 'S', debit: 0, credit: 1 }], totalDebit: 1, totalCredit: 1 },
       { date: old, reference: 'OLD-1', lines: [{ accountCode: '111000', accountName: 'C', debit: 1, credit: 0 }, { accountCode: '410000', accountName: 'S', debit: 0, credit: 1 }], totalDebit: 1, totalCredit: 1 },
     ]);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = businessDateStr();
     const res = await get(`/api/export/journal?start=${today}&end=${today}`);
     expect(res.body.rows.every(r => r[1] === 'NOW-1')).toBe(true);
   });

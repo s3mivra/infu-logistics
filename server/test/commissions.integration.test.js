@@ -1,6 +1,7 @@
 ﻿// Seller commission tracking - GET /api/reports/commissions and the
 // commissionRate field on User. Drives the real Express app over HTTP against
 // an in-memory replica set, same harness as critical-paths.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -81,7 +82,7 @@ describe('commission report', () => {
 });
 
 describe('commission rules, bulk rate, new accounts, payroll', () => {
-  const iso = (d) => d.toISOString().slice(0, 10);
+  const iso = (d) => businessDateStr(d);   // the business (Manila) day, not the UTC one
   const today = iso(new Date());
 
   it('a category rate overrides the person\'s rate; the cashier cannot change rules', async () => {

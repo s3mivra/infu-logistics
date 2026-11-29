@@ -1,5 +1,6 @@
 ﻿// Coverage for the reorder/vendor-statement/audit-export/turnover/trend endpoints
 // and the segment + bulk-quantity discount pricing rules added alongside them.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -122,7 +123,7 @@ describe('audit log CSV export', () => {
   });
 
   it('streams a CSV for a bounded range', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = businessDateStr();
     const res = await auth('get', `/api/audit-logs/export?start=${today}&end=${today}`, superTok);
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/text\/csv/);
@@ -130,7 +131,7 @@ describe('audit log CSV export', () => {
   });
 
   it('is gated behind audit.view (staff 403)', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = businessDateStr();
     const res = await auth('get', `/api/audit-logs/export?start=${today}&end=${today}`, staffTok);
     expect(res.status).toBe(403);
   });

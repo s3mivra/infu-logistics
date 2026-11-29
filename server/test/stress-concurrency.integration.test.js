@@ -7,6 +7,7 @@
 //      negative, or does exactly one win?
 //   2. The stock ledger has run for a year. Does the history endpoint still
 //      answer, or does it drag the whole collection into memory?
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -184,7 +185,7 @@ describe('the stock ledger after a year of trading', () => {
   }, 60000);
 
   it('filters a single day out of a year without scanning everything', async () => {
-    const day = new Date().toISOString().slice(0, 10);
+    const day = businessDateStr();
     const res = await auth('get', `/api/inventory/history?start=${day}&end=${day}`);
     expect(res.status).toBe(200);
     // Only today's slice, not the year.

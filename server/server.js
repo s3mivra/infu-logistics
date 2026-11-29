@@ -896,7 +896,15 @@ async function migrateHubClearingAccount() {
 // correcting entry (the books are append-only), on the collection's own day,
 // or today when that period is closed. Safe to run again: a collection already
 // moved has its "-RCL" entry and is skipped.
-async function moveCashOnHandOutOfUnassigned() {
+// One run at a time: two overlapping runs (a boot's own run and another start
+// -up pass) each saw "not moved yet" and both wrote the correcting entry.
+let cashOnHandMoveRun = null;
+function moveCashOnHandOutOfUnassigned() {
+  const run = (cashOnHandMoveRun || Promise.resolve()).catch(() => {}).then(moveCashOnHandOutOfUnassignedOnce);
+  cashOnHandMoveRun = run;
+  return run;
+}
+async function moveCashOnHandOutOfUnassignedOnce() {
   const orders = await Order.find({ arPayments: { $elemMatch: { paymentMethod: 'Cash on Hand', journalRef: { $nin: [null, ''] } } } }, { orderNumber: 1, arPayments: 1 }).lean();
   let moved = 0, total = 0;
   for (const o of orders) {

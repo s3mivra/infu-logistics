@@ -2,6 +2,7 @@
 // sales summary, sales by channel, salesperson attribution, the cash flow
 // statement (it must tie to the ledger), the exception report and the
 // month-end closing checklist.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -11,7 +12,7 @@ let ctx, app, productId, wholesaleId, retailId;
 const tok = {};
 const as = (t, m, p) => request(app)[m](p).set('Authorization', `Bearer ${t}`);
 const M = (n) => mongoose.model(n);
-const today = new Date().toISOString().slice(0, 10);
+const today = businessDateStr();
 const sell = async (body = {}, t = tok.cashier) => {
   const r = await as(t, 'post', '/api/orders').send({
     items: [{ productId, name: 'Crate', price: 500, quantity: 2 }], paymentMethod: 'Cash', table: 'Takeout', ...body,

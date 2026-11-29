@@ -294,7 +294,7 @@ export default function ProductsTab({ ctx }) {
     deleteAddOn, deleteCategory, deleteProduct,
     editingCategory, editingProduct,
     packInfo, 
-    exportMenuItemsPDF, exportStockLinkAuditPDF,
+    exportMenuItemsPDF, exportStockLinkAuditPDF, renderStockLinkAuditPDF,
     fetchData, 
     formData, getEstimatedStock, globalAddOns,
     handleImageUpload, handleSaveAddOn,
@@ -577,12 +577,12 @@ export default function ProductsTab({ ctx }) {
                 <span className="text-xs font-bold text-fg/70">
                   {prodFiltersActive ? `${filteredProducts.length} of ${products.length}` : `${products.length} item${products.length === 1 ? '' : 's'}`}
                 </span>
-                {BUSINESS_TYPE === 'log' && can('products.manage') && (
+                {BUSINESS_TYPE === 'log' && can('products.stockLinks') && (
                   <button onClick={() => setLinkReviewOpen(true)}
                     className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit stock links</button>
                 )}
-                {linkReviewOpen && <StockLinkReview apiFetch={apiFetch} inventory={inventory} exportPdf={exportStockLinkAuditPDF} onClose={() => setLinkReviewOpen(false)} onApplied={fetchData} />}
-                {BUSINESS_TYPE === 'log' && can('products.manage') && (
+                {linkReviewOpen && <StockLinkReview apiFetch={apiFetch} inventory={inventory} exportPdf={exportStockLinkAuditPDF} printRun={renderStockLinkAuditPDF} onClose={() => setLinkReviewOpen(false)} onApplied={fetchData} />}
+                {BUSINESS_TYPE === 'log' && can('products.stockLinks') && (
                   <button onClick={() => exportStockLinkAuditPDF?.()} title="Run the stock link audit and download the results"
                     className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit PDF</button>
                 )}

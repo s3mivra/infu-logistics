@@ -3,6 +3,7 @@
 // the Kape Sinukuan Price tier who orders 20+ of this product pays ₱550 each."
 // Lives on the PriceTier itself (productBulkBreaks), so every client in that
 // tier gets it, not just one.
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -287,7 +288,7 @@ describe('the daily sales report shows SRP beside the price after discount', () 
     });
     for (const o of [tierSale, plainSale]) await auth('put', `/api/orders/${o.body.order._id}`, superTok).send({ status: 'Completed' });
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = businessDateStr();
     const r = await auth('get', `/api/reports/sales-line-items?start=${today}&end=${today}`, superTok);
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     const tierRow = r.body.rows.find(x => x.orderNumber === tierSale.body.order.orderNumber);

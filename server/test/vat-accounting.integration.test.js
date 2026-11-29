@@ -201,7 +201,7 @@ describe('a non-VAT business', () => {
   });
 
   it('tells the VAT report it does not apply, and points at percentage tax', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = businessDateStr();
     const res = await auth('get', `/api/reports/vat?start=${today}&end=${today}`);
     expect(res.body.notApplicable).toBe(true);
     expect(res.body.reason).toMatch(/percentage tax/i);

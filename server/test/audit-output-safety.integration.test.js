@@ -1,5 +1,6 @@
 // Regression tests for the 2026-11 audit's output and outbound-address
 // findings (M08, M10, M29, M30, M31, M58).
+import { businessDateStr } from '../lib/businessTime.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -62,7 +63,7 @@ describe('CSV exports (M31)', () => {
   });
   it('the audit export neutralises a name planted by a failed sign-in', async () => {
     await request(app).post('/api/users/login').send({ name: '=HYPERLINK("http://evil","x")', password: 'nope' });
-    const today = new Date().toISOString().slice(0, 10);
+    const today = businessDateStr();
     const r = await auth('get', `/api/audit-logs/export?start=${today}&end=${today}`, superTok);
     expect(r.status).toBe(200);
     expect(r.text).not.toMatch(/(^|,)"?=HYPERLINK/m);

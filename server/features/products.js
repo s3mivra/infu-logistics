@@ -725,13 +725,43 @@ const auditStockLinks = async (req) => {
   }
   return { checked: prods.length, ok, issues };
 };
-app.get('/api/products/stock-link-audit', verifyToken, requireStaff, requirePermission('products.manage'), async (req, res) => {
+// Every audit PDF and every Apply is kept, so the review tab can show what
+// was found and linked, when and by whom, and print any run again as it was.
+const StockLinkAuditRun = mongoose.models.StockLinkAuditRun || mongoose.model('StockLinkAuditRun', new mongoose.Schema({
+  businessType: String,
+  kind: { type: String, enum: ['pdf', 'apply'] },
+  by: String,
+  checked: Number,
+  ok: Number,
+  rows: [{ _id: false, product: String, code: String, problem: String, details: String, item: String, status: String }],
+}, { timestamps: true, strict: false }));
+const cleanRows = (rows) => (Array.isArray(rows) ? rows : []).slice(0, 3000).map(r => ({
+  product: String(r?.product || '').slice(0, 200), code: String(r?.code || '').slice(0, 60),
+  problem: String(r?.problem || '').slice(0, 80), details: String(r?.details || '').slice(0, 400),
+  item: String(r?.item || '').slice(0, 200), status: String(r?.status || '').slice(0, 40),
+}));
+app.get('/api/products/stock-link-audit/history', verifyToken, requireStaff, requirePermission('products.stockLinks'), async (req, res) => {
+  try {
+    const runs = await StockLinkAuditRun.find({ businessType: BUSINESS_TYPE, ...tenantScope(req) }).sort({ createdAt: -1 }).limit(50).lean();
+    res.json({ success: true, runs });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+app.post('/api/products/stock-link-audit/history', verifyToken, requireStaff, requirePermission('products.stockLinks'), async (req, res) => {
+  try {
+    const run = await StockLinkAuditRun.create({
+      businessType: BUSINESS_TYPE, ...tenantScope(req), kind: 'pdf', by: req.user?.name || '',
+      checked: Number(req.body?.checked) || 0, ok: Number(req.body?.ok) || 0, rows: cleanRows(req.body?.rows),
+    });
+    res.json({ success: true, id: run._id });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+app.get('/api/products/stock-link-audit', verifyToken, requireStaff, requirePermission('products.stockLinks'), async (req, res) => {
   try { res.json({ success: true, ...(await auditStockLinks(req)) }); }
   catch (err) { res.status(500).json({ error: err.message }); }
 });
 // Applies only the links the user checked in the review tab: each product's
 // stock line becomes exactly one line to the chosen item, 1 pc = 1 pc.
-app.post('/api/products/stock-link-audit/fix', verifyToken, requireStaff, requirePermission('products.manage'), atomic(mongoose, async (req, res) => {
+app.post('/api/products/stock-link-audit/fix', verifyToken, requireStaff, requirePermission('products.stockLinks'), atomic(mongoose, async (req, res) => {
   const links = Array.isArray(req.body?.links) ? req.body.links.slice(0, 2000) : [];
   if (!links.length) return res.status(400).json({ error: 'Nothing selected to link.' });
   const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
@@ -754,6 +784,14 @@ app.post('/api/products/stock-link-audit/fix', verifyToken, requireStaff, requir
   try {
     await logAudit?.(req, { action: 'fix', entity: 'StockLink', entityId: 'catalog', after: { linked: done } });
   } catch { /* best effort */ }
+  if (done.length) {
+    const fmt = (b) => (b.length ? b.map(x => x.name || '?').join(', ') : 'nothing');
+    await StockLinkAuditRun.create([{
+      businessType: BUSINESS_TYPE, ...tenantScope(req), kind: 'apply', by: req.user?.name || '',
+      checked: done.length, ok: done.length,
+      rows: cleanRows(done.map(d => ({ product: d.product, problem: 'Linked', details: `Was linked to ${fmt(d.before)}. Now 1 pc = ${d.qty} of stock.`, item: d.item, status: 'Applied' }))),
+    }]);
+  }
   res.json({ success: true, fixed: done.length });
 }));
 

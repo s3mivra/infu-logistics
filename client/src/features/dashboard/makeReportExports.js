@@ -291,43 +291,60 @@ export default function makeReportExports(deps) {
   };
 
   // Catalog stock-link audit (log): every product must sell exactly 1 pc of
-  // its stock item. Runs the audit and prints what it found.
-  const exportStockLinkAuditPDF = async (review = null) => {
-    // review (from the review tab): { pick: productId -> invId, checked: productId -> bool }.
-    const invName = (id) => { const it = (inventory || []).find(x => String(x._id) === String(id)); return it ? `${it.itemName}${it.itemCode ? ` (${it.itemCode})` : ''}` : ''; };
-    const res = await apiFetch('/api/products/stock-link-audit');
-    const r = await res.json();
-    if (!res.ok || !r.success) return ui.alert(r.error || 'Could not run the audit.');
+  // its stock item. A run is a snapshot (rows already worded), so a saved run
+  // prints again exactly as it was.
+  const renderStockLinkAuditPDF = async (run) => {
     const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF();
     await addLogoToPDF(doc);
+    const applied = run.kind === 'apply';
     doc.setFontSize(16); doc.text(BIZ_NAME, 105, 15, { align: 'center' });
-    doc.setFontSize(11); doc.text('CATALOG STOCK LINK AUDIT', 105, 22, { align: 'center' });
-    doc.setFontSize(9); doc.text(`1 pc sold must take exactly 1 pc of stock · ${formatDateTime(new Date())}`, 105, 28, { align: 'center' });
-    const KIND = { qty: 'Wrong quantity', 'no-link': 'Not linked', multi: 'Several stock items', missing: 'Stock item missing', relink: 'Linked to a stock item not in inventory', shared: 'Shared stock item' };
+    doc.setFontSize(11); doc.text(applied ? 'CATALOG STOCK LINKS APPLIED' : 'CATALOG STOCK LINK AUDIT', 105, 22, { align: 'center' });
+    doc.setFontSize(9);
+    doc.text(`1 pc sold must take exactly 1 pc of stock · ${formatDateTime(run.createdAt ? new Date(run.createdAt) : new Date())}${run.by ? ` · ${run.by}` : ''}`, 105, 28, { align: 'center' });
+    const rows = run.rows || [];
     autoTable(doc, {
       startY: 34, theme: 'grid', tableWidth: 90, headStyles: { fillColor: [30, 30, 30] }, styles: { fontSize: 9 },
       head: [['Summary', '']],
-      body: [
-        ['Products checked', String(r.checked)],
-        ['Linked 1 pc = 1 pc', String(r.ok)],
-        ['Need attention', String(r.issues.length)],
-        ['With a suggested stock item', String(r.issues.filter(i => i.productId && i.itemId).length)],
-      ],
+      body: applied
+        ? [['Products linked', String(rows.length)]]
+        : [
+          ['Products checked', String(run.checked || 0)],
+          ['Linked 1 pc = 1 pc', String(run.ok || 0)],
+          ['Need attention', String(rows.length)],
+          ['With a stock item to link', String(rows.filter(x => x.item).length)],
+        ],
       columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
     });
     autoTable(doc, {
       startY: (doc.lastAutoTable?.finalY || 34) + 8, theme: 'grid', headStyles: { fillColor: [30, 30, 30] }, styles: { fontSize: 8 },
       head: [['#', 'Product', 'Code', 'Problem', 'Details', 'Link to stock item', 'Status']],
-      body: r.issues.length
-        ? r.issues.map((i, n) => {
-          const chosen = i.productId ? (review?.pick?.[i.productId] ?? i.itemId) : null;
-          const status = !i.productId ? 'By hand' : review ? (review.checked?.[i.productId] && chosen ? 'Ticked to apply' : chosen ? 'Not ticked' : 'Pick one') : (chosen ? 'Suggested' : 'Pick one');
-          return [n + 1, i.product || '-', i.code || '-', KIND[i.kind] || i.kind, i.message, chosen ? (invName(chosen) || i.item || '-') : '-', status];
-        })
+      body: rows.length
+        ? rows.map((x, n) => [n + 1, x.product || '-', x.code || '-', x.problem || '-', x.details || '', x.item || '-', x.status || ''])
         : [[{ content: 'No problems found - every catalog product sells exactly 1 pc of its stock.', colSpan: 7, styles: { halign: 'center' } }]],
       columnStyles: { 0: { cellWidth: 7 }, 4: { cellWidth: 62 }, 5: { cellWidth: 34 } },
     });
-    doc.save(`stock-link-audit-${todayStr()}.pdf`);
+    const stamp = run.createdAt ? String(run.createdAt).slice(0, 10) : todayStr();
+    doc.save(`stock-link-${applied ? 'applied' : 'audit'}-${stamp}.pdf`);
+  };
+
+  // review (from the review tab): { pick: productId -> invId, checked: productId -> bool }.
+  const exportStockLinkAuditPDF = async (review = null) => {
+    const invName = (id) => { const it = (inventory || []).find(x => String(x._id) === String(id)); return it ? `${it.itemName}${it.itemCode ? ` (${it.itemCode})` : ''}` : ''; };
+    const res = await apiFetch('/api/products/stock-link-audit');
+    const r = await res.json();
+    if (!res.ok || !r.success) return ui.alert(r.error || 'Could not run the audit.');
+    const KIND = { qty: 'Wrong quantity', 'no-link': 'Not linked', multi: 'Several stock items', missing: 'Stock item not in inventory', relink: 'Stock item not in inventory', shared: 'Shared stock item' };
+    const run = {
+      kind: 'pdf', checked: r.checked, ok: r.ok,
+      rows: r.issues.map(i => {
+        const chosen = i.productId ? (review?.pick?.[i.productId] ?? i.itemId) : null;
+        const status = !i.productId ? 'By hand' : review ? (review.checked?.[i.productId] && chosen ? 'Ticked to apply' : chosen ? 'Not ticked' : 'Pick one') : (chosen ? 'Suggested' : 'Pick one');
+        return { product: i.product || '', code: i.code || '', problem: KIND[i.kind] || i.kind, details: i.message, item: chosen ? (invName(chosen) || i.item || '') : '', status };
+      }),
+    };
+    await renderStockLinkAuditPDF(run);
+    // Kept in the review tab's history; a failed save never blocks the PDF.
+    try { await apiFetch('/api/products/stock-link-audit/history', { method: 'POST', body: JSON.stringify(run) }); } catch { /* best effort */ }
   };
 
   const exportMenuItemsPDF = async () => {
@@ -529,7 +546,7 @@ export default function makeReportExports(deps) {
 
   return {
     exportArPDF, exportApPDF, exportPaymentsPDF, exportProfitByCategoryPDF, exportMenuEngineeringPDF, exportVariancePDF, exportCommissionsPDF, exportBillsPDF,
-    exportAuditLogPDF, exportExpensesPDF, exportStockTransfersPDF, exportProductionHistoryPDF, exportProductionOrdersPDF, exportMenuItemsPDF, exportStockLinkAuditPDF, exportRevolvingFundsPDF, exportPricingMasterlistPDF,
+    exportAuditLogPDF, exportExpensesPDF, exportStockTransfersPDF, exportProductionHistoryPDF, exportProductionOrdersPDF, exportMenuItemsPDF, exportStockLinkAuditPDF, renderStockLinkAuditPDF, exportRevolvingFundsPDF, exportPricingMasterlistPDF,
     exportPriceTiersPDF, exportFundPDF,
   };
 }
