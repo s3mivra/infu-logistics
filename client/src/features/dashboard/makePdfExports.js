@@ -135,7 +135,23 @@ export default function makePdfExports(deps) {
         body: stockBody, theme: 'grid', headStyles, styles: { fontSize: 7 }, columnStyles: right(2, 12),
         foot: [[{ content: 'TOTAL (ending balance)', colSpan: 11 }, money2(costSum), money2(srpSum)]],
         footStyles: { fillColor: [70, 70, 70], textColor: 255, halign: 'right', fontStyle: 'bold' },
+        showFoot: 'lastPage',
       });
+      // The same totals as the bottom of the inventory table, as a summary.
+      {
+        let y = (doc.lastAutoTable?.finalY || 30) + 6;
+        if (y > doc.internal.pageSize.getHeight() - 30) { doc.addPage(); y = 20; }
+        autoTable(doc, {
+          startY: y, theme: 'grid', tableWidth: 110, margin: { left: doc.internal.pageSize.getWidth() - 124 },
+          head: [['Stock on hand', 'Amount']], headStyles,
+          body: [
+            ['Cost Total', money2(costSum)],
+            ['SRP Total', money2(srpSum)],
+            ['Margin (SRP - Cost)', money2(srpSum - costSum)],
+          ],
+          styles: { fontSize: 9 }, columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
+        });
+      }
 
       // What came in and what moved, line by line. "Adjustments & Other" covers
       // spoilage, production, stock takes and manual corrections.
