@@ -7435,7 +7435,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     filteredProducts, prodFiltersActive, resetProdFilters,
     // ── Computed pagination slices ───────────────────────────────────────────
     currentProducts, totalPages,
-    currentInventory, totalInvPages,
+    currentInventory, totalInvPages, invFilteredSorted,
     currentOrders, totalOrdersPages,
     currentEntries, totalAccountingPages,
     currentPricingProducts, totalPricingPages,

@@ -58,7 +58,7 @@ export default function InventoryTab({ ctx }) {
     openEditInventory, 
     parseImportFile, setImportMode, peso,
     physicalCounts, 
-    products,
+    products, invFilteredSorted,
     rfFunds,
     suppliers, fetchSuppliers,
     setExpandedBatchRows, 
@@ -72,6 +72,26 @@ export default function InventoryTab({ ctx }) {
     systemSettings = {},
     clientAccounts = [], can,
   } = ctx;
+  // In log the stock item IS the catalog product: SRP and cost come from it
+  // (base price, cost override), per what one catalog unit takes from stock.
+  const catalogOf = new Map();
+  if (BUSINESS_TYPE === 'log') {
+    for (const p of (products || [])) {
+      if (p.isArchived) continue;
+      const lines = (p.baseRecipe || []).filter(l => !l?.nonStock && l?.invId);
+      if (lines.length !== 1 || !(Number(lines[0].qty) > 0)) continue;
+      const k = String(lines[0].invId);
+      if (!catalogOf.has(k)) catalogOf.set(k, { p, qty: Number(lines[0].qty) });
+    }
+  }
+  const priceOf = (item) => {
+    const cat = catalogOf.get(String(item._id));
+    const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / cat.qty : (Number(item.unitCost) || 0);
+    const srpPerBase = cat && Number(cat.p.basePrice) > 0
+      ? Number(cat.p.basePrice) / cat.qty
+      : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
+    return { cat, costPerBase, srpPerBase };
+  };
 
   // Which row's action menu is open (by item._id), null = all closed
   const [openActionMenu, setOpenActionMenu] = useState(null);
@@ -508,25 +528,8 @@ export default function InventoryTab({ ctx }) {
                       </tr>
                     )}
                     {(() => {
-                      // In log the stock item IS the catalog product: SRP and cost
-                      // come from it (base price, cost override), per what one
-                      // catalog unit takes from stock.
-                      const catalogOf = new Map();
-                      if (BUSINESS_TYPE === 'log') {
-                        for (const p of (products || [])) {
-                          if (p.isArchived) continue;
-                          const lines = (p.baseRecipe || []).filter(l => !l?.nonStock && l?.invId);
-                          if (lines.length !== 1 || !(Number(lines[0].qty) > 0)) continue;
-                          const k = String(lines[0].invId);
-                          if (!catalogOf.has(k)) catalogOf.set(k, { p, qty: Number(lines[0].qty) });
-                        }
-                      }
                       return currentInventory.map(item => {
-                      const cat = catalogOf.get(String(item._id));
-                      const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / cat.qty : (Number(item.unitCost) || 0);
-                      const srpPerBase = cat && Number(cat.p.basePrice) > 0
-                        ? Number(cat.p.basePrice) / cat.qty
-                        : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
+                      const { cat, costPerBase, srpPerBase } = priceOf(item);
                       const effThreshold = item.effectiveThreshold != null ? item.effectiveThreshold : (item.lowStockThreshold || 0);
                       const isLow = effThreshold > 0 && item.stockQty <= effThreshold;
                       // Phase Out: out of stock AND no longer worth restocking (it costs more
@@ -804,6 +807,23 @@ export default function InventoryTab({ ctx }) {
                       );
                     }); })()}
                   </tbody>
+                  {(() => {
+                    const all = invFilteredSorted || currentInventory;
+                    if (!all.length) return null;
+                    let cost = 0, srp = 0;
+                    for (const i of all) { const x = priceOf(i); cost += (i.stockQty || 0) * x.costPerBase; srp += (i.stockQty || 0) * x.srpPerBase; }
+                    return (
+                      <tfoot>
+                        <tr className="border-t-2 border-white/40 font-black text-on-brand text-xs">
+                          <td className="py-3 uppercase" colSpan={6}>Total{totalInvPages > 1 ? ` (all ${all.length} items)` : ''}</td>
+                          <td className="py-3 text-right font-mono tabular-nums">{peso(cost)}</td>
+                          <td className="py-3 text-right font-mono tabular-nums text-fg/60" title="Gross margin on stock on hand">{srp > 0 ? `+${peso(srp - cost)}` : ''}</td>
+                          <td className="py-3 text-right font-mono tabular-nums">{peso(srp)}</td>
+                          <td colSpan={2} />
+                        </tr>
+                      </tfoot>
+                    );
+                  })()}
                 </table>
                 {/* --- INVENTORY PAGINATION CONTROLS --- */}
               {totalInvPages > 1 && (
