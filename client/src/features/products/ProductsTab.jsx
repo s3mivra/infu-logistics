@@ -292,7 +292,7 @@ export default function ProductsTab({ ctx }) {
     deleteAddOn, deleteCategory, deleteProduct,
     editingCategory, editingProduct,
     packInfo, 
-    exportMenuItemsPDF,
+    exportMenuItemsPDF, exportStockLinkAuditPDF,
     fetchData, 
     formData, getEstimatedStock, globalAddOns,
     handleImageUpload, handleSaveAddOn,
@@ -577,20 +577,26 @@ export default function ProductsTab({ ctx }) {
                 </span>
                 {BUSINESS_TYPE === 'log' && can('products.manage') && (
                   <button onClick={async () => {
-                    const r = await apiFetch('/api/products/stock-link-audit');
-                    if (!r.success) { ui.alert(r.error || 'Could not run the audit.'); return; }
+                    const res = await apiFetch('/api/products/stock-link-audit');
+                    const r = await res.json();
+                    if (!res.ok || !r.success) { ui.alert(r.error || 'Could not run the audit.'); return; }
                     if (!r.issues.length) { ui.alert(`All ${r.checked} catalog products are linked 1 pc = 1 pc of their stock.`); return; }
                     const fixable = r.issues.filter(i => i.fixable).length;
                     const text = `${r.ok} of ${r.checked} products are linked 1 pc = 1 pc of stock. ${r.issues.length} need attention:\n\n`
                       + r.issues.slice(0, 40).map(i => `- ${i.product}${i.code ? ` (${i.code})` : ''}: ${i.message}`).join('\n')
                       + (r.issues.length > 40 ? `\n...and ${r.issues.length - 40} more` : '');
                     if (!fixable) { ui.alert(text + '\n\nThese need fixing by hand in each product.'); return; }
-                    if (!(await ui.confirm(`${text}\n\nFix the ${fixable} with the wrong quantity so 1 pc sold takes exactly 1 pc of stock?`))) return;
-                    const f = await apiFetch('/api/products/stock-link-audit/fix', { method: 'POST' });
-                    if (!f.success) { ui.alert(f.error || 'Could not fix.'); return; }
+                    if (!(await ui.confirm(`${text}\n\nFix the ${fixable} marked fixable (relink to the real stock item and set 1 pc sold = 1 pc of stock)?`))) return;
+                    const fres = await apiFetch('/api/products/stock-link-audit/fix', { method: 'POST' });
+                    const f = await fres.json();
+                    if (!fres.ok || !f.success) { ui.alert(f.error || 'Could not fix.'); return; }
                     ui.alert(`Fixed ${f.fixed} product${f.fixed === 1 ? '' : 's'}.`);
                     fetchData();
                   }} className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit stock links</button>
+                )}
+                {BUSINESS_TYPE === 'log' && can('products.manage') && (
+                  <button onClick={() => exportStockLinkAuditPDF?.()} title="Run the stock link audit and download the results"
+                    className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit PDF</button>
                 )}
                 <button onClick={exportMenuItemsPDF} className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 {can('products.manage') && (

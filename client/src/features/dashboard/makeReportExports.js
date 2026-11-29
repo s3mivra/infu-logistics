@@ -290,6 +290,40 @@ export default function makeReportExports(deps) {
     } catch { ui.alert('Failed to load production orders for the report.'); }
   };
 
+  // Catalog stock-link audit (log): every product must sell exactly 1 pc of
+  // its stock item. Runs the audit and prints what it found.
+  const exportStockLinkAuditPDF = async () => {
+    const res = await apiFetch('/api/products/stock-link-audit');
+    const r = await res.json();
+    if (!res.ok || !r.success) return ui.alert(r.error || 'Could not run the audit.');
+    const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF();
+    await addLogoToPDF(doc);
+    doc.setFontSize(16); doc.text(BIZ_NAME, 105, 15, { align: 'center' });
+    doc.setFontSize(11); doc.text('CATALOG STOCK LINK AUDIT', 105, 22, { align: 'center' });
+    doc.setFontSize(9); doc.text(`1 pc sold must take exactly 1 pc of stock · ${formatDateTime(new Date())}`, 105, 28, { align: 'center' });
+    const KIND = { qty: 'Wrong quantity', 'no-link': 'Not linked', multi: 'Several stock items', missing: 'Stock item missing', relink: 'Linked to a stock item not in inventory', shared: 'Shared stock item' };
+    autoTable(doc, {
+      startY: 34, theme: 'grid', tableWidth: 90, headStyles: { fillColor: [30, 30, 30] }, styles: { fontSize: 9 },
+      head: [['Summary', '']],
+      body: [
+        ['Products checked', String(r.checked)],
+        ['Linked 1 pc = 1 pc', String(r.ok)],
+        ['Need attention', String(r.issues.length)],
+        ['Fixable in one click', String(r.issues.filter(i => i.fixable).length)],
+      ],
+      columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
+    });
+    autoTable(doc, {
+      startY: (doc.lastAutoTable?.finalY || 34) + 8, theme: 'grid', headStyles: { fillColor: [30, 30, 30] }, styles: { fontSize: 8 },
+      head: [['#', 'Product', 'Code', 'Problem', 'Details', 'Fix']],
+      body: r.issues.length
+        ? r.issues.map((i, n) => [n + 1, i.product || '-', i.code || '-', KIND[i.kind] || i.kind, i.message, i.fixable ? 'Auto' : 'By hand'])
+        : [[{ content: 'No problems found - every catalog product sells exactly 1 pc of its stock.', colSpan: 6, styles: { halign: 'center' } }]],
+      columnStyles: { 0: { cellWidth: 8 }, 4: { cellWidth: 80 } },
+    });
+    doc.save(`stock-link-audit-${todayStr()}.pdf`);
+  };
+
   const exportMenuItemsPDF = async () => {
     if (!products || products.length === 0) return ui.alert('No menu items to export.');
     const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF();
@@ -489,7 +523,7 @@ export default function makeReportExports(deps) {
 
   return {
     exportArPDF, exportApPDF, exportPaymentsPDF, exportProfitByCategoryPDF, exportMenuEngineeringPDF, exportVariancePDF, exportCommissionsPDF, exportBillsPDF,
-    exportAuditLogPDF, exportExpensesPDF, exportStockTransfersPDF, exportProductionHistoryPDF, exportProductionOrdersPDF, exportMenuItemsPDF, exportRevolvingFundsPDF, exportPricingMasterlistPDF,
+    exportAuditLogPDF, exportExpensesPDF, exportStockTransfersPDF, exportProductionHistoryPDF, exportProductionOrdersPDF, exportMenuItemsPDF, exportStockLinkAuditPDF, exportRevolvingFundsPDF, exportPricingMasterlistPDF,
     exportPriceTiersPDF, exportFundPDF,
   };
 }

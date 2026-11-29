@@ -672,6 +672,9 @@ const auditStockLinks = async (req) => {
     Inventory.find(scope, { itemName: 1, itemCode: 1, unit: 1, packSize: 1, unitMultiplier: 1 }).lean(),
   ]);
   const byId = new Map(items.map(i => [String(i._id), i]));
+  const key = (x) => String(x || '').trim().toUpperCase();
+  const byCode = new Map(items.filter(i => i.itemCode).map(i => [key(i.itemCode), i]));
+  const byName = new Map(items.map(i => [key(i.itemName), i]));
   const linkedBy = new Map();
   const issues = [];
   let ok = 0;
@@ -682,7 +685,21 @@ const auditStockLinks = async (req) => {
     if (lines.length > 1) { issues.push({ ...base, kind: 'multi', message: `Linked to ${lines.length} stock items - should be exactly one.` }); continue; }
     const l = lines[0];
     const item = l.invId ? byId.get(String(l.invId)) : null;
-    if (!item) { issues.push({ ...base, kind: 'missing', message: 'Its stock item no longer exists.' }); continue; }
+    if (!item) {
+      // Linked by name only, or to a stock item that was deleted / re-made:
+      // the line still carries a name, so the real stock item is usually
+      // there under the product's code or that name.
+      const real = byCode.get(key(p.productCode)) || byName.get(key(l.name)) || byName.get(key(p.name));
+      if (real) {
+        const want = basePerPack(real);
+        issues.push({ ...base, kind: 'relink', fixable: true, relink: true, item: real.itemName, itemId: String(real._id), has: Number(l.qty) || 0, want, unit: real.unit || 'pcs',
+          message: `Linked to "${l.name || '?'}" ${l.invId ? 'by an id that is no longer in inventory' : 'by name only'} - the stock item ${real.itemName}${real.itemCode ? ` (${real.itemCode})` : ''} exists. Fix relinks it, 1 pc = 1 pc.` });
+        linkedBy.set(String(real._id), [...(linkedBy.get(String(real._id)) || []), p.name]);
+      } else {
+        issues.push({ ...base, kind: 'missing', message: `Linked to "${l.name || '?'}", which is not in inventory - a sale takes nothing from stock.` });
+      }
+      continue;
+    }
     const k = String(item._id);
     linkedBy.set(k, [...(linkedBy.get(k) || []), p.name]);
     const want = basePerPack(item);
@@ -708,8 +725,11 @@ app.post('/api/products/stock-link-audit/fix', verifyToken, requireStaff, requir
   for (const i of fixable) {
     const p = await Product.findById(i.productId);
     if (!p) continue;
-    const line = (p.baseRecipe || []).find(l => !l?.nonStock && String(l.invId) === i.itemId);
+    const line = i.relink
+      ? (p.baseRecipe || []).find(l => !l?.nonStock)
+      : (p.baseRecipe || []).find(l => !l?.nonStock && String(l.invId) === i.itemId);
     if (!line) continue;
+    if (i.relink) { line.invId = i.itemId; line.name = i.item; line.unit = i.unit; }
     line.qty = i.want; line.packBase = i.want;
     p.markModified('baseRecipe');
     await p.save();
