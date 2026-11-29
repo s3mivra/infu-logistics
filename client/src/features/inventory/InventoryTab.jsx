@@ -491,6 +491,8 @@ export default function InventoryTab({ ctx }) {
                       <th className="pb-3">Unit</th>
                       <th className="pb-3 text-right">Unit Cost</th>
                       <th className="pb-3 text-right">Total Value</th>
+                      <th className="pb-3 text-right">SRP</th>
+                      <th className="pb-3 text-right">SRP Total</th>
                       <th className="pb-3 text-center">Expiry</th>
                       <th className="pb-3 text-center">Actions</th>
                     </tr>
@@ -498,14 +500,33 @@ export default function InventoryTab({ ctx }) {
                   <tbody>
                     {currentInventory.length === 0 && (
                       <tr>
-                        <td colSpan={8} className="py-14 text-center">
+                        <td colSpan={11} className="py-14 text-center">
                           <Package size={26} className="mx-auto mb-3 text-brand-text" />
                           <p className="text-on-brand font-black uppercase tracking-widest text-xs mb-1">No stock items yet</p>
                           <p className="text-on-brand text-xs">Receive your first delivery with the Procurement form to start tracking inventory.</p>
                         </td>
                       </tr>
                     )}
-                    {currentInventory.map(item => {
+                    {(() => {
+                      // In log the stock item IS the catalog product: SRP and cost
+                      // come from it (base price, cost override), per what one
+                      // catalog unit takes from stock.
+                      const catalogOf = new Map();
+                      if (BUSINESS_TYPE === 'log') {
+                        for (const p of (products || [])) {
+                          if (p.isArchived) continue;
+                          const lines = (p.baseRecipe || []).filter(l => !l?.nonStock && l?.invId);
+                          if (lines.length !== 1 || !(Number(lines[0].qty) > 0)) continue;
+                          const k = String(lines[0].invId);
+                          if (!catalogOf.has(k)) catalogOf.set(k, { p, qty: Number(lines[0].qty) });
+                        }
+                      }
+                      return currentInventory.map(item => {
+                      const cat = catalogOf.get(String(item._id));
+                      const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / cat.qty : (Number(item.unitCost) || 0);
+                      const srpPerBase = cat && Number(cat.p.basePrice) > 0
+                        ? Number(cat.p.basePrice) / cat.qty
+                        : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
                       const effThreshold = item.effectiveThreshold != null ? item.effectiveThreshold : (item.lowStockThreshold || 0);
                       const isLow = effThreshold > 0 && item.stockQty <= effThreshold;
                       // Phase Out: out of stock AND no longer worth restocking (it costs more
@@ -570,8 +591,10 @@ export default function InventoryTab({ ctx }) {
                           return d.isPacked ? Math.ceil(raw).toLocaleString() : raw.toLocaleString(undefined, { maximumFractionDigits: 3 });
                         })()}{item.thresholdIsAuto && <span title="Auto-suggested from sales velocity - set your own to override" className="ml-1 text-[8px] font-black text-brand-text align-top">AUTO</span>}</>) : '-'}</td>
                         <td className="py-3 text-on-brand pl-2 font-bold">{d.isPacked ? PACK_UNIT : d.unit}</td>
-                        <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums"><>{peso(d.packCost)}<span className="text-on-brand font-normal">/{d.packLabel}</span></></td>
-                        <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums">{peso(item.stockQty * (item.unitCost || 0))}</td>
+                        <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums">{cat && Number(cat.p.costOverride) > 0 ? <>{peso(costPerBase * (d.packBase || 1))}<span className="text-on-brand font-normal">/{d.isPacked ? PACK_UNIT : d.unit}</span></> : <>{peso(d.packCost)}<span className="text-on-brand font-normal">/{d.packLabel}</span></>}</td>
+                        <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums">{peso((item.stockQty || 0) * costPerBase)}</td>
+                        <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums">{srpPerBase > 0 ? <>{peso(srpPerBase * (d.packBase || 1))}<span className="text-on-brand font-normal">/{d.isPacked ? PACK_UNIT : d.unit}</span></> : '-'}</td>
+                        <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums">{srpPerBase > 0 ? peso((item.stockQty || 0) * srpPerBase) : '-'}</td>
                         </>); })()}
                         <td className="py-3 text-center">
                           {expBadge ? (
@@ -663,7 +686,7 @@ export default function InventoryTab({ ctx }) {
                       {/* Expanded batches sub-row */}
                       {expandedBatchRows[item._id] && (item.expiryBatches?.length || 0) > 0 && (
                         <tr className="bg-white/5">
-                          <td colSpan={8} className="px-6 py-3">
+                          <td colSpan={11} className="px-6 py-3">
                             <p className="text-[10px] uppercase tracking-widest font-black text-on-brand mb-2">Batches (FEFO - oldest used first)</p>
                             <div className="overflow-x-auto">
                               <table className="w-full text-xs">
@@ -779,7 +802,7 @@ export default function InventoryTab({ ctx }) {
                       )}
                       </React.Fragment>
                       );
-                    })}
+                    }); })()}
                   </tbody>
                 </table>
                 {/* --- INVENTORY PAGINATION CONTROLS --- */}
