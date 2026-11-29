@@ -235,6 +235,22 @@ export default function registerDataExport(ctx) {
         inv = { ...(inv || {}), categoryForCode, useCategories: true };
       }
 
+      // In log the stock item IS the catalog product, so the inventory
+      // sheet's SRP and cost are the catalog's.
+      if (def.withCatalog && BUSINESS_TYPE === 'log') {
+        const prods = await mongoose.model('Product')
+          .find({ ...scopeFor('Product', req), isArchived: { $ne: true } }, { basePrice: 1, costOverride: 1, baseRecipe: 1 })
+          .lean().catch(() => []);
+        const catalogOf = new Map();
+        for (const p of prods) {
+          const lines = (p.baseRecipe || []).filter(l => !l?.nonStock && l?.invId);
+          if (lines.length !== 1 || !(Number(lines[0].qty) > 0)) continue;
+          const k = String(lines[0].invId);
+          if (!catalogOf.has(k)) catalogOf.set(k, { price: Number(p.basePrice) || 0, cost: Number(p.costOverride) || 0, qty: Number(lines[0].qty) });
+        }
+        inv = { ...(inv || {}), catalogOf };
+      }
+
       let rows;
       if (key === 'expenses') {
         // Expenses are journal entries whose debit side is an expense account,

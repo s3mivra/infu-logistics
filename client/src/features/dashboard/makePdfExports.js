@@ -15,7 +15,7 @@ export default function makePdfExports(deps) {
     systemSettings, inventory, apiFetch, loadPdfLibs, BIZ_NAME, itemDisplay, effectiveDisplay, journalEntries,
     archivedOrders, activeAdmin, archiveTotal, archiveSearch, archiveDateRange, orders, analyticsData, analyticsDisplay,
     pdfMoney, onceAtATime, catForm, editingCategory, setEditingCategory, setCatForm, fetchData, setFormData,
-    formData, editingProduct, resetProductForm, packInfo,
+    formData, editingProduct, resetProductForm, packInfo, products,
   } = deps;
 
   // ==========================================
@@ -93,14 +93,31 @@ export default function makePdfExports(deps) {
       // Money columns, per the unit shown: cost (unitCost is per BASE unit) and
       // SRP (stored per DISPLAY unit). Totals are on the ending balance.
       const money2 = (n) => (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      // In log the stock item IS the catalog product: its price and cost are
+      // the catalog's (Product basePrice / cost override), per what one
+      // catalog unit takes from stock.
+      const catalogOf = new Map();
+      if (BUSINESS_TYPE === 'log') {
+        for (const p of (products || [])) {
+          if (p.isArchived) continue;
+          const lines = (p.baseRecipe || []).filter(l => !l?.nonStock && l?.invId);
+          if (lines.length !== 1 || !(Number(lines[0].qty) > 0)) continue;
+          const k = String(lines[0].invId);
+          if (!catalogOf.has(k)) catalogOf.set(k, { p, qty: Number(lines[0].qty) });
+        }
+      }
       let costSum = 0, srpSum = 0;
       const stockBody = inventory.map(item => {
         const t = tallyMovements(todayHistory.filter(h => String(h.inventoryId) === String(item._id)), item.stockQty);
         const eff = unitOf(item);
-        const unitCost = (Number(item.unitCost) || 0) * (eff.mult || 1);
-        const srpPerBase = (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
+        const cat = catalogOf.get(String(item._id));
+        const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / cat.qty : (Number(item.unitCost) || 0);
+        const srpPerBase = cat && Number(cat.p.basePrice) > 0
+          ? Number(cat.p.basePrice) / cat.qty
+          : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
+        const unitCost = costPerBase * (eff.mult || 1);
         const srp = srpPerBase * (eff.mult || 1);
-        const costTotal = (Number(item.unitCost) || 0) * (Number(t.ending) || 0);
+        const costTotal = costPerBase * (Number(t.ending) || 0);
         const srpTotal = srpPerBase * (Number(t.ending) || 0);
         costSum += costTotal; srpSum += srpTotal;
         return [

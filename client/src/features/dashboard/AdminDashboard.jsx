@@ -6677,7 +6677,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     systemSettings, inventory, apiFetch, loadPdfLibs, BIZ_NAME, itemDisplay, effectiveDisplay, journalEntries,
     archivedOrders, activeAdmin, archiveTotal, archiveSearch, archiveDateRange, orders, analyticsData, analyticsDisplay,
     pdfMoney, onceAtATime, catForm, editingCategory, setEditingCategory, setCatForm, fetchData, setFormData,
-    formData, editingProduct, resetProductForm, packInfo,
+    formData, editingProduct, resetProductForm, packInfo, products,
   });
 
   // from ./makeFinanceFetchers.js

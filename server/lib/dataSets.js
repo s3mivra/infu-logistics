@@ -84,6 +84,7 @@ const CATEGORY_INFO_COLUMNS = ['Category', 'Category Source'];
 const INVENTORY_INFO_COLUMNS = [
   'Category', 'Category Source', 'Display Unit', 'Qty (display unit)', 'Cost per Display Unit',
   'Total Value', 'Low Stock At', 'Location', 'Base Unit', 'Qty (base)', 'Cost per Base Unit',
+  'Unit Cost (per pack)', 'SRP (per pack)', 'Cost Total', 'SRP Total',
 ];
 const round9 = (n) => Math.round((Number(n) || 0) * 1e9) / 1e9;
 const isoDay = (d) => {
@@ -112,7 +113,7 @@ const packColumns = (packBase, base) => {
 // account for all of it. Repeating a code in one import is how the importer
 // adds a second expiry lot, so writing each lot separately keeps every expiry
 // date instead of collapsing them to the soonest.
-const inventorySheetRows = (i, category, categorySource) => {
+const inventorySheetRows = (i, category, categorySource, catalog = null) => {
   const base = i.unit || 'pcs';
   // Without a pack size, quantity and cost go out in the importer's canonical
   // display unit - kg, L or pcs - with the unit written into Qty Unit.
@@ -122,6 +123,10 @@ const inventorySheetRows = (i, category, categorySource) => {
   const pack = Number(i.packSize) > 0 ? Number(i.packSize) : null;
   const packBase = pack ? pack * mult : null;
   const perBase = Number(i.unitCost) || 0;
+  // What one base unit costs and sells for: the catalog's (log), else the
+  // item's own SRP (stored per display unit).
+  const costBase = catalog && catalog.cost > 0 ? catalog.cost / catalog.qty : perBase;
+  const srpBase = catalog && catalog.price > 0 ? catalog.price / catalog.qty : (Number(i.srp) || 0) / mult;
   const qtyBase = Number(i.stockQty) || 0;
   // The size has its own Pack and Unit columns now, so the name is written as
   // the name. A name that still ends in a size (typed that way long ago) keeps
@@ -162,7 +167,7 @@ const inventorySheetRows = (i, category, categorySource) => {
       // Six decimals, not two: a cost blended across deliveries (P65.8734 a
       // can) must re-import to the same stored cost, not a rounded one.
       round6(lot.cost * (packBase || canonFactor)),
-      Number(i.srp) > 0 ? round6(i.srp) : '',
+      srpBase > 0 ? round6(srpBase * mult) : '',
       expiry,
       // The importer only uses a production date when there is no expiry.
       expiry ? '' : isoDay(lot.production),
@@ -171,6 +176,8 @@ const inventorySheetRows = (i, category, categorySource) => {
       round4(lot.qty / mult), money(perBase * mult),
       money(lot.qty * lot.cost), money(i.lowStockThreshold), i.stockLocation || '',
       base, round4(lot.qty), round6(perBase),
+      money(costBase * (packBase || canonFactor)), srpBase > 0 ? money(srpBase * (packBase || canonFactor)) : '',
+      money(costBase * lot.qty), srpBase > 0 ? money(srpBase * lot.qty) : '',
     ];
   });
 };
@@ -187,7 +194,7 @@ const orderCost = (o, lineIndex = null) => {
 export const DATASETS = {
   // ── Master data ──────────────────────────────────────────────────────────
   inventory: {
-    label: 'Inventory', model: 'Inventory', importable: true, withStockCategories: true,
+    label: 'Inventory', model: 'Inventory', importable: true, withStockCategories: true, withCatalog: true,
     sort: { itemName: 1 },
     importSpec: {
       endpoint: '/api/inventory/import',
@@ -261,7 +268,7 @@ export const DATASETS = {
           out.push(header);
         }
         for (const x of groups.get(k).sort(byCode)) {
-          for (const row of inventorySheetRows(x.i, x.category, x.source)) {
+          for (const row of inventorySheetRows(x.i, x.category, x.source, ctx?.catalogOf?.get(String(x.i._id)) || null)) {
             // Category and Category Source are the first two reference columns.
             if (!useCats) row.splice(INVENTORY_IMPORT_COLUMNS.length, CATEGORY_INFO_COLUMNS.length);
             out.push(row);
