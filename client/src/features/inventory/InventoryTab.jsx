@@ -89,7 +89,7 @@ export default function InventoryTab({ ctx }) {
     const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / (itemDisplay(item).packBase || 1) : (Number(item.unitCost) || 0);
     const srpPerBase = cat && Number(cat.p.basePrice) > 0
       ? Number(cat.p.basePrice) / (itemDisplay(item).packBase || 1)
-      : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
+      : (Number(item.srp) || 0) / (BUSINESS_TYPE === 'log' ? (itemDisplay(item).packBase || 1) : (effectiveDisplay(item).mult || 1)); // log: SRP is per pc (one pack)
     return { cat, costPerBase, srpPerBase };
   };
 
@@ -536,8 +536,8 @@ export default function InventoryTab({ ctx }) {
                       // than its SRP). Compares like-for-like - cost per display unit vs SRP,
                       // which is also stored per display unit. Guarded on srp > 0: a raw
                       // material (no SRP) has nothing to compare against, so it never qualifies.
-                      const costPerDisplay = (item.unitCost || 0) * (effectiveDisplay(item).mult || 1);
-                      const isPhaseOut = (item.stockQty || 0) <= 0 && (item.srp || 0) > 0 && costPerDisplay > item.srp;
+                      // Like-for-like: cost and SRP both per base unit (SRP is per pc in log).
+                      const isPhaseOut = (item.stockQty || 0) <= 0 && srpPerBase > 0 && costPerBase > srpPerBase;
                       // Expiry classification
                       let expBadge = null;
                       let rowExpiredTint = '';

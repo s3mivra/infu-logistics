@@ -114,7 +114,7 @@ export default function makePdfExports(deps) {
         const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / (itemDisplay(item).packBase || 1) : (Number(item.unitCost) || 0);
         const srpPerBase = cat && Number(cat.p.basePrice) > 0
           ? Number(cat.p.basePrice) / (itemDisplay(item).packBase || 1)
-          : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
+          : (Number(item.srp) || 0) / (BUSINESS_TYPE === 'log' ? (itemDisplay(item).packBase || 1) : (effectiveDisplay(item).mult || 1)); // log: SRP is per pc (one pack)
         const unitCost = costPerBase * (eff.mult || 1);
         const srp = srpPerBase * (eff.mult || 1);
         const costTotal = costPerBase * (Number(t.ending) || 0);

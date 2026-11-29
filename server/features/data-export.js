@@ -249,7 +249,7 @@ export default function registerDataExport(ctx) {
           // 1 pc of the product is 1 pc (one pack) of its stock item.
           if (!catalogOf.has(k)) catalogOf.set(k, { price: Number(p.basePrice) || 0, cost: Number(p.costOverride) || 0 });
         }
-        inv = { ...(inv || {}), catalogOf };
+        inv = { ...(inv || {}), catalogOf, perPcSrp: true };
       }
 
       let rows;

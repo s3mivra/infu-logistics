@@ -127,7 +127,7 @@ const inventorySheetRows = (i, category, categorySource, catalog = null) => {
   // item's own SRP (stored per display unit).
   const onePc = packBase || mult;   // 1 pc of the catalog product = 1 pc of stock
   const costBase = catalog && catalog.cost > 0 ? catalog.cost / onePc : perBase;
-  const srpBase = catalog && catalog.price > 0 ? catalog.price / onePc : (Number(i.srp) || 0) / mult;
+  const srpBase = catalog && catalog.price > 0 ? catalog.price / onePc : (Number(i.srp) || 0) / (catalog?.perPc ? onePc : mult); // log: SRP is per pc (one pack)
   const qtyBase = Number(i.stockQty) || 0;
   // The size has its own Pack and Unit columns now, so the name is written as
   // the name. A name that still ends in a size (typed that way long ago) keeps
@@ -272,7 +272,7 @@ export const DATASETS = {
           out.push(header);
         }
         for (const x of groups.get(k).sort(byCode)) {
-          for (const row of inventorySheetRows(x.i, x.category, x.source, ctx?.catalogOf?.get(String(x.i._id)) || null)) {
+          for (const row of inventorySheetRows(x.i, x.category, x.source, ctx?.catalogOf?.get(String(x.i._id)) || (ctx?.perPcSrp ? { perPc: true } : null))) {
             // Category and Category Source are the first two reference columns.
             if (!useCats) row.splice(INVENTORY_IMPORT_COLUMNS.length, CATEGORY_INFO_COLUMNS.length);
             out.push(row);
