@@ -1,7 +1,7 @@
 ﻿// products routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
-import { MONEY_MAX } from '../lib/normalize.js';
+import { MONEY_MAX } from '../lib/normalize.js';
 import { sameName } from '../lib/caps.js';
 import { resolveTierUnitPrice } from '../lib/priceTiers.js';
 import { captureError } from '../lib/errorLog.js';
@@ -684,8 +684,12 @@ const auditStockLinks = async (req) => {
   for (const p of prods) {
     const lines = (p.baseRecipe || []).filter(l => !l?.nonStock);
     const base = { productId: String(p._id), product: p.name, code: p.productCode || '' };
-    if (!lines.length) { issues.push({ ...base, kind: 'no-link', message: 'Not linked to any stock item - a sale takes nothing from stock.' }); continue; }
-    if (lines.length > 1) { issues.push({ ...base, kind: 'multi', message: `Linked to ${lines.length} stock items - should be exactly one.` }); continue; }
+    // The stock item this product most likely is: same code, else the same
+    // (unshared) name. Only ever a suggestion - the review tab confirms it.
+    const guess = (n) => byCode.get(key(p.productCode)) || byName.get(key(n)) || byName.get(key(p.name)) || null;
+    const sug = (it) => (it ? { itemId: String(it._id), item: it.itemName, want: basePerPack(it), unit: it.unit || 'pcs' } : {});
+    if (!lines.length) { issues.push({ ...base, kind: 'no-link', ...sug(guess(p.name)), message: 'Not linked to any stock item - a sale takes nothing from stock.' }); continue; }
+    if (lines.length > 1) { issues.push({ ...base, kind: 'multi', ...sug(guess(p.name)), message: `Linked to ${lines.length} stock items - should be exactly one.` }); continue; }
     const l = lines[0];
     const item = l.invId ? byId.get(String(l.invId)) : null;
     if (!item) {
@@ -696,7 +700,7 @@ const auditStockLinks = async (req) => {
       if (real) {
         const want = basePerPack(real);
         issues.push({ ...base, kind: 'relink', fixable: true, relink: true, item: real.itemName, itemId: String(real._id), has: Number(l.qty) || 0, want, unit: real.unit || 'pcs',
-          message: `Linked to "${l.name || '?'}" ${l.invId ? 'by an id that is no longer in inventory' : 'by name only'} - the stock item ${real.itemName}${real.itemCode ? ` (${real.itemCode})` : ''} exists. Fix relinks it, 1 pc = 1 pc.` });
+          message: `Linked to "${l.name || '?'}" ${l.invId ? 'by an id that is no longer in inventory' : 'by name only'} - the stock item ${real.itemName}${real.itemCode ? ` (${real.itemCode})` : ''} exists. Suggested below.` });
         linkedBy.set(String(real._id), [...(linkedBy.get(String(real._id)) || []), p.name]);
       } else {
         const dup = (nameCount.get(key(l.name)) || 0) > 1 || (nameCount.get(key(p.name)) || 0) > 1;
@@ -725,26 +729,32 @@ app.get('/api/products/stock-link-audit', verifyToken, requireStaff, requirePerm
   try { res.json({ success: true, ...(await auditStockLinks(req)) }); }
   catch (err) { res.status(500).json({ error: err.message }); }
 });
+// Applies only the links the user checked in the review tab: each product's
+// stock line becomes exactly one line to the chosen item, 1 pc = 1 pc.
 app.post('/api/products/stock-link-audit/fix', verifyToken, requireStaff, requirePermission('products.manage'), atomic(mongoose, async (req, res) => {
-  const { issues } = await auditStockLinks(req);
-  const fixable = issues.filter(i => i.fixable);
-  for (const i of fixable) {
-    const p = await Product.findById(i.productId);
-    if (!p) continue;
-    const line = i.relink
-      ? (p.baseRecipe || []).find(l => !l?.nonStock)
-      : (p.baseRecipe || []).find(l => !l?.nonStock && String(l.invId) === i.itemId);
-    if (!line) continue;
-    if (i.relink) { line.invId = i.itemId; line.name = i.item; line.unit = i.unit; }
-    line.qty = i.want; line.packBase = i.want;
+  const links = Array.isArray(req.body?.links) ? req.body.links.slice(0, 2000) : [];
+  if (!links.length) return res.status(400).json({ error: 'Nothing selected to link.' });
+  const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
+  const done = [];
+  for (const { productId, invId } of links) {
+    if (!mongoose.isValidObjectId(productId) || !mongoose.isValidObjectId(invId)) continue;
+    const p = await Product.findOne({ ...scope, _id: productId });
+    const item = await Inventory.findOne({ ...scope, _id: invId });
+    if (!p || !item) continue;
+    const want = basePerPack(item);
+    const before = (p.baseRecipe || []).filter(l => !l?.nonStock).map(l => ({ name: l.name, invId: l.invId ? String(l.invId) : null, qty: l.qty }));
+    p.baseRecipe = [
+      ...(p.baseRecipe || []).filter(l => l?.nonStock),
+      { invId: item._id, name: item.itemName, qty: want, packBase: want, cost: item.unitCost || 0, unit: item.unit || 'pcs' },
+    ];
     p.markModified('baseRecipe');
     await p.save();
+    done.push({ product: p.name, item: item.itemName, before, qty: want });
   }
   try {
-    await logAudit?.(req, { action: 'fix', entity: 'StockLink', entityId: 'catalog',
-      after: { fixed: fixable.map(i => ({ product: i.product, item: i.item, from: i.has, to: i.want })) } });
+    await logAudit?.(req, { action: 'fix', entity: 'StockLink', entityId: 'catalog', after: { linked: done } });
   } catch { /* best effort */ }
-  res.json({ success: true, fixed: fixable.length });
+  res.json({ success: true, fixed: done.length });
 }));
 
 // Gated on products.manage, not merely on being staff: this returns every
