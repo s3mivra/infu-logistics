@@ -90,21 +90,34 @@ export default function makePdfExports(deps) {
       const signed = (n, eff) => (n > 0 ? '+' : '') + qtyText(n, eff);
       const byId = new Map(inventory.map(i => [String(i._id), i]));
 
+      // Money columns, per the unit shown: cost (unitCost is per BASE unit) and
+      // SRP (stored per DISPLAY unit). Totals are on the ending balance.
+      const money2 = (n) => (Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      let costSum = 0, srpSum = 0;
       const stockBody = inventory.map(item => {
         const t = tallyMovements(todayHistory.filter(h => String(h.inventoryId) === String(item._id)), item.stockQty);
         const eff = unitOf(item);
+        const unitCost = (Number(item.unitCost) || 0) * (eff.mult || 1);
+        const srpPerBase = (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
+        const srp = srpPerBase * (eff.mult || 1);
+        const costTotal = (Number(item.unitCost) || 0) * (Number(t.ending) || 0);
+        const srpTotal = srpPerBase * (Number(t.ending) || 0);
+        costSum += costTotal; srpSum += srpTotal;
         return [
           item.itemName, eff.unit, qtyText(t.beginning, eff), qtyText(t.purchases, eff),
           qtyText(t.transfersIn, eff), qtyText(t.transfersOut, eff), qtyText(t.sales, eff),
           signed(t.other, eff), qtyText(t.ending, eff),
+          money2(unitCost), srp ? money2(srp) : '-', money2(costTotal), srp ? money2(srpTotal) : '-',
         ];
       });
       const headStyles = { fillColor: [30, 30, 30], textColor: [255, 255, 255] };
       const right = (from, to) => Object.fromEntries(Array.from({ length: to - from + 1 }, (_, k) => [from + k, { halign: 'right' }]));
       autoTable(doc, {
         startY: 30,
-        head: [['Item Name', 'Unit', 'Beginning Bal.', 'Purchases (In)', 'Transfers In', 'Transfers Out', 'Sales (Out)', 'Adjustments & Other', 'Ending Bal.']],
-        body: stockBody, theme: 'grid', headStyles, styles: { fontSize: 8 }, columnStyles: right(2, 8),
+        head: [['Item Name', 'Unit', 'Beginning Bal.', 'Purchases (In)', 'Transfers In', 'Transfers Out', 'Sales (Out)', 'Adjustments & Other', 'Ending Bal.', 'Unit Cost', 'SRP', 'Cost Total', 'SRP Total']],
+        body: stockBody, theme: 'grid', headStyles, styles: { fontSize: 7 }, columnStyles: right(2, 12),
+        foot: [[{ content: 'TOTAL (ending balance)', colSpan: 11 }, money2(costSum), money2(srpSum)]],
+        footStyles: { fillColor: [70, 70, 70], textColor: 255, halign: 'right', fontStyle: 'bold' },
       });
 
       // What came in and what moved, line by line. "Adjustments & Other" covers
