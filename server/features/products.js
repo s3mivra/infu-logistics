@@ -20,6 +20,7 @@ import { buildSalePriceMap, saleUnitPrice, activeSalesQuery, cleanSaleHours } fr
 import { requirePermission as permit, requireAnyPermission as permitAny } from '../lib/authz.js';
 
 import { atomic } from '../lib/atomicRoute.js';
+import { basePerPack } from '../lib/units.js';
 export default function registerProducts(ctx) {
   const {
     app,
@@ -658,6 +659,67 @@ app.post('/api/products', verifyToken, requireStaff, permit('products.manage'), 
 // as unmatched rather than dropped silently, because a recipe that quietly
 // loses an ingredient understates COGS forever after.
 const MENU_BACKUP_VERSION = 1;
+
+// Logistics: the catalog product IS the stocked good, so selling 1 pc must
+// take exactly 1 pc (one pack) of its stock item. A product's recipe qty is
+// written once when the link is made; if the item's pack size changed later,
+// every sale has been taking the wrong amount since. This lists every catalog
+// product whose stock link is not 1 pc = 1 pc, and the fix rewrites the qty.
+const auditStockLinks = async (req) => {
+  const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
+  const [prods, items] = await Promise.all([
+    Product.find({ ...scope, isArchived: { $ne: true } }, { name: 1, productCode: 1, baseRecipe: 1, basePrice: 1 }).lean(),
+    Inventory.find(scope, { itemName: 1, itemCode: 1, unit: 1, packSize: 1, unitMultiplier: 1 }).lean(),
+  ]);
+  const byId = new Map(items.map(i => [String(i._id), i]));
+  const linkedBy = new Map();
+  const issues = [];
+  let ok = 0;
+  for (const p of prods) {
+    const lines = (p.baseRecipe || []).filter(l => !l?.nonStock);
+    const base = { productId: String(p._id), product: p.name, code: p.productCode || '' };
+    if (!lines.length) { issues.push({ ...base, kind: 'no-link', message: 'Not linked to any stock item - a sale takes nothing from stock.' }); continue; }
+    if (lines.length > 1) { issues.push({ ...base, kind: 'multi', message: `Linked to ${lines.length} stock items - should be exactly one.` }); continue; }
+    const l = lines[0];
+    const item = l.invId ? byId.get(String(l.invId)) : null;
+    if (!item) { issues.push({ ...base, kind: 'missing', message: 'Its stock item no longer exists.' }); continue; }
+    const k = String(item._id);
+    linkedBy.set(k, [...(linkedBy.get(k) || []), p.name]);
+    const want = basePerPack(item);
+    const has = Number(l.qty) || 0;
+    if (Math.abs(has - want) > 1e-6) {
+      issues.push({ ...base, kind: 'qty', fixable: true, item: item.itemName, itemId: k, has, want, unit: item.unit || 'pcs',
+        message: `1 pc sold takes ${has}${item.unit || ''} of stock, but 1 pc of ${item.itemName} is ${want}${item.unit || ''} (so a sale takes ${want ? Math.round((has / want) * 1000) / 1000 : 0} pc).` });
+    } else ok++;
+  }
+  for (const [k, names] of linkedBy) {
+    if (names.length > 1) issues.push({ kind: 'shared', item: byId.get(k)?.itemName, itemId: k, product: names.join(', '),
+      message: `${names.length} catalog products sell the same stock item (${byId.get(k)?.itemName}).` });
+  }
+  return { checked: prods.length, ok, issues };
+};
+app.get('/api/products/stock-link-audit', verifyToken, requireStaff, requirePermission('products.manage'), async (req, res) => {
+  try { res.json({ success: true, ...(await auditStockLinks(req)) }); }
+  catch (err) { res.status(500).json({ error: err.message }); }
+});
+app.post('/api/products/stock-link-audit/fix', verifyToken, requireStaff, requirePermission('products.manage'), atomic(mongoose, async (req, res) => {
+  const { issues } = await auditStockLinks(req);
+  const fixable = issues.filter(i => i.fixable);
+  for (const i of fixable) {
+    const p = await Product.findById(i.productId);
+    if (!p) continue;
+    const line = (p.baseRecipe || []).find(l => !l?.nonStock && String(l.invId) === i.itemId);
+    if (!line) continue;
+    line.qty = i.want; line.packBase = i.want;
+    p.markModified('baseRecipe');
+    await p.save();
+  }
+  try {
+    await logAudit?.(req, { action: 'fix', entity: 'StockLink', entityId: 'catalog',
+      after: { fixed: fixable.map(i => ({ product: i.product, item: i.item, from: i.has, to: i.want })) } });
+  } catch { /* best effort */ }
+  res.json({ success: true, fixed: fixable.length });
+}));
 
 // Gated on products.manage, not merely on being staff: this returns every
 // recipe, ingredient quantity and unit cost in the business. /api/products

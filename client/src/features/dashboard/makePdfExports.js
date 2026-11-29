@@ -111,9 +111,9 @@ export default function makePdfExports(deps) {
         const t = tallyMovements(todayHistory.filter(h => String(h.inventoryId) === String(item._id)), item.stockQty);
         const eff = unitOf(item);
         const cat = catalogOf.get(String(item._id));
-        const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / cat.qty : (Number(item.unitCost) || 0);
+        const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / (itemDisplay(item).packBase || 1) : (Number(item.unitCost) || 0);
         const srpPerBase = cat && Number(cat.p.basePrice) > 0
-          ? Number(cat.p.basePrice) / cat.qty
+          ? Number(cat.p.basePrice) / (itemDisplay(item).packBase || 1)
           : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
         const unitCost = costPerBase * (eff.mult || 1);
         const srp = srpPerBase * (eff.mult || 1);

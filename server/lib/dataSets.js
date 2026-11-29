@@ -125,8 +125,9 @@ const inventorySheetRows = (i, category, categorySource, catalog = null) => {
   const perBase = Number(i.unitCost) || 0;
   // What one base unit costs and sells for: the catalog's (log), else the
   // item's own SRP (stored per display unit).
-  const costBase = catalog && catalog.cost > 0 ? catalog.cost / catalog.qty : perBase;
-  const srpBase = catalog && catalog.price > 0 ? catalog.price / catalog.qty : (Number(i.srp) || 0) / mult;
+  const onePc = packBase || mult;   // 1 pc of the catalog product = 1 pc of stock
+  const costBase = catalog && catalog.cost > 0 ? catalog.cost / onePc : perBase;
+  const srpBase = catalog && catalog.price > 0 ? catalog.price / onePc : (Number(i.srp) || 0) / mult;
   const qtyBase = Number(i.stockQty) || 0;
   // The size has its own Pack and Unit columns now, so the name is written as
   // the name. A name that still ends in a size (typed that way long ago) keeps

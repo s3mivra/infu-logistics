@@ -86,9 +86,9 @@ export default function InventoryTab({ ctx }) {
   }
   const priceOf = (item) => {
     const cat = catalogOf.get(String(item._id));
-    const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / cat.qty : (Number(item.unitCost) || 0);
+    const costPerBase = cat && Number(cat.p.costOverride) > 0 ? Number(cat.p.costOverride) / (itemDisplay(item).packBase || 1) : (Number(item.unitCost) || 0);
     const srpPerBase = cat && Number(cat.p.basePrice) > 0
-      ? Number(cat.p.basePrice) / cat.qty
+      ? Number(cat.p.basePrice) / (itemDisplay(item).packBase || 1)
       : (Number(item.srp) || 0) / (effectiveDisplay(item).mult || 1);
     return { cat, costPerBase, srpPerBase };
   };
