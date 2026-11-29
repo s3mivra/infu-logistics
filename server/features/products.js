@@ -674,7 +674,10 @@ const auditStockLinks = async (req) => {
   const byId = new Map(items.map(i => [String(i._id), i]));
   const key = (x) => String(x || '').trim().toUpperCase();
   const byCode = new Map(items.filter(i => i.itemCode).map(i => [key(i.itemCode), i]));
-  const byName = new Map(items.map(i => [key(i.itemName), i]));
+  const nameCount = new Map();
+  for (const i of items) nameCount.set(key(i.itemName), (nameCount.get(key(i.itemName)) || 0) + 1);
+  // A name two stock items share cannot say which one is meant.
+  const byName = new Map(items.filter(i => nameCount.get(key(i.itemName)) === 1).map(i => [key(i.itemName), i]));
   const linkedBy = new Map();
   const issues = [];
   let ok = 0;
@@ -696,7 +699,10 @@ const auditStockLinks = async (req) => {
           message: `Linked to "${l.name || '?'}" ${l.invId ? 'by an id that is no longer in inventory' : 'by name only'} - the stock item ${real.itemName}${real.itemCode ? ` (${real.itemCode})` : ''} exists. Fix relinks it, 1 pc = 1 pc.` });
         linkedBy.set(String(real._id), [...(linkedBy.get(String(real._id)) || []), p.name]);
       } else {
-        issues.push({ ...base, kind: 'missing', message: `Linked to "${l.name || '?'}", which is not in inventory - a sale takes nothing from stock.` });
+        const dup = (nameCount.get(key(l.name)) || 0) > 1 || (nameCount.get(key(p.name)) || 0) > 1;
+        issues.push({ ...base, kind: 'missing', message: dup
+          ? `Linked to "${l.name || '?'}" by a name several stock items share - pick the right one in the product.`
+          : `Linked to "${l.name || '?'}", which is not in inventory - a sale takes nothing from stock.` });
       }
       continue;
     }

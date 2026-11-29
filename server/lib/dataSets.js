@@ -168,7 +168,10 @@ const inventorySheetRows = (i, category, categorySource, catalog = null) => {
       // Six decimals, not two: a cost blended across deliveries (P65.8734 a
       // can) must re-import to the same stored cost, not a rounded one.
       round6(lot.cost * (packBase || canonFactor)),
-      srpBase > 0 ? round6(srpBase * mult) : '',
+      // The importer writes this column straight into the catalog price
+      // (log) / item SRP, so it carries that stored figure as-is - a converted
+      // one would change every price on re-import.
+      catalog && catalog.price > 0 ? round6(catalog.price) : (Number(i.srp) > 0 ? round6(i.srp) : ''),
       expiry,
       // The importer only uses a production date when there is no expiry.
       expiry ? '' : isoDay(lot.production),
