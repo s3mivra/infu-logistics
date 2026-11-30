@@ -140,7 +140,7 @@ export default function LedgerTab({ ctx }) {
     backupBusy, backupProgress, downloadFullBackup, restoreFullBackup,
     profitByCategory, fetchProfitByCategory,
     salesByPayment, sbpRange, setSbpRange, fetchSalesByPayment,
-    salesSummary, sssRange, setSssRange, sssGroup, setSssGroup, sssRows, fetchSalesSummary, exportSalesSummaryPDF, exportInventorySoldPDF,
+    salesSummary, sssRange, setSssRange, sssGroup, setSssGroup, sssRows, fetchSalesSummary, exportSalesSummaryPDF, exportInventorySoldPDF, addInventorySoldSheet, exportRangeReport,
     salesLineItems: allSalesLineItems, sliRange, setSliRange, salesSource, setSalesSource, fetchSalesLineItems, exportSalesLineItemsPDF,
     menuEngineering, fetchMenuEngineering, cashierVariance, fetchCashierVariance, 
     commissions, fetchCommissions,
@@ -448,6 +448,7 @@ export default function LedgerTab({ ctx }) {
       ...col.map(c => [dateStr(c.date), c.orderNumber, dateStr(c.saleDate), c.customerName, c.method, c.reference || '', c.amount]),
       [], ['TOTAL COLLECTED', '', '', '', '', '', salesSummary.collectionTotals?.total || 0],
     ]), 'AR collected');
+    await addInventorySoldSheet(XLSX, wb, { ...sssRange, source: salesSource || '', search });
     XLSX.writeFile(wb, `Sales-${day ? 'Daily' : 'Summary'}_${sssRange.start}_to_${sssRange.end}${search ? `_${search.replace(/[^A-Za-z0-9-]+/g, "-")}` : ""}.xlsx`);
     })(summary, rows);
   };
@@ -484,6 +485,7 @@ export default function LedgerTab({ ctx }) {
       const t = salesLineItems.totals || {};
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head, ...body, [], ['TOTAL', '', '', '', '', '', '', '', '', '', '', '', '', t.gross ?? salesLineItems.grandTotal, t.discount ?? 0, t.net ?? salesLineItems.grandTotal]]), 'Daily Sales Detail');
     }
+    await addInventorySoldSheet(XLSX, wb, { ...sliRange, source: salesSource || '', search: salesQ.trim() });
     XLSX.writeFile(wb, `Daily-Sales-${sliView === 'summary' ? 'Summary' : 'Detail'}_${sliRange.start}_to_${sliRange.end}${salesQFile}.xlsx`);
   };
   // The voucher whose supporting documents are open.
@@ -1855,12 +1857,12 @@ It posts only what is not already accrued for that month.`)) return;
           )}
 
           {/* ── SALES SUMMARY (channel breakdown) ─────────────────────────────── */}
-          <SalesByOrderTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })}
+          <SalesByOrderTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })} exportRange={can('accounting.view') ? (kind) => exportRangeReport(kind, sssRange) : null}
             ledgerSubTab={ledgerSubTab} salesView={salesView} salesViewTabs={salesViewTabs} sssRange={sssRange} setSssRange={setSssRange} fetchSalesSummary={fetchSalesSummary}
             salesSourceSelect={salesSourceSelect} salesSummary={salesSummary} exportSalesSummaryPDF={exportSalesSummaryPDF} exportSssExcel={exportSssExcel} sssRows={sssRows} money2={money2} />
 
           {/* ── SALES LINE ITEMS (item-level detail) ────────────────────────────── */}
-          <SalesDocsTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })}
+          <SalesDocsTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })} exportRange={can('accounting.view') ? (kind) => exportRangeReport(kind, sssRange) : null}
             ledgerSubTab={ledgerSubTab} salesView={salesView} sliView={sliView} salesViewTabs={salesViewTabs} sliRange={sliRange} setSliRange={setSliRange}
             loadSli={loadSli} salesSourceSelect={salesSourceSelect} setSliSummary={setSliSummary} salesLineItems={salesLineItems} exportSalesLineItemsPDF={exportSalesLineItemsPDF} sliSummary={sliSummary}
             exportSliSummaryPDF={exportSliSummaryPDF} exportSliExcel={exportSliExcel} fmtD={fmtD} money2={money2} sliPage={sliPage} />

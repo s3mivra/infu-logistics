@@ -1,0 +1,82 @@
+// The all-in-one report: every section once, as plain rows, so the PDF and the
+// Excel file can never differ. Pure.
+import { inventorySoldTable } from './inventorySoldTable.js';
+
+const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const sum = (rows, k) => r2(rows.reduce((s, r) => s + (Number(r[k]) || 0), 0));
+// m: money, n: a number, otherwise text.
+const M = (label) => ({ label, kind: 'm' }); const N = (label) => ({ label, kind: 'n' }); const T = (label) => ({ label, kind: 't' });
+
+// Inventory sold as rows of numbers (the Excel sheet and the all-in-one share it).
+export function inventorySoldSection(sold, inventory, opts) {
+  const t = inventorySoldTable(sold.rows, inventory, { ...opts, money: (n) => n, number: (n) => Math.round(n * 1000) / 1000 });
+  return {
+    key: 'sold', title: 'Inventory sold', sheet: 'Inventory Sold', t,
+    columns: [T('Code'), T('Item'), T('Unit'), N('Sold'), N('Stock now'), M('Unit cost'), M('SRP'), M('Cost total'), M('SRP total'), M('Margin')],
+    rows: t.body.map((r) => r.map((v) => (v === '-' ? null : v))),
+    total: [`TOTAL (${t.body.length} items)`, '', '', null, null, null, null, t.cost, t.srp, t.margin],
+    notes: ['Net of refunds. SRP is today\'s price, before any client price or discount.',
+      ...(t.noSrpCost > 0.004 ? [`Margin leaves out items with no SRP, which cost ${t.noSrpCost.toFixed(2)}.`] : []),
+      ...(t.estimated ? ['* Includes sales that took no stock (backdated): worked out from the product, at today\'s cost.'] : []),
+      ...((sold.unmatched || []).length ? [`Sold with no stock item behind it, not counted here: ${sold.unmatched.map((u) => `${u.name} (${u.amount.toFixed(2)})`).join(', ')}.`] : [])],
+  };
+}
+
+export function rangeReport({ sales, sold, expenses, money, inventory, date, unitOf, soldOpts }) {
+  const tot = sales.totals || {}; const rows = sales.rows || [];
+  const refunded = r2(tot.refunded); const net = r2((tot.total || 0) - refunded);
+  const methods = Object.entries(tot.methods || {}).map(([method, amount]) => ({ method, amount: r2(amount) })).sort((a, b) => b.amount - a.amount);
+  const inv = inventorySoldSection(sold, inventory, soldOpts);
+  const { ar, ap, purchases } = money;
+  const collections = sales.collections || [];
+  const owed = sum(ar.owed, 'balance'); const owing = sum(ap.bills, 'balance');
+  const bought = sum(purchases, 'amount');
+  const diff = (books, list) => r2(books - list);
+
+  const sections = [
+    { key: 'sales', title: 'Sales', sheet: 'Sales', columns: [T('Date'), T('Customer ID'), T('Customer'), T('Order'), T('Paid by'), M('Gross'), M('After discount'), M('Refunded'), M('Net sales')],
+      rows: rows.map((r) => [date(r.date), r.customerId || '', r.customerName || '', r.orderNumber, Object.keys(r.methods || {}).join(' + '), r2(r.subtotal), r2(r.total), r2(r.refunded), r2((r.total || 0) - (r.refunded || 0))]),
+      total: [`TOTAL (${rows.length} orders)`, '', '', '', '', r2(tot.subtotal), r2(tot.total), refunded, net] },
+    { key: 'methods', title: 'Sales by payment type', sheet: 'Sales by payment', columns: [T('Payment type'), M('Amount')], rows: methods.map((m) => [m.method, m.amount]), total: ['TOTAL', sum(methods, 'amount')],
+      notes: ['As charged at the sale, before refunds. Credit and On Account are owed, not received.'] },
+    inv,
+    { key: 'collections', title: 'Collected on account in the range', sheet: 'Collections', columns: [T('Collected'), T('Customer'), T('Order'), T('Sale date'), T('Paid by'), T('Reference'), T('Status'), M('Amount')],
+      rows: collections.map((c) => [date(c.date), c.customerName, c.orderNumber, date(c.saleDate), c.method, c.reference || '', c.status || '', r2(c.amount)]), total: [`TOTAL (${collections.length})`, '', '', '', '', '', '', sum(collections, 'amount')] },
+    { key: 'ar', title: 'Accounts receivable - owed to us today', sheet: 'AR', columns: [T('Date'), T('Customer'), T('Order'), T('Type'), T('Due'), M('Invoiced'), M('Balance')],
+      rows: ar.owed.map((o) => [date(o.date), o.customer, o.orderNumber, o.method || '', o.due ? date(o.due) : '', o.total, o.balance]), total: [`TOTAL (${ar.owed.length})`, '', '', '', '', sum(ar.owed, 'total'), owed] },
+    ...(ar.alreadyPaid.length ? [{ key: 'arpaid', title: 'Listed in A/R, but already paid into an account', sheet: 'AR already paid', columns: [T('Date'), T('Customer'), T('Order'), T('Paid by'), M('Amount')],
+      rows: ar.alreadyPaid.map((o) => [date(o.date), o.customer, o.orderNumber, o.method || '', o.balance]), total: [`TOTAL (${ar.alreadyPaid.length})`, '', '', '', sum(ar.alreadyPaid, 'balance')],
+      notes: ['Backdated sales whose money went straight to the bank, a wallet or checks. Not owed, and not in the receivable total above.'] }] : []),
+    { key: 'ap', title: 'Accounts payable - bills we owe today', sheet: 'AP', columns: [T('Date'), T('Supplier'), T('Bill'), T('Reference'), T('Due'), M('Amount'), M('Balance')],
+      rows: ap.bills.map((b) => [date(b.date), b.supplier, b.billNumber || '', b.reference, b.due ? date(b.due) : '', b.amount, b.balance]), total: [`TOTAL (${ap.bills.length})`, '', '', '', '', sum(ap.bills, 'amount'), owing] },
+    { key: 'expcat', title: 'Expenses by category', sheet: 'Expenses by category', columns: [T('Code'), T('Category'), N('Entries'), M('Amount')],
+      rows: expenses.byCategory.map((c) => [c.code, c.name || '', c.count, c.total]), total: ['TOTAL', '', null, r2(expenses.total)] },
+    { key: 'expenses', title: 'Expenses', sheet: 'Expenses', columns: [T('Date'), T('Reference'), T('Category'), T('Description'), M('Amount')],
+      rows: [...expenses.expenses].reverse().map((e) => [date(e.date), e.reference || '', e.categoryName || '', e.description || '', r2(e.amount)]), total: [`TOTAL (${expenses.expenses.length})`, '', '', '', sum(expenses.expenses, 'amount')],
+      notes: expenses.expenses.length && Math.abs(sum(expenses.expenses, 'amount') - expenses.total) > 0.01 ? [`This list is cut short; the full total is ${r2(expenses.total).toFixed(2)} (by category, above).`] : [] },
+    { key: 'purchases', title: 'Purchases', sheet: 'Purchases', columns: [T('Date'), T('Reference'), T('Supplier'), T('Code'), T('Item'), T('Unit'), N('Qty'), T('Kind'), M('Amount')],
+      rows: purchases.map((p) => { const u = unitOf(p); return [date(p.date), p.reference, p.supplier, p.itemCode, p.itemName, u.unit, Math.round((p.qty / u.mult) * 1000) / 1000, p.kind, p.amount]; }), total: [`TOTAL (${purchases.length})`, '', '', '', '', '', null, '', bought],
+      notes: ['Stock received in the range at cost, less returns to suppliers. "Recorded only" was entered without adding stock.'] },
+    { key: 'books', title: 'What the books say', sheet: 'Books', columns: [T('Account'), M('Start of range'), M('Added'), M('Reduced'), M('End of range')],
+      rows: [['Accounts Receivable (120)', ar.books.opening, ar.books.added, ar.books.reduced, ar.books.closing], ['Accounts Payable (220)', ap.books.opening, ap.books.added, ap.books.reduced, ap.books.closing]],
+      notes: ['The ledger at the end of the range. The A/R and A/P lists are as of today, so they match it only when the range ends today and nothing is posted outside the orders and bills.'] },
+  ];
+  const costed = r2(inv.t.cost);
+  const summary = [
+    ['Sales', null],
+    ['Gross sales', r2(tot.subtotal)], ['Sales after discount', r2(tot.total)], ['Less refunded', -refunded], ['Net sales', net],
+    ['Profit (estimate)', null],
+    ['Net sales', net], ['Less cost of inventory sold', -costed], ['Gross profit', r2(net - costed)], ['Less expenses', -r2(expenses.total)], ['After expenses', r2(net - costed - r2(expenses.total))],
+    ['Cash and credit', null],
+    ['Sold on credit in the range', r2(tot.credit)], ['Collected on account in the range', sum(collections, 'amount')], ['Purchases in the range', bought],
+    ['Owed, as of today', null],
+    ['Accounts receivable', owed], ['Accounts payable (bills)', owing],
+    ['Books at the end of the range', null],
+    ['Accounts receivable', ar.books.closing], ['Accounts payable', ap.books.closing],
+  ];
+  const notes = ['Profit here is an estimate for the range: see the P&L for the books.',
+    ...((sold.unmatched || []).length ? ['Some sales have no stock item behind them, so their cost is missing and profit is overstated.'] : []),
+    ...(Math.abs(diff(ar.books.closing, owed)) > 0.01 ? [`A/R differs from the books by ${diff(ar.books.closing, owed).toFixed(2)}.`] : []),
+    ...(Math.abs(diff(ap.books.closing, owing)) > 0.01 ? [`A/P differs from the books by ${diff(ap.books.closing, owing).toFixed(2)}.`] : [])];
+  return { summary, notes, sections };
+}

@@ -8,7 +8,7 @@ import PagedRows from '../../shared/PagedRows';
 export default function SalesDocsTab({
   ledgerSubTab, salesView, sliView, salesViewTabs, sliRange, setSliRange, loadSli, salesSourceSelect,
   setSliSummary, salesLineItems, exportSalesLineItemsPDF, sliSummary, exportSliSummaryPDF, exportSliExcel, fmtD, money2,
-  sliPage, q, setQ, exportInventorySold,
+  sliPage, q, setQ, exportInventorySold, exportRange,
 }) {
   const term = q.trim();
   const none = (text) => (term ? `No sales match "${term}".` : text);
@@ -37,6 +37,9 @@ export default function SalesDocsTab({
             {sliView === 'summary' && sliSummary && <button onClick={exportSliSummaryPDF} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> PDF</button>}
             {((sliView === 'detail' && salesLineItems) || (sliView === 'summary' && sliSummary)) && <button onClick={exportSliExcel} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Excel</button>}
             <button onClick={exportInventorySold} title="The stock sold in this range, with its cost and SRP" className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Inventory</button>
+            {exportRange && ['pdf', 'excel'].map(kind => (
+              <button key={kind} onClick={() => exportRange(kind)} title="Sales, inventory sold, collections, A/R, A/P, expenses and purchases for this range, in one file. All sales - the search does not apply." className="flex items-center gap-1.5 bg-brand/10 text-brand-text hover:bg-brand/20 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> All-in-one {kind === 'pdf' ? 'PDF' : 'Excel'}</button>
+            ))}
           </div>
         </div>
         {sliView === 'summary' ? (

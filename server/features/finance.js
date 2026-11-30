@@ -634,7 +634,7 @@ app.get('/api/expenses', verifyToken, ...canViewAcct, async (req, res) => {
     // The same derived set the picker offers, so an expense can never be
     // bookable but unreadable - which is what hid custom sub-accounts.
     const codes = expenseCategoryList().map(c => c.code);
-    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit) || 50));
+    const limit = Math.min(5000, Math.max(1, parseInt(req.query.limit) || 50));   // 5000: a report's whole range
 
     // Optional range; defaults to the current month, which is what an operator
     // checking "what have we spent" almost always means.

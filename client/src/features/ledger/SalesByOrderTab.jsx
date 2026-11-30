@@ -28,7 +28,7 @@ const sumRows = (rows, base = {}) => rows.reduce((t, r) => {
 
 export default function SalesByOrderTab({
   ledgerSubTab, salesView, salesViewTabs, sssRange, setSssRange, fetchSalesSummary, salesSourceSelect, salesSummary: fullSummary,
-  exportSalesSummaryPDF, exportSssExcel, sssRows: allRows, money2, q, setQ, exportInventorySold,
+  exportSalesSummaryPDF, exportSssExcel, sssRows: allRows, money2, q, setQ, exportInventorySold, exportRange,
 }) {
   const needle = q.trim().toLowerCase();
   const { sssRows, salesSummary } = React.useMemo(() => {
@@ -71,6 +71,9 @@ export default function SalesByOrderTab({
             {salesSummary && <button onClick={() => exportSalesSummaryPDF(needle ? { summary: salesSummary, rows: sssRows, search: q.trim() } : undefined)} className="flex items-center gap-1.5 bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> PDF</button>}
             {salesSummary && <button onClick={() => exportSssExcel(needle ? { summary: salesSummary, rows: sssRows, search: q.trim() } : undefined)} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Excel</button>}
             <button onClick={exportInventorySold} title="The stock sold in this range, with its cost and SRP" className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Inventory</button>
+            {exportRange && ['pdf', 'excel'].map(kind => (
+              <button key={kind} onClick={() => exportRange(kind)} title="Sales, inventory sold, collections, A/R, A/P, expenses and purchases for this range, in one file. All sales - the search does not apply." className="flex items-center gap-1.5 bg-brand/10 text-brand-text hover:bg-brand/20 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> All-in-one {kind === 'pdf' ? 'PDF' : 'Excel'}</button>
+            ))}
           </div>
         </div>
         {!sssRows || sssRows.length === 0 ? (

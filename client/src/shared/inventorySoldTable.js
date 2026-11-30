@@ -17,7 +17,7 @@ export function srpPerBase(item, { products, isLog, itemDisplay, effectiveDispla
 export function inventorySoldTable(rows, inventory, opts) {
   const { isLog, itemDisplay, effectiveDisplay, money } = opts;
   const byId = new Map((inventory || []).map((i) => [String(i._id), i]));
-  const num = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 });
+  const num = opts.number || ((n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 }));
   let cost = 0; let srp = 0; let noSrpCost = 0;
   const body = rows.map((r) => {
     const item = byId.get(String(r.invId));

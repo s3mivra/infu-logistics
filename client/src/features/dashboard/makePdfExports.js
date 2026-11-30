@@ -1,4 +1,7 @@
 import { inventorySoldTable } from '../../shared/inventorySoldTable.js';
+import { inventorySoldSection, rangeReport } from '../../shared/rangeReport.js';
+import { loadXlsx } from '../../shared/xlsx';
+import { dateStr } from '../../shared/businessDay.js';
 import { formatDate, formatDateTime } from '../../shared/dates.js';
 import { } from 'lucide-react';
 import { } from '../../shared/receiptTemplate';
@@ -59,11 +62,93 @@ export default function makePdfExports(deps) {
 
   // 1. Daily Inventory & Movement Report: per item, with purchases and
   // transfers in their own columns, then the day's purchase and transfer lines.
+  const soldOpts = () => ({ products, isLog: BUSINESS_TYPE === 'log', itemDisplay, effectiveDisplay });
+  const soldQuery = ({ start, end, source, search }) => new URLSearchParams({ start, end, ...(source ? { source } : {}), ...(search ? { q: search } : {}) });
+  // A section as an Excel sheet: amounts stay numbers.
+  const sectionRows = (s) => [s.columns.map(c => c.label), ...s.rows, ...(s.total ? [[], s.total] : []), ...((s.notes || []).length ? [[], ...s.notes.map(n => [n])] : [])];
+  const appendSheet = (XLSX, wb, s) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sectionRows(s)), s.sheet.slice(0, 31));
+  // The Inventory Sold sheet, for the Sales page's Excel files. If it cannot be
+  // loaded the file says so rather than going without it unnoticed.
+  const addInventorySoldSheet = async (XLSX, wb, range) => {
+    try {
+      const d = await (await apiFetch(`/api/reports/inventory-sold?${soldQuery(range)}`)).json();
+      if (!d.success) throw new Error(d.error);
+      appendSheet(XLSX, wb, inventorySoldSection(d, inventory, soldOpts()));
+    } catch (err) { XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Inventory Sold could not be loaded', err?.message || 'Network error']]), 'Inventory Sold'); }
+  };
+
+  // ── ALL-IN-ONE ── sales, inventory sold, collections, A/R, A/P, expenses and
+  // purchases of a range in one file. Every part must load: a report missing a
+  // section would read as if there were none.
+  const exportRangeReport = async (kind, { start, end }) => {
+    try {
+      const get = async (what, url) => {
+        const res = await apiFetch(url); const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.success) throw Object.assign(new Error(`${what}: ${d.error || `failed (${res.status})`}`), { shown: true });
+        return d;
+      };
+      const range = `start=${start}&end=${end}`;
+      const [sales, sold, expenses, money] = await Promise.all([
+        get('Sales', `/api/reports/sales-summary?${range}`), get('Inventory sold', `/api/reports/inventory-sold?${range}`),
+        get('Expenses', `/api/expenses?${range}&limit=5000`), get('A/R, A/P and purchases', `/api/reports/range-money?${range}`),
+      ]);
+      const byId = new Map(inventory.map(i => [String(i._id), i]));
+      const unitOf = (p) => { const i = byId.get(p.invId); return !i ? { mult: 1, unit: p.unit } : BUSINESS_TYPE === 'log' ? { mult: itemDisplay(i).packBase || 1, unit: 'pcs' } : effectiveDisplay(i); };
+      const r = rangeReport({ sales, sold, expenses, money, inventory, date: kind === 'excel' ? (d) => dateStr(new Date(d)) : formatDate, unitOf, soldOpts: soldOpts() });
+      const name = `All-in-One-Report_${start}_to_${end}`;
+      if (kind === 'excel') {
+        const XLSX = await loadXlsx(); const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`${BIZ_NAME} - All-in-One Report`], [`${start} to ${end}`], [], ...r.summary.map(([l, v]) => (v === null ? [l.toUpperCase()] : [l, v])), [], ...r.notes.map(n => [n])]), 'Summary');
+        for (const s of r.sections) appendSheet(XLSX, wb, s);
+        XLSX.writeFile(wb, `${name}.xlsx`);
+        return;
+      }
+      const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF('landscape');
+      await addLogoToPDF(doc);
+      const headStyles = { fillColor: [30, 30, 30], textColor: 255 }; const footStyles = { fillColor: [70, 70, 70], textColor: 255, fontStyle: 'bold' };
+      const width = doc.internal.pageSize.getWidth() - 28; const height = doc.internal.pageSize.getHeight();
+      doc.setFontSize(16); doc.text(`${BIZ_NAME} - All-in-One Report`, 14, 14);
+      doc.setFontSize(9); doc.text(`${start} to ${end}`, 14, 20);
+      autoTable(doc, {
+        startY: 25, theme: 'plain', tableWidth: 150, styles: { fontSize: 9, cellPadding: 1 }, columnStyles: { 1: { halign: 'right' } },
+        body: r.summary.map(([l, v]) => (v === null ? [{ content: l, colSpan: 2, styles: { fontStyle: 'bold', fillColor: [235, 235, 235] } }] : [l, pdfMoney(v)])),
+      });
+      const note = (lines) => {
+        for (const line of lines.flatMap(n => doc.splitTextToSize(n, width))) {
+          let y = (doc.lastNoteY || doc.lastAutoTable.finalY) + 5;
+          if (y > height - 12) { doc.addPage(); y = 16; }
+          doc.setFontSize(8); doc.setTextColor(90); doc.text(line, 14, y); doc.setTextColor(0);
+          doc.lastNoteY = y;
+        }
+      };
+      note(r.notes);
+      const show = (v, k) => (v === null || v === undefined || v === '' ? (k === 't' ? '' : '-') : k === 'm' ? pdfMoney(v) : k === 'n' ? Number(v).toLocaleString(undefined, { maximumFractionDigits: 3 }) : String(v));
+      for (const s of r.sections) {
+        doc.addPage(); doc.lastNoteY = 0;
+        doc.setFontSize(13); doc.text(s.title, 14, 14);
+        doc.setFontSize(8); doc.text(`${start} to ${end}`, 14, 19);
+        const cells = (row) => row.map((v, i) => ({ content: show(v, s.columns[i].kind), styles: s.columns[i].kind === 't' ? {} : { halign: 'right' } }));
+        // A total spans its leading blank columns, so its label is never squeezed.
+        const foot = s.total && cells(s.total);
+        if (foot) { let span = 1; while (span < foot.length && s.columns[span].kind === 't' && !s.total[span]) span++; foot.splice(0, span, { content: String(s.total[0]), colSpan: span }); }
+        autoTable(doc, {
+          startY: 23, theme: 'grid', headStyles, footStyles, showFoot: 'lastPage', rowPageBreak: 'avoid', styles: { fontSize: 7, cellPadding: 1.2, valign: 'middle' },
+          head: [s.columns.map(c => ({ content: c.label, styles: c.kind === 't' ? {} : { halign: 'right' } }))],
+          body: s.rows.length ? s.rows.map(cells) : [[{ content: 'None in this range.', colSpan: s.columns.length, styles: { halign: 'center' } }]],
+          ...(foot && s.rows.length ? { foot: [foot] } : {}),
+          columnStyles: Object.fromEntries(s.columns.map((c, i) => [i, c.kind === 'm' ? { cellWidth: 22 } : c.kind === 'n' ? { cellWidth: 18 } : {}])),
+        });
+        note(s.notes || []);
+      }
+      doc.save(`${name}.pdf`);
+    } catch (err) { console.error('exportRangeReport', err); ui.alert(err?.shown ? `The report was not made. ${err.message}` : 'Could not make the report.'); }
+  };
+
   // Inventory sold: the stock behind the sales of a range, its cost and SRP - the
   // Inventory tab's report, for what was sold instead of what is on hand.
   const exportInventorySoldPDF = async ({ start, end, source = '', search = '' }) => {
     try {
-      const qs = new URLSearchParams({ start, end, ...(source ? { source } : {}), ...(search ? { q: search } : {}) });
+      const qs = soldQuery({ start, end, source, search });
       const d = await (await apiFetch(`/api/reports/inventory-sold?${qs}`)).json();
       if (!d.success) return ui.alert(d.error || 'Could not load the report.');
       if (!d.rows.length && !d.unmatched.length) return ui.alert(search ? `No sales match "${search}" in this range.` : 'Nothing was sold in this range.');
@@ -730,7 +815,7 @@ export default function makePdfExports(deps) {
   };
 
   return {
-    addLogoToPDF, calcRecipeCost, exportAnalyticsToPDF, exportDayToPDF, exportInventoryToPDF, exportInventorySoldPDF, exportLedgerToPDF, exportAllToPDF, handleSaveProduct,
+    addLogoToPDF, calcRecipeCost, exportAnalyticsToPDF, exportDayToPDF, exportInventoryToPDF, exportInventorySoldPDF, addInventorySoldSheet, exportRangeReport, exportLedgerToPDF, exportAllToPDF, handleSaveProduct,
     handleSaveCategory, deleteProduct, deleteCategory, updateSize, removeSize, addSize, addMaterialToRecipe, addNonStockToRecipe,
     updateMaterialQty, removeMaterial, getEstimatedStock, handleImageUpload,
   };
