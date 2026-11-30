@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { formatPeso } from '../../shared/money.js';
 import { Plus, X } from 'lucide-react';
 import SearchSelect from '../../shared/ui/SearchSelect';
+import StockChips from './StockChips';
 import { matrixRows, setCell, removeRow, addSizeColumn, removeSizeColumn, columnsOf, marginOf, rowKeyOf, setRowTakeoutOnly } from '../../shared/recipeMatrix';
 
 const TARGET_MARGIN = 0.3;          // the same 30% the old "Set 30% margin" button used
@@ -34,9 +35,9 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
 
   // An ingredient from stock, in the unit it is counted in: grams, millilitres
   // or pieces for a café; packs for logistics.
-  const addStock = () => {
-    const inv = inventory.find((i) => String(i._id) === String(pick));
-    if (!inv) return;
+  const addStock = (id = pick) => {
+    const inv = inventory.find((i) => String(i._id) === String(id));
+    if (!inv || used.has(`inv:${inv._id}`)) return;
     const pack = isLog && packInfo ? packInfo(inv) : null;
     const row = {
       key: `inv:${inv._id}`, invId: String(inv._id), name: inv.itemName, cost: Number(inv.unitCost) || 0,
@@ -45,6 +46,15 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
     setPending((p) => [...p, row]);
     setPick('');
     focusCell(rows.length, 0);
+  };
+  // Tapped in the list: add it, or if it is already here go to its amount -
+  // unless it has none yet, when a second tap takes it back out.
+  const tapStock = (id) => {
+    const key = `inv:${id}`;
+    const ri = rows.findIndex((r) => r.key === key);
+    if (ri < 0) addStock(id);
+    else if (pending.some((r) => r.key === key) && !rows[ri].cells.length) setPending((p) => p.filter((r) => r.key !== key));
+    else focusCell(ri, 0);
   };
   const addNonStock = () => {
     const name = nsName.trim();
@@ -184,9 +194,10 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
             placeholder="Add an ingredient from stock - type its name"
             options={inventory.filter((i) => !used.has(`inv:${i._id}`)).map((i) => ({ value: String(i._id), label: i.itemName, hint: i.unit || '' }))} />
         </div>
-        <button type="button" onClick={addStock} disabled={!pick}
+        <button type="button" onClick={() => addStock()} disabled={!pick}
           className="bg-brand text-on-brand text-xs font-black uppercase tracking-wider px-3 py-2 rounded-lg disabled:opacity-50">Add</button>
       </div>
+      <StockChips inventory={inventory} used={used} onTap={tapStock} />
       <div className="flex flex-wrap gap-2 items-center">
         <input value={nsName} onChange={(e) => setNsName(e.target.value)} placeholder="Not from stock, e.g. Filtered Water"
           aria-label="Ingredient not from stock" className={`${input} flex-1 min-w-[200px]`}

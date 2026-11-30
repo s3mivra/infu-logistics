@@ -419,10 +419,8 @@ export default function AdminDashboard() {
   const [sssGroup, setSssGroup] = useState('order'); // 'order' | 'day'
   // --- SALES LINE ITEMS (one row per order item - item code + item detail) ---
   const [salesLineItems, setSalesLineItems] = useState(null);
-  const [sliRange, setSliRange] = useState(() => ({
-    start: monthStartStr(),
-    end: todayStr()
-  }));
+  // All four Sales views read the same dates.
+  const sliRange = sssRange, setSliRange = setSssRange;
   // --- REFUND ---
   const [refundModal, setRefundModal] = useState(null);
   const [refundForm, setRefundForm] = useState({ reason: '', refundAmount: '', inventoryAction: 'Restock' });

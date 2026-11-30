@@ -415,9 +415,11 @@ export default function LedgerTab({ ctx }) {
   ];
   const pickSalesView = (k) => {
     setSalesView(k);
-    if (k === 'order' || k === 'day') { setSssGroup(k); if (!salesSummary) fetchSalesSummary(); }
-    else if (k === 'docs') { setSliView('summary'); if (!sliSummary) setTimeout(loadSliSummary, 0); }
-    else { setSliView('detail'); if (!salesLineItems) fetchSalesLineItems(); }
+    // Always loaded again: the views share their dates, so one loaded earlier
+    // may hold figures for a range that is no longer the one shown above it.
+    if (k === 'order' || k === 'day') { setSssGroup(k); fetchSalesSummary(); }
+    else if (k === 'docs') { setSliView('summary'); loadSliSummary(); }
+    else { setSliView('detail'); fetchSalesLineItems(); }
   };
   const salesViewTabs = () => (
     <div className="flex gap-1 mt-2 flex-wrap" role="tablist" aria-label="How to show the sales">
