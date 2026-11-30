@@ -8,8 +8,10 @@ import PagedRows from '../../shared/PagedRows';
 export default function SalesDocsTab({
   ledgerSubTab, salesView, sliView, salesViewTabs, sliRange, setSliRange, loadSli, salesSourceSelect,
   setSliSummary, salesLineItems, exportSalesLineItemsPDF, sliSummary, exportSliSummaryPDF, exportSliExcel, fmtD, money2,
-  sliPage,
+  sliPage, q, setQ,
 }) {
+  const term = q.trim();
+  const none = (text) => (term ? `No sales match "${term}".` : text);
   return (
     <>
     {ledgerSubTab === 'salessummary' && (salesView === 'docs' || salesView === 'detail') && (
@@ -28,15 +30,17 @@ export default function SalesDocsTab({
             <input type="date" value={sliRange.end} onChange={e => setSliRange(p => ({ ...p, end: e.target.value }))}
               className="bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-sm outline-none focus:border-brand/50" />
             {salesSourceSelect((v) => { setSliSummary(null); loadSli(v); })}
+            <input type="search" value={q} onChange={e => { setQ(e.target.value); sliPage.setPage(1); }} placeholder="Search customer, order or product…" aria-label="Search sales"
+              className="bg-white/5 border border-white/10 rounded-xl px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand w-full sm:w-56" />
             <button onClick={loadSli} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/80 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><RefreshCw size={12} /> Load</button>
-            {sliView === 'detail' && salesLineItems && <button onClick={exportSalesLineItemsPDF} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> PDF</button>}
+            {sliView === 'detail' && salesLineItems && <button onClick={() => exportSalesLineItemsPDF(term ? { data: salesLineItems, search: term } : undefined)} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> PDF</button>}
             {sliView === 'summary' && sliSummary && <button onClick={exportSliSummaryPDF} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> PDF</button>}
             {((sliView === 'detail' && salesLineItems) || (sliView === 'summary' && sliSummary)) && <button onClick={exportSliExcel} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Excel</button>}
           </div>
         </div>
         {sliView === 'summary' ? (
           !sliSummary ? <p className="text-fg/65 text-sm">Pick a range and press Load.</p>
-          : sliSummary.rows.length === 0 ? <p className="text-fg/65 text-sm">No completed sales posted in range.</p>
+          : sliSummary.rows.length === 0 ? <p className="text-fg/65 text-sm">{none('No completed sales posted in range.')}</p>
           : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[980px]">
@@ -70,7 +74,7 @@ export default function SalesDocsTab({
         ) : !salesLineItems ? (
           <p className="text-fg/65 text-sm">Pick a range and press Load.</p>
         ) : sliPage.pageItems.length === 0 ? (
-          <p className="text-fg/65 text-sm">No completed sales in range.</p>
+          <p className="text-fg/65 text-sm">{none('No completed sales in range.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

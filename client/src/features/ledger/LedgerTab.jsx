@@ -46,6 +46,7 @@ import ReceivablesReportTab from './ReceivablesReportTab';
 import SupplierPaymentsTab from './SupplierPaymentsTab';
 import BalanceSheetTab from './BalanceSheetTab';
 import SalesDocsTab from './SalesDocsTab';
+import { searchSalesDocs, searchSalesLines } from './salesSearch.js';
 import SalesByOrderTab, { cashOnly, checkOf } from './SalesByOrderTab';
 import { BUSINESS_TYPE } from '../../shared/businessType.js';
 
@@ -139,7 +140,7 @@ export default function LedgerTab({ ctx }) {
     profitByCategory, fetchProfitByCategory,
     salesByPayment, sbpRange, setSbpRange, fetchSalesByPayment,
     salesSummary, sssRange, setSssRange, sssGroup, setSssGroup, sssRows, fetchSalesSummary, exportSalesSummaryPDF,
-    salesLineItems, sliRange, setSliRange, salesSource, setSalesSource, fetchSalesLineItems, exportSalesLineItemsPDF,
+    salesLineItems: allSalesLineItems, sliRange, setSliRange, salesSource, setSalesSource, fetchSalesLineItems, exportSalesLineItemsPDF,
     menuEngineering, fetchMenuEngineering, cashierVariance, fetchCashierVariance, 
     commissions, fetchCommissions,
     exportPnlPDF, exportBalanceSheetPDF, reconcileInventory,
@@ -307,7 +308,14 @@ export default function LedgerTab({ ctx }) {
   const CR_ENTITY = { Product: 'Product', Inventory: 'Stock item', ClientAccount: 'Client', Supplier: 'Supplier' };
   // Daily sales report: the item-level detail, or one row per sales document.
   const [sliView, setSliView] = useState('detail');
-  const [sliSummary, setSliSummary] = useState(null);
+  const [allSliSummary, setSliSummary] = useState(null);
+  // One search for all four Sales views, so it stays when switching between
+  // them. From here on these two are what the search left: the table, its
+  // totals and the exports all read them.
+  const [salesQ, setSalesQ] = useState('');
+  const sliSummary = useMemo(() => searchSalesDocs(allSliSummary, salesQ), [allSliSummary, salesQ]);
+  const salesLineItems = useMemo(() => searchSalesLines(allSalesLineItems, salesQ), [allSalesLineItems, salesQ]);
+  const salesQFile = salesQ.trim() ? `_${salesQ.trim().replace(/[^A-Za-z0-9-]+/g, '-')}` : '';
   // All sales, or only backdated ones, or only live ones - the same choice on
   // every sales report (see salesSource in AdminDashboard).
   const srcOf = (arg) => (typeof arg === 'string' ? arg : (salesSource || ''));
@@ -445,7 +453,7 @@ export default function LedgerTab({ ctx }) {
     const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF('landscape');
     await addLogoToPDF(doc);
     doc.setFontSize(16); doc.text(`${BIZ_NAME} - Sales by Order`, 14, 14);
-    doc.setFontSize(9); doc.text(`${sliRange.start} to ${sliRange.end}`, 14, 20);
+    doc.setFontSize(9); doc.text(`${sliRange.start} to ${sliRange.end}${salesQ.trim() ? `  ·  Search: ${salesQ.trim()}` : ''}`, 14, 20);
     const t = sliSummary.rows.reduce((a, r) => ({ g: a.g + (r.gross || 0), d: a.d + (r.discount || 0) }), { g: 0, d: 0 });
     const d8 = (v) => (v ? dateStr(v) : '');
     autoTable(doc, {
@@ -455,7 +463,7 @@ export default function LedgerTab({ ctx }) {
       foot: [[`TOTAL (${sliSummary.count})`, '', '', '', '', '', '', '', pdfMoney(t.g), pdfMoney(t.d), pdfMoney(sliSummary.total)]],
       styles: { fontSize: 7 }, headStyles: { fillColor: [30, 30, 30] }, footStyles: { fillColor: [70, 70, 70], textColor: 255 },
     });
-    doc.save(`Sales-Orders_${sliRange.start}_to_${sliRange.end}.pdf`);
+    doc.save(`Sales-Orders_${sliRange.start}_to_${sliRange.end}${salesQFile}.pdf`);
   };
   const fmtD = (d) => (d ? dateStr(d) : '');
   const exportSliExcel = async () => {
@@ -473,7 +481,7 @@ export default function LedgerTab({ ctx }) {
       const t = salesLineItems.totals || {};
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head, ...body, [], ['TOTAL', '', '', '', '', '', '', '', '', '', '', '', '', t.gross ?? salesLineItems.grandTotal, t.discount ?? 0, t.net ?? salesLineItems.grandTotal]]), 'Daily Sales Detail');
     }
-    XLSX.writeFile(wb, `Daily-Sales-${sliView === 'summary' ? 'Summary' : 'Detail'}_${sliRange.start}_to_${sliRange.end}.xlsx`);
+    XLSX.writeFile(wb, `Daily-Sales-${sliView === 'summary' ? 'Summary' : 'Detail'}_${sliRange.start}_to_${sliRange.end}${salesQFile}.xlsx`);
   };
   // The voucher whose supporting documents are open.
   const [cvDocs, setCvDocs] = useState(null);
@@ -1844,12 +1852,12 @@ It posts only what is not already accrued for that month.`)) return;
           )}
 
           {/* ── SALES SUMMARY (channel breakdown) ─────────────────────────────── */}
-          <SalesByOrderTab
+          <SalesByOrderTab q={salesQ} setQ={setSalesQ}
             ledgerSubTab={ledgerSubTab} salesView={salesView} salesViewTabs={salesViewTabs} sssRange={sssRange} setSssRange={setSssRange} fetchSalesSummary={fetchSalesSummary}
             salesSourceSelect={salesSourceSelect} salesSummary={salesSummary} exportSalesSummaryPDF={exportSalesSummaryPDF} exportSssExcel={exportSssExcel} sssRows={sssRows} money2={money2} />
 
           {/* ── SALES LINE ITEMS (item-level detail) ────────────────────────────── */}
-          <SalesDocsTab
+          <SalesDocsTab q={salesQ} setQ={setSalesQ}
             ledgerSubTab={ledgerSubTab} salesView={salesView} sliView={sliView} salesViewTabs={salesViewTabs} sliRange={sliRange} setSliRange={setSliRange}
             loadSli={loadSli} salesSourceSelect={salesSourceSelect} setSliSummary={setSliSummary} salesLineItems={salesLineItems} exportSalesLineItemsPDF={exportSalesLineItemsPDF} sliSummary={sliSummary}
             exportSliSummaryPDF={exportSliSummaryPDF} exportSliExcel={exportSliExcel} fmtD={fmtD} money2={money2} sliPage={sliPage} />

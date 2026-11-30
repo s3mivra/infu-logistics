@@ -1921,7 +1921,7 @@ app.get('/api/reports/sales-documents', verifyToken, ...canViewReports, requireP
       $or: [{ completedAt: { $gte: from, $lte: to } }, { completedAt: null, createdAt: { $gte: from, $lte: to } }],
     }, {
       orderNumber: 1, createdAt: 1, completedAt: 1, customerName: 1, clientId: 1, clientAccountId: 1, paymentMethod: 1,
-      billingNumber: 1, orNumber: 1, drNumber: 1, deliveryReceipts: 1, subtotal: 1, discount: 1, total: 1, vatAmount: 1,
+      billingNumber: 1, orNumber: 1, drNumber: 1, deliveryReceipts: 1, subtotal: 1, discount: 1, total: 1, vatAmount: 1, 'items.name': 1, 'items.productCode': 1,
     }).sort({ completedAt: 1, createdAt: 1 }).limit(20000).lean();
     const refIds = [...new Set(orders.map(o => o.clientId || o.clientAccountId).filter(Boolean))].filter(id => mongoose.Types.ObjectId.isValid(String(id)));
     const accounts = refIds.length ? await ClientAccount.find({ _id: { $in: refIds } }, { clientCode: 1, name: 1 }).lean() : [];
@@ -1935,6 +1935,8 @@ app.get('/api/reports/sales-documents', verifyToken, ...canViewReports, requireP
       orderNumber: o.orderNumber, billingNumber: o.billingNumber || '', orNumber: o.orNumber || '',
       drNumbers: (o.deliveryReceipts || []).map(d => d.drNumber).join(', ') || o.drNumber || '',
       paymentMethod: o.paymentMethod || '',
+      // What was on it, so the page's search finds an order by product.
+      items: [...new Set((o.items || []).flatMap(i => [i.name, i.productCode]).filter(Boolean))],
       gross: roundMoney(o.subtotal || 0), discount: roundMoney(o.discount || 0), amount: roundMoney(o.total || 0), vat: roundMoney(o.vatAmount || 0),
     }));
     const total = roundMoney(rows.reduce((s, r) => s + r.amount, 0));

@@ -6081,16 +6081,19 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     try { const res = await apiFetch(`/api/reports/sales-line-items?start=${sliRange.start}&end=${sliRange.end}${srcQuery(src)}`); const d = await res.json(); if (d.success) setSalesLineItems(d); }
     catch (err) { console.error('fetchSalesLineItems', err); }
   };
-  const exportSalesLineItemsPDF = async () => {
-    if (!salesLineItems) return ui.alert('Load the Daily Sales Report first.');
+  // over: what the Sales page's search left ({ data, search }).
+  const exportSalesLineItemsPDF = async (over) => {
+    const report = over?.data || salesLineItems;
+    const search = over?.data ? over.search || '' : '';
+    if (!report) return ui.alert('Load the Daily Sales Report first.');
     const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF('landscape');
     await addLogoToPDF(doc);
     doc.setFontSize(16); doc.text(`${BIZ_NAME} - Daily Sales Report`, 14, 14);
-    doc.setFontSize(9); doc.text(`${sliRange.start} to ${sliRange.end}`, 14, 20);
+    doc.setFontSize(9); doc.text(`${sliRange.start} to ${sliRange.end}${search ? `  ·  Search: ${search}` : ''}`, 14, 20);
     // Net of discount, like the screen and the Excel - the gross alone read as
     // more than was actually sold.
     const head = ['Date', 'Customer ID', 'Customer Name', 'Order ID', 'Item Code', 'Item', 'Qty', 'Payment', 'Gross Sales', 'Discount', 'Sales After Discount'];
-    const body = salesLineItems.rows.map(r => r.isComponent
+    const body = report.rows.map(r => r.isComponent
       // Promo/combo component: indented, no price (it's included in the combo row).
       ? ['', '', '', '', r.itemCode || '', `   ↳ ${r.itemName || ''}`, String(r.quantity), '', '', '', 'included']
       : [
@@ -6100,10 +6103,10 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
       ]);
     autoTable(doc, {
       startY: 24, head: [head], body,
-      foot: [[ 'TOTAL', '', '', '', '', '', '', '', pdfMoney(salesLineItems.totals?.gross ?? salesLineItems.grandTotal), pdfMoney(salesLineItems.totals?.discount || 0), pdfMoney(salesLineItems.totals?.net ?? salesLineItems.grandTotal) ]],
+      foot: [[ 'TOTAL', '', '', '', '', '', '', '', pdfMoney(report.totals?.gross ?? report.grandTotal), pdfMoney(report.totals?.discount || 0), pdfMoney(report.totals?.net ?? report.grandTotal) ]],
       styles: { fontSize: 7 }, headStyles: { fillColor: [30,30,30] }, footStyles: { fillColor: [70,70,70], textColor: 255 },
     });
-    doc.save(`Sales-Line-Items_${sliRange.start}_to_${sliRange.end}.pdf`);
+    doc.save(`Sales-Line-Items_${sliRange.start}_to_${sliRange.end}${search ? `_${search.replace(/[^A-Za-z0-9-]+/g, '-')}` : ''}.pdf`);
   };
 
   // ── Kitchen ticket print ─────────────────────────────────────────────────────

@@ -26,9 +26,8 @@ const sumRows = (rows, base = {}) => rows.reduce((t, r) => {
 
 export default function SalesByOrderTab({
   ledgerSubTab, salesView, salesViewTabs, sssRange, setSssRange, fetchSalesSummary, salesSourceSelect, salesSummary: fullSummary,
-  exportSalesSummaryPDF, exportSssExcel, sssRows: allRows, money2,
+  exportSalesSummaryPDF, exportSssExcel, sssRows: allRows, money2, q, setQ,
 }) {
-  const [q, setQ] = React.useState('');
   const needle = q.trim().toLowerCase();
   const { sssRows, salesSummary } = React.useMemo(() => {
     if (!needle || !fullSummary) return { sssRows: allRows, salesSummary: fullSummary };
