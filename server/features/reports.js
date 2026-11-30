@@ -1327,7 +1327,7 @@ app.get('/api/reports/purchase-order', verifyToken, ...canViewReports, async (re
       return {
         invId: i._id, itemCode: i.itemCode || '', unit: i.unit || '', unitCost: i.unitCost || 0,
         itemName: i.itemName, currentStock: Math.round(i.stockQty / divisor), displayUnit,
-        avgDailyUse: +(adu / divisor).toFixed(3), suggestedOrder: Math.ceil(needBase / divisor),
+        avgDailyUse: +(adu / divisor).toFixed(3), suggestedOrder: Math.ceil(needBase / divisor), needBase,
         estCost: +((needBase) * (i.unitCost || 0)).toFixed(2), lowStock: lowFlag, sellingOut,
         supplierId: best?.supplierId || null, supplierName: best?.supplierName || null, leadTimeDays: best?.leadTimeDays ?? null,
       };
@@ -1350,7 +1350,7 @@ app.get('/api/reports/purchase-order', verifyToken, ...canViewReports, async (re
         const suggestedOrder = Math.ceil(needBase / divisor - 1e-9);
         const cur = byInv.get(String(i._id));
         if (cur) {
-          if (suggestedOrder > cur.suggestedOrder) { cur.suggestedOrder = suggestedOrder; cur.estCost = +(needBase * (i.unitCost || 0)).toFixed(2); }
+          if (suggestedOrder > cur.suggestedOrder) { cur.suggestedOrder = suggestedOrder; cur.needBase = needBase; cur.estCost = +(needBase * (i.unitCost || 0)).toFixed(2); }
           cur.movement = r.class;
           continue;
         }
@@ -1358,7 +1358,7 @@ app.get('/api/reports/purchase-order', verifyToken, ...canViewReports, async (re
         const line = {
           invId: i._id, itemCode: i.itemCode || '', unit: i.unit || '', unitCost: i.unitCost || 0,
           itemName: i.itemName, currentStock: Math.round(i.stockQty / divisor), displayUnit: isLogBiz ? 'pcs' : effUnit,
-          avgDailyUse: +((r.adu * (r.baseUnits || 1)) / divisor).toFixed(3), suggestedOrder,
+          avgDailyUse: +((r.adu * (r.baseUnits || 1)) / divisor).toFixed(3), suggestedOrder, needBase,
           estCost: +(needBase * (i.unitCost || 0)).toFixed(2), lowStock: false, sellingOut: false, movement: r.class,
           supplierId: best?.supplierId || null, supplierName: best?.supplierName || null, leadTimeDays: best?.leadTimeDays ?? null,
         };

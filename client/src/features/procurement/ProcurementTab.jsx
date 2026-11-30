@@ -13,7 +13,7 @@ import { buildBillingDocHTML, printBillingDoc } from '../../shared/billingDocume
 import { dateStr, monthStartStr, todayStr } from '../../shared/businessDay.js';
 import SearchSelect from '../../shared/ui/SearchSelect';
 import PoPicker from './PoPicker';
-import { prefillFor, lineId, isBlankLine } from './poLines.js';
+import { prefillFor, suggestedPacks, lineId, isBlankLine } from './poLines.js';
 import { stockLeft } from '../../shared/stockLeft.js';
 import { useRefreshTick } from '../../shared/refreshBus';
 // A PO line's discounts. unitCost is the net cost paid; listUnitCost (when a
@@ -385,20 +385,8 @@ export default function ProcurementTab({ ctx }) {
 
   const suggestionToLine = (l) => {
     const inv = inventory.find(i => l.invId && String(i._id) === String(l.invId)) || inventory.find(i => i.itemName === l.itemName);
-    const displayQty = Number(l.suggestedOrder) || 0;
-    // The report's suggestedOrder is in display units for a cafe (kg, L) and in
-    // whole packs for logistics; estCost is the line total either way. LOG
-    // prices the line per pack - same convention as pickInventory() / the Edit
-    // Inventory modal.
     const packSize = inv?.packSize && inv.packSize > 0 ? inv.packSize : null;
-    let orderedQty = displayQty;
-    let unitCost = displayQty > 0 ? +((Number(l.estCost) || 0) / displayQty).toFixed(4) : (inv?.unitCost ?? l.unitCost ?? '');
-    // For logistics the report already counts in whole packs ("pcs": one
-    // bottle, one box) - dividing by the pack size again ordered half a bottle.
-    if (BUSINESS_TYPE === 'log' && packSize && packInfo && inv) {
-      orderedQty = Math.ceil(displayQty);
-      unitCost = +(packInfo(inv).cost).toFixed(4);
-    }
+    const { orderedQty, unitCost } = suggestedPacks(l, inv, { effectiveDisplay, isLog: BUSINESS_TYPE === 'log' });
     return {
       invId: inv?._id || l.invId || null,
       itemName: l.itemName || '',

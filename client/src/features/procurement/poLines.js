@@ -28,6 +28,21 @@ export function prefillFor(inv, supplier, { packInfo, effectiveDisplay, isLog })
   return { unit, packSize: ownPack, unitCost, fromSupplier: false };
 }
 
+// How many PACKS a suggested line orders, and what one costs. The report counts
+// a café item in kg / L and a logistics item in whole packs already; an order
+// counts packs, and receiving multiplies by the pack size - so 4 L of a 2 L
+// bottle is 2. The cost is one pack's, never the line's estimate spread over a
+// rounded-up quantity, which came out short.
+export function suggestedPacks(l, inv, { effectiveDisplay, isLog }) {
+  const shown = Number(l.suggestedOrder) || 0;
+  if (!inv) return { orderedQty: shown, unitCost: l.unitCost ?? '' };
+  const mult = effectiveDisplay?.(inv)?.mult || 1;
+  const packSize = Number(inv.packSize) > 0 ? Number(inv.packSize) : 1;
+  const need = Number(l.needBase) > 0 ? Number(l.needBase) : shown * mult;
+  const orderedQty = isLog || packSize === 1 ? shown : Math.ceil(need / (packSize * mult) - 1e-9);
+  return { orderedQty, unitCost: inv.unitCost != null ? +(inv.unitCost * packSize * mult).toFixed(4) : '' };
+}
+
 // A supplier's products: their price list, then whatever else we have bought
 // from them before. Each is a stock item, or a name we do not stock yet.
 export function supplierProducts(supplier, inventory) {
