@@ -28,7 +28,7 @@ const sumRows = (rows, base = {}) => rows.reduce((t, r) => {
 
 export default function SalesByOrderTab({
   ledgerSubTab, salesView, salesViewTabs, sssRange, setSssRange, fetchSalesSummary, salesSourceSelect, salesSummary: fullSummary,
-  exportSalesSummaryPDF, exportSssExcel, sssRows: allRows, money2, q, setQ,
+  exportSalesSummaryPDF, exportSssExcel, sssRows: allRows, money2, q, setQ, exportInventorySold,
 }) {
   const needle = q.trim().toLowerCase();
   const { sssRows, salesSummary } = React.useMemo(() => {
@@ -70,6 +70,7 @@ export default function SalesByOrderTab({
             <button onClick={fetchSalesSummary} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/80 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><RefreshCw size={12} /> Refresh</button>
             {salesSummary && <button onClick={() => exportSalesSummaryPDF(needle ? { summary: salesSummary, rows: sssRows, search: q.trim() } : undefined)} className="flex items-center gap-1.5 bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> PDF</button>}
             {salesSummary && <button onClick={() => exportSssExcel(needle ? { summary: salesSummary, rows: sssRows, search: q.trim() } : undefined)} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Excel</button>}
+            <button onClick={exportInventorySold} title="The stock sold in this range, with its cost and SRP" className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Inventory</button>
           </div>
         </div>
         {!sssRows || sssRows.length === 0 ? (

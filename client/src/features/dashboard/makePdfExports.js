@@ -1,3 +1,4 @@
+import { inventorySoldTable } from '../../shared/inventorySoldTable.js';
 import { formatDate, formatDateTime } from '../../shared/dates.js';
 import { } from 'lucide-react';
 import { } from '../../shared/receiptTemplate';
@@ -58,6 +59,50 @@ export default function makePdfExports(deps) {
 
   // 1. Daily Inventory & Movement Report: per item, with purchases and
   // transfers in their own columns, then the day's purchase and transfer lines.
+  // Inventory sold: the stock behind the sales of a range, its cost and SRP - the
+  // Inventory tab's report, for what was sold instead of what is on hand.
+  const exportInventorySoldPDF = async ({ start, end, source = '', search = '' }) => {
+    try {
+      const qs = new URLSearchParams({ start, end, ...(source ? { source } : {}), ...(search ? { q: search } : {}) });
+      const d = await (await apiFetch(`/api/reports/inventory-sold?${qs}`)).json();
+      if (!d.success) return ui.alert(d.error || 'Could not load the report.');
+      if (!d.rows.length && !d.unmatched.length) return ui.alert(search ? `No sales match "${search}" in this range.` : 'Nothing was sold in this range.');
+      const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF('landscape');
+      await addLogoToPDF(doc);
+      doc.setFontSize(16); doc.text(`${BIZ_NAME} - Inventory Sold`, 14, 14);
+      doc.setFontSize(9);
+      doc.text(`${start} to ${end}${source ? `  ·  ${source === 'backdated' ? 'Backdated sales only' : 'Live sales only'}` : ''}${search ? `  ·  Search: ${search}` : ''}`, 14, 20);
+      const t = inventorySoldTable(d.rows, inventory, { products, isLog: BUSINESS_TYPE === 'log', itemDisplay, effectiveDisplay, money: pdfMoney });
+      const headStyles = { fillColor: [30, 30, 30], textColor: 255 };
+      const right = Object.fromEntries([3, 4, 5, 6, 7, 8, 9].map(i => [i, { halign: 'right', cellWidth: i < 5 ? 22 : 25 }]));
+      autoTable(doc, {
+        startY: 24, head: t.head, body: t.body, theme: 'grid', headStyles, styles: { fontSize: 7.5, cellPadding: 1.4 }, rowPageBreak: 'avoid',
+        columnStyles: { 0: { cellWidth: 22 }, 2: { cellWidth: 14 }, ...right },
+        foot: [[{ content: `TOTAL (${t.body.length} items)`, colSpan: 7 }, ...[t.cost, t.srp, t.margin].map(v => ({ content: pdfMoney(v), styles: { halign: 'right' } }))]],
+        footStyles: { fillColor: [70, 70, 70], textColor: 255, fontStyle: 'bold' }, showFoot: 'lastPage',
+        didParseCell: (c) => { if (c.section === 'head' && c.column.index >= 3) c.cell.styles.halign = 'right'; },
+      });
+      const below = (need) => { let y = doc.lastAutoTable.finalY + 6; if (y > doc.internal.pageSize.getHeight() - need) { doc.addPage(); y = 20; } return y; };
+      autoTable(doc, {
+        startY: below(50), theme: 'grid', tableWidth: 110, margin: { left: doc.internal.pageSize.getWidth() - 124 }, headStyles, styles: { fontSize: 9 },
+        head: [['Inventory sold', 'Amount']],
+        body: [['Cost Total', pdfMoney(t.cost)], ['SRP Total', pdfMoney(t.srp)], ['Margin (SRP - Cost)', pdfMoney(t.margin)],
+          ...(t.noSrpCost > 0.004 ? [['Cost of items with no SRP (not in the margin)', pdfMoney(t.noSrpCost)]] : [])],
+        columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
+      });
+      const notes = ['Net of refunds. SRP is today\'s price, before any client price or discount - what was charged is on the Sales Summary.',
+        ...(t.estimated ? ['* Some of these sales took no stock (backdated): worked out from the product, at what the item costs now.'] : [])];
+      doc.setFontSize(8); doc.setTextColor(90); doc.text(notes, 14, below(24)); doc.setTextColor(0);
+      if (d.unmatched.length) {
+        const y = below(50) + 12;
+        doc.setFontSize(11); doc.text('Sold with no stock item behind it (not counted above)', 14, y);
+        autoTable(doc, { startY: y + 3, theme: 'grid', headStyles, styles: { fontSize: 7.5 }, tableWidth: 150,
+          head: [['Product', 'Qty', 'Amount']], body: d.unmatched.map(u => [u.name, u.qty.toLocaleString(), pdfMoney(u.amount)]), columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } } });
+      }
+      doc.save(`Inventory-Sold_${start}_to_${end}${search ? `_${search.replace(/[^A-Za-z0-9-]+/g, '-')}` : ''}.pdf`);
+    } catch (err) { console.error('exportInventorySoldPDF', err); ui.alert('Could not make the report.'); }
+  };
+
   const exportInventoryToPDF = async () => {
     if (inventory.length === 0) return ui.alert("No inventory to export.");
     try {
@@ -685,7 +730,7 @@ export default function makePdfExports(deps) {
   };
 
   return {
-    addLogoToPDF, calcRecipeCost, exportAnalyticsToPDF, exportDayToPDF, exportInventoryToPDF, exportLedgerToPDF, exportAllToPDF, handleSaveProduct,
+    addLogoToPDF, calcRecipeCost, exportAnalyticsToPDF, exportDayToPDF, exportInventoryToPDF, exportInventorySoldPDF, exportLedgerToPDF, exportAllToPDF, handleSaveProduct,
     handleSaveCategory, deleteProduct, deleteCategory, updateSize, removeSize, addSize, addMaterialToRecipe, addNonStockToRecipe,
     updateMaterialQty, removeMaterial, getEstimatedStock, handleImageUpload,
   };

@@ -140,7 +140,7 @@ export default function LedgerTab({ ctx }) {
     backupBusy, backupProgress, downloadFullBackup, restoreFullBackup,
     profitByCategory, fetchProfitByCategory,
     salesByPayment, sbpRange, setSbpRange, fetchSalesByPayment,
-    salesSummary, sssRange, setSssRange, sssGroup, setSssGroup, sssRows, fetchSalesSummary, exportSalesSummaryPDF,
+    salesSummary, sssRange, setSssRange, sssGroup, setSssGroup, sssRows, fetchSalesSummary, exportSalesSummaryPDF, exportInventorySoldPDF,
     salesLineItems: allSalesLineItems, sliRange, setSliRange, salesSource, setSalesSource, fetchSalesLineItems, exportSalesLineItemsPDF,
     menuEngineering, fetchMenuEngineering, cashierVariance, fetchCashierVariance, 
     commissions, fetchCommissions,
@@ -1855,12 +1855,12 @@ It posts only what is not already accrued for that month.`)) return;
           )}
 
           {/* ── SALES SUMMARY (channel breakdown) ─────────────────────────────── */}
-          <SalesByOrderTab q={salesQ} setQ={setSalesQ}
+          <SalesByOrderTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })}
             ledgerSubTab={ledgerSubTab} salesView={salesView} salesViewTabs={salesViewTabs} sssRange={sssRange} setSssRange={setSssRange} fetchSalesSummary={fetchSalesSummary}
             salesSourceSelect={salesSourceSelect} salesSummary={salesSummary} exportSalesSummaryPDF={exportSalesSummaryPDF} exportSssExcel={exportSssExcel} sssRows={sssRows} money2={money2} />
 
           {/* ── SALES LINE ITEMS (item-level detail) ────────────────────────────── */}
-          <SalesDocsTab q={salesQ} setQ={setSalesQ}
+          <SalesDocsTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })}
             ledgerSubTab={ledgerSubTab} salesView={salesView} sliView={sliView} salesViewTabs={salesViewTabs} sliRange={sliRange} setSliRange={setSliRange}
             loadSli={loadSli} salesSourceSelect={salesSourceSelect} setSliSummary={setSliSummary} salesLineItems={salesLineItems} exportSalesLineItemsPDF={exportSalesLineItemsPDF} sliSummary={sliSummary}
             exportSliSummaryPDF={exportSliSummaryPDF} exportSliExcel={exportSliExcel} fmtD={fmtD} money2={money2} sliPage={sliPage} />

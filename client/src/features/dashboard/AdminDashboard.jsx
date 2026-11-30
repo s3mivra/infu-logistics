@@ -6656,7 +6656,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
 
   // from ./makePdfExports.js
   const {
-    addLogoToPDF, calcRecipeCost, exportAnalyticsToPDF, exportDayToPDF, exportInventoryToPDF, exportLedgerToPDF, exportAllToPDF, handleSaveProduct,
+    addLogoToPDF, calcRecipeCost, exportAnalyticsToPDF, exportDayToPDF, exportInventoryToPDF, exportInventorySoldPDF, exportLedgerToPDF, exportAllToPDF, handleSaveProduct,
     handleSaveCategory, deleteProduct, deleteCategory, updateSize, removeSize, addSize, addMaterialToRecipe, addNonStockToRecipe,
     updateMaterialQty, removeMaterial, getEstimatedStock, handleImageUpload,
   } = makePdfExports({
@@ -7438,7 +7438,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     exportStockTransfersPDF, exportProductionHistoryPDF, exportProductionOrdersPDF, exportMenuItemsPDF, exportStockLinkAuditPDF, renderStockLinkAuditPDF, exportRevolvingFundsPDF, exportFundPDF,
     exportPricingMasterlistPDF, exportPriceTiersPDF, exportShiftHistoryPDF, exportTimesheetsPDF,
     exportPriceTiersExcel, priceTierImportPreview, setPriceTierImportPreview, parsePriceTierExcel, submitPriceTierImport, priceTierImporting,
-    exportInventoryToPDF, exportLedgerToPDF, exportAllToPDF,
+    exportInventoryToPDF, exportInventorySoldPDF, exportLedgerToPDF, exportAllToPDF,
     handleSaveProduct, handleSaveCategory, busyForms, toggleProductAvailability, toggleProductOOS, toggleProductQr,
     // ── Change Password ──────────────────────────────────────────────────────
     changePwModal, setChangePwModal, setChangePwError, changePwForm, setChangePwForm, changePwLoading, changePwError, handleChangePassword,

@@ -8,6 +8,7 @@ import { buildCashFlow } from '../lib/cashFlow.js';
 import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
 import { basePerPack } from '../lib/units.js';
+import { inventorySold } from '../lib/inventorySold.js';
 import { bucketFor, resolveClientKey, RECEIVABLE_STATUSES, isReceivableStatus } from '../lib/credit.js';
 import { captureError } from '../lib/errorLog.js';
 import { sectionAncestor } from '../lib/chartOfAccounts.js';
@@ -1767,6 +1768,34 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
     }, { total: 0, count: 0, undeposited: 0, methods: {}, customers: {} });
 
     res.json({ success: true, rows, totals, collections, collectionTotals });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+
+// ── INVENTORY SOLD ──────────────────────────────────────────────────────────
+// The stock behind the Sales page's range: the same sales (completed in it, not
+// complimentary, the same source and search), by stock item.
+app.get('/api/reports/inventory-sold', verifyToken, ...canViewReports, requirePermission('screen.reports.salessummary'), async (req, res) => {
+  try {
+    const { start, end } = req.query;
+    if (!start || !end || Number.isNaN(dayStart(start).getTime()) || Number.isNaN(dayEnd(end).getTime())) return res.status(400).json({ success: false, error: 'A start and end date are both required.' });
+    const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
+    const match = { ...scope, status: 'Completed', isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
+    addSaleRange(match, dayStart(start), dayEnd(end));
+    const [orders, products, inventory] = await Promise.all([
+      Order.find(match, { orderNumber: 1, customerName: 1, clientId: 1, clientAccountId: 1, billingNumber: 1, orNumber: 1, drNumber: 1, stockMoves: 1,
+        'items.name': 1, 'items.productId': 1, 'items.productCode': 1, 'items.price': 1, 'items.quantity': 1, 'items.refundedQty': 1, 'items.isCombo': 1, 'items.comboItems': 1 }).lean(),
+      Product.find(scope, { name: 1, productCode: 1, baseSize: 1, baseRecipe: 1, sizes: 1 }).lean(),
+      Inventory.find(scope, { itemName: 1, itemCode: 1, unit: 1, unitCost: 1, stockQty: 1, packSize: 1, unitMultiplier: 1 }).lean(),
+    ]);
+    const refOf = (o) => String(o.clientId || o.clientAccountId || '');
+    const ids = [...new Set(orders.map(refOf))].filter(id => mongoose.Types.ObjectId.isValid(id) && id);
+    const clients = new Map(ids.length ? (await ClientAccount.find({ _id: { $in: ids } }, { clientCode: 1, name: 1 }).lean()).map(c => [String(c._id), c]) : []);
+    for (const o of orders) {
+      const c = clients.get(refOf(o));
+      o.customerCode = c?.clientCode || WALK_IN_CUSTOMER_CODE;
+      o.customerName = `${o.customerName || 'WALK-IN'} ${c?.name || ''}`;
+    }
+    res.json({ success: true, orders: orders.length, ...inventorySold({ orders, products, inventory, unitsPerSale: baseUnitsPerSale, search: req.query.q }) });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 

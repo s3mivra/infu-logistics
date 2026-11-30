@@ -76,6 +76,25 @@ describe('the client portal after a return', () => {
   });
 });
 
+describe('inventory sold', () => {
+  const get = async (qs) => (await request(app).get(`/api/reports/inventory-sold?${qs}`).set(auth(superToken))).body;
+  it('is the stock the range\'s sales used, net of refunds, searched like the page', async () => {
+    const a = await makeSale({ twoLines: true }); const gone = await makeSale();
+    for (const o of [a, gone]) await mongoose.model('Order').collection.updateOne({ _id: new mongoose.Types.ObjectId(String(o._id)) }, { $set: { completedAt: new Date('2026-01-15T04:00:00Z') } });
+    const refund = (o, qty) => request(app).post(`/api/orders/${o._id}/partial-refund`).set(auth(superToken)).send({ items: [{ itemIndex: 0, qty }], reason: 'x', inventoryAction: 'Restock' });
+    await refund(a, 2); await refund(gone, 5);
+    const jan = 'start=2026-01-01&end=2026-01-31';
+    const r = await get(jan);
+    expect(r.rows.map((x) => [x.itemName.toUpperCase(), x.qty, x.cost, x.estimatedQty])).toEqual([['WIDGET ALPHA', 3, 120, 0], ['WIDGET BETA', 4, 80, 0]]);
+    expect((await get(`${jan}&q=beta`)).rows.map((x) => x.qty)).toEqual([4]);
+    expect((await get(`${jan}&q=partial refund tester`)).rows).toHaveLength(2);
+    expect((await get(`${jan}&source=backdated`)).rows).toEqual([]);
+    expect((await get('start=2026-01-16&end=2026-01-31')).rows).toEqual([]);
+    expect((await get('start=2026-01-01')).success).toBe(false);
+    expect((await request(app).get(`/api/reports/inventory-sold?${jan}`).set(auth(cashierToken))).status).toBe(403);
+  });
+});
+
 describe('the sales summary', () => {
   it('shows what was refunded on a sale, and lists sales by the day they were completed', async () => {
     const a = await makeSale(); const b = await makeSale();
