@@ -28,6 +28,8 @@ import { checkApproval, orderIsPaid } from '../lib/approval.js';
 import { AR_PAYMENT_METHOD_FILTER } from '../lib/ledger.js';
 
 import { atomic } from '../lib/atomicRoute.js';
+import { saleMoney, refundFrom, spread, tookNoStock, waitingCostOf, waitingCostLines } from '../lib/backdatedReturn.js';
+import { unrefundedLines, partlyReturned, refundsTurnedAround, netLines } from '../lib/voidAfterRefund.js';
 import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/stockMoves.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
 export default function registerOrders(ctx) {
@@ -1956,7 +1958,10 @@ const creditOverrideRecord = (who, numbers = {}) => ({
 // only the rest is money handed back from the drawer - crediting the whole
 // refund to the receivable would leave the client "owed" cash that the books
 // still showed in the till. Call BEFORE adding this refund to refundedAmount.
-function refundCreditLines(order, amt) {
+async function refundCreditLines(order, amt, session) {
+  // A backdated sale: back out of the accounts its own entry put the money in.
+  const landed = await saleMoney(JournalEntry, order, session);
+  if (landed.length) return refundFrom(landed, order, amt).map(a => ({ accountCode: a.code, accountName: a.name, debit: 0, credit: a.amount }));
   const one = debitAccountFor(order.paymentMethod);
   if (!((order.payments || []).length >= 2)) return [{ accountCode: one.code, accountName: one.name, debit: 0, credit: amt }];
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -3009,6 +3014,8 @@ app.post('/api/orders/:id/unvoid', verifyToken, requireSuperAdmin, async (req, r
           totalDebit: voidEntry.totalCredit,
           totalCredit: voidEntry.totalDebit,
         }], { session });
+        const heldAgain = voidEntry.lines.filter(l => l.accountCode === '139000').reduce((t, l) => t + (l.debit || 0) - (l.credit || 0), 0);
+        if (heldAgain > 0) order.costPosted = +((Number(order.costPosted) || 0) + heldAgain).toFixed(2);
       }
 
       // 2. Re-deduct the stock the void restored, inverting each card it wrote.
@@ -3239,15 +3246,22 @@ const voidOrderOnce = async (req, res, mayRetry) => {
     const cashAccount = _cashAcct.code;
     const cashAccountName = _cashAcct.name;
 
-    const lines = [];
+    let lines = [];
+    // Part of it may have been refunded already: that part is undone, so only
+    // the rest is voided (lib/voidAfterRefund.js). Read before anything moves,
+    // because it refuses an order it cannot undo exactly.
+    const partRefunded = partlyReturned(order);
+    const remaining = unrefundedLines(order);
+    const undone = await refundsTurnedAround(JournalEntry, order, session);
     // A sale costed from a figure alone (a backdated or imported sale that took
     // no stock - account 139000) gives that cost back the way it was booked;
     // there are no stock moves to return it through.
-    const heldCost = Math.round((Number(order.costPosted) || 0) * 100) / 100;
+    // (all of it, unless a refund was made with stock left as it was).
+    const heldCost = partRefunded ? waitingCostOf(order, remaining) : Math.round((Number(order.costPosted) || 0) * 100) / 100;
     if (heldCost > 0) {
       lines.push({ accountCode: '139000', accountName: 'Cost of Sales Awaiting Stock Count', debit: heldCost, credit: 0 });
       lines.push({ accountCode: '510000', accountName: 'Cost of Goods Sold', debit: 0, credit: heldCost });
-      order.costPosted = 0;
+      order.costPosted = +((Number(order.costPosted) || 0) - heldCost).toFixed(2);
     }
     // Non-VAT: gross receipts = net collected + discount (no VAT separation)
     const grossSalesAmount = order.total + (order.discount || 0);
@@ -3263,7 +3277,10 @@ const voidOrderOnce = async (req, res, mayRetry) => {
       lines.push(...saleRevenueLines({ gross: saleGross, vatAmount: +((order.vatAmount || 0) - feeVatOnSale).toFixed(2), side: 'debit' }));
       const voidParts = (order.payments || []).filter(p => Number(p.amount) > 0);
       const partsTotal = Math.round(voidParts.reduce((sum, p) => sum + Number(p.amount), 0) * 100) / 100;
-      if (voidParts.length >= 2 && Math.abs(partsTotal - order.total) < 0.011) {
+      const landed = await saleMoney(JournalEntry, order, session);
+      if (landed.length) {
+        for (const a of spread(order.total, landed)) lines.push({ accountCode: a.code, accountName: a.name, debit: 0, credit: a.amount });
+      } else if (voidParts.length >= 2 && Math.abs(partsTotal - order.total) < 0.011) {
         // A split sale debited one account per part; reverse it the same way.
         const byAcct = new Map();
         for (const p of voidParts) {
@@ -3288,15 +3305,16 @@ const voidOrderOnce = async (req, res, mayRetry) => {
 
     let totalCogs = 0;
     if (hasStockMoves(order)) {
-      // Give back exactly what the sale took, at the cost it was taken at.
-      const moves = movesToReturn(order);
+      // Give back exactly what the sale took, at the cost it was taken at - less
+      // what a refund already settled.
+      const moves = partRefunded ? movesToReturn(order, remaining) : movesToReturn(order);
       totalCogs = reason === 'Restock'
         ? await restoreStockMoves(moves, { session, reference: mkRef('VOID', order.orderNumber), remarks: `Voided (${reason})` })
         : +moves.reduce((sum, m) => sum + m.value, 0).toFixed(2);
-    } else {
+    } else if (!(await tookNoStock(StockCard, order, session))) {
       // An order from before stock moves were recorded: rebuilt from the recipe.
       const voidProducts = await loadProductsById(order.items.map(i => i.productId), session);
-      for (const item of order.items) {
+      for (const { item, qty: leftQty } of remaining) {
         let product = voidProducts.get(String(item.productId)) || null;
         if (!product) continue;
 
@@ -3311,7 +3329,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
         if (!recipeToUse.some(r => r.invId)) {
           const linkInv = await resolveLinkedInventory(product, item.productCode, session);
           if (linkInv) {
-            const qtyUsed = item.quantity * baseUnitsPerSale(product, linkInv);
+            const qtyUsed = leftQty * baseUnitsPerSale(product, linkInv);
             if (reason === 'Restock') {
               const restored = await Inventory.findOneAndUpdate(
                 { _id: linkInv._id }, { $inc: { stockQty: qtyUsed } }, { session, returnDocument: 'after' }
@@ -3332,7 +3350,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
         for (const ing of recipeToUse) {
           const invId = await resolveIngInvId(ing, session);
           if (!invId) continue;
-          const qtyUsed = ing.qty * item.quantity;
+          const qtyUsed = ing.qty * leftQty;
 
           if (reason === 'Restock') {
             const restored = await Inventory.findOneAndUpdate(
@@ -3359,7 +3377,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
           for (const ing of resolvedRecipe) {
             const invId = await resolveIngInvId(ing, session);
             if (!invId) continue;
-            const qtyUsed = ing.qty * item.quantity;
+            const qtyUsed = ing.qty * leftQty;
             if (reason === 'Restock') {
               const restored = await Inventory.findOneAndUpdate(
                 { _id: invId },
@@ -3397,6 +3415,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
       // Complimentary + Spoilage: cost already expensed at completion, inventory gone, no reversal
     }
 
+    if (undone.length) lines = netLines([...lines, ...undone]);
     const totalDebit = lines.reduce((sum, line) => sum + line.debit, 0);
     const totalCredit = lines.reduce((sum, line) => sum + line.credit, 0);
     if (totalDebit > 0 && Math.abs(totalDebit - totalCredit) > 0.01) {
@@ -3438,6 +3457,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
     await session.abortTransaction();
     session.endSession();
     if (isTransientTxnError(error) && mayRetry && !res.headersSent) return true;   // ask the caller to retry
+    if (error?.httpStatus) return void (!res.headersSent && res.status(error.httpStatus).json({ success: false, error: error.message }));
     console.error("Void Error:", error);
     captureError(req, error);
     if (!res.headersSent) res.status(500).json({ success: false, error: error.message });
@@ -4439,7 +4459,7 @@ const refundOnce = async (req, res, mayRetry) => {
     const reference = mkRef('REFUND', order.orderNumber);
     const lines = [
       ...saleRevenueLines({ gross: amt, vatAmount: vatShare(order, amt), side: 'debit' }),
-      ...refundCreditLines(order, amt),
+      ...(await refundCreditLines(order, amt, session)),
     ];
 
     // --- INVENTORY / COGS REVERSAL ---
@@ -4451,7 +4471,12 @@ const refundOnce = async (req, res, mayRetry) => {
     const invAction = inventoryAction === 'Restock' || inventoryAction === 'Spoilage' ? inventoryAction : 'None';
     if (isFullRefund && invAction !== 'None' && !order.isComplimentary) {
       let totalCogs = 0;
-      if (hasStockMoves(order)) {
+      if (await tookNoStock(StockCard, order, session)) {
+        // Nothing left the shelf with this sale, so nothing is put back.
+        const cost = waitingCostOf(order, order.items.map(item => ({ item, qty: Number(item.quantity) || 0 })));
+        lines.push(...waitingCostLines(cost, invAction));
+        order.costPosted = +((Number(order.costPosted) || 0) - cost).toFixed(2);
+      } else if (hasStockMoves(order)) {
         // Give back exactly what the sale took, at the cost it was taken at.
         const moves = movesToReturn(order);
         totalCogs = invAction === 'Restock'
@@ -4644,7 +4669,7 @@ const partialRefundOnce = async (req, res, mayRetry) => {
         lines.push({ accountCode: '540000', accountName: 'Complimentary Expense', debit: 0, credit: refundAmount });
       } else {
         lines.push(...saleRevenueLines({ gross: refundAmount, vatAmount: vatShare(order, refundAmount), side: 'debit' }));
-        lines.push(...refundCreditLines(order, refundAmount));
+        lines.push(...(await refundCreditLines(order, refundAmount, session)));
       }
     }
 
@@ -4652,11 +4677,17 @@ const partialRefundOnce = async (req, res, mayRetry) => {
     const invAction = inventoryAction === 'Restock' || inventoryAction === 'Spoilage' ? inventoryAction : 'None';
     let totalCogs = 0;
     const refundedItemsLog = [];
+    const noStockTaken = invAction !== 'None' && await tookNoStock(StockCard, order, session);
+    if (noStockTaken && !order.isComplimentary) {
+      const cost = waitingCostOf(order, validatedItems);
+      lines.push(...waitingCostLines(cost, invAction));
+      order.costPosted = +((Number(order.costPosted) || 0) - cost).toFixed(2);
+    }
     const partialRefundProducts = await loadProductsById(validatedItems.map(v => v.item.productId), session);
     for (const { itemIndex, qty, item } of validatedItems) {
       refundedItemsLog.push({ itemIndex, name: item.name, qty });
       item.refundedQty = +((Number(item.refundedQty) || 0) + qty).toFixed(6);
-      if (invAction === 'None') continue;
+      if (invAction === 'None' || noStockTaken) continue;
       if (hasStockMoves(order)) {
         // This line's share of exactly what the sale took, at its cost then.
         const moves = movesToReturn(order, [{ lineIndex: itemIndex, qty }]);
@@ -4882,13 +4913,19 @@ app.post('/api/orders/:id/exchange', verifyToken, requireStaff, requirePermissio
       // Money back on a split sale comes off what is still owed first, then
       // out of cash - the same rule a refund follows (refundCreditLines).
       if (netDelta > 0) lines.push({ accountCode: creditAcct.code, accountName: creditAcct.name, debit: netDelta, credit: 0 });
-      else lines.push(...refundCreditLines(order, +(-netDelta).toFixed(2)));
+      else lines.push(...(await refundCreditLines(order, +(-netDelta).toFixed(2), session)));
     }
 
     // --- Inventory / COGS - return side (reuses the exact restock mechanism partial-refund uses) ---
     const invAction = inventoryAction === 'Restock' || inventoryAction === 'Spoilage' ? inventoryAction : 'None';
     let returnCogs = 0;
     const returnedItemsLog = [];
+    const noStockTaken = invAction !== 'None' && await tookNoStock(StockCard, order, session);
+    if (noStockTaken) {
+      const cost = waitingCostOf(order, validatedReturns);
+      lines.push(...waitingCostLines(cost, invAction));
+      order.costPosted = +((Number(order.costPosted) || 0) - cost).toFixed(2);
+    }
     const restock = async (invId, qtyUsed, label) => {
       const invDoc = await Inventory.findById(invId).session(session);
       if (!invDoc) return;
@@ -4910,7 +4947,7 @@ app.post('/api/orders/:id/exchange', verifyToken, requireStaff, requirePermissio
     for (const { itemIndex, qty, item } of validatedReturns) {
       returnedItemsLog.push({ itemIndex, name: item.name, qty });
       item.refundedQty = +((Number(item.refundedQty) || 0) + qty).toFixed(6);
-      if (invAction === 'None') continue;
+      if (invAction === 'None' || noStockTaken) continue;
       if (hasStockMoves(order)) {
         // This line's share of exactly what the sale took, at its cost then.
         const moves = movesToReturn(order, [{ lineIndex: itemIndex, qty }]);
