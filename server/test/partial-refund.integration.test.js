@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
 
 let app, stop, superToken, cashierToken, invAId, _invBId, productAId, productBId;
@@ -54,6 +55,26 @@ const makeSale = async ({ twoLines = false } = {}) => {
   const res = await request(app).get(`/api/orders/${id}`).set(auth(superToken));
   return res.body.order || res.body; // whichever shape GET /api/orders/:id returns
 };
+
+describe('the client portal after a return', () => {
+  it('gives the client what came back and how much, without the staff reason or name', async () => {
+    const order = await makeSale({ twoLines: true });
+    const C = mongoose.model('ClientAccount');
+    const client = await C.create({ clientCode: 'PR-C', username: 'prclient', name: 'Pr Client', password: 'x', isActive: true });
+    await mongoose.model('Order').updateOne({ _id: order._id }, { $set: { clientId: String(client._id) } });
+    await request(app).post(`/api/orders/${order._id}/partial-refund`).set(auth(superToken))
+      .send({ items: [{ itemIndex: 1, qty: 4 }], reason: 'Client is difficult', inventoryAction: 'Restock' });
+    const token = jwt.sign({ role: 'client', aud: 'client', clientId: String(client._id), _id: String(client._id), tokenVersion: client.tokenVersion || 0 }, 'partial-refund-secret-0123456789');
+    const res = await request(app).get('/api/client/orders').set(auth(token));
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const o = res.body.orders.find((x) => String(x._id) === String(order._id));
+    expect(o).toMatchObject({ refundedAmount: 200 });
+    expect(o.items[1].refundedQty).toBe(4);
+    expect(o.refundHistory).toHaveLength(1);
+    expect(o.refundHistory[0]).toMatchObject({ amount: 200, reason: '', items: [{ qty: 4 }] });
+    expect(JSON.stringify(o.refundHistory)).not.toMatch(/difficult|PrBoss/);
+  });
+});
 
 describe('completed-order history', () => {
   const list = async (q) => (await request(app).get(`/api/orders?status=Completed&${q}`).set(auth(superToken))).body.orders.map((o) => String(o._id));

@@ -256,8 +256,18 @@ app.get('/api/client/orders', verifyClientToken, async (req, res) => {
       // orderNotes is the client's own text - it belongs on their order slip.
       { orderNumber: 1, billingNumber: 1, orNumber: 1, status: 1, total: 1, items: 1, paymentMethod: 1, createdAt: 1, transactionType: 1, clientReceived: 1, orderNotes: 1, revision: 1, 'amendments.revision': 1, 'amendments.at': 1, 'amendments.reason': 1, 'amendments.changes': 1,
         // What the portal needs to show a reservation, who cancelled, and whether it is paid (paid locks editing).
-        reservedFor: 1, cancelledByClient: 1, editedByClientAt: 1, amountPaid: 1, 'payments.amount': 1, 'arPayments.amount': 1, 'reservationDeposits.amount': 1 }
+        reservedFor: 1, cancelledByClient: 1, editedByClientAt: 1, amountPaid: 1,
+        // What came back, so their slip shows what they kept; and the fee, so it adds up.
+        refundedAmount: 1, refundHistory: 1, deliveryFee: 1, feeLabel: 1, 'payments.amount': 1, 'arPayments.amount': 1, 'reservationDeposits.amount': 1 }
     ).sort({ createdAt: -1 }).limit(30).lean();
+    // The client sees what was returned and for how much. Who entered it and the
+    // reason staff typed stay ours; only "this was an exchange" goes out.
+    for (const o of orders) {
+      o.refundHistory = (o.refundHistory || []).map(h => ({
+        at: h.at, amount: h.amount, items: (h.items || []).map(i => ({ name: i.name, qty: i.qty })),
+        reason: String(h.reason || '').startsWith('EXCHANGE:') ? 'EXCHANGE:' : '',
+      }));
+    }
     res.json({ success: true, orders });
   } catch (err) {
     (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }));

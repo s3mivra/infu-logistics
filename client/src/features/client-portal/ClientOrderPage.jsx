@@ -10,6 +10,7 @@ import { loadSession, clearSession, saveSession, loadDraft, saveDraft } from './
 import { CLIENT_THEMES, applyClientTheme, cachedClientTheme, clearClientTheme } from './clientTheme';
 import { buildBillingDocHTML, printBillingDoc } from '../../shared/billingDocument';
 import PortalGuide from './PortalGuide';
+import { afterRefund } from '../../shared/afterRefund.js';
 import {
   Package, ShoppingCart, Plus, Minus, X, LogOut, CheckCircle,
   CreditCard, Loader2, ChevronLeft, Search, Download, FileText, Menu, Megaphone,
@@ -517,7 +518,7 @@ export default function ClientOrderPage() {
     try {
       const res = await fetch(`${API_URL}/api/client/orders`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
-      if (data.success) setMyOrders(data.orders || []);
+      if (data.success) setMyOrders((data.orders || []).map(afterRefund));   // after a return: what they kept
       // Deposits ride on the profile; refreshed with the orders so a deposit
       // staff just applied disappears from the balance at the same moment.
       const pr = await fetch(`${API_URL}/api/client/profile`, { headers: { Authorization: `Bearer ${token}` } });
@@ -717,14 +718,18 @@ export default function ClientOrderPage() {
         ],
         schedRows: order.orderNotes ? [{ label: 'Notes:', value: order.orderNotes }] : [],
         items,
-        totals: [...(orderDiscount(order) > 0.004 ? [{ label: 'Discount', value: -orderDiscount(order) }] : []), ...((Number(order.deliveryFee) || 0) > 0 ? [{ label: order.feeLabel || 'Delivery Fee', value: Number(order.deliveryFee) }] : []), { label: 'TOTAL', value: orderTotal(order), grand: true }],
+        // A return is taken off as a share of the whole sale, so with mixed line
+        // discounts the kept lines can come to a little less than the total.
+        totals: [...(order.originalTotal ? [{ label: 'Original total', value: order.originalTotal }, { label: 'Less returned', value: -(Math.round((order.originalTotal - order.total) * 100) / 100) }] : []),
+          ...(order.originalTotal && orderTotal(order) - linesTotal(order) - (Number(order.deliveryFee) || 0) > 0.004 ? [{ label: 'Adjustment', value: Math.round((orderTotal(order) - linesTotal(order) - (Number(order.deliveryFee) || 0)) * 100) / 100 }] : []),
+          ...(orderDiscount(order) > 0.004 ? [{ label: 'Discount', value: -orderDiscount(order) }] : []), ...((Number(order.deliveryFee) || 0) > 0 ? [{ label: order.feeLabel || 'Delivery Fee', value: Number(order.deliveryFee) }] : []), { label: order.originalTotal ? 'TOTAL AFTER RETURN' : 'TOTAL', value: orderTotal(order), grand: true }],
       }));
     } catch {
       ui.alert('Could not generate the slip. Please try again.');
     } finally {
       setSlipDownloading(false);
     }
-  }, [portal, clientInfo, orderTotal, orderDiscount]);
+  }, [portal, clientInfo, orderTotal, orderDiscount, linesTotal]);
 
   // Cart helpers
   const addToCart = useCallback((product) => {
@@ -1248,8 +1253,9 @@ export default function ClientOrderPage() {
                     {totalQty} item{totalQty === 1 ? '' : 's'}
                   </span>
                   <span className="text-right">
-                    <span className="text-[9px] font-black uppercase tracking-[0.12em] text-brand-text block leading-none mb-0.5">Total</span>
+                    <span className="text-[9px] font-black uppercase tracking-[0.12em] text-brand-text block leading-none mb-0.5">{slipOrder.originalTotal ? 'Total after return' : 'Total'}</span>
                     <span className="font-black text-base tabular-nums leading-none">{peso(orderTotal(slipOrder))}</span>
+                    {slipOrder.originalTotal && <span className="block text-[10px] text-neutral-600">Original {peso(slipOrder.originalTotal)}, less {peso(slipOrder.originalTotal - slipOrder.total)} returned</span>}
                     {orderDiscount(slipOrder) > 0.004 && <span className="block text-[10px] text-success font-bold">incl. ₱{orderDiscount(slipOrder).toFixed(2)} discount</span>}
                   </span>
                 </div>
@@ -1638,7 +1644,7 @@ export default function ClientOrderPage() {
                 const v = STATUS_VIEW(o.status, o);
                 const items = o.items || [];
                 const totalQty = items.reduce((s, i) => s + Number(i.quantity || 0), 0);
-                const orderTotal = items.reduce((s, i) => {
+                const orderTotal = o.originalTotal ? o.total : items.reduce((s, i) => {
                   const unit = Number(i.price || 0) * (1 - lineDiscPct(i) / 100);
                   return s + unit * Number(i.quantity || 0);
                 }, 0);
