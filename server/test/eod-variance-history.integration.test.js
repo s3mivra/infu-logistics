@@ -14,6 +14,10 @@ beforeAll(async () => {
   await makeUser({ name: 'EodBoss', role: 'superadmin', password: 'pw' });
   await mongoose.model('User').updateMany({}, { $set: { tenantId: null } });
   superToken = await loginStaff(app, 'EodBoss', 'pw');
+  // The count runs in a transaction; a collection or index still being built
+  // right after boot fails it. Wait for every model.
+  await Promise.all(mongoose.modelNames().map((n) => mongoose.model(n).init()));
+  for (const n of mongoose.modelNames()) await mongoose.model(n).createCollection().catch(() => {});
 }, 120000);
 
 afterAll(async () => { await stop(); });

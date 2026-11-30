@@ -6,6 +6,7 @@ import Pager from '../../shared/Pager';
 import { dateStr } from '../../shared/businessDay.js';
 import CollectFromClient from './CollectFromClient';
 
+import * as ui from '../../shared/ui';
 import PagedRows from '../../shared/PagedRows';
 // Accounts receivable: what clients owe, and settling it.
 // Moved out of LedgerTab.jsx as it was; it reads everything it needs from its props.
@@ -16,6 +17,32 @@ export default function ReceivablesTab({
   arSort = 'oldest', setArSort, arMethod = '', setArMethod, arMethods = [], arShownCount, arShownDue = 0,
   arQuery = '', setArQuery, arCustomer = '', setArCustomer, arCustomers = [],
 }) {
+  // Void a receivable: read what the row is, say what voiding it will do, ask
+  // for a reason, then do it.
+  const voidReceivable = async (o) => {
+    try {
+      const url = `/api/orders/${o._id}/void-receivable`;
+      const plan = await (await apiFetch(url)).json();
+      if (!plan.success) return ui.alert(plan.error || 'It cannot be voided.');
+      const twins = plan.twins.length
+        ? `Same customer and amount: ${plan.twins.map(t => `${t.orderNumber} (${formatDate(t.date)}${t.settled ? ', settled' : ''})`).join(', ')}.`
+        : 'No other record has this customer and amount - check that it really is a duplicate.';
+      const does = plan.kind === 'opening'
+        ? 'A carried-in opening balance. It is taken off the list; nothing is posted, because the opening Accounts Receivable holds the total. If that total counted this twice too, correct it with a journal entry.'
+        : plan.kind === 'paid'
+          ? `NOT OWED: its money already went into ${plan.accounts.map(a => `${a.name} ${formatPeso(a.amount)}`).join(', ')}. Voiding takes it back out of there. Do this only if the SALE is a duplicate - do not void it just to clear this list.`
+          : 'The sale is reversed in the books and the receivable goes with it.';
+      const stock = plan.kind !== 'opening' && plan.stockBack ? ' Its stock goes back on the shelf.' : '';
+      if (!(await ui.confirm({ title: `Void ${plan.orderNumber} - ${formatPeso(plan.total)}?`, message: `${plan.customer} · ${formatDate(plan.date)}\n\n${does}${stock}\n\n${twins}`, confirmLabel: 'Continue' }))) return;
+      const reason = window.prompt(`Why is ${plan.orderNumber} being voided? (kept in the audit log)`, plan.twins.length ? `Duplicate of ${plan.twins[0].orderNumber}` : '');
+      if (reason === null) return;
+      if (!reason.trim()) return ui.alert('A reason is required.');
+      const d = await (await apiFetch(url, { method: 'POST', body: JSON.stringify({ reason: reason.trim(), confirmPaid: plan.kind === 'paid' }) })).json();
+      if (!d.success) return ui.alert(d.error || 'Could not void it.');
+      ui.toast(`${plan.orderNumber} voided.`, { tone: 'success' });
+      fetchArOutstanding(); fetchArAgeing?.(); fetchERPData?.();
+    } catch { ui.alert('Network error - refresh and check before trying again.'); }
+  };
   return (
     <>
     {(ledgerSubTab === 'ar' || ledgerSubTab === 'araap') && (
@@ -238,6 +265,10 @@ export default function ReceivablesTab({
                           className="bg-brand text-on-brand px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-brand/90 transition min-h-[40px]">
                           {o.paid > 0 ? 'Collect' : 'Settle'}
                         </button>
+                        {can('orders.delete') && !(o.paid > 0) && (
+                          <button type="button" onClick={() => voidReceivable(o)} title="Remove it - a duplicate, or entered by mistake. You see what it will do first."
+                            className="ml-1 min-h-[36px] px-3 py-1.5 rounded-lg bg-red-500/10 text-danger hover:bg-red-500/20 text-[11px] font-black uppercase">Void</button>
+                        )}
                         {/* Stored credit from a past overpayment draws the
                             invoice down with no cash collected, so it is a
                             separate action from Settle/Collect. Only shown

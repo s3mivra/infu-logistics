@@ -1,7 +1,7 @@
 ﻿// orders routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
-import { resolveCreditLimit, checkCreditAvailable, arBalance, isFullySettled, isReceivableStatus } from '../lib/credit.js';
+import { resolveCreditLimit, checkCreditAvailable, arBalance, isFullySettled, isReceivableStatus, OPENING_AR_STATUS } from '../lib/credit.js';
 import { sameName, nameKeyOf } from '../lib/caps.js';
 import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
 import { title, partyName, MONEY_MAX, roundCentavo } from '../lib/normalize.js';
@@ -2975,6 +2975,13 @@ app.post('/api/orders/:id/unvoid', verifyToken, requireSuperAdmin, async (req, r
       if (order.status !== 'Voided') {
         throw Object.assign(new Error('Only a voided order can be un-voided.'), { httpStatus: 400 });
       }
+      // A removed opening balance was never a completed sale: it goes back to
+      // being one, with nothing to mirror.
+      if (/^opening balance removed/i.test(order.voidReason || '')) {   // stored in capitals
+        order.status = OPENING_AR_STATUS; order.voidReason = ''; order.voidedBy = ''; order.voidedAt = null;
+        await order.save({ session });
+        return order;
+      }
       // Refunds use the same status but a different flow; reversing one here
       // would leave the refund's cash movement stranded.
       if (String(order.voidReason || '').startsWith('REFUND:')) {
@@ -3195,6 +3202,78 @@ app.post('/api/orders/:id/void', verifyToken, requireStaff, permit('orders.delet
   await runWithStatsRetry(voidOrderOnce, req, res);
 });
 
+// ── VOID FROM ACCOUNTS RECEIVABLE ────────────────────────────────────────────
+// Removing a row that should not be there - a duplicate. What that means
+// depends on what the row is, so it is worked out first and shown (GET) before
+// anything is done (POST):
+//   sale      a real sale entry: its money, stock and cost are reversed
+//   paid      a backdated sale whose money already went into the bank, a wallet
+//             or checks. Nothing is owed on it, and voiding it takes a real
+//             payment out of that account - only right if the SALE is a
+//             duplicate, so it has to be confirmed
+//   opening   a carried-in invoice: it posted nothing (the opening Accounts
+//             Receivable holds the total), so it is only taken off the list
+const receivableToVoid = async (req, order) => {
+  const refuse = (error) => ({ ok: false, error });
+  if (!isReceivableStatus(order.status)) return refuse(`${order.orderNumber} is ${order.status} - it is no longer a receivable.`);
+  if (order.arSettled) return refuse(`${order.orderNumber} is already settled. Reverse its collection first.`);
+  if ((order.arPayments || []).length || (order.reservationDeposits || []).length) return refuse(`${order.orderNumber} has money collected on it. Reverse that first - voiding it would leave the payment with no invoice.`);
+  const base = { ok: true, orderNumber: order.orderNumber, customer: order.customerName || '', total: order.total, date: order.createdAt };
+  // Same customer, same amount, still owed: what it may be a duplicate of.
+  const twins = await Order.find({
+    businessType: BUSINESS_TYPE, ...tenantScope(req), _id: { $ne: order._id }, total: order.total,
+    customerName: { $regex: `^${String(order.customerName || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+    status: { $nin: ['Voided', 'Cancelled', 'Refunded'] },
+  }, { orderNumber: 1, createdAt: 1, paymentMethod: 1, arSettled: 1 }).sort({ createdAt: -1 }).limit(10).lean();
+  base.twins = twins.map(t => ({ orderNumber: t.orderNumber, date: t.createdAt, paymentMethod: t.paymentMethod, settled: !!t.arSettled }));
+  if (order.status !== 'Completed') return { ...base, kind: 'opening' };
+  const lock = await periodLockFor(order.createdAt);
+  if (lock) return refuse(`${lock.year}-${String(lock.month).padStart(2, '0')} is closed. Reopen it first, or refund the order instead - a refund is booked today.`);
+  const noStock = await tookNoStock(StockCard, order);
+  const eod = await EODRecord.findOne({ dateString: businessDateStr(order.createdAt) }).lean();
+  if (eod?.status === 'LOCKED' && !noStock) return refuse(`The stock count of ${businessDateStr(order.createdAt)} is locked and this sale took stock. Refund it instead.`);
+  const landed = await saleMoney(JournalEntry, order);
+  const paid = landed.filter(a => !a.code.startsWith('12'));
+  return { ...base, kind: paid.length ? 'paid' : 'sale', accounts: paid, stockBack: !noStock };
+};
+app.get('/api/orders/:id/void-receivable', verifyToken, requireStaff, permit('orders.delete'), async (req, res) => {
+  try {
+    const order = mongoose.Types.ObjectId.isValid(req.params.id) && await Order.findOne({ _id: req.params.id, businessType: BUSINESS_TYPE, ...tenantScope(req) }).lean();
+    if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
+    const plan = await receivableToVoid(req, order);
+    if (!plan.ok) return res.status(409).json({ success: false, error: plan.error });
+    res.json({ success: true, ...plan });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+app.post('/api/orders/:id/void-receivable', verifyToken, requireStaff, permit('orders.delete'), async (req, res) => {
+  try {
+    const note = String(req.body?.reason || '').trim().slice(0, 300);
+    if (!note) return res.status(400).json({ success: false, error: 'A reason is required.' });
+    const order = mongoose.Types.ObjectId.isValid(req.params.id) && await Order.findOne({ _id: req.params.id, businessType: BUSINESS_TYPE, ...tenantScope(req) }).lean();
+    if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
+    const plan = await receivableToVoid(req, order);
+    if (!plan.ok) return res.status(409).json({ success: false, error: plan.error });
+    if (plan.kind === 'paid' && req.body?.confirmPaid !== true) {
+      return res.status(409).json({ success: false, needsConfirm: 'paid', error: `${order.orderNumber} is already paid into ${plan.accounts.map(a => a.name).join(', ')}. Void it only if the sale itself is a duplicate.` });
+    }
+    if (plan.kind === 'opening') {
+      // Conditional on nothing having been collected since it was read.
+      const done = await Order.findOneAndUpdate(
+        { _id: order._id, status: order.status, arSettled: { $ne: true }, 'arPayments.0': { $exists: false } },
+        { $set: { status: 'Voided', voidReason: `Opening balance removed: ${note}`, voidedBy: req.user?.name || '', voidedAt: new Date() } },
+        { returnDocument: 'after' });
+      if (!done) return res.status(409).json({ success: false, error: 'It changed while you were looking at it - refresh and try again.' });
+      await logAudit(req, { action: 'void', entity: 'Order', entityId: order._id, after: { orderNumber: order.orderNumber, reason: note, from: 'Accounts Receivable (opening balance)', amount: order.total, voidedBy: req.user?.name } });
+      emitToMgr('erpUpdated');
+      return res.json({ success: true, kind: plan.kind, order: done });
+    }
+    req.body = { reason: 'Restock' };
+    req.voidNote = note;
+    req.voidTookNoStock = !plan.stockBack;
+    await runWithStatsRetry(voidOrderOnce, req, res);
+  } catch (err) { if (!res.headersSent) (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+
 // Every product an order touches, in ONE query. Void, refund and exchange
 // used to look each line's product up separately inside the transaction -
 // one round trip per line, holding the transaction (and its locks) open the
@@ -3228,11 +3307,18 @@ const voidOrderOnce = async (req, res, mayRetry) => {
 
     const orderDateStr = businessDateStr(order.createdAt);
     const eodRecord = await EODRecord.findOne({ dateString: orderDateStr }).session(session);
-    if (eodRecord?.status === 'LOCKED') {
+    // (A void from A/R of a sale that took no stock changes no count.)
+    if (eodRecord?.status === 'LOCKED' && !req.voidTookNoStock) {
       await session.abortTransaction(); session.endSession();
       return res.status(403).json({ success: false, error: `EOD locked for ${orderDateStr}. Cannot void after day is closed.` });
     }
 
+    // From A/R: money collected since the row was read stops it here, inside the
+    // same transaction.
+    if (req.voidNote && (order.arPayments || []).length) {
+      await session.abortTransaction(); session.endSession();
+      return res.status(409).json({ success: false, error: 'A payment was just collected on it - refresh and try again.' });
+    }
     // Reject voids on already-settled A/R orders - would orphan a paired entry.
     // Operator must reverse the settlement manually first (or use full refund flow).
     if (order.arSettled) {
@@ -3437,14 +3523,14 @@ const voidOrderOnce = async (req, res, mayRetry) => {
     await applyStatsDelta(order, -1, session);
 
     order.status = 'Voided';
-    order.voidReason = reason;
+    order.voidReason = req.voidNote ? `Removed from A/R: ${req.voidNote}` : reason;
     // Attribution: stamp who actually voided the order - NOT the original cashier
     // (which for a client-portal order is the client's username, misleading on
     // audit reports). Captured from the verified JWT, not request body.
     order.voidedBy = adminName;
     order.voidedAt = new Date();
     await order.save({ session });
-    await logAudit(req, { action: 'void', entity: 'Order', entityId: order._id, after: { orderNumber: order.orderNumber, reason, voidedBy: adminName } });
+    await logAudit(req, { action: 'void', entity: 'Order', entityId: order._id, after: { orderNumber: order.orderNumber, reason: req.voidNote || reason, ...(req.voidNote ? { from: 'Accounts Receivable', amount: order.total } : {}), voidedBy: adminName } });
     
     await session.commitTransaction();
     session.endSession();
