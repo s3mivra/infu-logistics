@@ -4,6 +4,7 @@ import { Download, RefreshCw } from 'lucide-react';
 import RangePresets from '../../shared/RangePresets';
 
 import PagedRows from '../../shared/PagedRows';
+import { refundedOf, netOf } from '../../shared/salesSummaryTable.js';
 // Sales, by order and by day.
 // Moved out of LedgerTab.jsx as it was; it reads everything it needs from its props.
 // Sold on account: owed, not paid. An older server counted it under E-Wallet
@@ -11,12 +12,13 @@ import PagedRows from '../../shared/PagedRows';
 const creditOf = (r) => ['On Account', 'Credit', 'Charge', 'A/R'].reduce((t, m) => t + (Number(r?.methods?.[m]) || 0), 0);
 // Checks: the server counts them under Cash; this report shows them apart.
 export const checkOf = (r) => ['Check', 'Cheque'].reduce((t, m) => t + (Number(r?.methods?.[m]) || 0), 0);
+export const creditPart = (r) => (r?.credit === undefined ? creditOf(r) : Number(r?.credit) || 0);
 export const cashOnly = (r) => Math.max(0, (Number(r?.cash) || 0) - checkOf(r));
-const ewalletOnly = (r) => (r?.credit === undefined ? Math.max(0, (Number(r?.ewallet) || 0) - creditOf(r)) : Number(r?.ewallet) || 0);
+export const ewalletOnly = (r) => (r?.credit === undefined ? Math.max(0, (Number(r?.ewallet) || 0) - creditOf(r)) : Number(r?.ewallet) || 0);
 
 // Search by customer name, ID, order number or product: filters the orders,
 // then (per-day view) rolls them up again, and the totals follow the filter.
-const NUM = ['cash', 'ewallet', 'bank', 'delivery', 'credit', 'subtotal', 'total'];
+const NUM = ['cash', 'ewallet', 'bank', 'delivery', 'credit', 'subtotal', 'total', 'refunded'];
 const sumRows = (rows, base = {}) => rows.reduce((t, r) => {
   for (const k of NUM) t[k] = (t[k] || 0) + (Number(r[k]) || 0);
   for (const [m, a] of Object.entries(r.methods || {})) t.methods[m] = (t.methods[m] || 0) + a;
@@ -42,6 +44,7 @@ export default function SalesByOrderTab({
     }
     return { sssRows: rows, salesSummary: { ...fullSummary, totals: sumRows(hits) } };
   }, [needle, fullSummary, allRows, salesView]);
+  const hasRefunds = refundedOf(salesSummary?.totals) > 0.004;
   return (
     <>
     {ledgerSubTab === 'salessummary' && (salesView === 'order' || salesView === 'day') && (
@@ -81,6 +84,7 @@ export default function SalesByOrderTab({
                   <th className="py-2">{salesView === 'day' ? 'Orders' : 'Order'}</th>
                   <th className="py-2 text-right">Cash</th><th className="py-2 text-right">Check</th><th className="py-2 text-right">E-Wallet</th>
                   <th className="py-2 text-right">Bank</th><th className="py-2 text-right">Delivery</th><th className="py-2 text-right" title="Sold on account: owed, not yet paid">Credit</th><th className="py-2 text-right" title="Before discount and delivery fee">Gross Sales</th><th className="py-2 text-right" title="What was charged: after discount, with any delivery fee">Sales After Discount</th>
+                  {hasRefunds && <><th className="py-2 text-right" title="Refunded on these sales, whenever the refund was made">Refunded</th><th className="py-2 text-right">Net Sales</th></>}
                 </tr>
               </thead>
               <tbody className="text-fg/75">
@@ -100,6 +104,7 @@ export default function SalesByOrderTab({
                     <td className="py-1.5 text-right font-mono text-warning">{(() => { const c = ['On Account', 'Credit', 'Charge', 'A/R'].reduce((s, m) => s + (Number(row?.methods?.[m]) || 0), 0); return c ? money2(c) : ''; })()}</td>
                     <td className="py-1.5 text-right font-mono text-fg/70">{money2(row.subtotal || 0)}</td>
                     <td className="py-1.5 text-right font-mono font-bold text-fg/90">{money2(row.total)}</td>
+                    {hasRefunds && <><td className="py-1.5 text-right font-mono text-danger">{refundedOf(row) ? `-${money2(refundedOf(row))}` : ''}</td><td className="py-1.5 text-right font-mono font-bold">{money2(netOf(row))}</td></>}
                   </tr>
                   );
                 }} />
@@ -116,6 +121,7 @@ export default function SalesByOrderTab({
                     <td className="py-2 text-right font-mono text-warning">{money2(['On Account', 'Credit', 'Charge', 'A/R'].reduce((s, m) => s + (Number(salesSummary.totals?.methods?.[m]) || 0), 0))}</td>
                     <td className="py-2 text-right font-mono">{money2(salesSummary.totals.subtotal || 0)}</td>
                     <td className="py-2 text-right font-mono text-brand-text">{money2(salesSummary.totals.total)}</td>
+                    {hasRefunds && <><td className="py-2 text-right font-mono text-danger">-{money2(refundedOf(salesSummary.totals))}</td><td className="py-2 text-right font-mono text-brand-text">{money2(netOf(salesSummary.totals))}</td></>}
                   </tr>
                 </tfoot>
               )}

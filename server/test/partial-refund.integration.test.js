@@ -76,6 +76,19 @@ describe('the client portal after a return', () => {
   });
 });
 
+describe('the sales summary', () => {
+  it('shows what was refunded on a sale, and lists sales by the day they were completed', async () => {
+    const a = await makeSale(); const b = await makeSale();
+    const set = (o, createdAt, completedAt) => mongoose.model('Order').collection.updateOne({ _id: new mongoose.Types.ObjectId(String(o._id)) }, { $set: { createdAt: new Date(createdAt), completedAt: new Date(completedAt) } });
+    await set(a, '2026-02-01T04:00:00Z', '2026-02-20T04:00:00Z');   // ordered first, completed last
+    await set(b, '2026-02-10T04:00:00Z', '2026-02-11T04:00:00Z');
+    await request(app).post(`/api/orders/${a._id}/partial-refund`).set(auth(superToken)).send({ items: [{ itemIndex: 0, qty: 2 }], reason: 'x', inventoryAction: 'None' });
+    const r = (await request(app).get('/api/reports/sales-summary?start=2026-02-01&end=2026-02-28').set(auth(superToken))).body;
+    expect(r.rows.map((x) => [x.orderNumber, x.total, x.refunded])).toEqual([[b.orderNumber, 500, 0], [a.orderNumber, 500, 200]]);
+    expect(r.totals).toMatchObject({ total: 1000, refunded: 200 });
+  });
+});
+
 describe('completed-order history', () => {
   const list = async (q) => (await request(app).get(`/api/orders?status=Completed&${q}`).set(auth(superToken))).body.orders.map((o) => String(o._id));
   it('finds a closed day\'s sale by the day it was completed, and it can be refunded one product at a time', async () => {

@@ -106,6 +106,7 @@ import makeZReading from './makeZReading.js';
 import makeSalesDocuments from './makeSalesDocuments.js';
 import makeTimeClock from './makeTimeClock.js';
 import makeRefunds from './makeRefunds.js';
+import { salesSummaryTable } from '../../shared/salesSummaryTable.js';
 import { departmentOf } from '../../shared/businessType.js';
 import { afterRefund } from '../../shared/afterRefund.js';
 import makeCashDrawerSettings from './makeCashDrawerSettings.js';
@@ -5968,9 +5969,9 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     const byDay = {};
     for (const r of rows) {
       const day = new Date(r.date).toLocaleDateString('en-CA'); // YYYY-MM-DD
-      if (!byDay[day]) byDay[day] = { date: r.date, orderNumber: null, count: 0, cash: 0, ewallet: 0, bank: 0, delivery: 0, credit: 0, subtotal: 0, total: 0, methods: {} };
+      if (!byDay[day]) byDay[day] = { date: r.date, orderNumber: null, count: 0, cash: 0, ewallet: 0, bank: 0, delivery: 0, credit: 0, subtotal: 0, total: 0, refunded: 0, methods: {} };
       const t = byDay[day];
-      t.count++; t.cash += r.cash; t.ewallet += r.ewallet; t.bank += r.bank; t.delivery += r.delivery; t.credit += r.credit || 0; t.total += r.total; t.subtotal += r.subtotal || 0;
+      t.count++; t.cash += r.cash; t.ewallet += r.ewallet; t.bank += r.bank; t.delivery += r.delivery; t.credit += r.credit || 0; t.total += r.total; t.subtotal += r.subtotal || 0; t.refunded += r.refunded || 0;
       for (const [m, a] of Object.entries(r.methods || {})) t.methods[m] = (t.methods[m] || 0) + a;
     }
     return Object.values(byDay).sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -5984,32 +5985,8 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     await addLogoToPDF(doc);
     doc.setFontSize(16); doc.text(`${BIZ_NAME} - Sales Summary`, 14, 14);
     doc.setFontSize(9); doc.text(`${sssRange.start} to ${sssRange.end}  ·  ${sssGroup === 'day' ? 'Per Day' : 'Per Order'}${search ? `  ·  Search: "${search}"` : ''}`, 14, 20);
-    // Fixed columns (match the on-screen Summary Sales table).
-    const tm = salesSummary.totals?.methods || {};
-    const COLS = [
-      ['Cash', ['Cash']], ['Bank', ['Bank Transfer']], ['Check', ['Check', 'Cheque']], ['GCash', ['GCash']], ['Maya', ['Maya']],
-      ['Maribank/SeaBank', ['Maribank']], ['Other E-Wallet', ['E-Wallet', 'Other E-Wallet']],
-      ['GrabFood', ['Grab Delivery']], ...(BUSINESS_TYPE === 'log' ? [['Lalamove', ['Lalamove']]] : [['Foodpanda', ['Foodpanda']]]), ['Manual/Direct', ['Manual Delivery']],
-      // Sold on credit: nothing paid at the sale, owed on account.
-      ['Credit', ['On Account', 'Credit', 'Charge', 'A/R']],
-    ];
-    const cv = (r, ms) => ms.reduce((s, m) => s + (r?.methods?.[m] || 0), 0);
     // Item-level detail lives in the separate Sales Line Items report.
-    const head = ['Date', 'Customer ID', 'Customer Name', sssGroup === 'day' ? 'Orders' : 'Order ID', ...COLS.map(c => c[0]), 'Gross Sales', 'Sales After Discount'];
-    const body = sssRows.map(r => [
-      formatDate(r.date),
-      sssGroup === 'day' ? '' : (r.customerId || ''),
-      sssGroup === 'day' ? '' : (r.customerName || ''),
-      sssGroup === 'day' ? String(r.count) : r.orderNumber,
-      ...COLS.map(([, ms]) => pdfMoney(cv(r, ms))),
-      pdfMoney(r.subtotal || 0), pdfMoney(r.total),
-    ]);
-    const t = salesSummary.totals || {};
-    autoTable(doc, {
-      startY: 24, head: [head], body,
-      foot: [[ 'TOTALS', '', '', '', ...COLS.map(([, ms]) => pdfMoney(ms.reduce((s, m) => s + (tm[m] || 0), 0))), pdfMoney(t.subtotal || 0), pdfMoney(t.total) ]],
-      styles: { fontSize: 7 }, headStyles: { fillColor: [30,30,30] }, footStyles: { fillColor: [70,70,70], textColor: 255 },
-    });
+    autoTable(doc, { startY: 24, ...salesSummaryTable({ rows: sssRows, totals: salesSummary.totals || {}, perDay: sssGroup === 'day', money: pdfMoney, date: formatDate }) });
     // A/R collected in the same range, whatever day the sale was made.
     const col = salesSummary.collections || [];
     let y = (doc.lastAutoTable?.finalY || 24) + 8;
@@ -6049,6 +6026,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
         head: [['Collected', 'Customer', 'Order', 'Sale date', 'Took', 'Paid by', 'Check / reference', 'Status', 'Amount']],
         body,
         foot: [[{ content: 'TOTAL COLLECTED', colSpan: 8 }, { content: pdfMoney(ct.total || 0), styles: { halign: 'right' } }]],
+        showFoot: 'lastPage', rowPageBreak: 'avoid',
         styles: { fontSize: 7.5, cellPadding: 2.2, valign: 'middle' },
         headStyles: { fillColor: [30, 30, 30], fontStyle: 'bold' },
         footStyles: { fillColor: [45, 45, 45], textColor: 255, fontStyle: 'bold' },

@@ -1,11 +1,11 @@
-import { formatDateTime } from './dates.js';
+import { formatDate } from './dates.js';
 
 // "Printed by <name> · <when> · Page x of y" at the foot of every page of
 // every PDF report, so a printout on a desk says who made it and when. The
 // dashboard keeps the signed-in name here (setPrintedBy) as people switch.
 let who = '';
 export const setPrintedBy = (name) => { who = String(name || '').trim(); };
-export const printedByLine = () => `Printed by ${who || 'unknown user'} · ${formatDateTime(new Date())}`;
+export const printedByLine = () => `Printed by ${who || 'unknown user'} · ${formatDate(new Date())}, ${new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}`;   // never "Today": a printout is read later
 
 /** Writes the line on every page of a jsPDF document. */
 export function stampPrintedBy(doc) {

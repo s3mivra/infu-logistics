@@ -1655,8 +1655,10 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const orders = await Order.find(match, {
       orderNumber: 1, total: 1, subtotal: 1, paymentMethod: 1, payments: 1, createdAt: 1, completedAt: 1,
-      customerName: 1, clientId: 1, clientAccountId: 1, 'items.name': 1,
+      customerName: 1, clientId: 1, clientAccountId: 1, 'items.name': 1, refundedAmount: 1,
     }).sort({ createdAt: 1 }).lean();
+    // By the day of the sale, as each row is dated - not the day it was ordered.
+    orders.sort((a, b) => new Date(a.completedAt || a.createdAt) - new Date(b.completedAt || b.createdAt));
 
     // Resolve to the client's standard CUS-1000-A0000 code, not the raw ObjectId
     // stored on the order (clientId / clientAccountId are internal references).
@@ -1690,16 +1692,20 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
         // Subtotal is the sale before discount and delivery fee; Total is what
         // was charged. Both are shown, side by side.
         ...ch, methods, subtotal: Number(o.subtotal) || 0, total: Number(o.total) || 0,
+        // Handed back since (a partial refund leaves the sale Completed), so the
+        // report can show what the sale came to in the end.
+        refunded: roundMoney(Number(o.refundedAmount) || 0),
         // Product names, so the report can be searched by product.
         items: [...new Set((o.items || []).map(i => i.name).filter(Boolean))],
       };
     });
 
     const totals = rows.reduce((t, r) => {
-      t.cash += r.cash; t.ewallet += r.ewallet; t.bank += r.bank; t.delivery += r.delivery; t.credit += r.credit; t.total += r.total; t.subtotal += r.subtotal;
+      t.cash += r.cash; t.ewallet += r.ewallet; t.bank += r.bank; t.delivery += r.delivery; t.credit += r.credit; t.total += r.total; t.subtotal += r.subtotal; t.refunded += r.refunded;
       for (const [m, a] of Object.entries(r.methods)) t.methods[m] = (t.methods[m] || 0) + a;
       return t;
-    }, { cash: 0, ewallet: 0, bank: 0, delivery: 0, credit: 0, subtotal: 0, total: 0, methods: {} });
+    }, { cash: 0, ewallet: 0, bank: 0, delivery: 0, credit: 0, subtotal: 0, total: 0, refunded: 0, methods: {} });
+    totals.refunded = roundMoney(totals.refunded);
     totals.subtotal = roundMoney(totals.subtotal);
     totals.credit = roundMoney(totals.credit);
 
