@@ -10,7 +10,7 @@ import { matrixRows, setCell, removeRow, addSizeColumn, removeSizeColumn, column
 const TARGET_MARGIN = 0.3;          // the same 30% the old "Set 30% margin" button used
 const NON_STOCK_UNITS = ['ml', 'L', 'g', 'kg', 'lb', 'pcs'];
 const money = formatPeso;
-export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipeCost, packInfo, businessType }) {
+export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipeCost, packInfo, businessType, stockText }) {
   const isLog = businessType === 'log';
   const [pending, setPending] = useState([]);
   const [pick, setPick] = useState('');
@@ -197,7 +197,7 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
         <button type="button" onClick={() => addStock()} disabled={!pick}
           className="bg-brand text-on-brand text-xs font-black uppercase tracking-wider px-3 py-2 rounded-lg disabled:opacity-50">Add</button>
       </div>
-      <StockChips inventory={inventory} used={used} onTap={tapStock} />
+      <StockChips inventory={inventory} used={used} onTap={tapStock} stockText={stockText} />
       <div className="flex flex-wrap gap-2 items-center">
         <input value={nsName} onChange={(e) => setNsName(e.target.value)} placeholder="Not from stock, e.g. Filtered Water"
           aria-label="Ingredient not from stock" className={`${input} flex-1 min-w-[200px]`}

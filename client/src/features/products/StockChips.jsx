@@ -6,7 +6,7 @@ import { Check, Plus } from 'lucide-react';
 const PAGE = 40;
 const chip = 'rounded-full border text-xs font-bold transition min-h-[36px] px-3 inline-flex items-center gap-1.5 max-w-full';
 
-export default function StockChips({ inventory = [], used, onTap }) {
+export default function StockChips({ inventory = [], used, onTap, stockText }) {
   const [cat, setCat] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const cats = useMemo(() => [...new Set(inventory.map((i) => i.stockCategory).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [inventory]);
@@ -34,6 +34,7 @@ export default function StockChips({ inventory = [], used, onTap }) {
               className={`${chip} ${on ? 'bg-brand/15 text-brand-text border-brand/40' : 'bg-white/5 text-fg/85 border-white/10 hover:bg-white/10'}`}>
               {on ? <Check size={12} className="shrink-0" /> : <Plus size={12} className="shrink-0" />}
               <span className="truncate">{i.itemName}</span>
+              {stockText && <span className={`shrink-0 font-normal ${i.stockQty > 0 ? 'opacity-70' : 'text-danger'}`}>{stockText(i)}</span>}
             </button>
           );
         })}

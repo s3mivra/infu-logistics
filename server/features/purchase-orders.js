@@ -23,6 +23,7 @@ const packBaseFor = (line, item) => itemPackBase({
   packSize: Number(line?.packSize) > 0 ? Number(line.packSize) : item?.packSize,
 });
 import { splitUpdate } from '../lib/changeApproval.js';
+import { rememberSupplierCosts } from '../lib/supplierCosts.js';
 import { hasPermission } from '../lib/authz.js';
 export default function registerPurchaseOrders(ctx) {
   const {
@@ -102,6 +103,7 @@ export default function registerPurchaseOrders(ctx) {
     packSize:          l.packSize != null && l.packSize !== '' ? Math.max(0, Number(l.packSize) || 0) : null,
     orderedQty:        Math.max(0, Number(l.orderedQty) || 0),
     unitCost:          Math.max(0, money(l.unitCost)),
+    saveCost:          l.saveCost === true,
     listUnitCost:      l.listUnitCost != null && l.listUnitCost !== '' ? Math.max(0, Number(l.listUnitCost) || 0) : null,
     discountPercent:   Math.min(100, Math.max(0, Number(l.discountPercent) || 0)),
     expiryDate:        l.expiryDate ? new Date(l.expiryDate) : null,
@@ -233,7 +235,8 @@ export default function registerPurchaseOrders(ctx) {
         }
       }
 
-      logAudit?.(req, { action: 'create', entity: 'purchase_order', entityId: poNumber, after: { lines: clean.length, estTotal: po.estTotal, prepaid: !!advance } });
+      const supplierPrices = await rememberSupplierCosts({ Supplier, supplierId: po.supplierId, lines: po.lines, tenant: tenantScope(req) });
+      logAudit?.(req, { action: 'create', entity: 'purchase_order', entityId: poNumber, after: { lines: clean.length, estTotal: po.estTotal, prepaid: !!advance, ...(supplierPrices.length ? { supplierPrices } : {}) } });
       res.status(201).json({ success: true, purchaseOrder: po.toObject(), advance: advance ? { _id: advance._id, advanceNumber: advance.advanceNumber, amount: advance.amount } : null });
     } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
   });
@@ -285,7 +288,12 @@ export default function registerPurchaseOrders(ctx) {
         po.estTotal = estTotalOf(clean);
       }
       await po.save();
-      logAudit?.(req, { action: 'update', entity: 'purchase_order', entityId: po.poNumber, after: { status: po.status } });
+      // Only onto the supplier the order is recorded against: an edit that names
+      // a different one must not put its prices on the first.
+      const sameSupplier = req.body.supplierId === undefined || String(req.body.supplierId || '') === String(po.supplierId || '');
+      const supplierPrices = Array.isArray(lines) && po.status !== 'Cancelled' && sameSupplier
+        ? await rememberSupplierCosts({ Supplier, supplierId: po.supplierId, lines: po.lines, tenant: tenantScope(req) }) : [];
+      logAudit?.(req, { action: 'update', entity: 'purchase_order', entityId: po.poNumber, after: { status: po.status, ...(supplierPrices.length ? { supplierPrices } : {}) } });
       res.json({ success: true, purchaseOrder: po.toObject() });
     } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
   }));

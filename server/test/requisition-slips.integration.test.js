@@ -99,6 +99,28 @@ describe('procurement requisition slips', () => {
     expect(afterCount).toBe(beforeCount + 1);
   });
 
+  it("a cost set on the order becomes the supplier's price on approval, and the stock cost is left alone", async () => {
+    const M = (n) => mongoose.model(n);
+    const known = await M('Inventory').create({ itemName: 'Priced Item', stockQty: 10, unit: 'pcs', unitCost: 40 });
+    const fresh = await M('Inventory').create({ itemName: 'Fresh Item', stockQty: 0, unit: 'pcs', unitCost: 5 });
+    const sup = (await request(app).post('/api/suppliers').set(auth(superToken)).send({ name: 'Price Keeper' })).body.supplier;
+    await M('Supplier').updateOne({ _id: sup._id }, { $set: { catalog: [{ invId: known._id, itemName: 'Priced Item', unitCost: 40 }] } });
+    const prices = async () => Object.fromEntries((await M('Supplier').findById(sup._id).lean()).catalog.map((c) => [c.itemName.toUpperCase(), c.unitCost]));
+    const slip = (await request(app).post('/api/requisition-slips').set(auth(superToken)).send({
+      type: 'procurement', supplier: 'Price Keeper', supplierId: sup._id, lines: [
+        // 10% off 50: the price kept is the 50, not the discounted 45.
+        { invId: known._id, itemName: 'Priced Item', orderedQty: 2, unitCost: 45, listUnitCost: 50, discountPercent: 10, saveCost: true },
+        { invId: fresh._id, itemName: 'Fresh Item', orderedQty: 1, unitCost: 6, saveCost: true },
+        { itemName: 'Untouched', orderedQty: 1, unitCost: 9 },
+      ],
+    })).body.slip;
+    expect(await prices()).toEqual({ 'PRICED ITEM': 40 });           // nothing until approved
+    const done = await request(app).post(`/api/requisition-slips/${slip._id}/approve`).set(auth(superToken)).send({});
+    expect(done.status, JSON.stringify(done.body)).toBe(200);
+    expect(await prices()).toEqual({ 'PRICED ITEM': 50, 'FRESH ITEM': 6 });
+    expect((await M('Inventory').findById(known._id).lean()).unitCost).toBe(40);
+  });
+
   it('rejects a slip with no line items', async () => {
     const res = await request(app).post('/api/requisition-slips').set(auth(superToken))
       .send({ type: 'procurement', supplier: 'X', lines: [] });

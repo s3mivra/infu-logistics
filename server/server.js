@@ -3467,6 +3467,7 @@ const RequisitionSlipSchema = new mongoose.Schema({
     orderedQty: { type: Number, default: 0 },
     unitCost: { type: Number, default: 0 },   // net of discounts
     listUnitCost: { type: Number, default: null },
+    saveCost: { type: Boolean, default: false },   // keep this price on the supplier (lib/supplierCosts.js)
     discountPercent: { type: Number, default: 0 },
     expiryDate: { type: Date, default: null },
     productionDate: { type: Date, default: null },

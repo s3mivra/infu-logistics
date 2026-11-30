@@ -6,6 +6,7 @@ import { Copy, X, AlertCircle, AlertTriangle, Plus, Edit, Trash2, Download, Chec
 import SearchSelect from '../../shared/ui/SearchSelect';
 import * as ui from '../../shared/ui';
 import StockLinkReview from './StockLinkReview';
+import { stockLeft } from '../../shared/stockLeft.js';
 import RecipeMatrix from './RecipeMatrix';
 import LinkAddOns from './LinkAddOns';
 import { columnsOf, readiness, marginOf, rowKeyOf } from '../../shared/recipeMatrix';
@@ -1514,7 +1515,7 @@ export default function ProductsTab({ ctx }) {
                   <section id="pe-recipe" className="scroll-mt-4 space-y-3">
                     <h4 className="text-xs font-black uppercase tracking-widest text-fg/75">Sizes, prices &amp; recipe</h4>
                     <RecipeMatrix key={editingProduct?._id || 'new'} form={formData} setForm={setFormData} inventory={inventory}
-                      calcRecipeCost={calcRecipeCost} packInfo={packInfo} businessType={BUSINESS_TYPE} />
+                      calcRecipeCost={calcRecipeCost} packInfo={packInfo} businessType={BUSINESS_TYPE} stockText={(i) => stockLeft(ctx.itemDisplay(i))} />
                   </section>
 
                   <section id="pe-options" className="scroll-mt-4">

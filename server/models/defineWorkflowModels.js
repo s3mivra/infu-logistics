@@ -109,6 +109,7 @@ export default function defineWorkflowModels({ BUSINESS_TYPE, currentBranchCode,
       // stock and the payable are booked at); these keep the list price and the
       // discounts behind it for the PO and its print-out.
       listUnitCost: { type: Number, default: null },
+      saveCost: { type: Boolean, default: false },   // keep this price on the supplier (lib/supplierCosts.js)
       discountPercent: { type: Number, default: 0 },
       expiryDate:  { type: Date, default: null },             // optional expiry for the incoming stock
       productionDate: { type: Date, default: null },          // for goods with no real expiry (beans, etc.)

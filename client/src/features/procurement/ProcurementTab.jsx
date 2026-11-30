@@ -12,6 +12,9 @@ import { buildBillingDocHTML, printBillingDoc } from '../../shared/billingDocume
 
 import { dateStr, monthStartStr, todayStr } from '../../shared/businessDay.js';
 import SearchSelect from '../../shared/ui/SearchSelect';
+import PoPicker from './PoPicker';
+import { prefillFor, lineId, isBlankLine } from './poPicker.js';
+import { stockLeft } from '../../shared/stockLeft.js';
 import { useRefreshTick } from '../../shared/refreshBus';
 // A PO line's discounts. unitCost is the net cost paid; listUnitCost (when a
 // discount was given) is the price before it.
@@ -334,6 +337,7 @@ export default function ProcurementTab({ ctx }) {
 
   const openNewForm = () => {
     setEditId(null);
+    fetchSuppliers();   // prices saved by orders approved since
     setForm({ supplier: '', supplierId: '', expectedDate: '', notes: '', lines: [blankLine()] });
     setSuggestedQueue([]); setSuggestedQueueTotal(0);
     setShowForm(true);
@@ -677,8 +681,8 @@ export default function ProcurementTab({ ctx }) {
   //   shows (packInfo().cost = base cost × the pack's base-unit size). Using
   //   the per-display-unit (₱/kg) figure instead was the bug: a 250g cookie
   //   pack costing ₱133.46 showed as ₱533.84 (its ₱/kg price × 4).
-  //   FB: ordering is by display unit (kg/L), so the per-display-unit cost is
-  //   the correct one to prefill.
+  //   FB: per pack too when the item has a pack size (receiving multiplies the
+  //   qty by it); otherwise per display unit (kg/L). See prefillFor.
   // Qty prefills from the most recent OTHER PO that ordered this same item (by
   // PLU/invId) - a fast "same as last time" default the user can still retype.
   // `pos` is already sorted newest-first by the server, so the first match found
@@ -695,28 +699,29 @@ export default function ProcurementTab({ ctx }) {
   const pickInventory = (idx, invId) => {
     const item = inventory.find(i => String(i._id) === String(invId));
     if (!item) { updateLine(idx, { invId: null }); return; }
-    let unitCost = item.unitCost ?? '';
-    if (BUSINESS_TYPE === 'log' && packInfo) {
-      const pack = packInfo(item);
-      if (pack?.packBase > 0) unitCost = +(pack.cost).toFixed(4);
-    } else if (effectiveDisplay) {
-      const { mult } = effectiveDisplay(item);
-      if (item.unitCost != null) unitCost = +(item.unitCost * (mult || 1)).toFixed(4);
-    }
-    const lastQty = lastOrderedQtyFor(item._id);
-    updateLine(idx, {
-      invId: item._id,
-      itemName: item.itemName || '',
-      itemCode: item.itemCode || '',
-      unit: item.displayUnit || item.unit || '',
-      // item.packSize is the SKU's real per-pack size (e.g. 0.377 for a 377g
-      // can); unitMultiplier is the fixed kg/L<->g/ml conversion factor (1000)
-      // and is NOT a pack size.
-      packSize: item.packSize && item.packSize > 0 ? item.packSize : '',
-      unitCost,
-      ...(lastQty != null ? { orderedQty: lastQty } : {}),
-    });
+    updateLine(idx, lineFor(item));
   };
+  const poSupplier = suppliers.find(s => String(s._id) === String(form.supplierId)) || null;
+  const poUnits = { packInfo, effectiveDisplay, isLog: BUSINESS_TYPE === 'log' };
+  // saveCost: this line's cost becomes the supplier's price once ordered.
+  const lineFor = (item) => {
+    const { unit, packSize, unitCost } = prefillFor(item, poSupplier, poUnits);
+    const lastQty = lastOrderedQtyFor(item._id);
+    return { invId: item._id, itemName: item.itemName || '', itemCode: item.itemCode || '', unit, packSize, unitCost, saveCost: true,
+      ...(lastQty != null ? { orderedQty: lastQty } : {}) };
+  };
+  // Tapped in the product list: into the first empty line, or a new one. Tapped
+  // again: one more.
+  const tapProduct = (x) => setForm(f => {
+    const at = f.lines.findIndex(l => lineId(l) === x.id);
+    if (at >= 0) return { ...f, lines: f.lines.map((l, i) => (i === at ? { ...l, orderedQty: (Number(l.orderedQty) || 0) + 1 } : l)) };
+    const line = { ...blankLine(), orderedQty: 1, ...(x.inv ? lineFor(x.inv) : {
+      itemName: x.entry?.itemName || x.name, itemCode: x.entry?.itemCode || '', unit: x.entry?.unit || '',
+      packSize: x.entry?.packSize || '', unitCost: x.entry?.unitCost || '', saveCost: true,
+    }) };
+    const empty = f.lines.findIndex(isBlankLine);
+    return { ...f, lines: empty >= 0 ? f.lines.map((l, i) => (i === empty ? line : l)) : [...f.lines, line] };
+  });
 
   // Before any discount; after the line discounts; and the order discount on top.
   const lineNet = (l) => (Number(l.orderedQty) || 0) * (Number(l.unitCost) || 0) * (1 - Math.min(100, Math.max(0, Number(l.discountPercent) || 0)) / 100);
@@ -778,6 +783,7 @@ export default function ProcurementTab({ ctx }) {
       if (d.success) {
         if (!editId) ui.alert(`Requisition Slip ${d.slip.slipNumber} filed. It becomes a real PO once approved (Approvals).`);
         await fetchPOs();
+        fetchSuppliers();
         if (suggestedQueue.length > 0) {
           const [next, ...rest] = suggestedQueue;
           setEditId(null);
@@ -1717,6 +1723,9 @@ export default function ProcurementTab({ ctx }) {
                   <label className="text-[11px] font-black uppercase tracking-wider text-fg/70">Line Items</label>
                   <button onClick={addLine} className="flex items-center gap-1 text-brand-text text-xs font-bold hover:text-brand-text transition"><Plus size={13} /> Add line</button>
                 </div>
+                <PoPicker key={form.supplierId || 'none'} suppliers={suppliers} supplier={poSupplier} inventory={inventory} lines={form.lines}
+                  onTap={tapProduct} units={poUnits} stockText={(i) => stockLeft(ctx.itemDisplay(i))} money={money} />
+                {form.supplierId && <p className="text-[11px] text-fg/65 mb-2">Costs are filled in from this supplier&apos;s prices. Change one and it is saved as their price once the order is approved; your stock cost moves when the goods are received.</p>}
                 <div className="space-y-2">
                   {form.lines.map((l, idx) => (
                     <div key={idx} className="bg-white/5 border border-white/10 rounded-xl p-3 space-y-2">
@@ -1804,7 +1813,7 @@ export default function ProcurementTab({ ctx }) {
                         </div>
                         <div>
                           <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Cost per Pack</p>
-                          <input type="number" min="0" step="any" value={l.unitCost} onChange={e => updateLine(idx, { unitCost: e.target.value })} placeholder="500.00" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="number" min="0" step="any" value={l.unitCost} onChange={e => updateLine(idx, { unitCost: e.target.value, saveCost: true })} placeholder="500.00" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
                           <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Discount %</p>

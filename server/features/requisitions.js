@@ -7,6 +7,7 @@ import { captureError } from '../lib/errorLog.js';
 import { hasPermission } from '../lib/authz.js';
 
 import { atomic } from '../lib/atomicRoute.js';
+import { rememberSupplierCosts } from '../lib/supplierCosts.js';
 export default function registerRequisitions(ctx) {
   const {
     app,
@@ -178,6 +179,7 @@ export default function registerRequisitions(ctx) {
           salvageValue: kind === 'fixedAsset' ? Number(l.salvageValue) || 0 : 0,
           invId: (kind === 'inventory' && l.invId) || null, itemName: String(l.itemName).trim(), itemCode: l.itemCode || '',
           unit: l.unit || '', packSize: l.packSize || null, orderedQty: qty, unitCost: Number.isFinite(cost) ? cost : 0,
+          saveCost: l.saveCost === true,
           listUnitCost: l.listUnitCost != null && l.listUnitCost !== '' ? Math.max(0, Number(l.listUnitCost) || 0) : null,
           discountPercent: Math.min(100, Math.max(0, Number(l.discountPercent) || 0)),
           expiryDate: l.expiryDate ? new Date(l.expiryDate) : null, productionDate: l.productionDate ? new Date(l.productionDate) : null,
@@ -431,7 +433,7 @@ export default function registerRequisitions(ctx) {
           usefulLifeMonths: l.usefulLifeMonths ?? null,
           salvageValue: l.salvageValue || 0,
           invId: l.invId, itemName: l.itemName, itemCode: l.itemCode, unit: l.unit, packSize: l.packSize,
-          orderedQty: l.orderedQty, unitCost: l.unitCost, listUnitCost: l.listUnitCost ?? null, discountPercent: l.discountPercent || 0,
+          orderedQty: l.orderedQty, unitCost: l.unitCost, listUnitCost: l.listUnitCost ?? null, discountPercent: l.discountPercent || 0, saveCost: !!l.saveCost,
           expiryDate: l.expiryDate, productionDate: l.productionDate,
           expiryWarnDays: l.expiryWarnDays, lowStockThreshold: l.lowStockThreshold,
           stockLocation: l.stockLocation, stockCategory: l.stockCategory, creditAccount: l.creditAccount,
@@ -439,6 +441,7 @@ export default function registerRequisitions(ctx) {
         })),
         estTotal, actualTotal: 0,
       });
+      const supplierPrices = await rememberSupplierCosts({ Supplier: mongoose.model('Supplier'), supplierId: po.supplierId, lines: po.lines, tenant: tenantScope(req) });
 
       slip.resultRefId = String(po._id);
       slip.resultRefLabel = poNumber;
@@ -447,7 +450,7 @@ export default function registerRequisitions(ctx) {
       slip.approvedAt = new Date();
       await slip.save();
 
-      await logAudit(req, { action: 'approve', entity: 'RequisitionSlip', entityId: slip._id, after: { slipNumber: slip.slipNumber, approvedBy: slip.approvedBy, poNumber } });
+      await logAudit(req, { action: 'approve', entity: 'RequisitionSlip', entityId: slip._id, after: { slipNumber: slip.slipNumber, approvedBy: slip.approvedBy, poNumber, ...(supplierPrices.length ? { supplierPrices } : {}) } });
       emitToAll('menuUpdated');
       emitToMgr('erpUpdated');
       res.json({ success: true, slip, purchaseOrder: po });
