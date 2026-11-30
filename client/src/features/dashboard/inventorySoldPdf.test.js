@@ -1,6 +1,5 @@
 // Runs the whole Inventory Sold export, down to a real PDF.
 import { it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import makePdfExports from './makePdfExports.js';
@@ -8,7 +7,7 @@ import makePdfExports from './makePdfExports.js';
 it('makes the PDF for the range, source and search on screen', async () => {
   let saved = null; let url = '';
   const tables = [];
-  function Doc(...a) { const doc = new jsPDF(...a); doc.save = (name) => { saved = { name, raw: doc.output(), bytes: doc.output('arraybuffer') }; }; return doc; }
+  function Doc(...a) { const doc = new jsPDF(...a); doc.save = (name) => { saved = { name, raw: doc.output() }; }; return doc; }
   const inventory = Array.from({ length: 70 }, (_, i) => ({ _id: `i${i}`, itemName: `ALASKA CONDENSED MILK ${i}`, srp: 81 }));
   const rows = inventory.map((x, i) => ({ invId: x._id, itemCode: `P500${10 + i}`, itemName: x.itemName, qty: 377000, cost: 1234567.89, estimatedQty: i % 5 ? 0 : 1, stockQty: 37700 }));
   const { exportInventorySoldPDF } = makePdfExports({
@@ -24,5 +23,4 @@ it('makes the PDF for the range, source and search on screen', async () => {
   for (const text of ['Inventory Sold', 'Search: kynd', 'Backdated sales only', 'Historical Sale', 'Net of refunds']) expect(saved.raw).toContain(text);
   expect(saved.raw.split('TOTAL \\(70 items\\)').length - 1).toBe(1);   // once, not on every page
   expect(tables).toHaveLength(3);
-  if (process.env.OUT) writeFileSync(process.env.OUT, Buffer.from(saved.bytes));
 });

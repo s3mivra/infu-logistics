@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { salesSummaryTable } from './salesSummaryTable.js';
@@ -38,7 +37,6 @@ describe('sales summary table', () => {
       expect(broken).toEqual([]);
       expect(feet).toHaveLength(1);
       expect(doc.lastAutoTable.settings.margin.left + t.head[0].length).toBeGreaterThan(0);
-      if (process.env.SSS_OUT && !perDay) writeFileSync(process.env.SSS_OUT, Buffer.from(doc.output('arraybuffer')));
     }
   });
 });
