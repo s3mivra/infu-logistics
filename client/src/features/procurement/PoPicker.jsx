@@ -2,7 +2,7 @@
 // another supplier's products or all stock one choice away.
 import { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
-import { lineId, prefillFor, supplierProducts } from './poPicker.js';
+import { lineId, prefillFor, supplierProducts } from './poLines.js';
 
 const PAGE = 40;
 

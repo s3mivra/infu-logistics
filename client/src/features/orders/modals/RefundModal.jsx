@@ -24,7 +24,14 @@ export default function RefundModal() {
 
   // This modal doesn't unmount between orders, so its local selection state
   // would otherwise leak from one order's refund into the next one's item list.
-  useEffect(() => { setMode('full'); setSelectedQty({}); setReplacements([{ productId: '', qty: '1' }]); }, [refundModal?._id]);
+  // So would an amount or reason typed for the order before it.
+  // Once part of an order was refunded, the rest goes back item by item: the
+  // server refuses a whole-order refund that would return stock twice.
+  const partRefunded = Number(refundModal?.refundedAmount) > 0;
+  useEffect(() => {
+    setMode(partRefunded ? 'items' : 'full'); setSelectedQty({}); setReplacements([{ productId: '', qty: '1' }]);
+    setRefundForm({ reason: '', refundAmount: '', inventoryAction: 'Restock' });
+  }, [refundModal?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!(refundModal)) return null;
 
@@ -123,7 +130,7 @@ export default function RefundModal() {
 
           {items.length > 0 && (
             <div className="flex bg-page-bg border border-gray-700 rounded-xl p-1">
-              {[{ v: 'full', label: 'Whole Order' }, { v: 'items', label: 'Select Items' }, { v: 'exchange', label: 'Exchange' }].map(t => (
+              {[{ v: 'full', label: 'Whole Order' }, { v: 'items', label: 'Select Items' }, { v: 'exchange', label: 'Exchange' }].filter(t => t.v !== 'full' || !partRefunded).map(t => (
                 <button key={t.v} type="button" onClick={() => setMode(t.v)}
                   className={`flex-1 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider transition ${mode === t.v ? 'bg-brand text-on-brand' : 'text-fg/70 hover:text-fg'}`}>
                   {t.label}
@@ -145,6 +152,8 @@ export default function RefundModal() {
 
           {mode === 'items' && (
             <div>
+              <button type="button" onClick={() => setSelectedQty(Object.fromEntries(items.map((it, i) => [i, String(remainingOf(it))]).filter(([, n]) => Number(n) > 0)))}
+                className="text-[11px] font-bold text-brand-text mb-1.5 hover:underline">Select everything left</button>
               <ItemPicker />
               {selectedItemsPayload.length > 0 && (
                 <p className="text-[11px] text-fg/75 mt-2">Estimated refund: <span className="text-fg font-bold">₱{returnValuePreview.toFixed(2)}</span> <span className="text-fg/65">(server computes the exact, discount/VAT-adjusted amount)</span></p>

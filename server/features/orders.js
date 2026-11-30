@@ -508,6 +508,16 @@ app.get('/api/orders', verifyToken, requireStaff, async (req, res) => {
       if (start) baseFilter.createdAt.$gte = dayStart(start);
       if (end) baseFilter.createdAt.$lte = dayEnd(end);
     }
+    // Completed sales the same way, and the refunded ones among them: by the
+    // day the sale was completed, so a closed day's order can be refunded.
+    if (status === 'Completed' && (start || end)) {
+      delete baseFilter.isArchived;
+      baseFilter.status = { $in: ['Completed', 'Refunded'] };
+      const when = {};
+      if (start) when.$gte = dayStart(start);
+      if (end) when.$lte = dayEnd(end);
+      baseFilter.$and = [{ $or: [{ completedAt: when }, { completedAt: null, createdAt: when }] }];
+    }
     if (search && search.trim()) {
       const rx = { $regex: escapeRegex(search.trim()), $options: 'i' };
       baseFilter.$or = [{ customerName: rx }, { orderNumber: rx }, { table: rx }];

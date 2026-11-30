@@ -1614,17 +1614,18 @@ export default function AdminDashboard() {
     }
   };
 
-  // Cancelled filter: a date range, archived days included (default: last 7 days).
+  // Cancelled and Completed filters: a date range, archived days included
+  // (default: last 7 days).
   const [cancelledRange, setCancelledRange] = useState(() => {
     const d = (n) => new Date(Date.now() - n * 86400000).toLocaleDateString('en-CA');
     return { start: d(6), end: d(0) };
   });
-  const [cancelledOrders, setCancelledOrders] = useState(null);
+  const [pastOrders, setPastOrders] = useState(null);   // { status, orders }
   useEffect(() => {
-    if (orderFilter !== 'Cancelled') return;
+    if (orderFilter !== 'Cancelled' && orderFilter !== 'Completed') return;
     let live = true;
-    apiFetch(`/api/orders?status=Cancelled&start=${cancelledRange.start}&end=${cancelledRange.end}`, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null)).then(d => { if (live && d) setCancelledOrders(d.orders || []); })
+    apiFetch(`/api/orders?status=${orderFilter}&start=${cancelledRange.start}&end=${cancelledRange.end}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null)).then(d => { if (live && d) setPastOrders({ status: orderFilter, orders: d.orders || [] }); })
       .catch(() => {});
     return () => { live = false; };
   }, [orderFilter, cancelledRange.start, cancelledRange.end, orders]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -6611,12 +6612,13 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     return [...byId.values()];
   })();
   const filteredOrders = (orderFilter === 'Parked' ? parkedOrders : orderFilter === 'All' ? allOrdersSource
-    : orderFilter === 'Cancelled' && cancelledOrders ? cancelledOrders : orders).filter(o => {
+    : pastOrders?.status === orderFilter ? pastOrders.orders : orders).filter(o => {
     // "All" is the working queue. A cancelled ticket - one deleted as entered
     // by mistake - leaves it at once instead of lingering until the day
     // closes; it is still there under the Cancelled filter, and in the audit.
     const statusOk = orderFilter === 'Parked' ? true
       : orderFilter === 'All' ? o.status !== 'Cancelled'
+      : orderFilter === 'Completed' ? ['Completed', 'Refunded'].includes(o.status)
       : o.status === orderFilter;
     if (!statusOk) return false;
     if (!orderSearch.trim()) return true;
@@ -6624,7 +6626,9 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
     return (
       (o.customerName || '').toLowerCase().includes(q) ||
       (o.orderNumber  || '').toLowerCase().includes(q) ||
-      (o.table        || '').toLowerCase().includes(q)
+      (o.table        || '').toLowerCase().includes(q) ||
+      // Finding the sale a returned product came from.
+      (o.items || []).some(i => (i.name || '').toLowerCase().includes(q))
     );
   });
 

@@ -55,6 +55,26 @@ const makeSale = async ({ twoLines = false } = {}) => {
   return res.body.order || res.body; // whichever shape GET /api/orders/:id returns
 };
 
+describe('completed-order history', () => {
+  const list = async (q) => (await request(app).get(`/api/orders?status=Completed&${q}`).set(auth(superToken))).body.orders.map((o) => String(o._id));
+  it('finds a closed day\'s sale by the day it was completed, and it can be refunded one product at a time', async () => {
+    const order = await makeSale({ twoLines: true });
+    const other = await makeSale();
+    // Ordered 1 Mar, completed 10 Mar, day closed.
+    await mongoose.model('Order').collection.updateOne({ _id: new mongoose.Types.ObjectId(String(order._id)) },
+      { $set: { isArchived: true, createdAt: new Date('2026-03-01T04:00:00Z'), completedAt: new Date('2026-03-10T04:00:00Z') } });
+    const march10 = 'start=2026-03-10&end=2026-03-10';
+    expect(await list(march10)).toEqual([String(order._id)]);
+    expect(await list('start=2026-03-01&end=2026-03-01')).toEqual([]);
+    expect(await list(march10)).not.toContain(String(other._id));
+    const refund = (itemIndex, qty) => request(app).post(`/api/orders/${order._id}/partial-refund`).set(auth(superToken))
+      .send({ items: [{ itemIndex, qty }], reason: 'Returned later', inventoryAction: 'Restock' });
+    expect((await refund(1, 4)).body).toMatchObject({ success: true, refundAmount: 200, fullyRefunded: false });
+    expect((await refund(0, 5)).body).toMatchObject({ success: true, refundAmount: 500, fullyRefunded: true });
+    expect(await list(march10)).toEqual([String(order._id)]);   // refunded, still in the history
+  });
+});
+
 describe('partial refund - qty within a single line', () => {
   it('refunding 2 of 5 restocks proportionally and keeps the order Completed', async () => {
     const before = await stockOf(invAId);

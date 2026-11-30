@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { prefillFor, supplierProducts, lineId, isBlankLine } from './poPicker.js';
+import { prefillFor, supplierProducts, lineId, isBlankLine } from './poLines.js';
 
 const milk = { _id: 'm', itemName: 'MILK', itemCode: 'P1', unit: 'g', displayUnit: 'kg', packSize: 0.377, unitCost: 66 / 377 };
 const cup = { _id: 'c', itemName: 'CUP', unit: 'pcs', unitCost: 2 };

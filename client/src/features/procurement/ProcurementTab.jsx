@@ -13,7 +13,7 @@ import { buildBillingDocHTML, printBillingDoc } from '../../shared/billingDocume
 import { dateStr, monthStartStr, todayStr } from '../../shared/businessDay.js';
 import SearchSelect from '../../shared/ui/SearchSelect';
 import PoPicker from './PoPicker';
-import { prefillFor, lineId, isBlankLine } from './poPicker.js';
+import { prefillFor, lineId, isBlankLine } from './poLines.js';
 import { stockLeft } from '../../shared/stockLeft.js';
 import { useRefreshTick } from '../../shared/refreshBus';
 // A PO line's discounts. unitCost is the net cost paid; listUnitCost (when a

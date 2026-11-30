@@ -4,6 +4,7 @@ import { groupShipments, exportTransferSlip } from '../../shared/transferSlips';
 import { LoyaltyDialog } from '../cafe/CafeExtras';
 import { statusTone } from '../../shared/statusTone';
 import SplitPayEditor, { newSplit, splitReady, splitPayload } from '../ledger/SplitPayEditor';
+import { formatPeso } from '../../shared/money.js';
 import React from 'react';
 import QtyInput from '../../shared/ui/QtyInput';
 import { cartLineTotal, targetAboveNormal } from '../../shared/cartDiscount';
@@ -395,8 +396,10 @@ export default function OrdersTab({ ctx }) {
   const isPaid = (order) => (Number(order.amountTendered) || 0) > 0 || (order.payments || []).length > 0
     || !['Pending', 'Parked', 'Reserved'].includes(order.status);
   const mayDeletePaid = isSuperAdmin || !!can?.('orders.delete');
+  // A closed day's sale is refunded, not voided: its void would change a day
+  // already counted.
   const canDelete = (order) => order.status === 'Completed'
-    ? !!canVoid
+    ? !!canVoid && !order.isArchived
     : OPEN_STATUSES.includes(order.status) || order.isParked;
   const [pinAsk, setPinAsk] = React.useState(null);   // { order, pin, busy, error }
 
@@ -1350,13 +1353,13 @@ export default function OrdersTab({ ctx }) {
                   </div>
                   
                   <div className="flex items-center gap-2 flex-wrap">
-                    {orderFilter === 'Cancelled' && cancelledRange && (
-                      <div className="flex items-center gap-1.5" title="Cancelled orders in this range, closed days included">
-                        <input type="date" aria-label="Cancelled from" value={cancelledRange.start} max={cancelledRange.end || undefined}
+                    {['Cancelled', 'Completed'].includes(orderFilter) && cancelledRange && (
+                      <div className="flex items-center gap-1.5" title={`${orderFilter} orders in this range, closed days included`}>
+                        <input type="date" aria-label={`${orderFilter} from`} value={cancelledRange.start} max={cancelledRange.end || undefined}
                           onChange={e => setCancelledRange(r => ({ ...r, start: e.target.value }))}
                           className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                         <span className="text-fg/70 text-xs font-bold">to</span>
-                        <input type="date" aria-label="Cancelled to" value={cancelledRange.end} min={cancelledRange.start || undefined}
+                        <input type="date" aria-label={`${orderFilter} to`} value={cancelledRange.end} min={cancelledRange.start || undefined}
                           onChange={e => setCancelledRange(r => ({ ...r, end: e.target.value }))}
                           className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                       </div>
@@ -1868,6 +1871,17 @@ export default function OrdersTab({ ctx }) {
                             )}
 
                             {departmentFilter === 'All' && (<div className="border-t border-white/5 pt-3 space-y-1.5">
+                              {(Number(order.refundedAmount) > 0 || order.status === 'Refunded') && (
+                                <div className="rounded-lg border border-orange-500/30 bg-orange-500/10 px-2.5 py-2 text-[11px] text-fg space-y-0.5">
+                                  <p className="flex justify-between font-bold"><span>{order.status === 'Refunded' ? 'Refunded' : 'Partly refunded'}</span><span className="font-mono">{formatPeso(Number(order.refundedAmount) || 0)}</span></p>
+                                  {(order.refundHistory || []).map((r, ri) => (
+                                    <p key={ri} className="text-fg/75">
+                                      {new Date(r.at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · {(r.items || []).map(i => `${i.qty} × ${i.name}`).join(', ')} · {formatPeso(Number(r.amount) || 0)} · {r.reason}{r.by ? ` (${r.by})` : ''}
+                                    </p>
+                                  ))}
+                                  {!(order.refundHistory || []).length && order.voidReason && <p className="text-fg/75">{order.voidReason}</p>}
+                                </div>
+                              )}
                               {order.status === 'Completed' && order.paymentMethod && (
                                 <div className="flex justify-between text-[11px] text-fg">
                                   <span>Payment</span>
@@ -2563,7 +2577,7 @@ export default function OrdersTab({ ctx }) {
                                   "Void / delete orders" permission, refund the admin role. */}
                               {order.status === 'Completed' && departmentFilter === 'All' && (canVoid || canVoidRefund) && (
                                 <div className="flex gap-2">
-                                  {canVoid && (
+                                  {canVoid && !order.isArchived && (
                                     <button onClick={() => handleVoidOrder(order._id)} className="flex-1 bg-red-700 border border-red-700 text-white py-2 rounded-lg hover:bg-red-800 font-bold text-xs uppercase tracking-widest transition">
                                       Void
                                     </button>
