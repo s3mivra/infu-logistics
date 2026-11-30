@@ -190,7 +190,7 @@ function IconSelect({ value, onChange, options, className = '' }) {
   );
 }
 
-import { BUSINESS_TYPE, DEFAULT_DEPARTMENT, DEPARTMENTS, DELIVERY_METHODS } from '../../shared/businessType.js';
+import { BUSINESS_TYPE, DEFAULT_DEPARTMENT, DEPARTMENTS, DELIVERY_METHODS, departmentOf } from '../../shared/businessType.js';
 // Logistics dispatches to the storage/logistics team; food & bev sends to the kitchen.
 const SEND_TARGET = DEFAULT_DEPARTMENT;
 
@@ -1468,7 +1468,7 @@ export default function OrdersTab({ ctx }) {
                     : displayOrders).map(order => {
                     // Items scoped to current department view (or all items when in All view)
                     const viewItems      = departmentFilter !== 'All'
-                      ? order.items.filter(i => (i.department || SEND_TARGET) === departmentFilter)
+                      ? order.items.filter(i => departmentOf(i) === departmentFilter)
                       : order.items;
                     const allDelivered   = order.items.length > 0 && order.items.every(i => i.itemStatus === 'Delivered');
                     const deliveredCount = viewItems.filter(i => i.itemStatus === 'Delivered').length;
@@ -1602,7 +1602,11 @@ export default function OrdersTab({ ctx }) {
                                 <CheckCircle size={10}/> All done
                               </span>
                             )}
-                            <span className="text-fg/65 text-[10px] ml-auto tabular-nums">{new Date(order.createdAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
+                            <span className="text-fg/65 text-[10px] ml-auto tabular-nums">{
+                              // A backdated sale has a day, not a time; a past order needs its day.
+                              order.isBackdated ? new Date(order.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+                                : new Date(order.createdAt).toDateString() === new Date().toDateString() ? new Date(order.createdAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+                                : new Date(order.createdAt).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                           </div>
                           {order.orderNotes && (
                             <p className="text-[11px] text-fg/85 bg-yellow-500/10 border-l-2 border-yellow-500/60 rounded-r px-2 py-1 italic">
@@ -1648,7 +1652,7 @@ export default function OrdersTab({ ctx }) {
                             {(order.status === 'Preparing' || order.status === 'Ready') && (() => {
                               const waiting = order.items
                                 .map((item, idx) => ({ item, idx }))
-                                .filter(({ item }) => item.itemStatus === 'Received' && (departmentFilter === 'All' || (item.department || SEND_TARGET) === departmentFilter));
+                                .filter(({ item }) => item.itemStatus === 'Received' && (departmentFilter === 'All' || departmentOf(item) === departmentFilter));
                               if (waiting.length === 0) return null;
                               return (
                                 <button type="button" data-testid="start-prep-all" onClick={() => startPrepAll(order, waiting.map(w => w.idx))}
@@ -1661,7 +1665,7 @@ export default function OrdersTab({ ctx }) {
                               {DEPARTMENTS.map(dept => {
                                 const deptItems = order.items
                                   .map((item, idx) => ({ ...item, originalIdx: idx }))
-                                  .filter(i => (i.department || SEND_TARGET) === dept);
+                                  .filter(i => departmentOf(i) === dept);
                                 if (deptItems.length === 0) return null;
                                 if (departmentFilter !== 'All' && departmentFilter !== dept) return null;
                                 return (

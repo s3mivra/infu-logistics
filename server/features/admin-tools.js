@@ -658,12 +658,12 @@ async function createBackdatedSale(payload, actorName) {
         // 50%, one damaged item at 20%). Bounded 0-100 like every other discount.
         const linePct = Math.max(0, Math.min(100, Number(it.discountPercent) || 0));
         const srp = srpById.get(String(it.productId || ''));
-        orderItems.push({ name: String(it.name), price, listPrice: srp != null && srp > 0 ? srp : price, quantity: qty, productId: it.productId || undefined, productCode: it.productCode || undefined, productDiscountPercent: 0, discountPercent: linePct, itemStatus: 'Served' });
+        orderItems.push({ department: BUSINESS_TYPE === 'log' ? 'Logistics' : 'Kitchen', name: String(it.name), price, listPrice: srp != null && srp > 0 ? srp : price, quantity: qty, productId: it.productId || undefined, productCode: it.productCode || undefined, productDiscountPercent: 0, discountPercent: linePct, itemStatus: 'Served' });
       }
     } else {
       const amt = Number(amount);
       if (isNaN(amt) || amt <= 0) throw fail(400, 'Provide either items[] or a positive amount.');
-      orderItems = [{ name: 'Historical Sale', price: amt, quantity: 1, productDiscountPercent: 0 }];
+      orderItems = [{ department: BUSINESS_TYPE === 'log' ? 'Logistics' : 'Kitchen', name: 'Historical Sale', price: amt, quantity: 1, productDiscountPercent: 0 }];
     }
 
     const gross = roundMoney(orderItems.reduce((s, it) => s + it.price * it.quantity, 0));

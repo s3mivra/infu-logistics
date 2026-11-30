@@ -15,6 +15,10 @@ export const IS_FB = !IS_LOG;
 // default for a product that names none.
 export const DEPARTMENTS = IS_LOG ? ['Logistics', 'Warehouse'] : ['Kitchen', 'Bar'];
 export const DEFAULT_DEPARTMENT = DEPARTMENTS[0];
+// The department a line is listed under. One this business does not have (a
+// backdated line was saved as "Kitchen" in logistics) belongs to the default,
+// so no item is ever left off its order.
+export const departmentOf = (item) => (DEPARTMENTS.includes(item?.department) ? item.department : DEFAULT_DEPARTMENT);
 
 // Order types that are a delivery. The order's payment method carries the same
 // name, which is how a sale is recognised as one afterwards. Both business

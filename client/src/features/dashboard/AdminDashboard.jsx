@@ -106,6 +106,7 @@ import makeZReading from './makeZReading.js';
 import makeSalesDocuments from './makeSalesDocuments.js';
 import makeTimeClock from './makeTimeClock.js';
 import makeRefunds from './makeRefunds.js';
+import { departmentOf } from '../../shared/businessType.js';
 import { afterRefund } from '../../shared/afterRefund.js';
 import makeCashDrawerSettings from './makeCashDrawerSettings.js';
 import makeReportFetchers from './makeReportFetchers.js';
@@ -6660,7 +6661,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
   // --- DEPARTMENT ROUTING LOGIC (fb: Kitchen/Bar · log: Logistics/Warehouse) ---
   const displayOrders = filteredOrders.filter(order => {
     if (departmentFilter === 'All') return true;
-    return order.items.some(item => (item.department || DEFAULT_DEPARTMENT) === departmentFilter);
+    return order.items.some(item => departmentOf(item) === departmentFilter);
   });
 
   // While the silent refresh is resolving, show a neutral splash instead of
