@@ -5,6 +5,7 @@ import { LoyaltyDialog } from '../cafe/CafeExtras';
 import { statusTone } from '../../shared/statusTone';
 import SplitPayEditor, { newSplit, splitReady, splitPayload } from '../ledger/SplitPayEditor';
 import { formatPeso } from '../../shared/money.js';
+import { afterRefund, keptQty } from '../../shared/afterRefund.js';
 import React from 'react';
 import QtyInput from '../../shared/ui/QtyInput';
 import { cartLineTotal, targetAboveNormal } from '../../shared/cartDiscount';
@@ -1479,6 +1480,8 @@ export default function OrdersTab({ ctx }) {
                     const compEmpName = compEntry !== undefined ? compEntry.employeeName : (order.employeeName || '');
                     const displayDiscount = isComp ? order.subtotal : (order.discount || 0);
                     const displayTotal = isComp ? 0 : order.total;
+                    // Only an order partly returned: a fully refunded one shows what it was.
+                    const refundedOff = !isComp && afterRefund(order) !== order ? Number(order.refundedAmount) || 0 : 0;
                     const statusBorderColor =
                       order.status === 'Completed'           ? 'border-l-green-600' :
                       order.status === 'Ready'               ? 'border-l-blue-500' :
@@ -1671,9 +1674,15 @@ export default function OrdersTab({ ctx }) {
                                             what squeezed both into an unreadable, overlapping mess on a
                                             narrow (phone-width) POS screen. Price/discount now gets its
                                             own row below instead, same idea as the SC/PWD cards. */}
-                                        <span className={`block font-semibold text-sm leading-snug ${item.itemStatus === 'Delivered' ? 'text-fg/70 line-through' : 'text-fg'}`}>
-                                          {item.quantity}x {item.name}
+                                        <span className={`block font-semibold text-sm leading-snug ${(order.status === 'Completed' ? Number(item.refundedQty) > 0 && keptQty(item) === 0 : item.itemStatus === 'Delivered') ? 'text-fg/70 line-through' : 'text-fg'}`}>
+                                          {/* After a return: what they kept. All of it back, what was sold, struck out. */}
+                                          {Number(item.refundedQty) > 0 && keptQty(item) > 0 ? keptQty(item) : item.quantity}x {item.name}
                                         </span>
+                                        {Number(item.refundedQty) > 0 && (
+                                          <span className="block text-[10px] font-bold text-warning mt-0.5">
+                                            {keptQty(item) > 0 ? `${item.refundedQty} of ${item.quantity} returned` : 'Returned'}
+                                          </span>
+                                        )}
                                         {(item.fulfilledQty || 0) > 0 && (item.fulfilledQty || 0) < (item.quantity || 0) && (
                                           <span className="block text-[9px] font-black uppercase tracking-wider text-emerald-600 mt-0.5">
                                             {item.fulfilledQty} fulfilled · {Math.max(0, (item.quantity || 0) - (item.fulfilledQty || 0))} remaining
@@ -1709,7 +1718,7 @@ export default function OrdersTab({ ctx }) {
                                                 // (server-resolved, saved as productDiscountPercent) and the
                                                 // per-item cashier override (discountPercent). We show the
                                                 // higher one so the customer always gets the better rate.
-                                                const lineGross = (item.price + (item.selectedAddOns?.reduce((s, a) => s + Number(a.price), 0) || 0)) * item.quantity;
+                                                const lineGross = (item.price + (item.selectedAddOns?.reduce((s, a) => s + Number(a.price), 0) || 0)) * (Number(item.refundedQty) > 0 ? keptQty(item) : item.quantity);
                                                 const prodPct  = Number(item.productDiscountPercent || 0);
                                                 const itemPct  = Number(item.discountPercent || 0);
                                                 const effPct   = Math.max(prodPct, itemPct);
@@ -2125,9 +2134,13 @@ export default function OrdersTab({ ctx }) {
                                   </>
                                 );
                               })()}
+                              {refundedOff > 0 && (<>
+                                <div className="flex justify-between text-[11px] text-fg/70"><span>Original total</span><span className="font-mono">{formatPeso(displayTotal)}</span></div>
+                                <div className="flex justify-between text-[11px] text-warning"><span>Less returned</span><span className="font-mono">-{formatPeso(refundedOff)}</span></div>
+                              </>)}
                               <div className="flex justify-between items-baseline font-black text-base pt-2 border-t border-white/5">
-                                <span className="text-fg">Total</span>
-                                <span className="text-fg tabular-nums">₱{displayTotal.toFixed(2)}</span>
+                                <span className="text-fg">{refundedOff > 0 ? 'Total after return' : 'Total'}</span>
+                                <span className="text-fg tabular-nums">₱{(displayTotal - refundedOff).toFixed(2)}</span>
                               </div>
                             </div>)}
 

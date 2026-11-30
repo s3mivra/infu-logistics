@@ -106,6 +106,7 @@ import makeZReading from './makeZReading.js';
 import makeSalesDocuments from './makeSalesDocuments.js';
 import makeTimeClock from './makeTimeClock.js';
 import makeRefunds from './makeRefunds.js';
+import { afterRefund } from '../../shared/afterRefund.js';
 import makeCashDrawerSettings from './makeCashDrawerSettings.js';
 import makeReportFetchers from './makeReportFetchers.js';
 import makeUnitHelpers from './makeUnitHelpers.js';
@@ -3899,7 +3900,8 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
     }
   };
   // --- 🖨️ ORDER SLIP PRINTER ---
-  const printOrderSlip = async (order) => {
+  const printOrderSlip = async (sold) => {
+    const order = afterRefund(sold);   // after a return, what the customer kept
     // Order-slip data mapped onto the shared receipt template (same format the
     // Procurement PO print uses). Letterhead/footer come from system settings.
     const lh = resolveLetterhead(systemSettings);

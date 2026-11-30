@@ -1,6 +1,7 @@
 import { } from 'lucide-react';
 import { buildBillingDocHTML, printBillingDoc } from '../../shared/billingDocument';
 import * as ui from '../../shared/ui';
+import { afterRefund } from '../../shared/afterRefund.js';
 import { } from '../../shared/businessDay.js';
 
 // Printed sales documents: the billing statement and the delivery receipt.
@@ -16,7 +17,9 @@ export default function makeSalesDocuments(deps) {
   // Uses the shared A4 document template (same one the Procurement purchase-order
   // print uses). Letterhead/payment/contact come from system settings, falling
   // back to VITE_BILLING_* env then defaults.
-  const printBillingStatement = (order) => {
+  // After a return, what the customer kept and owes (shared/afterRefund.js).
+  const printBillingStatement = (sold) => {
+    const order = afterRefund(sold);
     const dateStr = new Date(order.createdAt || Date.now()).toLocaleDateString('en-PH', {
       year: 'numeric', month: 'long', day: 'numeric'
     });
@@ -54,6 +57,8 @@ export default function makeSalesDocuments(deps) {
       order.scheduledTime   ? { label: `Scheduled ${isDelivery ? 'Delivery' : 'Pickup'} Time:`, value: order.scheduledTime } : null,
       order.deliveryAddress ? { label: 'Delivery Address:', value: order.deliveryAddress } : null,
       order.customerPhone   ? { label: 'Contact No.:', value: order.customerPhone } : null,
+      ...(order.refundNotes || []).map((n, i) => ({ label: i ? '' : 'Revised after return:', value: n })),
+      order.refundNotes ? { label: 'Original total:', value: Number(order.originalTotal).toLocaleString('en-PH', { minimumFractionDigits: 2 }) } : null,
     ].filter(Boolean);
 
     printBillingDoc(buildBillingDocHTML({
@@ -120,7 +125,8 @@ export default function makeSalesDocuments(deps) {
   // plate, received-by, date, signature) are printed as blank ruled fields - the
   // crew fills those in by hand at the drop-off, which is how the paper DR is
   // actually used.
-  const printDeliveryReceipt = (order) => {
+  const printDeliveryReceipt = (sold) => {
+    const order = afterRefund(sold);
     const win = window.open('', '_blank', 'width=900,height=1000');
     if (!win) return ui.alert('Pop-up blocked - allow pop-ups for this site.');
 
