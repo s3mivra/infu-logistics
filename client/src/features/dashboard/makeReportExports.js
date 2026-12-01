@@ -1,5 +1,5 @@
 import { formatDate, formatDateTime } from '../../shared/dates.js';
-import { arParty, accountNote } from '../../shared/arParty.js';
+import { arParty, accountNote, arAgeingOf } from '../../shared/arParty.js';
 import { } from 'lucide-react';
 import * as ui from '../../shared/ui';
 import { todayStr } from '../../shared/businessDay.js';
@@ -20,15 +20,32 @@ export default function makeReportExports(deps) {
   // pattern as every export above, just matching each report's own on-screen columns.
   // (Trial Balance and Percentage Tax export locally in LedgerTab.jsx instead -
   // their source state (tb/ptax/ptaxRange) lives there, not here.)
-  const exportArPDF = async () => {
+  // `picked` is what the screen shows: { orders, filters: ['Search: x', ...] }.
+  const exportArPDF = async (picked) => {
     if (!arOutstanding?.orders) return ui.alert('Load AR first.');
+    const orders = Array.isArray(picked?.orders) ? picked.orders : arOutstanding.orders;
+    const filters = picked?.filters || [];
+    if (!orders.length) return ui.alert('Nothing to print: no unpaid sales match what you picked.');
+    const owed = orders.reduce((t, o) => t + (Number(o.balance ?? o.total) || 0), 0);
     const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF();
     await addLogoToPDF(doc);
     doc.setFontSize(16); doc.text(BIZ_NAME, 105, 15, { align: 'center' });
     doc.setFontSize(10); doc.text('ACCOUNTS RECEIVABLE', 105, 22, { align: 'center' });
-    doc.setFontSize(9); doc.text(`Total outstanding: ${pdfMoney(arOutstanding.totalOutstanding)}`, 105, 28, { align: 'center' });
+    doc.setFontSize(9); doc.text(filters.length ? `Owed on these ${orders.length}: ${pdfMoney(owed)}` : `Total outstanding: ${pdfMoney(arOutstanding.totalOutstanding)}`, 105, 28, { align: 'center' });
     let y = 34;
-    if (arAgeing?.clients?.length) {
+    if (filters.length) {
+      const lines = doc.splitTextToSize(`Only ${filters.join('  ·  ')}  (${orders.length} of ${arOutstanding.orders.length} unpaid sales)`, 180);
+      doc.text(lines, 105, 33, { align: 'center' });
+      y = 35 + lines.length * 4;
+      autoTable(doc, {
+        startY: y,
+        head: [['Client', 'Current', '31-60', '61-90', '91+', 'Total']],
+        body: arAgeingOf(orders).map(r => [r.client, pdfMoney(r.current), pdfMoney(r.d31_60), pdfMoney(r.d61_90), pdfMoney(r.d90_plus), pdfMoney(r.total)]),
+        styles: { fontSize: 7 }, headStyles: { fillColor: [30, 30, 30] },
+        columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
+      });
+      y = doc.lastAutoTable.finalY + 6;
+    } else if (arAgeing?.clients?.length) {
       autoTable(doc, {
         startY: y,
         head: [['Client', 'Current', '31-60', '61-90', '91+', 'Total', 'Committed']],
@@ -41,7 +58,7 @@ export default function makeReportExports(deps) {
     autoTable(doc, {
       startY: y,
       head: [['Order #', 'Client account', 'Channel', 'Date', 'Due', 'Invoiced', 'Owed']],
-      body: arOutstanding.orders.map(o => [o.orderNumber, [arParty(o).name, accountNote(o)].filter(Boolean).join('\n'), o.paymentMethod, formatDate(o.createdAt), o.arDueDate ? formatDate(o.arDueDate) : '-', pdfMoney(o.total), pdfMoney(o.balance ?? o.total)]),
+      body: orders.map(o => [o.orderNumber, [arParty(o).name, accountNote(o)].filter(Boolean).join('\n'), o.paymentMethod, formatDate(o.createdAt), o.arDueDate ? formatDate(o.arDueDate) : '-', pdfMoney(o.total), pdfMoney(o.balance ?? o.total)]),
       styles: { fontSize: 8 }, headStyles: { fillColor: [30, 30, 30] }, columnStyles: { 5: { halign: 'right' }, 6: { halign: 'right' } },
     });
     doc.save(`AR-Outstanding-${todayStr()}.pdf`);
