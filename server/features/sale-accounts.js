@@ -14,6 +14,8 @@ export default function registerSaleAccounts(ctx) {
   const Batch = mongoose.models.SaleAccountBatch || mongoose.model('SaleAccountBatch', new mongoose.Schema({
     businessType: String, tenantId: { type: mongoose.Schema.Types.ObjectId, default: null },
     clientId: String, clientName: String, customerName: String, linked: Number, total: Number, by: String,
+    // A move: whose it was, and exactly how it was linked, so undo puts that back.
+    moved: Boolean, fromName: String, was: { clientId: String, clientAccountId: String, batch: String },
     undoneAt: Date, undoneBy: String, undone: Number, kept: Number,
   }, { timestamps: true }));
   const Order = mongoose.model('Order'); const Client = mongoose.model('ClientAccount');
@@ -92,13 +94,69 @@ export default function registerSaleAccounts(ctx) {
     } catch (err) { fail(req, res, err); }
   });
 
+  // One A/R row that is on the wrong client's account. Refused once money has been
+  // collected on it: that payment (and any credit it used or left) is the first
+  // client's, and would be left behind.
+  const readMove = async (req) => {
+    const { clientId, orderId, fromId } = req.body || {};
+    const isId = (v) => typeof v === 'string' && /^[a-f0-9]{24}$/i.test(v);
+    if (!isId(orderId) || !isId(clientId) || !isId(fromId)) return { error: 'Pick the client to move it to.' };
+    const order = await Order.findOne({ ...scopeOf(req), _id: orderId }, { ...FIELDS, clientId: 1, clientAccountId: 1, accountLinkBatch: 1, arPayments: 1, reservationDeposits: 1 }).lean();
+    if (!order) return { error: 'Sale not found.', code: 404 };
+    const refs = [order.clientAccountId, order.clientId].filter((r) => isId(String(r || ''))).map(String);
+    const real = new Map((await Client.find({ _id: { $in: refs } }, { name: 1, creditLimit: 1 }).lean()).map((c) => [String(c._id), c]));
+    const from = refs.map((r) => real.get(r)).find(Boolean);
+    if (!isReceivableStatus(order.status) || order.arSettled || !from || String(from._id) !== fromId) return { error: 'This sale changed since you looked. Refresh and look again.', code: 409 };
+    if (Number(order.arPaidAmount) > 0 || (order.arPayments || []).length || (order.reservationDeposits || []).length) return { error: `${order.orderNumber} has money collected on it. Delete that collection first, move the sale, then record the collection again.`, code: 409 };
+    if (refs.every((r) => r === clientId)) return { error: `It is already on that client's account.` };
+    const client = await Client.findById(clientId).lean();
+    if (!client || client.isActive === false) return { error: 'That client account was not found or is not active.' };
+    return { client, from, order, orders: [order] };
+  };
+  const moveEffect = async (req, m) => {
+    const to = await effect(req, m);
+    const id = String(m.from._id);
+    const before = round((await Order.find({ ...scopeOf(req), status: { $in: RECEIVABLE_STATUSES }, $or: [{ clientAccountId: id }, { clientId: id }] }, FIELDS).lean()).reduce((t, o) => t + owedOn(o), 0));
+    // A sale linked to both already counts on the one it is going to.
+    const both = [m.order.clientAccountId, m.order.clientId].map(String).includes(String(m.client._id));
+    return { ...to, ...(both ? { adds: 0, after: to.before, overLimit: to.limit !== null && to.before > to.limit + 0.005 } : {}), from: { name: m.from.name, before, after: round(before - owedOn(m.order)) } };
+  };
+  app.post('/api/sales/move-account/preview', verifyToken, requireSuperAdmin, async (req, res) => {
+    try {
+      const m = await readMove(req);
+      if (m.error) return res.status(m.code || 400).json({ success: false, error: m.error });
+      res.json({ success: true, client: { _id: m.client._id, name: m.client.name }, ...(await moveEffect(req, m)) });
+    } catch (err) { fail(req, res, err); }
+  });
+  app.post('/api/sales/move-account/apply', verifyToken, requireSuperAdmin, async (req, res) => {
+    try {
+      const m = await readMove(req);
+      if (m.error) return res.status(m.code || 400).json({ success: false, error: m.error });
+      const e = await moveEffect(req, m); const id = String(m.client._id); const o = m.order;
+      const batch = await Batch.create({ ...scopeOf(req), clientId: id, clientName: m.client.name, customerName: o.customerName, linked: 0, total: e.total, by: req.user?.name || '',
+        moved: true, fromName: m.from.name, was: { clientId: o.clientId || '', clientAccountId: o.clientAccountId || '', batch: o.accountLinkBatch || '' } });
+      const same = (v) => (v ? v : NONE);
+      // Only if it is still exactly as it was read, with nothing collected since.
+      const r = await Order.updateOne({ ...scopeOf(req), _id: o._id, status: o.status, clientId: same(o.clientId), clientAccountId: same(o.clientAccountId), arSettled: { $ne: true }, 'arPayments.0': { $exists: false } },
+        { $set: { clientId: id, clientAccountId: id, accountLinkBatch: String(batch._id) } });
+      if (!r.modifiedCount) { await Batch.deleteOne({ _id: batch._id }); return res.status(409).json({ success: false, error: 'This sale changed since you looked. Refresh and look again.' }); }
+      await Batch.updateOne({ _id: batch._id }, { $set: { linked: 1 } });
+      await logAudit(req, { action: 'sale_moved_to_client', entity: 'Order', entityId: o._id, after: { batch: String(batch._id), orderNumber: o.orderNumber, from: m.from.name, to: m.client.name, total: e.total } });
+      emitToMgr?.('erpUpdated');
+      res.json({ success: true, batchId: String(batch._id), ...e });
+    } catch (err) { fail(req, res, err); }
+  });
+
   app.post('/api/sales/unlinked/undo/:id', verifyToken, requireSuperAdmin, async (req, res) => {
     try {
       if (!/^[a-f0-9]{24}$/i.test(req.params.id)) return res.status(404).json({ success: false, error: 'Not found.' });
       const batch = await Batch.findOneAndUpdate({ ...scopeOf(req), _id: req.params.id, undoneAt: null }, { $set: { undoneAt: new Date(), undoneBy: req.user?.name || '' } }).lean();
       if (!batch) return res.status(404).json({ success: false, error: 'Not found, or already undone.' });
       // One moved to another account since is left where it was put.
-      const r = await Order.updateMany({ ...scopeOf(req), accountLinkBatch: req.params.id, clientAccountId: batch.clientId, clientId: batch.clientId }, { $set: { clientId: '', clientAccountId: '' }, $unset: { accountLinkBatch: 1 } });
+      // A moved one goes back to whose it was - unless money was collected on it since.
+      const back = batch.moved ? batch.was || {} : {};
+      const r = await Order.updateMany({ ...scopeOf(req), accountLinkBatch: req.params.id, clientAccountId: batch.clientId, clientId: batch.clientId, ...(batch.moved ? { arSettled: { $ne: true }, 'arPayments.0': { $exists: false } } : {}) },
+        { $set: { clientId: back.clientId || '', clientAccountId: back.clientAccountId || '', ...(back.batch ? { accountLinkBatch: back.batch } : {}) }, ...(back.batch ? {} : { $unset: { accountLinkBatch: 1 } }) });
       const kept = Math.max(0, (batch.linked || 0) - r.modifiedCount);
       await Batch.updateOne({ _id: batch._id }, { $set: { undone: r.modifiedCount, kept } });
       await logAudit(req, { action: 'sales_link_undone', entity: 'ClientAccount', entityId: batch.clientId, after: { batch: req.params.id, undone: r.modifiedCount, kept } });

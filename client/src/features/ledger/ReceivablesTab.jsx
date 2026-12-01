@@ -244,6 +244,11 @@ export default function ReceivablesTab({
                           <div className="mt-1 space-y-1 text-xs text-fg/85 break-words">
                             <p>{o.source}{o.importRef ? ` · ref ${o.importRef}` : ''}{o.billingNumber ? ` · ${o.billingNumber}` : ''}{o.cashier ? ` · entered by ${o.cashier}` : ''}</p>
                             {o.account && <p>On the account of {o.account.name}{o.account.clientCode ? ` (${o.account.clientCode})` : ''}</p>}
+                            {o.account?._id && isSuperAdmin && !(o.paid > 0) && (
+                              <LinkToClient order={o} clients={clientAccounts} apiFetch={apiFetch} move
+                                onDone={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
+                            )}
+                            {o.account?._id && isSuperAdmin && o.paid > 0 && <p className="text-fg/70">To move it to another client, delete its collection first.</p>}
                             {o.orderNotes && <p>Note: {o.orderNotes}</p>}
                             {(o.items || []).length === 0 ? <p>No items recorded, only the amount.</p>
                               : <ul>{o.items.map((i, k) => <li key={k} className="tabular-nums">{i.quantity} x {i.name} at {formatPeso(i.price)}</li>)}</ul>}

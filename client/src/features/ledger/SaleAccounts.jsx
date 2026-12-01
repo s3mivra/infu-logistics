@@ -44,9 +44,9 @@ export default function SaleAccounts({ apiFetch, clientAccounts, onClose, onChan
     if (d) { ui.toast(`${d.linked} linked to ${p.client.name}.`, { tone: 'success' }); onChanged?.(); await load(); }
   };
   const undo = async (b) => {
-    if (!(await ui.confirm({ title: `Undo ${b.linked} sale(s) linked to ${b.clientName}?`, message: 'They go back to having no account. Any moved to another account since are left there.', confirmLabel: 'Undo' }))) return;
+    if (!(await ui.confirm({ title: `Undo ${b.linked} sale(s) linked to ${b.clientName}?`, message: b.moved ? `It goes back to ${b.fromName}. If money was collected on it since, it is left where it is.` : 'They go back to having no account. Any moved to another account since are left there.', confirmLabel: 'Undo' }))) return;
     const d = await ask(`/api/sales/unlinked/undo/${b._id}`, {});
-    if (d) { ui.toast(`${d.undone} unlinked${d.kept ? `, ${d.kept} left as they are` : ''}.`, { tone: 'success' }); onChanged?.(); await load(); }
+    if (d) { ui.toast(`${d.undone} put back${d.kept ? `, ${d.kept} left as they are` : ''}.`, { tone: 'success' }); onChanged?.(); await load(); }
   };
 
   const groups = (data?.groups || []).filter((g) => !q.trim() || g.name.toLowerCase().includes(q.trim().toLowerCase()));
@@ -99,7 +99,7 @@ export default function SaleAccounts({ apiFetch, clientAccounts, onClose, onChan
             <h4 className="text-xs font-black text-fg/80">Linked before</h4>
             {data.batches.map((b) => (
               <div key={b._id} className="flex flex-wrap items-center gap-2 text-xs text-fg/75">
-                <span className="flex-1">{formatDateTime(b.createdAt)} · {b.by} · {b.linked} sale(s) of {b.customerName} to {b.clientName}, {formatPeso(b.total)}</span>
+                <span className="flex-1">{formatDateTime(b.createdAt)} · {b.by} · {b.linked} sale(s) of {b.customerName} {b.moved ? `moved from ${b.fromName} ` : ''}to {b.clientName}, {formatPeso(b.total)}</span>
                 {b.undoneAt ? <span>Undone by {b.undoneBy}{b.kept ? `, ${b.kept} kept` : ''}</span> : <button type="button" className={btn} disabled={busy} onClick={() => undo(b)}>Undo</button>}
               </div>
             ))}

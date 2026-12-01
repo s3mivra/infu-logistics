@@ -101,3 +101,54 @@ it('from an A/R row: links any sale on nobody\'s account, never one that has one
   expect((await post(`undo/${last._id}`)).body.undone).toBe(1);
   expect((await M('Order').findById(rows[3]._id).lean()).clientAccountId).toBe('');
 });
+it('moves an A/R row to another client, only the link, and undo puts it back exactly', async () => {
+  const [k, t] = [String(kynd._id), String(other._id)];
+  const mv = (what, o, to = t, from = k, who) => call('post', `/api/sales/move-account/${what}`, { orderId: String(o._id), clientId: to, fromId: from }, who);
+  const ids = async (o) => { const x = await M('Order').findById(o._id).lean(); return [x.clientId || '', x.clientAccountId || '']; };
+  const forms = [{ clientId: k, clientAccountId: k }, { clientId: k }, { clientAccountId: k }];
+  for (const [i, f] of forms.entries()) {
+    const o = await sale(`MV-${i}`, { isBackdated: false, ...f }); const was = await M('Order').findById(o._id).lean();
+    const p = (await mv('preview', o)).body;
+    expect(p).toMatchObject({ adds: 500, count: 1 }); expect(p.after).toBe(p.before + 500); expect(p.from.after).toBe(p.from.before - 500);
+    expect(await M('Order').findById(o._id).lean()).toEqual(was);
+    const r = (await mv('apply', o)).body;
+    expect(r.success, JSON.stringify(r)).toBe(true);
+    expect(await ids(o)).toEqual([t, t]);
+    const now = await M('Order').findById(o._id).lean();
+    for (const key of ['total', 'status', 'customerName', 'paymentMethod']) expect(now[key]).toEqual(was[key]);
+    expect((await mv('apply', o)).status).toBe(409);          // from a client it is no longer with
+    expect((await mv('apply', o, t, t)).status).toBe(400);    // to the one it is on
+    expect((await post(`undo/${r.batchId}`)).body.undone).toBe(1);
+    expect(await ids(o)).toEqual([f.clientId || '', f.clientAccountId || '']);
+  }
+  expect(await M('AuditLog').countDocuments({ action: /SALE_MOVED_TO_CLIENT/i })).toBe(3);
+});
+it('will not move one with money on it, settled, voided, or on nobody\'s account; and only the superadmin', async () => {
+  const [k, t] = [String(kynd._id), String(other._id)]; const link = { clientId: k, clientAccountId: k };
+  const mv = (o, who, b = {}) => call('post', '/api/sales/move-account/apply', { orderId: String(o._id), clientId: t, fromId: k, ...b }, who);
+  for (const [i, x] of [{ arPaidAmount: 5, arPayments: [{ amount: 5, paymentMethod: 'Cash' }] }, { arSettled: true }, { status: 'Voided' }, { clientId: '', clientAccountId: '' }].entries()) {
+    const o = await sale(`MN-${i}`, { ...link, ...x });
+    expect((await mv(o)).status, JSON.stringify(x)).toBe(409);
+    expect((await M('Order').findById(o._id).lean()).clientId || '').toBe(x.clientId ?? k);
+  }
+  const o = await sale('MN-9', link);
+  expect((await mv(o, admin)).status).toBe(403);
+  const shut = await M('ClientAccount').create({ clientCode: 'SA-X', username: 'sax', name: 'Shut', password: 'x', isActive: false });
+  for (const b of [{ clientId: String(shut._id) }, { clientId: { $ne: 1 } }, { orderId: 'x' }, { fromId: undefined }]) expect((await mv(o, tok, b)).status).toBe(400);
+  // Two at once: one wins, one batch.
+  const third = await M('ClientAccount').create({ clientCode: 'SA-Y', username: 'say', name: 'Third', password: 'x', isActive: true });
+  const rs = await Promise.all([mv(o), mv(o, tok, { clientId: String(third._id) })]);
+  expect(rs.filter((r) => r.body.success)).toHaveLength(1);
+  // Collected since the move: undo leaves it.
+  await M('Order').updateOne({ _id: o._id }, { $push: { arPayments: { amount: 5, paymentMethod: 'Cash' } }, $set: { arPaidAmount: 5 } });
+  const won = rs.find((r) => r.body.success).body.batchId;
+  expect((await post(`undo/${won}`)).body).toMatchObject({ undone: 0, kept: 1 });
+});
+it('a sale linked here, then moved, then moved back, can still have the link undone', async () => {
+  const o = await sale('MB-1');
+  const first = (await post('apply', pick([o]))).body.batchId;
+  const m = (await call('post', '/api/sales/move-account/apply', { orderId: String(o._id), clientId: String(other._id), fromId: String(kynd._id) })).body.batchId;
+  expect((await post(`undo/${m}`)).body.undone).toBe(1);
+  expect((await post(`undo/${first}`)).body.undone).toBe(1);
+  expect((await M('Order').findById(o._id).lean()).clientAccountId).toBe('');
+});

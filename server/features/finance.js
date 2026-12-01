@@ -927,7 +927,7 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
       : []);
     // Whose account each is on, so a row under a name but on nobody's account shows.
     const accountOf = new Map(linkedIds.length
-      ? (await ClientAccount.find({ _id: { $in: linkedIds } }, { name: 1, clientCode: 1 }).lean()).map(c => [String(c._id), { name: c.name, clientCode: c.clientCode || '' }])
+      ? (await ClientAccount.find({ _id: { $in: linkedIds } }, { name: 1, clientCode: 1 }).lean()).map(c => [String(c._id), { _id: String(c._id), name: c.name, clientCode: c.clientCode || '' }])
       : []);
     const creditByClient = new Map();
     if (clientIds.length) {
