@@ -1,4 +1,5 @@
-﻿import { useFormDraft } from '../../shared/useFormDraft';
+﻿import { sendsWhole, sendPayload } from '../orders/payPartial.js';
+import { useFormDraft } from '../../shared/useFormDraft';
 import LoadingRows from '../../shared/LoadingRows';
 import { formatDate, formatDateTime } from '../../shared/dates.js';
 import { useState, useEffect, useRef, useMemo, useCallback, Suspense } from 'react';
@@ -2290,6 +2291,19 @@ export default function AdminDashboard() {
       return ui.alert(partialPayment === 'Check'
         ? 'Enter the check number before saving this batch.'
         : 'Enter the reference number from the payment app before saving this batch.');
+    }
+    // Every unit and nothing delivered yet: the payment is saved and the order goes to
+    // Preparing. Stock and the sale are recorded when it is completed.
+    if (sendsWhole(partialModal, Object.fromEntries(fulfill.map(f => [f.index, f.qty])))) {
+      const p = sendPayload({ total: partialModal.total, mode: partialMode, method: partialPayment || 'Cash', reference: partialRef.trim(), checkDate: partialCheckDate, tenders: partialTenders || [] });
+      if (p.error) return ui.alert(p.error);
+      const who = String(partialModal.customerName || '').trim();
+      if (p.credit > 0 && (!who || /^(walk-?in|guest)$/i.test(who))) return ui.alert("Who owes this? Put the customer's name (or their client account) on the order first, so the balance can be collected later.");
+      const id = partialModal._id;
+      setPartialModal(null);
+      setPaymentSelections(prev => ({ ...prev, [id]: p.extra.paymentMethod }));
+      await updateStatus(id, 'Preparing', p.extra);
+      return;
     }
     setPartialBusy(true);
     try {

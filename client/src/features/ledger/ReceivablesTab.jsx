@@ -8,6 +8,7 @@ import { useState } from 'react';
 import CollectFromClient from './CollectFromClient';
 import VoidedReceivables from './VoidedReceivables';
 import LinkToClient from './LinkToClient';
+import BatchReceivables from './BatchReceivables';
 import { unpaidSheets, voidedSheets, arWorkbook } from './arExcel.js';
 import { loadXlsx } from '../../shared/xlsx';
 import { clientKey } from '../../shared/clientLink.js';
@@ -174,6 +175,7 @@ export default function ReceivablesTab({
           <CollectFromClient apiFetch={apiFetch} orders={arOutstanding.orders}
             onDone={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
         )}
+        {isSuperAdmin && <BatchReceivables apiFetch={apiFetch} onChanged={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />}
         {isSuperAdmin && (
           <div className="flex gap-2" role="group" aria-label="Receivables list">
             {[[false, 'Unpaid'], [true, 'Voided']].map(([v, label]) => (

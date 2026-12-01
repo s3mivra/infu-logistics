@@ -482,6 +482,8 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
     // already posted instead of creating a second sale for the same reference.
     importRef:      { type: String, default: '', index: true },
     // The review that linked this imported sale to its account, so it can be undone.
+    // Delivered in batches: how it was paid was read from its own entries.
+    batchPaymentSet: { type: Boolean, default: undefined },
     accountLinkBatch: { type: String, default: undefined, index: true, sparse: true },
     amountTendered: { type: Number, default: 0 },
     changeDue: { type: Number, default: 0 },

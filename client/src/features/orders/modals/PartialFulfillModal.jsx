@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useDashboard } from '../../dashboard/DashboardContext';
 
-const METHODS = ['Cash', 'Bank Transfer', 'Check', 'GCash', 'Maya', 'Maribank', 'Other E-Wallet', 'QR'];
+import { sendsWhole } from '../payPartial.js';
+
+const METHODS = ['Cash', 'Credit', 'Bank Transfer', 'Check', 'GCash', 'Maya', 'Maribank', 'Other E-Wallet', 'QR'];
 
 // Extracted from AdminDashboard; reads shared state via useDashboard().
 export default function PartialFulfillModal() {
@@ -28,23 +30,26 @@ export default function PartialFulfillModal() {
 
   if (!(partialModal)) return null;
 const items = partialModal.items || [];
+      // Every unit, nothing delivered yet: it goes to Preparing. Fewer is a part delivery.
+      const whole = sendsWhole(partialModal, Object.fromEntries(items.map((it, i) => [i, partialQtys[i] ?? it.quantity])));
       const rem = (it) => (it.quantity || 0) - (it.fulfilledQty || 0);
       const fNow = (it, i) => Math.max(0, Math.min(rem(it), Number(partialQtys[i] ?? rem(it))));
       const netUnit = (it) => (it.price || 0) * (1 - (it.productDiscountPercent || 0) / 100);
       const fTotal = items.reduce((s, it, i) => s + netUnit(it) * fNow(it, i), 0);
+      const batch = whole ? Number(partialModal.total) || 0 : fTotal;
       const rTotal = items.reduce((s, it, i) => s + netUnit(it) * (rem(it) - fNow(it, i)), 0);
       const paidNow = tenders.reduce((s, t) => s + (Number(t.amount) || 0), 0);
       const isAmount = partialMode === 'amount';
       // What is still unpaid on the whole order (this batch + what stays on it,
       // less anything already paid ahead). More than that has nowhere to go.
-      const leftToPay = Math.max(0, fTotal + rTotal - (partialModal.depositRemaining || 0));
+      const leftToPay = whole ? batch : Math.max(0, fTotal + rTotal - (partialModal.depositRemaining || 0));
       const overpaid = isAmount && paidNow - leftToPay > 0.005;
       return (
       <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-fade-in">
         <div className="bg-surface border border-gray-700 rounded-2xl shadow-2xl max-w-md w-full p-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
           <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-lg font-black text-fg">Partial Fulfillment</h2>
+              <h2 className="text-lg font-black text-fg">{whole ? 'Pay partial & send' : 'Partial Fulfillment'}</h2>
               <p className="text-xs text-fg/70 mt-0.5">{partialModal.orderNumber} · set fulfilled quantities</p>
             </div>
             <button onClick={() => setPartialModal(null)} className="text-fg/70 hover:text-fg text-xl font-bold">✕</button>
@@ -82,7 +87,7 @@ const items = partialModal.items || [];
           </div>
 
           <div className="bg-page-bg border border-white/10 rounded-xl px-3 py-2 text-xs space-y-1">
-            <div className="flex justify-between text-fg/70"><span>Fulfilled now</span><span className="font-mono font-bold text-fg">₱{fTotal.toFixed(2)}</span></div>
+            <div className="flex justify-between text-fg/70"><span>{whole ? 'Whole order' : 'Fulfilled now'}</span><span className="font-mono font-bold text-fg">₱{batch.toFixed(2)}</span></div>
             <div className="flex justify-between text-fg/70"><span>Remaining on order</span><span className="font-mono font-bold text-warning">₱{rTotal.toFixed(2)}</span></div>
           </div>
 
@@ -92,6 +97,7 @@ const items = partialModal.items || [];
               className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm font-bold outline-none focus:border-brand/60">
               <optgroup label="In-Store Payments">
                 <option value="Cash">Cash</option>
+                <option value="Credit">Credit (A/R)</option>
                 <option value="Bank Transfer">Bank Transfer</option>
                 <option value="Check">Check</option>
               </optgroup>
@@ -153,15 +159,15 @@ const items = partialModal.items || [];
             <div className="grid grid-cols-3 gap-2">
               <button type="button" onClick={() => setPartialMode('partial')}
                 className={`py-2.5 rounded-xl border text-xs font-bold transition ${partialMode === 'partial' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
-                Pay partial only<br/><span className="text-[9px] font-normal opacity-70">₱{fTotal.toFixed(2)} now · rest billed later</span>
+                {whole ? 'Pay all, one way' : 'Pay partial only'}<br/><span className="text-[9px] font-normal opacity-70">₱{batch.toFixed(2)} {whole ? '' : 'now · rest billed later'}</span>
               </button>
-              <button type="button" onClick={() => setPartialMode('full')}
+              {!whole && <button type="button" onClick={() => setPartialMode('full')}
                 className={`py-2.5 rounded-xl border text-xs font-bold transition ${partialMode === 'full' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
                 Pay full now<br/><span className="text-[9px] font-normal opacity-70">remaining prepaid (deposit)</span>
-              </button>
+              </button>}
               <button type="button" onClick={() => setPartialMode('amount')}
                 className={`py-2.5 rounded-xl border text-xs font-bold transition ${isAmount ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
-                Enter amount<br/><span className="text-[9px] font-normal opacity-70">type it, or split it</span>
+                {whole ? 'Pay partial / split' : 'Enter amount'}<br/><span className="text-[9px] font-normal opacity-70">{whole ? 'the rest goes to A/R' : 'type it, or split it'}</span>
               </button>
             </div>
           </div>
@@ -193,8 +199,8 @@ const items = partialModal.items || [];
               <div className="flex items-center justify-between gap-2 text-xs">
                 <button type="button" onClick={() => setPartialTenders([...tenders, { method: 'GCash', amount: '', reference: '' }])}
                   className="font-bold text-brand-text hover:underline">+ Split payment</button>
-                <button type="button" onClick={() => setRow(0, 'amount', Math.max(0, fTotal - tenders.slice(1).reduce((s, t) => s + (Number(t.amount) || 0), 0)).toFixed(2))}
-                  className="font-bold text-fg/70 hover:text-fg">Fill this batch (₱{fTotal.toFixed(2)})</button>
+                <button type="button" onClick={() => setRow(0, 'amount', Math.max(0, batch - tenders.slice(1).reduce((s, t) => s + (Number(t.amount) || 0), 0)).toFixed(2))}
+                  className="font-bold text-fg/70 hover:text-fg">{whole ? 'Fill the whole order' : 'Fill this batch'} (₱{batch.toFixed(2)})</button>
               </div>
               <div className="flex justify-between text-xs border-t border-white/10 pt-2">
                 <span className="text-fg/70">Paying now</span>
@@ -204,7 +210,10 @@ const items = partialModal.items || [];
                 <p className="text-[10px] font-bold text-danger">
                   ₱{(paidNow - leftToPay).toFixed(2)} more than is left to pay on this order (₱{leftToPay.toFixed(2)}). Lower the amount{tenders.some(t => t.method === 'Cash') ? ' - give the extra back as change' : ''}.
                 </p>
-              ) : <p className={`text-[10px] font-bold ${paidNow - fTotal > 0.005 ? 'text-success' : paidNow < fTotal - 0.005 ? 'text-warning' : 'text-fg/60'}`}>
+              ) : whole ? (() => {
+                const owed = batch - paidNow + tenders.filter(t => t.method === 'Credit').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                return <p className={`text-[11px] font-bold ${owed > 0.005 ? 'text-warning' : 'text-fg/70'}`}>{owed > 0.005 ? `₱${owed.toFixed(2)} on credit: owed on A/R when it is completed` : 'Nothing on credit'}</p>;
+              })() : <p className={`text-[10px] font-bold ${paidNow - fTotal > 0.005 ? 'text-success' : paidNow < fTotal - 0.005 ? 'text-warning' : 'text-fg/60'}`}>
                 {paidNow - fTotal > 0.005 ? `₱${(paidNow - fTotal).toFixed(2)} kept as a deposit for the rest of the order`
                   : paidNow < fTotal - 0.005 ? `₱${(fTotal - paidNow).toFixed(2)} of this batch stays owed (receivable)`
                   : 'Exactly this batch'}
@@ -214,7 +223,7 @@ const items = partialModal.items || [];
 
           <button onClick={submitPartialFulfill} disabled={partialBusy || overpaid}
             className="w-full py-3 bg-brand text-on-brand font-black rounded-xl uppercase tracking-widest text-sm hover:bg-brand-dark transition disabled:opacity-50">
-            {partialBusy ? 'Processing…' : 'Fulfill & Set Aside Remaining'}
+            {partialBusy ? 'Processing…' : whole ? 'Save payment & send to Preparing' : 'Fulfill & Set Aside Remaining'}
           </button>
         </div>
       </div>

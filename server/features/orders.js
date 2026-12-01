@@ -31,6 +31,7 @@ import { atomic } from '../lib/atomicRoute.js';
 import { saleMoney, refundFrom, spread, tookNoStock, waitingCostOf, waitingCostLines } from '../lib/backdatedReturn.js';
 import { unrefundedLines, partlyReturned, refundsTurnedAround, netLines } from '../lib/voidAfterRefund.js';
 import { closeDayOrders } from '../lib/dayClose.js';
+import { settleBatchPayment } from '../lib/batchReceivable.js';
 import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/stockMoves.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
 export default function registerOrders(ctx) {
@@ -4451,6 +4452,15 @@ const partialFulfillOnce = async (req, res, mayRetry) => {
     // Keep the evidence with the order, same as a full sale does.
     if (partialRef) order.paymentReference = partialRef;
     if (partialCheckDate) order.paymentCheckDate = partialCheckDate;
+    if (allFulfilled) {
+      const owing = await settleBatchPayment(JournalEntry, order, session);
+      if (owing?.owed > 0.005 && order.arDueDate == null) {
+        let termsDays = order.arTermsDays;
+        const cli = termsDays == null && order.clientAccountId && mongoose.Types.ObjectId.isValid(order.clientAccountId) ? await ClientAccount.findById(order.clientAccountId).select('creditTermsDays').session(session).lean() : null;
+        if (termsDays == null) termsDays = cli?.creditTermsDays;
+        if (termsDays != null) { order.arTermsDays = termsDays; order.arDueDate = new Date(Date.now() + termsDays * 86400000); }
+      }
+    }
     // This order never passed through the main completion handler's ERP gate
     // (partial-fulfilled orders are deliberately skipped there to avoid double-
     // posting - see the wasPartiallyFulfilled check above). The final round that
@@ -4533,6 +4543,15 @@ const dropRemainingOnce = async (req, res, mayRetry) => {
     order.subtotal = fulfilledValue;
     order.total = fulfilledValue;
 
+    if (order.orderNumber) {
+      const owing = await settleBatchPayment(JournalEntry, order, session);
+      if (owing?.owed > 0.005 && order.arDueDate == null) {
+        let termsDays = order.arTermsDays;
+        const cli = termsDays == null && order.clientAccountId && mongoose.Types.ObjectId.isValid(order.clientAccountId) ? await ClientAccount.findById(order.clientAccountId).select('creditTermsDays').session(session).lean() : null;
+        if (termsDays == null) termsDays = cli?.creditTermsDays;
+        if (termsDays != null) { order.arTermsDays = termsDays; order.arDueDate = new Date(Date.now() + termsDays * 86400000); }
+      }
+    }
     order.droppedItems = droppedItems;
     order.droppedBy = req.user?.name || 'system';
     order.droppedAt = new Date();

@@ -2498,7 +2498,7 @@ export default function OrdersTab({ ctx }) {
                                       <div className="flex gap-2">
                                         {BUSINESS_TYPE === 'log' && (order.items?.length > 0) && (
                                           <button onClick={() => openPartial(order)} className="flex-1 border border-amber-500/30 text-warning py-2 rounded-lg hover:bg-amber-500/10 font-bold text-[11px] transition">
-                                            Partial fulfill
+                                            Pay partial / part delivery
                                           </button>
                                         )}
                                         <button onClick={() => updateStatus(order._id, 'Cancelled')} className="flex-1 border border-red-500/30 text-danger py-2 rounded-lg hover:bg-red-500/10 font-bold text-[11px] transition">
