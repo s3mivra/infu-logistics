@@ -622,6 +622,8 @@ export default function defineWorkflowModels({ BUSINESS_TYPE, currentBranchCode,
     status:       { type: String, enum: RESERVATION_STATUSES, default: 'Open', index: true },
     // A hold with no end date is stock nobody can sell and nobody remembers.
     expiresAt:    { type: Date, default: null, index: true },
+    // Made by itself for a paid order that was sent; kept in line with it.
+    auto:         { type: Boolean, default: undefined },
     note:         { type: String, default: '' },
     createdBy:    { type: String, default: '' },
     closedBy:     { type: String, default: '' },

@@ -30,6 +30,7 @@ import { AR_PAYMENT_METHOD_FILTER } from '../lib/ledger.js';
 import { atomic } from '../lib/atomicRoute.js';
 import { saleMoney, refundFrom, spread, tookNoStock, waitingCostOf, waitingCostLines } from '../lib/backdatedReturn.js';
 import { unrefundedLines, partlyReturned, refundsTurnedAround, netLines } from '../lib/voidAfterRefund.js';
+import { closeDayOrders } from '../lib/dayClose.js';
 import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/stockMoves.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
 export default function registerOrders(ctx) {
@@ -2307,6 +2308,9 @@ const completeOrderOnce = async (req, res, mayRetry) => {
     }
     if (status) {
       order.status = status;
+      // Sent: Pay & send, or started. What it holds and whether it can be auto-closed
+      // both go by this.
+      if (status === 'Preparing' && ['Pending', 'Reserved', 'Parked'].includes(previousStatus)) order.sentAt = new Date();
       // Attribution: when an order moves to Cancelled, stamp who did it from
       // the verified JWT so reports don't blame the original cashier (which
       // for a client-portal order is the client's username).
@@ -3585,24 +3589,10 @@ const voidOrderOnce = async (req, res, mayRetry) => {
 // server and is unaffected; the button for this is on a superadmin-only screen.)
 app.post('/api/orders/archive', verifyToken, requireStaff, permit('orders.delete'), async (req, res) => {
   try {
-    // 1. Force any hanging order to Cancelled - includes Ready (made but never
-    //    handed over) and Parked (held unpaid tabs). Parked orders also lose the
-    //    isParked flag so they don't linger in the parked list.
-    const openFilter = { status: { $in: ['Pending', 'Preparing', 'Ready', 'Parked'] }, isArchived: false };
-    const closingIds = (await Order.find(openFilter, { _id: 1 }).lean()).map(o => o._id);
-    await Order.updateMany(
-      { _id: { $in: closingIds } },
-      { $set: { status: 'Cancelled', isParked: false, cancelledBy: req.user?.name || 'EOD Sweep', cancelledAt: new Date() } }
-    );
-    // The latest numbers among them go back for tomorrow's first orders.
-    try { await releaseCancelledOrderNumbers(closingIds); } catch (err) { captureError(req, err); }
-
-    // 2. Sweep completed/cancelled/voided orders into the archive.
-    //    Reserved and Partially Fulfilled stay open - they carry over to the next day.
-    await Order.updateMany(
-      { isArchived: false, status: { $nin: ['Reserved', 'Partially Fulfilled'] } },
-      { $set: { isArchived: true, isParked: false } }
-    );
+    // Cancels what was never paid or sent, archives what is done; a sent order
+    // carries over (lib/dayClose.js).
+    await closeDayOrders(Order, { by: req.user?.name || 'EOD Sweep', onError: (err) => captureError(req, err) });
+    try { await ctx.syncAllOrderHolds?.(); } catch (err) { captureError(req, err); }
 
     emitToAll('ordersArchived');
     res.json({ success: true });

@@ -6,6 +6,7 @@ import { uppercasePartyNames } from './lib/partyNames.js';
 import { releaseCancelledOrderNumbers } from './lib/orderNumbers.js';
 import { repairBackdatedSalesOnPayables } from './lib/saleAccounts.js';
 import { markPaidAtSale } from './lib/backdatedReturn.js';
+import { closeDayOrders, AUTO_CLOSE_NAME } from './lib/dayClose.js';
 import { LEDGER_WRITE_OPS, inLedgerMaintenance, refuseLedgerRewrite, withLedgerMaintenance } from './lib/ledgerGuard.js';
 import express from 'express';
 import { businessDayStart, businessDateStr, businessClosingDateStr, setBusinessTimeZone, DEFAULT_BUSINESS_TZ } from './lib/businessTime.js';
@@ -3038,24 +3039,10 @@ function scheduleMidnightArchive() {
     log.info('  Midnight reached (PH Time): Auto-closing the day...');
 
     try {
-      // Step A: Force any hanging order to Cancelled - Pending/Preparing/Ready
-      //         plus Parked (held unpaid tabs); clear isParked so none linger.
-      const closingIds = (await Order.find(
-        { status: { $in: ['Pending', 'Preparing', 'Ready', 'Parked'] }, isArchived: false }, { _id: 1 },
-      ).lean()).map(o => o._id);
-      await Order.updateMany(
-        { _id: { $in: closingIds } },
-        { $set: { status: 'Cancelled', isParked: false, cancelledBy: 'Midnight auto-close', cancelledAt: new Date() } }
-      );
-      // The latest numbers among them go back for tomorrow's first orders.
-      try { await releaseCancelledOrderNumbers(closingIds); } catch (err) { log.error({ err }, 'Order-number release failed'); }
-
-      // Step B: Sweep completed/cancelled/voided orders into the archive.
-      //         Reserved and Partially Fulfilled carry over to the next day.
-      await Order.updateMany(
-        { isArchived: false, status: { $nin: ['Reserved', 'Partially Fulfilled'] } },
-        { $set: { isArchived: true, isParked: false } }
-      );
+      // Steps A and B: cancel what was never paid or sent, archive what is done;
+      // a sent order carries over (lib/dayClose.js).
+      await closeDayOrders(Order, { by: AUTO_CLOSE_NAME, onError: (err) => log.error({ err }, 'Order-number release failed') });
+      try { await ctx.syncAllOrderHolds?.(); } catch (err) { log.error({ err }, 'Stock hold sync during midnight close failed'); }
       emitToAll('ordersArchived'); // Tell all iPads/phones to clear their screens
 
       // Step B2: Let expired stock reservations go.
@@ -3993,6 +3980,13 @@ app.use((req, res, next) => {
 registerTenants(ctx);
 registerAddons(ctx);
 registerUsers(ctx);
+// After anything is done to an order, what is held for it is brought in line
+// (features/reservations.js): one place, so no route can forget to.
+app.use((req, res, next) => {
+  const m = req.method !== 'GET' && /^\/api\/(?:client\/)?orders\/([a-f0-9]{24})(?:\/|$)/i.exec(req.path);
+  if (m) res.on('finish', () => { if (res.statusCode < 400) Promise.resolve(ctx.syncOrderHold?.(m[1])).catch((err) => log.error({ err, orderId: m[1] }, 'Stock hold sync failed')); });
+  next();
+});
 registerClientPortal(ctx);
 registerPricing(ctx);
 registerInventory(ctx);

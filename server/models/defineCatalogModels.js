@@ -448,6 +448,8 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
     cancelledByClient: { type: Boolean, default: false },
     // Cancelled by the day closing, not by a person deciding to.
     autoClosed: { type: Boolean, default: undefined },
+    // When it was paid and sent (or started).
+    sentAt: { type: Date, default: undefined },
     // The client last changed this (reserved) order from the portal.
     editedByClientAt: { type: Date },
     editedByClientName: { type: String, default: '' },

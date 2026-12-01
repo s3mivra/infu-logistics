@@ -7,6 +7,7 @@
 // reservation adjusts reservedQty in the same breath, so the two can never
 // drift apart.
 import { captureError } from '../lib/errorLog.js';
+import { holdsStock, wantedStock } from '../lib/orderHold.js';
 
 export default function registerReservations(ctx) {
   const {
@@ -26,6 +27,7 @@ export default function registerReservations(ctx) {
     Settings,
     Product,
     baseUnitsPerSale,
+    resolveLinkedInventory,
     emitToMgr,
     verifyToken,
     requireStaff,
@@ -86,6 +88,81 @@ export default function registerReservations(ctx) {
     return held.length;
   };
 
+  // ── THE HOLD ON A PAID, SENT ORDER (logistics) ──────────────────────────────
+  // Brings what is held for an order in line with what it still needs: opened when
+  // it is paid and sent, grown or shrunk when it is edited or partly delivered,
+  // closed when it is done, cancelled, or no longer paid and sent. Runs again
+  // harmlessly. A hold someone made by hand for the order is left to them.
+  const holdNow = async (orderId) => {
+    let short = [];
+    await mongoose.connection.transaction(async (session) => {
+      short = [];
+      const order = await Order.findById(orderId).session(session).lean();
+      const open = await Reservation.find({ businessType: BUSINESS_TYPE, orderId, status: 'Open' }).session(session);
+      const mine = open.find((r) => r.auto); const byHand = open.some((r) => !r.auto);
+      const want = new Map();
+      if (BUSINESS_TYPE === 'log' && holdsStock(order) && !byHand) {
+        for (const w of await wantedStock(order, {
+          productOf: (id) => (mongoose.isValidObjectId(id) ? Product.findById(id).session(session).lean() : null),
+          inventoryOf: (id) => (mongoose.isValidObjectId(id) ? Inventory.findById(id).session(session).lean() : null),
+          linkedOf: (product, code) => resolveLinkedInventory(product, code, session), unitsPerSale: baseUnitsPerSale,
+        })) want.set(String(w.invId), { ...w, qty: r6((want.get(String(w.invId))?.qty || 0) + w.qty) });
+      }
+      if (!mine && !want.size) return;
+      const held = new Map((mine?.items || []).map((l) => [String(l.invId), r6((l.qty || 0) - (l.releasedQty || 0))]));
+      const lines = [];
+      for (const id of new Set([...held.keys(), ...want.keys()])) {
+        const has = held.get(id) || 0; const needs = want.get(id)?.qty || 0;
+        let keep = Math.min(has, needs);
+        if (keep < has) await Inventory.updateOne({ _id: id }, { $inc: { reservedQty: r6(keep - has) } }, { session });
+        if (needs > keep) {
+          // As much of the rest as nobody else has: a short shelf never stops a payment.
+          const inv = await Inventory.findById(id).session(session).lean();
+          const more = r6(Math.min(needs - keep, Math.max(0, (inv?.stockQty || 0) - (inv?.reservedQty || 0))));
+          if (more > 0) { await Inventory.updateOne({ _id: id }, { $inc: { reservedQty: more } }, { session }); keep = r6(keep + more); }
+          if (keep < needs - 1e-6) short.push(`${inv?.itemName || 'an item'}: ${keep} of ${needs} ${inv?.unit || ''}`.trim());
+        }
+        if (keep > 0) lines.push({ invId: id, itemName: want.get(id)?.itemName || (mine?.items || []).find((l) => String(l.invId) === id)?.itemName || '', qty: keep, releasedQty: 0 });
+      }
+      const note = short.length ? `Paid order. Short: ${short.join('; ')}`.slice(0, 300) : 'Paid order';
+      if (mine) {
+        const was = JSON.stringify([...held].sort()); const now = JSON.stringify(lines.map((l) => [String(l.invId), l.qty]).sort());
+        if (was === now && mine.note === note && lines.length) { short = []; return; }   // told once
+        if (lines.length) { mine.items = lines; mine.note = note; mine.orderNumber = order.orderNumber; }
+        else {
+          for (const l of mine.items) l.releasedQty = l.qty;
+          Object.assign(mine, { status: 'Released', closedBy: 'System', closedAt: new Date(), closeReason: `Order ${order ? String(order.status).toLowerCase() : 'gone'}` });
+        }
+        mine.markModified('items');
+        await mine.save({ session });
+      } else if (lines.length) {
+        await Reservation.create([{ businessType: BUSINESS_TYPE, tenantId: order.tenantId || null, reservationNumber: await mkSeqRef('RSV'), branchCode: await currentBranchCode(),
+          clientId: String(order.clientAccountId || order.clientId || ''), clientName: order.customerName || 'Walk-in', orderId, orderNumber: order.orderNumber, items: lines, auto: true, expiresAt: null, note, createdBy: 'System' }], { session });
+      }
+      if (short.length) short.unshift(order.orderNumber);
+    });
+    if (short.length) emitToMgr('mgrAlert', { kind: 'holdShort', ref: short[0], message: `${short[0]} is paid, but there is not enough stock to hold for all of it - ${short.slice(1).join('; ')}.` });
+    emitToMgr('erpUpdated');
+    return short;
+  };
+  // One at a time per order, so two changes at once cannot each hold the stock.
+  const running = new Map();
+  ctx.syncOrderHold = (orderId) => {
+    const id = String(orderId);
+    const next = (running.get(id) || Promise.resolve()).catch(() => {}).then(() => holdNow(id));
+    running.set(id, next);
+    const done = () => { if (running.get(id) === next) running.delete(id); };
+    next.then(done, done);
+    return next;
+  };
+  // Every hold of this kind, for what no single request covers (the day closing,
+  // a transfer, an order changed outside the app).
+  ctx.syncAllOrderHolds = async () => {
+    const ids = await Reservation.distinct('orderId', { businessType: BUSINESS_TYPE, status: 'Open', auto: true });
+    for (const id of ids) await ctx.syncOrderHold(id);
+    return ids.length;
+  };
+
   const defaultDays = async () => {
     const row = await Settings.findOne({ key: 'reservationDays' }).lean();
     const n = Number(row?.value);
@@ -96,6 +173,7 @@ export default function registerReservations(ctx) {
   app.get('/api/reservations', verifyToken, ...canView, async (req, res) => {
     try {
       await sweepExpired();
+      await ctx.syncAllOrderHolds().catch((err) => captureError(req, err));
       const q = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
       if (req.query.status) q.status = req.query.status;
       if (req.query.clientId) q.clientId = String(req.query.clientId);
