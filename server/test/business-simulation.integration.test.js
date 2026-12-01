@@ -163,7 +163,8 @@ describe('a month of business, through the app', () => {
 
   it('per day, days left and days since the last sale agree with each other', () => {
     const syr = row('SYR-VAN');
-    expect(syr.adu).toBeCloseTo(SYRUP_SOLD / syr.inStockDays, 2);
+    // Both are rounded to 2 places on their own: half a unit of each is allowed for.
+    expect(Math.abs(syr.adu - SYRUP_SOLD / syr.inStockDays)).toBeLessThanOrEqual(0.0055);
     expect(syr.daysOfStock).toBeCloseTo((30 - SYRUP_SOLD) / syr.adu, 0);   // per day is shown rounded
     expect(syr.daysSinceSale).toBe(1);                                               // last sold yesterday
     expect(row('CUP-12').daysSinceSale).toBe(7);
