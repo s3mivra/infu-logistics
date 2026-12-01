@@ -31,7 +31,7 @@ import { atomic } from '../lib/atomicRoute.js';
 import { saleMoney, refundFrom, spread, tookNoStock, waitingCostOf, waitingCostLines } from '../lib/backdatedReturn.js';
 import { unrefundedLines, partlyReturned, refundsTurnedAround, netLines } from '../lib/voidAfterRefund.js';
 import { closeDayOrders } from '../lib/dayClose.js';
-import { overStock, overStockMessage } from '../lib/clientStock.js';
+import { overStock, overStockMessage, committedStock, oneAtATime } from '../lib/clientStock.js';
 import { settleBatchPayment } from '../lib/batchReceivable.js';
 import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/stockMoves.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
@@ -1181,11 +1181,14 @@ app.post('/api/orders', orderLimiter, verifyOrderAuth, async (req, res) => {
     // A client never orders more than there is. Checked here as well as on their
     // screen: theirs may be old, or hold a cart from yesterday.
     if (isClientOrder) {
-      const over = await overStock(items, {
+      await oneAtATime(res);
+      res.on('finish', () => { if (res.statusCode < 400) menuUpdatedSoon(); });   // the others' screens have less to offer
+      const taken = await committedStock({ mongoose, scope: { businessType: BUSINESS_TYPE, ...tenantScope(req) }, unitsPerSale: baseUnitsPerSale });
+      const over = await overStock(items.map(it => ({ ...it, productCode: '' })), {
         productOf: (id) => (mongoose.isValidObjectId(id) ? Product.findById(id).lean() : null),
         inventoryOf: (id) => (mongoose.isValidObjectId(id) ? Inventory.findById(id).lean() : null),
         linkedOf: (product, code) => resolveLinkedInventory(product, code), unitsPerSale: baseUnitsPerSale,
-      });
+      }, taken);
       if (over.length) return res.status(409).json({ success: false, error: overStockMessage(over), stockLimits: over });
     }
 
@@ -1904,11 +1907,13 @@ async function amendOrderCore(req, res, order, { byClient = false } = {}) {
 
     // A client's change must fit the stock that is free now.
     if (byClient) {
+      await oneAtATime(res);
+      const taken = await committedStock({ mongoose, scope: { businessType: BUSINESS_TYPE, ...tenantScope(req) }, unitsPerSale: baseUnitsPerSale, excludeId: order._id });
       const over = await overStock(order.items.map(it => (it.toObject ? it.toObject() : it)), {
         productOf: (id) => (mongoose.isValidObjectId(id) ? Product.findById(id).lean() : null),
         inventoryOf: (id) => (mongoose.isValidObjectId(id) ? Inventory.findById(id).lean() : null),
         linkedOf: (product, code) => resolveLinkedInventory(product, code), unitsPerSale: baseUnitsPerSale,
-      });
+      }, taken);
       if (over.length) return res.status(409).json({ success: false, error: `Not enough stock. ${overStockMessage(over)} Lower the quantity or contact us.`, stockLimits: over });
       const need = new Map(); // invId -> { inv, qty }
       for (const it of order.items) {

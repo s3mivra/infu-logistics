@@ -1,5 +1,5 @@
 // A client orders no more than there is, whatever their screen says.
-import { it, expect, beforeAll, afterAll } from 'vitest';
+import { it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
@@ -25,6 +25,7 @@ beforeAll(async () => {
   await product('KG2', { baseRecipe: [{ invId: inv.KG._id, name: 'Cs KG', qty: 1000, unit: 'g' }] });
 }, 120000);
 afterAll(async () => { await stop(); });
+beforeEach(() => M('Order').deleteMany({}));
 
 it('zero (or below) cannot be ordered', async () => {
   for (const k of ['ZERO', 'NEG']) {
@@ -65,4 +66,56 @@ it('the till is not limited by this, and is not sent the number', async () => {
 it('a size, or a name they changed, does not get round it', async () => {
   const r = await call('post', '/api/orders', { table: 'Client Order', paymentMethod: 'Cash', items: [{ productId: String(prod.ZERO._id), name: 'Cs FOUR (Large)', productCode: 'CS-FOUR', price: 100, quantity: 1, selectedAddOns: [] }] }, client);
   expect(r.status, JSON.stringify(r.body)).toBe(409);
+});
+
+// ── open orders count ──────────────────────────────────────────────────────
+const open = (k, quantity, o = {}) => M('Order').create({ businessType: 'log', orderNumber: `OP-${Math.random()}`, customerName: 'Op', status: 'Pending', paymentMethod: 'Cash', total: 1, items: [{ productId: prod[k]._id, name: prod[k].name, price: 1, quantity }], ...o });
+const left = async (k) => (await seen(k)).maxOrder;
+it('placed and not paid: counted for a day, and let go when cancelled', async () => {
+  expect((await order([['FOUR', 3]])).status).toBe(200);
+  expect(await left('FOUR')).toBe(1);
+  expect((await order([['FOUR', 2]])).body.stockLimits[0].max).toBe(1);
+  expect((await order([['FOUR', 1]])).status).toBe(200);
+  expect(await seen('FOUR')).toMatchObject({ maxOrder: 0, stockAvailable: false });
+  const all = await M('Order').find({}).lean();
+  await M('Order').updateOne({ _id: all[0]._id }, { $set: { status: 'Cancelled' } });
+  expect(await left('FOUR')).toBe(3);
+  await M('Order').collection.updateOne({ _id: all[1]._id }, { $set: { createdAt: new Date(Date.now() - 25 * 3600000) } });
+  expect(await left('FOUR')).toBe(4);
+});
+it.each([['Preparing', 1], ['Ready', 1], ['Out for Delivery', 1], ['Awaiting Pickup', 1], ['Partially Delivered', 1], ['Completed', 4], ['Cancelled', 4], ['Voided', 4], ['Refunded', 4], ['Parked', 4], ['Reserved', 4]])('%s on credit, a week old: %i left', async (status, n) => {
+  await open('FOUR', 3, { status, paymentMethod: 'Credit', createdAt: new Date(Date.now() - 7 * 86400000) });
+  expect(await left('FOUR')).toBe(n);
+});
+it('partly delivered: only what is still to come', async () => {
+  await M('Order').create({ businessType: 'log', orderNumber: 'OP-PF', status: 'Partially Fulfilled', total: 1, items: [{ productId: prod.FOUR._id, name: prod.FOUR.name, price: 1, quantity: 5, fulfilledQty: 4 }] });
+  expect(await left('FOUR')).toBe(3);
+});
+it('what an order already holds is not counted twice; a short hold counts the rest', async () => {
+  const o = await open('FOUR', 3, { status: 'Preparing' });
+  const r = await M('Reservation').create({ businessType: 'log', reservationNumber: 'RSV-CS', orderId: o._id, orderNumber: o.orderNumber, status: 'Open', items: [{ invId: inv.FOUR._id, itemName: 'x', qty: 3, releasedQty: 0 }] });
+  await M('Inventory').updateOne({ _id: inv.FOUR._id }, { $set: { reservedQty: 3 } });
+  expect(await left('FOUR')).toBe(1);
+  await M('Reservation').updateOne({ _id: r._id }, { $set: { 'items.0.qty': 2 } });
+  await M('Inventory').updateOne({ _id: inv.FOUR._id }, { $set: { reservedQty: 2 } });
+  expect(await left('FOUR')).toBe(1);
+  await M('Reservation').deleteMany({}); await M('Inventory').updateOne({ _id: inv.FOUR._id }, { $set: { reservedQty: 0 } });
+});
+it('counts through recipes, shared between products', async () => {
+  await open('KG', 2);
+  expect([await left('KG'), await left('KG2')]).toEqual([1, 4]);
+});
+it('twenty clients at the same moment never get more than there is', async () => {
+  const toks = await Promise.all(Array.from({ length: 20 }, async (_, i) => {
+    const c = await M('ClientAccount').create({ clientCode: `CS-T${i}`, username: `cst${i}`, name: `Cs T${i}`, password: 'x', isActive: true, paymentMethod: 'Cash' });
+    return jwt.sign({ _id: String(c._id), clientId: String(c._id), username: c.username, name: c.name, role: 'client', aud: 'client', paymentMethod: 'Cash' }, process.env.JWT_SECRET, { expiresIn: '1h' });
+  }));
+  const rs = await Promise.all(toks.map((t, i) => order([['FOUR', 1]], t, { orderNotes: `n${i}` })));
+  expect(await M('Order').countDocuments({})).toBe(4);
+  expect(rs.filter((r) => r.status === 200)).toHaveLength(4);
+  expect(rs.filter((r) => r.status === 409)).toHaveLength(16);
+}, 60000);
+it('the till can still sell what is promised', async () => {
+  await open('FOUR', 4);
+  expect((await order([['FOUR', 4]], staff)).status).toBe(200);
 });

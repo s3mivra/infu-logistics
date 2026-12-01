@@ -1,7 +1,7 @@
 ﻿// products routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
-import { freeStock, maxUnits } from '../lib/clientStock.js';
+import { freeStock, maxUnits, committedStock } from '../lib/clientStock.js';
 import { MONEY_MAX } from '../lib/normalize.js';
 import { sameName } from '../lib/caps.js';
 import { resolveTierUnitPrice } from '../lib/priceTiers.js';
@@ -472,6 +472,8 @@ app.get('/api/products', async (req, res) => {
     //    linked inventory item by itemCode (then itemName) and require at least one
     //    sellable unit (unitMultiplier base units) on hand.
     const invItems = await Inventory.find({ businessType: BUSINESS_TYPE, ...tenantScope(req) }, { _id: 1, itemCode: 1, itemName: 1, stockQty: 1, reservedQty: 1, unitMultiplier: 1, displayUnit: 1, unit: 1, packSize: 1 }).lean();
+    // What open orders have already been promised (clients only).
+    const taken = buyerClientId && !isAdminCaller ? await committedStock({ mongoose, scope: { businessType: BUSINESS_TYPE, ...tenantScope(req) }, unitsPerSale: baseUnitsPerSale }) : new Map();
     const invById = {}, invByCode = {}, invByName = {};
     invItems.forEach(i => {
       invById[i._id.toString()] = i;
@@ -576,7 +578,7 @@ app.get('/api/products', async (req, res) => {
         const caps = used.length
           ? used.map(r => [invById[r.invId] || invByName[String(r.name || '').trim().toLowerCase()], Number(r.qty)])
           : [[invByCode[p.productCode] || invByName[String(p.name || '').trim().toLowerCase()], null]];
-        const max = Math.min(...caps.map(([inv, per]) => (inv ? maxUnits(freeStock(inv), per ?? baseUnitsPerSale(p, inv)) : 0)));
+        const max = Math.min(...caps.map(([inv, per]) => (inv ? maxUnits(Math.max(0, freeStock(inv) - (taken.get(String(inv._id)) || 0)), per ?? baseUnitsPerSale(p, inv)) : 0)));
         p.maxOrder = Number.isFinite(max) ? max : null;
         if (p.stockAvailable && max < 1) { p.stockAvailable = false; p.stockReason = 'All of it is set aside for other orders.'; }
       }
