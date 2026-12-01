@@ -3,11 +3,13 @@ import { Download } from 'lucide-react';
 import { formatPeso } from '../../shared/money.js';
 import RecordLink from '../../shared/RecordLink';
 import Pager from '../../shared/Pager';
-import { dateStr } from '../../shared/businessDay.js';
+import { dateStr, todayStr } from '../../shared/businessDay.js';
 import { useState } from 'react';
 import CollectFromClient from './CollectFromClient';
 import VoidedReceivables from './VoidedReceivables';
 import LinkToClient from './LinkToClient';
+import { unpaidSheets, voidedSheets, arWorkbook } from './arExcel.js';
+import { loadXlsx } from '../../shared/xlsx';
 import { clientKey } from '../../shared/clientLink.js';
 
 import * as ui from '../../shared/ui';
@@ -15,7 +17,7 @@ import PagedRows from '../../shared/PagedRows';
 // Accounts receivable: what clients owe, and settling it.
 // Moved out of LedgerTab.jsx as it was; it reads everything it needs from its props.
 export default function ReceivablesTab({
-  isSuperAdmin, clientAccounts = [], ledgerSubTab, arOutstanding, exportArPDF, agingBuckets, arAgeing, can, apiFetch, fetchArOutstanding,
+  isSuperAdmin, clientAccounts = [], arShown = [], arFilters = [], ledgerSubTab, arOutstanding, exportArPDF, agingBuckets, arAgeing, can, apiFetch, fetchArOutstanding,
   fetchArAgeing, fetchERPData, arPage, openArHistory, setSettleModal, setSettleForm, todayLocal, openClientCredit,
   clientCreditModal, setClientCreditModal, peso, submitClientCredit,
   arSort = 'oldest', setArSort, arMethod = '', setArMethod, arMethods = [], arShownCount, arShownDue = 0,
@@ -25,6 +27,24 @@ export default function ReceivablesTab({
   const [voidedQ, setVoidedQ] = useState('');   // the search the Voided list is showing
   const [openRows, setOpenRows] = useState(() => new Set());
   const showVoided = isSuperAdmin && voidedTab;
+  // The Excel of whichever list is on screen, as filtered.
+  const exportArExcel = async () => {
+    try {
+      const today = todayStr();
+      let sheets;
+      if (showVoided) {
+        const d = await (await apiFetch(`/api/finance/ar-voided?all=1&q=${encodeURIComponent(voidedQ)}`)).json();
+        if (!d.success) return ui.alert(d.error || 'Could not load the voided list.');
+        if (!d.rows.length) return ui.alert('Nothing to export: nothing voided matches.');
+        sheets = voidedSheets(d.rows, d.total, voidedQ, today);
+      } else {
+        if (!arShown.length) return ui.alert('Nothing to export: no unpaid sales match what you picked.');
+        sheets = unpaidSheets({ orders: arShown, filters: arFilters }, arOutstanding.orders.length, today);
+      }
+      const XLSX = await loadXlsx();
+      XLSX.writeFile(arWorkbook(XLSX, sheets), `AR-${showVoided ? 'Voided' : 'Outstanding'}-${today}.xlsx`);
+    } catch { ui.alert('Could not export.'); }
+  };
   // Void a receivable: read what the row is, say what voiding it will do, ask
   // for a reason, then do it.
   const voidReceivable = async (o) => {
@@ -71,7 +91,8 @@ export default function ReceivablesTab({
                 </p>
               )}
             </div>
-            {(showVoided || arOutstanding.orders.length > 0) && <button onClick={() => exportArPDF(showVoided ? { voided: true, q: voidedQ } : undefined)} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
+            {(showVoided || arOutstanding.orders.length > 0) && <button onClick={() => exportArPDF(showVoided ? { voided: true, q: voidedQ } : { orders: arShown, filters: arFilters })} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
+            {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArExcel} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> Excel</button>}
           </div>
         </div>
 
