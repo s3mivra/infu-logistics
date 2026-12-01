@@ -46,6 +46,7 @@ import ReceivablesReportTab from './ReceivablesReportTab';
 import SupplierPaymentsTab from './SupplierPaymentsTab';
 import BalanceSheetTab from './BalanceSheetTab';
 import SalesDocsTab from './SalesDocsTab';
+import DuplicateSales from './DuplicateSales';
 import { searchSalesDocs, searchSalesLines } from './salesSearch.js';
 import { refundedOf, netOf } from '../../shared/salesSummaryTable.js';
 import SalesByOrderTab, { cashOnly, checkOf, creditPart, ewalletOnly } from './SalesByOrderTab';
@@ -314,6 +315,7 @@ export default function LedgerTab({ ctx }) {
   // them. From here on these two are what the search left: the table, its
   // totals and the exports all read them.
   const [salesQ, setSalesQ] = useState('');
+  const [dupOpen, setDupOpen] = useState(false);
   const sliSummary = useMemo(() => searchSalesDocs(allSliSummary, salesQ), [allSliSummary, salesQ]);
   const salesLineItems = useMemo(() => searchSalesLines(allSalesLineItems, salesQ), [allSalesLineItems, salesQ]);
   const salesQFile = salesQ.trim() ? `_${salesQ.trim().replace(/[^A-Za-z0-9-]+/g, '-')}` : '';
@@ -1857,12 +1859,14 @@ It posts only what is not already accrued for that month.`)) return;
           )}
 
           {/* ── SALES SUMMARY (channel breakdown) ─────────────────────────────── */}
-          <SalesByOrderTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })} exportRange={can('accounting.view') ? (kind) => exportRangeReport(kind, sssRange) : null}
+          {dupOpen && isSuperAdmin && <DuplicateSales apiFetch={apiFetch} range={sssRange} onClose={() => setDupOpen(false)} loadPdfLibs={loadPdfLibs} bizName={BIZ_NAME}
+            onChanged={() => { fetchSalesSummary(); setSliSummary(null); fetchERPData?.(); }} />}
+          <SalesByOrderTab openDuplicates={isSuperAdmin ? () => setDupOpen(true) : null} q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })} exportRange={can('accounting.view') ? (kind) => exportRangeReport(kind, sssRange) : null}
             ledgerSubTab={ledgerSubTab} salesView={salesView} salesViewTabs={salesViewTabs} sssRange={sssRange} setSssRange={setSssRange} fetchSalesSummary={fetchSalesSummary}
             salesSourceSelect={salesSourceSelect} salesSummary={salesSummary} exportSalesSummaryPDF={exportSalesSummaryPDF} exportSssExcel={exportSssExcel} sssRows={sssRows} money2={money2} />
 
           {/* ── SALES LINE ITEMS (item-level detail) ────────────────────────────── */}
-          <SalesDocsTab q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })} exportRange={can('accounting.view') ? (kind) => exportRangeReport(kind, sssRange) : null}
+          <SalesDocsTab openDuplicates={isSuperAdmin ? () => setDupOpen(true) : null} q={salesQ} setQ={setSalesQ} exportInventorySold={() => exportInventorySoldPDF({ ...sssRange, source: salesSource || '', search: salesQ.trim() })} exportRange={can('accounting.view') ? (kind) => exportRangeReport(kind, sssRange) : null}
             ledgerSubTab={ledgerSubTab} salesView={salesView} sliView={sliView} salesViewTabs={salesViewTabs} sliRange={sliRange} setSliRange={setSliRange}
             loadSli={loadSli} salesSourceSelect={salesSourceSelect} setSliSummary={setSliSummary} salesLineItems={salesLineItems} exportSalesLineItemsPDF={exportSalesLineItemsPDF} sliSummary={sliSummary}
             exportSliSummaryPDF={exportSliSummaryPDF} exportSliExcel={exportSliExcel} fmtD={fmtD} money2={money2} sliPage={sliPage} />
