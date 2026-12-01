@@ -236,3 +236,11 @@ it('each A/R row says what it is, where it came from and whose account it is on'
   expect(['RW-1', 'RW-2', 'RW-3', 'RW-4'].map((n) => [rows[n].source, rows[n].account?.clientCode ?? null])).toEqual([['Imported', null], ['Till / portal', 'AV-C'], ['Backdated by hand', 'AV-C'], ['Opening balance', null]]);
   expect(rows['RW-1']).toMatchObject({ importRef: 'T-77', items: [{ quantity: 2, price: 5 }] });
 });
+it('the Voided list for printing has every match, with the account each is on', async () => {
+  const c = await M('ClientAccount').create({ clientCode: 'AV-P', username: 'avp', name: 'Printed', password: 'x', isActive: true });
+  await M('Order').insertMany(Array.from({ length: 30 }, (_, i) => ({ businessType: 'log', orderNumber: `PV-${i}`, customerName: 'Pv', items: [], total: 1, status: 'Voided', paymentMethod: 'Credit', voidReason: 'Removed from A/R: dup', ...(i ? {} : { clientAccountId: String(c._id) }) })));
+  expect((await voided('PV-')).rows).toHaveLength(25);
+  const all = (await call('get', '/api/finance/ar-voided?all=1&q=PV-')).body;
+  expect([all.rows.length, all.total, all.pages]).toEqual([30, 30, 1]);
+  expect(all.rows.map((r) => r.account?.clientCode || null).filter(Boolean)).toEqual(['AV-P']);
+});

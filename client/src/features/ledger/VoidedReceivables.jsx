@@ -6,7 +6,7 @@ import { formatPeso } from '../../shared/money.js';
 
 const btn = 'px-3 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-xs font-bold disabled:opacity-40';
 
-export default function VoidedReceivables({ apiFetch, onChanged }) {
+export default function VoidedReceivables({ apiFetch, onChanged, onSearched }) {
   const [data, setData] = useState(null);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
@@ -14,7 +14,7 @@ export default function VoidedReceivables({ apiFetch, onChanged }) {
     setBusy(true);
     try {
       const d = await (await apiFetch(`/api/finance/ar-voided?page=${page}&q=${encodeURIComponent(q.trim())}`)).json();
-      if (d.success) setData(d); else ui.alert(d.error || 'Could not load.');
+      if (d.success) { setData(d); onSearched?.(q.trim()); } else ui.alert(d.error || 'Could not load.');
     } catch { ui.alert('Network error.'); } finally { setBusy(false); }
   };
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps

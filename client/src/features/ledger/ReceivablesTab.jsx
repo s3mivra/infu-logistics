@@ -22,6 +22,7 @@ export default function ReceivablesTab({
   arQuery = '', setArQuery, arCustomer = '', setArCustomer, arCustomers = [],
 }) {
   const [voidedTab, setVoidedTab] = useState(false);
+  const [voidedQ, setVoidedQ] = useState('');   // the search the Voided list is showing
   const [openRows, setOpenRows] = useState(() => new Set());
   const showVoided = isSuperAdmin && voidedTab;
   // Void a receivable: read what the row is, say what voiding it will do, ask
@@ -70,7 +71,7 @@ export default function ReceivablesTab({
                 </p>
               )}
             </div>
-            {arOutstanding.orders.length > 0 && <button onClick={exportArPDF} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
+            {(showVoided || arOutstanding.orders.length > 0) && <button onClick={() => exportArPDF(showVoided ? { voided: true, q: voidedQ } : undefined)} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
           </div>
         </div>
 
@@ -161,7 +162,7 @@ export default function ReceivablesTab({
           </div>
         )}
         {showVoided ? (
-          <VoidedReceivables apiFetch={apiFetch} onChanged={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
+          <VoidedReceivables apiFetch={apiFetch} onSearched={setVoidedQ} onChanged={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
         ) : arOutstanding.orders.length === 0 ? (
           <div className="py-16 text-center text-fg/65 font-bold uppercase tracking-widest text-sm">No outstanding A/R </div>
         ) : (

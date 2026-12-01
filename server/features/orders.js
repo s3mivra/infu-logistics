@@ -3270,7 +3270,8 @@ const receivableToVoid = async (req, order) => {
 app.get('/api/finance/ar-voided', verifyToken, requireSuperAdmin, async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1); const SIZE = 25;
+    // all=1 is for printing: everything that matches, up to a limit it reports.
+    const all = req.query.all === '1'; const page = all ? 1 : Math.max(1, parseInt(req.query.page, 10) || 1); const SIZE = all ? 5000 : 25;
     const match = {
       businessType: BUSINESS_TYPE, ...tenantScope(req), status: 'Voided', isComplimentary: { $ne: true },
       voidReason: { $not: /^(REFUND:|replaced by a re-import)/i },
@@ -3280,10 +3281,12 @@ app.get('/api/finance/ar-voided', verifyToken, requireSuperAdmin, async (req, re
       ],
     };
     const [rows, total] = await Promise.all([
-      Order.find(match, { orderNumber: 1, billingNumber: 1, importRef: 1, customerName: 1, total: 1, paymentMethod: 1, createdAt: 1, voidedAt: 1, voidedBy: 1, voidReason: 1, paidAtSale: 1 }).sort({ voidedAt: -1, _id: -1 }).skip((page - 1) * SIZE).limit(SIZE).lean(),
+      Order.find(match, { orderNumber: 1, billingNumber: 1, importRef: 1, customerName: 1, total: 1, paymentMethod: 1, createdAt: 1, voidedAt: 1, voidedBy: 1, voidReason: 1, paidAtSale: 1, clientId: 1, clientAccountId: 1 }).sort({ voidedAt: -1, _id: -1 }).skip((page - 1) * SIZE).limit(SIZE).lean(),
       Order.countDocuments(match),
     ]);
-    res.json({ success: true, total, page, pages: Math.max(1, Math.ceil(total / SIZE)), rows: rows.map(o => ({ ...o, opening: /^opening balance removed/i.test(o.voidReason || ''), reason: String(o.voidReason || '').replace(/^(removed from a\/r|opening balance removed): */i, '') })) });
+    const refs = [...new Set(rows.flatMap(o => [o.clientAccountId, o.clientId]).filter(v => v && mongoose.Types.ObjectId.isValid(v)).map(String))];
+    const accounts = new Map((refs.length ? await ClientAccount.find({ _id: { $in: refs } }, { name: 1, clientCode: 1 }).lean() : []).map(c => [String(c._id), { _id: String(c._id), name: c.name, clientCode: c.clientCode || '' }]));
+    res.json({ success: true, total, page, pages: Math.max(1, Math.ceil(total / SIZE)), rows: rows.map(o => ({ ...o, account: accounts.get(String(o.clientAccountId || '')) || accounts.get(String(o.clientId || '')) || null, opening: /^opening balance removed/i.test(o.voidReason || ''), reason: String(o.voidReason || '').replace(/^(removed from a\/r|opening balance removed): */i, '') })) });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 app.get('/api/orders/:id/void-receivable', verifyToken, requireSuperAdmin, async (req, res) => {

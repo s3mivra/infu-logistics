@@ -20,8 +20,32 @@ export default function makeReportExports(deps) {
   // pattern as every export above, just matching each report's own on-screen columns.
   // (Trial Balance and Percentage Tax export locally in LedgerTab.jsx instead -
   // their source state (tb/ptax/ptaxRange) lives there, not here.)
+  const exportArVoidedPDF = async (q) => {
+    let d;
+    try { d = await (await apiFetch(`/api/finance/ar-voided?all=1&q=${encodeURIComponent(q)}`)).json(); } catch { return ui.alert('Network error.'); }
+    if (!d.success) return ui.alert(d.error || 'Could not load the voided list.');
+    if (!d.rows.length) return ui.alert(q ? `Nothing to print: nothing voided matches "${q}".` : 'Nothing to print: nothing has been voided.');
+    const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF('landscape');
+    await addLogoToPDF(doc);
+    doc.setFontSize(16); doc.text(BIZ_NAME, 148, 15, { align: 'center' });
+    doc.setFontSize(10); doc.text('VOIDED RECEIVABLES', 148, 22, { align: 'center' });
+    const cut = d.rows.length < d.total ? ` Only the newest ${d.rows.length} of ${d.total} are printed.` : '';
+    doc.setFontSize(9);
+    doc.text(`${d.rows.length} voided, ${pdfMoney(d.rows.reduce((t, o) => t + (Number(o.total) || 0), 0))}. Not owed.${cut}`, 148, 28, { align: 'center' });
+    let y = 34;
+    if (q) { const lines = doc.splitTextToSize(`Only search "${q}"`, 260); doc.text(lines, 148, 33, { align: 'center' }); y = 35 + lines.length * 4; }
+    autoTable(doc, {
+      startY: y,
+      head: [['Order #', 'Client account', 'Payment', 'Sale date', 'Voided', 'Voided by', 'Reason', 'Amount']],
+      body: d.rows.map(o => [[o.billingNumber || o.orderNumber, o.opening ? '(opening balance)' : ''].filter(Boolean).join(' '), [arParty(o).name, accountNote(o)].filter(Boolean).join(' '), o.paymentMethod, formatDate(o.createdAt), o.voidedAt ? formatDateTime(o.voidedAt) : '-', o.voidedBy || '-', o.reason || '-', pdfMoney(o.total)]),
+      styles: { fontSize: 8 }, headStyles: { fillColor: [30, 30, 30] }, columnStyles: { 7: { halign: 'right' } },
+    });
+    doc.save(`AR-Voided-${todayStr()}.pdf`);
+  };
   // `picked` is what the screen shows: { orders, filters: ['Search: x', ...] }.
+  // On the Voided tab it is { voided: true, q }: what was voided, every page of it.
   const exportArPDF = async (picked) => {
+    if (picked?.voided) return exportArVoidedPDF(picked.q || '');
     if (!arOutstanding?.orders) return ui.alert('Load AR first.');
     const orders = Array.isArray(picked?.orders) ? picked.orders : arOutstanding.orders;
     const filters = picked?.filters || [];

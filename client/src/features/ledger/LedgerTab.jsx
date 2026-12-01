@@ -2173,7 +2173,7 @@ It posts only what is not already accrued for that month.`)) return;
           {/* ===== A/R OUTSTANDING SUB-TAB ===== */}
           <ReceivablesTab isSuperAdmin={isSuperAdmin} clientAccounts={clientAccounts}
             ledgerSubTab={ledgerSubTab} arOutstanding={arOutstanding}
-            exportArPDF={() => exportArPDF({ orders: arShown, filters: [
+            exportArPDF={(other) => exportArPDF(other?.voided ? other : { orders: arShown, filters: [
               String(arQuery || '').trim() && `search "${String(arQuery).trim()}"`,
               arCustomer && `customer ${arCustomers.filter(c => c.key === arCustomer).map(c => c.name + (c.linked ? '' : ' (not linked)')).join('')}`,
               arMethod && `payment type ${arMethod}`,
