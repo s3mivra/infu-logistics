@@ -1392,7 +1392,7 @@ export default function OrdersTab({ ctx }) {
                       <button type="button" onClick={() => setPromisedOpen(true)} title="Open orders keeping stock from clients"
                         className="px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs bg-white/8 text-fg/85 hover:bg-white/15">Blocking stock</button>
                     )}
-                    {promisedOpen && <PromisedStock apiFetch={apiFetch} onClose={() => setPromisedOpen(false)}
+                    {promisedOpen && <PromisedStock apiFetch={apiFetch} loadPdfLibs={ctx.loadPdfLibs} bizName={ctx.BIZ_NAME} onClose={() => setPromisedOpen(false)}
                       onOpenOrder={(n) => { setPromisedOpen(false); setOrderFilter('All'); setOrderSearch(n); setOrdersPage(1); }} />}
                     {isSuperAdmin && orderFilter === 'Cancelled' && cancelledRange && (
                       <button type="button" onClick={exportAutoClosed} title="Excel of the orders the midnight close cancelled in this range, ready for Reports > Backdated Sales > Import Excel"

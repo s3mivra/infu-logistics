@@ -7,12 +7,13 @@ import { formatPeso } from '../../shared/money.js';
 import { todayStr } from '../../shared/businessDay.js';
 import { loadXlsx } from '../../shared/xlsx';
 import { arWorkbook } from '../ledger/arExcel.js';
+import { promisedPdf } from './promisedPdf.js';
 import { promisedShown, promisedSheets, STATES } from './promised.js';
 
 const btn = 'px-3 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-xs font-bold disabled:opacity-40';
 const PAGE = 40;
 
-export default function PromisedStock({ apiFetch, onClose, onOpenOrder }) {
+export default function PromisedStock({ apiFetch, onClose, onOpenOrder, loadPdfLibs, bizName }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
@@ -25,6 +26,13 @@ export default function PromisedStock({ apiFetch, onClose, onOpenOrder }) {
   };
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = promisedShown(data?.items, { q, show });
+  const exportPdf = async () => {
+    if (!rows.length) return ui.alert('Nothing to print.');
+    try {
+      const today = todayStr();
+      promisedPdf(await loadPdfLibs(), rows, { q, show }, { today, bizName }).save(`Blocking-stock-${today}.pdf`);
+    } catch { ui.alert('Could not make the PDF.'); }
+  };
   const exportExcel = async () => {
     if (!rows.length) return ui.alert('Nothing to export.');
     try {
@@ -45,6 +53,7 @@ export default function PromisedStock({ apiFetch, onClose, onOpenOrder }) {
                 <option value="unpaid">All unpaid</option><option value="sent unpaid">Sent, not fully paid</option><option value="all">All, paid too</option>
               </select>
               <button type="button" className={btn} onClick={load} disabled={busy}>{busy ? 'Loading…' : 'Refresh'}</button>
+              <button type="button" className={btn} onClick={exportPdf} disabled={busy || !data}>PDF</button>
               <button type="button" className={btn} onClick={exportExcel} disabled={busy || !data}>Excel</button>
             </div>
           </div>
