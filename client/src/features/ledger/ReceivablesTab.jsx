@@ -8,6 +8,7 @@ import { useState } from 'react';
 import CollectFromClient from './CollectFromClient';
 import VoidedReceivables from './VoidedReceivables';
 import LinkToClient from './LinkToClient';
+import { clientKey } from '../../shared/clientLink.js';
 
 import * as ui from '../../shared/ui';
 import PagedRows from '../../shared/PagedRows';
@@ -228,6 +229,12 @@ export default function ReceivablesTab({
                       <td className="block flex-1 basis-[9rem] min-w-0">
                         <span className="block text-fg/80 break-words"><RecordLink kind="client" value={o.customerName} />{o.affiliate && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-fg/70 bg-white/5 border border-white/10 rounded px-1 py-0.5 align-middle">Affiliate</span>}</span>
                         <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-0.5 rounded whitespace-nowrap">{o.paymentMethod}</span>
+                        {/* Amber when the sale is under another name than the account it is on. */}
+                        {o.account?.name && (
+                          <span className={`block mt-1 text-[11px] break-words ${clientKey(o.account.name) === clientKey(o.customerName) ? 'text-fg/70' : 'font-bold text-warning'}`}>
+                            Account: <RecordLink kind="client" value={o.account.name} />{o.account.clientCode ? ` (${o.account.clientCode})` : ''}{clientKey(o.account.name) === clientKey(o.customerName) ? '' : ' - different name'}
+                          </span>
+                        )}
                         {/* Absent on an older server: no claim is made either way. */}
                         {o.account === null && <span className="block mt-1 text-[11px] font-bold text-warning">Not linked to a client account</span>}
                         {o.account === null && isSuperAdmin && (

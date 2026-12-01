@@ -1384,7 +1384,7 @@ It posts only what is not already accrued for that month.`)) return;
     const q = String(arQuery || '').trim().toUpperCase();
     const list = (arOutstanding?.orders || []).filter(o => (!arMethod || (o.paymentMethod || 'On Account') === arMethod)
       && (!arCustomer || (o.customerName || 'Walk-in').trim().toUpperCase() === arCustomer)
-      && (!q || [o.customerName, o.orderNumber, o.billingNumber, o.importRef, o.clientCode, o.customerNumber].some(v => String(v || '').toUpperCase().includes(q))));
+      && (!q || [o.customerName, o.orderNumber, o.billingNumber, o.importRef, o.account?.name, o.account?.clientCode, o.clientCode, o.customerNumber].some(v => String(v || '').toUpperCase().includes(q))));
     const by = { oldest: (a, b) => when(a) - when(b), newest: (a, b) => when(b) - when(a), largest: (a, b) => due(b) - due(a), smallest: (a, b) => due(a) - due(b) }[arSort];
     return [...list].sort(by);
   }, [arOutstanding, arSort, arMethod, arQuery, arCustomer]);
