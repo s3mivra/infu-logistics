@@ -1,6 +1,7 @@
 import { formatDate } from '../../shared/dates.js';
 import { useMemo, useRef, useState } from 'react';
 import { formatPeso } from '../../shared/money.js';
+import { arParty } from '../../shared/arParty.js';
 import { HandCoins } from 'lucide-react';
 import * as ui from '../../shared/ui';
 import SearchSelect from '../../shared/ui/SearchSelect';
@@ -37,8 +38,8 @@ export default function CollectFromClient({ apiFetch, orders = [], onDone }) {
     for (const o of orders) {
       const bal = r2(o.balance ?? o.total);
       if (!(bal > 0)) continue;
-      const key = String(o.clientId || '') || `name:${String(o.customerName || '').trim().toUpperCase()}`;
-      const c = m.get(key) || { key, name: o.customerName || 'Customer', owed: 0, orders: [] };
+      const { key, name, linked } = arParty(o);
+      const c = m.get(key) || { key, name, linked, owed: 0, orders: [] };
       c.owed = r2(c.owed + bal); c.orders.push(o); m.set(key, c);
     }
     for (const c of m.values()) c.orders.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
@@ -109,7 +110,7 @@ export default function CollectFromClient({ apiFetch, orders = [], onDone }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <SearchSelect value={who} onChange={e => { setWho(e.target.value); setF(p => ({ ...p, amount: '' })); }}
               className={`${field} w-full`} placeholder="Which client?"
-              options={clients.map(c => ({ value: c.key, label: c.name, hint: `${peso(c.owed)} on ${c.orders.length}` }))} />
+              options={clients.map(c => ({ value: c.key, label: c.name, hint: `${c.linked ? "" : "not linked, "}${peso(c.owed)} on ${c.orders.length}` }))} />
             <input type="number" min="0" step="0.01" value={f.amount} onChange={e => setF(p => ({ ...p, amount: e.target.value }))}
               placeholder={client ? `Amount received (owes ${peso(client.owed)})` : 'Amount received'} aria-label="Amount received" className={field} disabled={!client} />
             <select value={f.paymentMethod} onChange={e => setF(p => ({ ...p, paymentMethod: e.target.value }))} aria-label="Received as" className={field}>

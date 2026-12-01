@@ -180,7 +180,7 @@ export default function ReceivablesTab({
                     <option value="">All customers ({arCustomers.length})</option>
                     {arCustomers.map(c => (
                       <option key={c.key} value={c.key}>
-                        {c.name} · {c.count} unpaid · ₱{c.due.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {c.name}{c.linked ? '' : ' (not linked)'} · {c.count} unpaid · ₱{c.due.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </option>
                     ))}
                   </select>

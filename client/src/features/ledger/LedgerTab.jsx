@@ -47,6 +47,7 @@ import SupplierPaymentsTab from './SupplierPaymentsTab';
 import BalanceSheetTab from './BalanceSheetTab';
 import SalesDocsTab from './SalesDocsTab';
 import DuplicateSales from './DuplicateSales';
+import { arParty, arParties } from '../../shared/arParty.js';
 import SaleAccounts from './SaleAccounts';
 import { BACKDATE_COLUMNS } from '../../shared/autoClosedExport.js';
 import { searchSalesDocs, searchSalesLines } from './salesSearch.js';
@@ -1365,25 +1366,19 @@ It posts only what is not already accrued for that month.`)) return;
   // Find one customer's unpaid sales: type part of a name or a sale number,
   // or pick the customer from the list of everyone who still owes.
   const [arQuery, setArQuery] = useSessionState('ar.query', '');
-  const [arCustomer, setArCustomer] = useState('');   // '' = every customer
+  const [arCustomerPick, setArCustomer] = useState('');   // '' = every customer
   const arCustomers = useMemo(() => {
-    const m = new Map();
-    for (const o of arOutstanding?.orders || []) {
-      const name = (o.customerName || 'Walk-in').trim();
-      const key = name.toUpperCase();
-      const row = m.get(key) || { key, name, count: 0, due: 0 };
-      row.count += 1; row.due += Number(o.balance ?? o.total) || 0;
-      m.set(key, row);
-    }
-    return [...m.values()].sort((a, b) => b.due - a.due);
+    return arParties(arOutstanding?.orders);
   }, [arOutstanding]);
+  // One with nothing left (paid, voided, linked or moved away) is no longer picked.
+  const arCustomer = arCustomers.some(c => c.key === arCustomerPick) ? arCustomerPick : '';
   const arMethods = useMemo(() => [...new Set((arOutstanding?.orders || []).map(o => o.paymentMethod || 'On Account'))].sort(), [arOutstanding]);
   const arShown = useMemo(() => {
     const due = (o) => Number(o.balance ?? o.total) || 0;
     const when = (o) => new Date(o.createdAt).getTime() || 0;
     const q = String(arQuery || '').trim().toUpperCase();
     const list = (arOutstanding?.orders || []).filter(o => (!arMethod || (o.paymentMethod || 'On Account') === arMethod)
-      && (!arCustomer || (o.customerName || 'Walk-in').trim().toUpperCase() === arCustomer)
+      && (!arCustomer || arParty(o).key === arCustomer)
       && (!q || [o.customerName, o.orderNumber, o.billingNumber, o.importRef, o.account?.name, o.account?.clientCode, o.clientCode, o.customerNumber].some(v => String(v || '').toUpperCase().includes(q))));
     const by = { oldest: (a, b) => when(a) - when(b), newest: (a, b) => when(b) - when(a), largest: (a, b) => due(b) - due(a), smallest: (a, b) => due(a) - due(b) }[arSort];
     return [...list].sort(by);
