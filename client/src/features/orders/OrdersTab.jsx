@@ -15,6 +15,7 @@ import { Menu, X, Lock, Unlock, QrCode, Package, Users, ShoppingCart, ChefHat, F
 import * as ui from '../../shared/ui';
 import ScanBox from '../../shared/ScanBox';
 import PromisedStock from './PromisedStock';
+import ChangePayment from './ChangePayment';
 import { socket as staffSocket } from '../../shared/staffSocket';
 import { publishCart, displayState, queueState, getDisplayCode } from '../../shared/customerDisplay';
 import { lookupBarcode, needsChoice, scannedLine, addScanned } from './barcodeCart';
@@ -361,6 +362,7 @@ export default function OrdersTab({ ctx }) {
   // A split payment being typed on an open order: { [orderId]: parts }.
   const [splitParts, setSplitParts] = React.useState({});
   const [promisedOpen, setPromisedOpen] = React.useState(false);
+  const [payChange, setPayChange] = React.useState(null);   // the completed sale whose payment is being corrected
   const [noteOpen, setNoteOpen] = React.useState(false);
   // Payment-QR display (set in Settings > Branding). The overlay itself lives
   // at dashboard level so it can be opened from anywhere payment is settled -
@@ -1392,6 +1394,7 @@ export default function OrdersTab({ ctx }) {
                       <button type="button" onClick={() => setPromisedOpen(true)} title="Open orders keeping stock from clients"
                         className="px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs bg-white/8 text-fg/85 hover:bg-white/15">Blocking stock</button>
                     )}
+                    {payChange && <ChangePayment order={payChange} apiFetch={apiFetch} onClose={() => setPayChange(null)} onDone={() => fetchOrders()} />}
                     {promisedOpen && <PromisedStock apiFetch={apiFetch} loadPdfLibs={ctx.loadPdfLibs} bizName={ctx.BIZ_NAME} onClose={() => setPromisedOpen(false)}
                       onOpenOrder={(n) => { setPromisedOpen(false); setOrderFilter('All'); setOrderSearch(n); setOrdersPage(1); }} />}
                     {isSuperAdmin && orderFilter === 'Cancelled' && cancelledRange && (
@@ -2623,6 +2626,9 @@ export default function OrdersTab({ ctx }) {
                                 </div>
                               )}
 
+                              {order.status === 'Completed' && isSuperAdmin && !order.isBackdated && !order.isComplimentary && (
+                                <button type="button" onClick={() => setPayChange(order)} className="w-full border border-white/15 text-fg/85 py-2 rounded-lg hover:bg-white/5 font-bold text-xs uppercase tracking-wider transition">Change payment</button>
+                              )}
                               {/* Void and Refund are separate powers: void follows the
                                   "Void / delete orders" permission, refund the admin role. */}
                               {order.status === 'Completed' && (canVoid || canVoidRefund) && mayUndo(order) && (

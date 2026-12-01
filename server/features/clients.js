@@ -358,6 +358,10 @@ export default function registerClients(ctx) {
             payment: Math.round((Number(o.refundedAmount) || 0) * 100) / 100,
           });
         }
+        // A sale paid in parts: what was paid at the sale itself is not a collection,
+        // and without it the whole sale looked owed.
+        const atSale = Math.round(((Number(o.arPaidAmount) || 0) - (o.arPayments || []).reduce((t, p) => t + (Number(p.amount) || 0), 0)) * 100) / 100;
+        if (atSale > 0.005) moves.push({ at: o.createdAt, kind: 'payment', reference: '', description: `Paid on ${o.billingNumber || o.orderNumber || 'account'} at the sale`, charge: 0, payment: atSale });
         for (const pmt of (o.arPayments || [])) {
           moves.push({
             at: pmt.collectionDate || pmt.createdAt || o.createdAt,
