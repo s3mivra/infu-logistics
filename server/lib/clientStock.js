@@ -1,6 +1,6 @@
 // What a client may order from the portal: no more than is on the shelf and not held
 // for someone else. Staff are not limited by this - the till has its own setting.
-import { wantedStock } from './orderHold.js';
+import { wantedStock, paidInFull } from './orderHold.js';
 
 // Sent: promised, until completed or cancelled. Placed and not paid: for a day.
 export const PROMISED = ['Preparing', 'Ready', 'Out for Delivery', 'Awaiting Pickup', 'Partially Delivered', 'Partially Fulfilled'];
@@ -29,10 +29,10 @@ export async function overStock(items, lookups, taken = new Map()) {
 }
 // What open orders still need of each stock item: what an order already holds is in
 // reservedQty, so only the rest of it is counted. Map of inventory id to quantity.
-export async function committedStock({ mongoose, scope, unitsPerSale, excludeId = null, now = Date.now() }) {
+export async function committedStock({ mongoose, scope, unitsPerSale, excludeId = null, now = Date.now(), lines = null }) {
   const M = (n) => mongoose.model(n);
   const orders = await M('Order').find({ ...scope, isArchived: { $ne: true }, isParked: { $ne: true }, ...(excludeId ? { _id: { $ne: excludeId } } : {}),
-    $or: [{ status: { $in: PROMISED } }, { status: 'Pending', createdAt: { $gte: new Date(now - UNPAID_HOURS * 3600000) } }] }, { items: 1 }).lean();
+    $or: [{ status: { $in: PROMISED } }, { status: 'Pending', createdAt: { $gte: new Date(now - UNPAID_HOURS * 3600000) } }] }, lines ? { items: 1, orderNumber: 1, billingNumber: 1, customerName: 1, status: 1, createdAt: 1, paymentMethod: 1, payments: 1, isComplimentary: 1, placedByClient: 1, total: 1 } : { items: 1 }).lean();
   const taken = new Map();
   if (!orders.length) return taken;
   const ids = [...new Set(orders.flatMap((o) => (o.items || []).flatMap((i) => [i.productId, ...(i.comboItems || []).map((c) => c.productId)])).map((v) => String(v || '')).filter((v) => mongoose.isValidObjectId(v)))];
@@ -55,10 +55,13 @@ export async function committedStock({ mongoose, scope, unitsPerSale, excludeId 
       const id = String(l.invId);
       if (need.has(id)) need.set(id, need.get(id) - Math.max(0, (Number(l.qty) || 0) - (Number(l.releasedQty) || 0)));
     }
-    for (const [id, qty] of need) if (qty > 0) taken.set(id, (taken.get(id) || 0) + qty);
+    for (const [id, qty] of need) if (qty > 1e-9) { taken.set(id, (taken.get(id) || 0) + qty); lines?.push({ invId: id, qty, order: o }); }
   }
   return taken;
 }
+// How an open order stands: not paid yet, sent without being fully paid, or paid.
+export const payState = (o) => (o.status === 'Pending' ? 'unpaid' : o.isComplimentary || paidInFull(o) ? 'paid' : 'sent unpaid');
+
 // One client order at a time between reading the stock and being saved, so two at
 // the same moment cannot both have the last one. Let go however the request ends.
 let queue = Promise.resolve();

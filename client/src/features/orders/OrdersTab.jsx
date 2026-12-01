@@ -14,6 +14,7 @@ import { cartLineTotal, targetAboveNormal } from '../../shared/cartDiscount';
 import { Menu, X, Lock, Unlock, QrCode, Package, Users, ShoppingCart, ChefHat, FileText, Plus, Edit, Trash2, CheckCircle, Check, Clock, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Printer, Gift, Smartphone, Truck, Search, Tag, Footprints, Utensils, ShoppingBag, Bike, Car, UserX, UserCheck, Flame } from 'lucide-react';
 import * as ui from '../../shared/ui';
 import ScanBox from '../../shared/ScanBox';
+import PromisedStock from './PromisedStock';
 import { socket as staffSocket } from '../../shared/staffSocket';
 import { publishCart, displayState, queueState, getDisplayCode } from '../../shared/customerDisplay';
 import { lookupBarcode, needsChoice, scannedLine, addScanned } from './barcodeCart';
@@ -359,6 +360,7 @@ export default function OrdersTab({ ctx }) {
   };
   // A split payment being typed on an open order: { [orderId]: parts }.
   const [splitParts, setSplitParts] = React.useState({});
+  const [promisedOpen, setPromisedOpen] = React.useState(false);
   const [noteOpen, setNoteOpen] = React.useState(false);
   // Payment-QR display (set in Settings > Branding). The overlay itself lives
   // at dashboard level so it can be opened from anywhere payment is settled -
@@ -1386,6 +1388,12 @@ export default function OrdersTab({ ctx }) {
                           className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                       </div>
                     )}
+                    {BUSINESS_TYPE === 'log' && (
+                      <button type="button" onClick={() => setPromisedOpen(true)} title="Open orders keeping stock from clients"
+                        className="px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs bg-white/8 text-fg/85 hover:bg-white/15">Blocking stock</button>
+                    )}
+                    {promisedOpen && <PromisedStock apiFetch={apiFetch} onClose={() => setPromisedOpen(false)}
+                      onOpenOrder={(n) => { setPromisedOpen(false); setOrderFilter('All'); setOrderSearch(n); setOrdersPage(1); }} />}
                     {isSuperAdmin && orderFilter === 'Cancelled' && cancelledRange && (
                       <button type="button" onClick={exportAutoClosed} title="Excel of the orders the midnight close cancelled in this range, ready for Reports > Backdated Sales > Import Excel"
                         className="px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs bg-white/8 text-fg/85 hover:bg-white/15">Export auto-closed</button>

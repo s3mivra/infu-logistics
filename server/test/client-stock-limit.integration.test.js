@@ -119,3 +119,29 @@ it('the till can still sell what is promised', async () => {
   await open('FOUR', 4);
   expect((await order([['FOUR', 4]], staff)).status).toBe(200);
 });
+
+// ── the list of what is blocking it ────────────────────────────────────────
+const promised = async (t = staff) => (await call('get', '/api/stock/promised', undefined, t)).body;
+it('lists each open order by item, with how it stands, and agrees with what clients see', async () => {
+  await open('FOUR', 1, { orderNumber: 'PS-1' });
+  await open('FOUR', 1, { orderNumber: 'PS-2', status: 'Preparing', paymentMethod: 'Credit' });
+  await open('FOUR', 1, { orderNumber: 'PS-3', status: 'Ready', paymentMethod: 'Cash' });
+  await open('FOUR', 1, { orderNumber: 'PS-4', status: 'Completed' });
+  await open('FOUR', 1, { orderNumber: 'PS-5', createdAt: new Date(Date.now() - 25 * 3600000) });
+  await open('KG', 2, { orderNumber: 'PS-6', status: 'Preparing', paymentMethod: 'Split', payments: [{ method: 'Cash', amount: 1 }, { method: 'Credit', amount: 1 }] });
+  const { items } = await promised();
+  const four = items.find((i) => i.invId === String(inv.FOUR._id));
+  expect(four).toMatchObject({ stock: 4, promised: 3, unpaid: 1, sentUnpaid: 1, paid: 1, left: 1 });
+  expect(four.left).toBe(await left('FOUR'));
+  expect(four.orders.map((o) => [o.orderNumber, o.state, o.qty, !!o.freesAt]).sort()).toEqual([['PS-1', 'unpaid', 1, true], ['PS-2', 'sent unpaid', 1, false], ['PS-3', 'paid', 1, false]]);
+  const kg = items.find((i) => i.invId === String(inv.KG._id));
+  expect(kg.orders.map((o) => [o.orderNumber, o.state])).toEqual([['PS-6', 'sent unpaid']]);
+});
+it('changes nothing, is empty with no open orders, and is for staff only', async () => {
+  expect((await promised()).items).toEqual([]);
+  await open('FOUR', 2);
+  const snap = async () => JSON.stringify([await M('Order').find({}).lean(), await M('Inventory').find({}).lean()]);
+  const was = await snap(); await promised(); expect(await snap()).toBe(was);
+  expect((await call('get', '/api/stock/promised', undefined, client)).status).toBe(403);
+  expect((await request(app).get('/api/stock/promised')).status).toBe(401);
+});
