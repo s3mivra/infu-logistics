@@ -1091,8 +1091,9 @@ app.get('/api/finance/ap-outstanding', verifyToken, ...canViewAcct, async (req, 
         credit:      { $sum: { $cond: [{ $gt: ['$lines.credit', 0] }, '$lines.credit', 0] } },
         debit:       { $sum: { $cond: [{ $gt: ['$lines.debit',  0] }, '$lines.debit',  0] } },
       }},
-      { $sort: { date: -1 } },
-      { $limit: 50 }
+      { $sort: { date: -1, _id: -1 } },
+      // all=1 is for the Excel: every entry, so it adds up to the balance.
+      { $limit: req.query.all === '1' ? 50000 : 50 }
     ]);
 
     // Per-supplier balance: credits (goods received on account) minus debits

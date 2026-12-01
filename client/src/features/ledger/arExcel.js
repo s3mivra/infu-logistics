@@ -38,7 +38,7 @@ export function arWorkbook(XLSX, sheets) {
     // Money shows its centavos; counts and text are left alone.
     const h = rows.findIndex((r) => r.length > 2);
     rows[h].forEach((title, c) => {
-      if (!/^(Invoiced|Collected|Refunded|Owed|Amount|Current|31-60|61-90|91\+|Total owed)$/.test(title)) return;
+      if (!/^(Invoiced|Collected|Refunded|Owed|Amount|Current|31-60|61-90|91\+|Total owed|Purchased|Paid|Balance)$/.test(title)) return;
       for (let r = h + 1; r < rows.length; r += 1) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell?.t === 'n') cell.z = '#,##0.00'; }
     });
     XLSX.utils.book_append_sheet(wb, ws, name);

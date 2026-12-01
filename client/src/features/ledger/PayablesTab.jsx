@@ -7,10 +7,15 @@ import Pager from '../../shared/Pager';
 import SearchSelect from '../../shared/ui/SearchSelect';
 
 import PagedRows from '../../shared/PagedRows';
+import * as ui from '../../shared/ui';
+import { loadXlsx } from '../../shared/xlsx';
+import { todayStr } from '../../shared/businessDay.js';
+import { apSheets } from './apExcel.js';
+import { arWorkbook } from './arExcel.js';
 // Accounts payable: what is owed to suppliers.
 // Moved out of LedgerTab.jsx as it was; it reads everything it needs from its props.
 export default function PayablesTab({
-  ledgerSubTab, apData, exportApPDF, setApPayModal, apPayModal, apPayForm, setApPayForm, cashAndBankAccounts,
+  apiFetch, ledgerSubTab, apData, exportApPDF, setApPayModal, apPayModal, apPayForm, setApPayForm, cashAndBankAccounts,
   suppliers, submitApPayment, apPaySubmitting, apCreditEntries, agingBuckets,
 }) {
   // Find a supplier: what is still owed to them, and their entries below.
@@ -27,6 +32,14 @@ export default function PayablesTab({
   [apData, q]);
   const historyPage = usePagination(historyShown, 10);
   const owedShown = suppliersShown.reduce((t, s) => t + (s.balance > 0 ? s.balance : 0), 0);
+  const exportExcel = async () => {
+    try {
+      const d = await (await apiFetch('/api/finance/ap-outstanding?all=1')).json();
+      if (!d.success) return ui.alert(d.error || 'Could not load A/P.');
+      const XLSX = await loadXlsx(); const today = todayStr();
+      XLSX.writeFile(arWorkbook(XLSX, apSheets(d, { q: apQuery || '', unpaidOnly: apUnpaidOnly }, today)), `AP-${today}.xlsx`);
+    } catch { ui.alert('Could not export.'); }
+  };
   return (
     <>
     {(ledgerSubTab === 'ap' || ledgerSubTab === 'araap') && (
@@ -53,6 +66,7 @@ export default function PayablesTab({
         {/* Pay AP button */}
         <div className="flex justify-end gap-2">
           {apData && <button onClick={exportApPDF} className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> PDF</button>}
+          {apData && <button type="button" onClick={exportExcel} className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> Excel</button>}
           {apData?.outstandingBalance > 0 && (
             <button onClick={() => setApPayModal(true)}
               className="flex items-center gap-2 px-5 py-2.5 bg-brand text-on-brand rounded-xl font-bold text-sm hover:bg-brand/90 transition shadow-elev-1">

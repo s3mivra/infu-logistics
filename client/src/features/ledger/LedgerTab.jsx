@@ -2184,7 +2184,7 @@ It posts only what is not already accrued for that month.`)) return;
             peso={peso} submitClientCredit={submitClientCredit} />
 
           {/* ===== ACCOUNTS PAYABLE SUB-TAB ===== */}
-          <PayablesTab
+          <PayablesTab apiFetch={apiFetch}
             ledgerSubTab={ledgerSubTab} apData={apData} exportApPDF={exportApPDF} setApPayModal={setApPayModal} apPayModal={apPayModal} apPayForm={apPayForm}
             setApPayForm={setApPayForm} cashAndBankAccounts={cashAndBankAccounts} suppliers={suppliers} submitApPayment={submitApPayment} apPaySubmitting={apPaySubmitting} apCreditEntries={apCreditEntries}
             agingBuckets={agingBuckets} />
