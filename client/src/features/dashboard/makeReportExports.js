@@ -1,4 +1,5 @@
 import { formatDate, formatDateTime } from '../../shared/dates.js';
+import { arParty, accountNote } from '../../shared/arParty.js';
 import { } from 'lucide-react';
 import * as ui from '../../shared/ui';
 import { todayStr } from '../../shared/businessDay.js';
@@ -39,9 +40,10 @@ export default function makeReportExports(deps) {
     }
     autoTable(doc, {
       startY: y,
-      head: [['Order #', 'Customer', 'Channel', 'Date', 'Due', 'Amount']],
-      body: arOutstanding.orders.map(o => [o.orderNumber, o.customerName, o.paymentMethod, formatDate(o.createdAt), o.arDueDate ? formatDate(o.arDueDate) : '-', pdfMoney(o.total)]),
-      styles: { fontSize: 8 }, headStyles: { fillColor: [30, 30, 30] }, columnStyles: { 5: { halign: 'right' } },
+      head: [['Order #', 'Client account', 'Channel', 'Date', 'Due', 'Invoiced', 'Owed']],
+      body: arOutstanding.orders.map(o => [o.orderNumber, [arParty(o).name, accountNote(o)].filter(Boolean).join('
+'), o.paymentMethod, formatDate(o.createdAt), o.arDueDate ? formatDate(o.arDueDate) : '-', pdfMoney(o.total), pdfMoney(o.balance ?? o.total)]),
+      styles: { fontSize: 8 }, headStyles: { fillColor: [30, 30, 30] }, columnStyles: { 5: { halign: 'right' }, 6: { halign: 'right' } },
     });
     doc.save(`AR-Outstanding-${todayStr()}.pdf`);
   };
