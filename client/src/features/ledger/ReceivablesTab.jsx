@@ -20,6 +20,7 @@ export default function ReceivablesTab({
   arQuery = '', setArQuery, arCustomer = '', setArCustomer, arCustomers = [],
 }) {
   const [voidedTab, setVoidedTab] = useState(false);
+  const [openRows, setOpenRows] = useState(() => new Set());
   const showVoided = isSuperAdmin && voidedTab;
   // Void a receivable: read what the row is, say what voiding it will do, ask
   // for a reason, then do it.
@@ -226,6 +227,23 @@ export default function ReceivablesTab({
                       <td className="block flex-1 basis-[9rem] min-w-0">
                         <span className="block text-fg/80 break-words"><RecordLink kind="client" value={o.customerName} />{o.affiliate && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-fg/70 bg-white/5 border border-white/10 rounded px-1 py-0.5 align-middle">Affiliate</span>}</span>
                         <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-0.5 rounded whitespace-nowrap">{o.paymentMethod}</span>
+                        {/* Absent on an older server: no claim is made either way. */}
+                        {o.account === null && <span className="block mt-1 text-[11px] font-bold text-warning">Not linked to a client account</span>}
+                        {o.source && (
+                          <button type="button" aria-expanded={openRows.has(o._id)} onClick={() => setOpenRows((s) => { const n = new Set(s); if (!n.delete(o._id)) n.add(o._id); return n; })}
+                            className="block mt-1 py-1 text-[11px] text-fg/80 font-bold underline underline-offset-2">
+                            {openRows.has(o._id) ? 'Hide details' : `What is this? ${(o.items || []).length} item${(o.items || []).length === 1 ? '' : 's'} · ${o.source}`}
+                          </button>
+                        )}
+                        {o.source && openRows.has(o._id) && (
+                          <div className="mt-1 space-y-1 text-xs text-fg/85 break-words">
+                            <p>{o.source}{o.importRef ? ` · ref ${o.importRef}` : ''}{o.billingNumber ? ` · ${o.billingNumber}` : ''}{o.cashier ? ` · entered by ${o.cashier}` : ''}</p>
+                            {o.account && <p>On the account of {o.account.name}{o.account.clientCode ? ` (${o.account.clientCode})` : ''}</p>}
+                            {o.orderNotes && <p>Note: {o.orderNotes}</p>}
+                            {(o.items || []).length === 0 ? <p>No items recorded, only the amount.</p>
+                              : <ul>{o.items.map((i, k) => <li key={k} className="tabular-nums">{i.quantity} x {i.name} at {formatPeso(i.price)}</li>)}</ul>}
+                          </div>
+                        )}
                         {o.arDueDate && (
                           o.overdue
                             ? <span className="block mt-1 text-[10px] font-black text-danger whitespace-nowrap">OVERDUE · due {formatDate(o.arDueDate)}</span>

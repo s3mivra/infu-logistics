@@ -910,7 +910,7 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
       // paymentReference / paymentCheckDate carry the check details captured at
       // the sale, so collecting the receivable can pre-fill them instead of
       // making someone read the check number off the paper a second time.
-    }, { orderNumber: 1, billingNumber: 1, importRef: 1, customerName: 1, table: 1, total: 1, paymentMethod: 1, createdAt: 1, arTermsDays: 1, arDueDate: 1, arPaidAmount: 1, refundedAmount: 1, arPayments: 1, paymentReference: 1, paymentCheckDate: 1, clientId: 1, clientAccountId: 1 })
+    }, { orderNumber: 1, billingNumber: 1, importRef: 1, customerName: 1, table: 1, total: 1, paymentMethod: 1, createdAt: 1, arTermsDays: 1, arDueDate: 1, arPaidAmount: 1, refundedAmount: 1, arPayments: 1, paymentReference: 1, paymentCheckDate: 1, clientId: 1, clientAccountId: 1, status: 1, isBackdated: 1, cashier: 1, orderNotes: 1, 'items.name': 1, 'items.quantity': 1, 'items.price': 1 })
       .sort({ createdAt: -1 }).limit(500).lean();
 
     // Stored credit the client is sitting on (from a past overpayment). Attached
@@ -924,6 +924,10 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
       .filter(id => mongoose.Types.ObjectId.isValid(id));
     const affiliateIds = new Set(linkedIds.length
       ? (await ClientAccount.find({ _id: { $in: linkedIds }, isAffiliate: true }, { _id: 1 }).lean()).map(c => String(c._id))
+      : []);
+    // Whose account each is on, so a row under a name but on nobody's account shows.
+    const accountOf = new Map(linkedIds.length
+      ? (await ClientAccount.find({ _id: { $in: linkedIds } }, { name: 1, clientCode: 1 }).lean()).map(c => [String(c._id), { name: c.name, clientCode: c.clientCode || '' }])
       : []);
     const creditByClient = new Map();
     if (clientIds.length) {
@@ -950,6 +954,8 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
         paid: Math.round(((Number(r.arPaidAmount) || 0)) * 100) / 100,
         paymentCount: (r.arPayments || []).length, arPayments: undefined,
         clientCredit: creditByClient.get(String(r.clientId)) || 0,
+        account: accountOf.get(String(r.clientAccountId || '')) || accountOf.get(String(r.clientId || '')) || null,
+        source: r.status !== 'Completed' ? 'Opening balance' : r.importRef ? 'Imported' : r.isBackdated ? 'Backdated by hand' : 'Till / portal',
         affiliate: affiliateIds.has(String(r.clientAccountId || '')) || affiliateIds.has(String(r.clientId || '')),
       };
     });

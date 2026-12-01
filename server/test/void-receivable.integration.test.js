@@ -226,3 +226,13 @@ it('is the superadmin\'s alone, and a search of any text is safe', async () => {
   expect((await call('get', '/api/finance/ar-voided', undefined, clerk)).status).toBe(403);
   expect((await voided('.*(')).success).toBe(true);
 });
+it('each A/R row says what it is, where it came from and whose account it is on', async () => {
+  const c = await M('ClientAccount').create({ clientCode: 'AV-C', username: 'avc', name: 'Altezza', password: 'x', isActive: true });
+  const mk = (orderNumber, o) => M('Order').create({ businessType: 'log', orderNumber, customerName: 'Altezza', status: 'Completed', paymentMethod: 'On Account', total: 10, items: [{ name: 'Syrup', quantity: 2, price: 5 }], ...o });
+  await mk('RW-1', { isBackdated: true, importRef: 'T-77', orderNotes: 'Imported - T-77' });
+  await mk('RW-2', { clientAccountId: String(c._id) }); await mk('RW-3', { isBackdated: true, clientId: String(c._id) });
+  await mk('RW-4', { status: 'Opening Balance', items: [], clientId: String(new mongoose.Types.ObjectId()) });
+  const rows = Object.fromEntries((await listed()).orders.map((o) => [o.orderNumber, o]));
+  expect(['RW-1', 'RW-2', 'RW-3', 'RW-4'].map((n) => [rows[n].source, rows[n].account?.clientCode ?? null])).toEqual([['Imported', null], ['Till / portal', 'AV-C'], ['Backdated by hand', 'AV-C'], ['Opening balance', null]]);
+  expect(rows['RW-1']).toMatchObject({ importRef: 'T-77', items: [{ quantity: 2, price: 5 }] });
+});
