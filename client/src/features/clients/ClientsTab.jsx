@@ -803,7 +803,7 @@ export default function ClientsTab() {
                                 <td className="py-1.5 text-fg/80">{o.status}</td>
                                 <td className="py-1.5 text-fg/80">
                                   {o.paymentMethod}
-                                  {o.paymentMethod !== 'Cash' && !o.arSettled && o.status === 'Completed' && (
+                                  {o.paymentMethod !== 'Cash' && !o.arSettled && !o.paidAtSale && o.status === 'Completed' && (
                                     <span className="ml-1.5 text-[8px] font-black bg-yellow-500/20 text-warning px-1 py-0.5 rounded uppercase">Unsettled</span>
                                   )}
                                 </td>

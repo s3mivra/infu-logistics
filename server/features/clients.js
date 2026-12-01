@@ -181,7 +181,7 @@ export default function registerClients(ctx) {
           isParked: { $ne: true },
           paymentMethod: { $ne: 'Cash' },
           isComplimentary: { $ne: true },
-          arSettled: { $ne: true },
+          arSettled: { $ne: true }, paidAtSale: { $ne: true },
         }, {
           clientAccountId: 1, clientId: 1, total: 1, status: 1, createdAt: 1,
           paymentMethod: 1, isComplimentary: 1, arSettled: 1, isParked: 1, arPaidAmount: 1, refundedAmount: 1,
@@ -214,7 +214,7 @@ export default function registerClients(ctx) {
       const isLive = (o) =>
         !['Cancelled', 'Voided', 'Refunded', 'Parked'].includes(o.status) && o.isParked !== true;
       const isReceivable = (o) =>
-        o.paymentMethod !== 'Cash' && o.isComplimentary !== true && o.arSettled !== true;
+        o.paymentMethod !== 'Cash' && o.isComplimentary !== true && o.arSettled !== true && !o.paidAtSale;
 
       const rows = clients.map(c => {
         const list = byClient.get(String(c._id)) || [];
@@ -321,13 +321,13 @@ export default function registerClients(ctx) {
         createdAt: { $lte: end },
       }, {
         orderNumber: 1, billingNumber: 1, orNumber: 1, status: 1, total: 1, createdAt: 1,
-        paymentMethod: 1, isComplimentary: 1, arSettled: 1, arPaidAmount: 1, refundedAmount: 1, arPayments: 1, refundHistory: 1,
+        paymentMethod: 1, isComplimentary: 1, arSettled: 1, paidAtSale: 1, arPaidAmount: 1, refundedAmount: 1, arPayments: 1, refundHistory: 1,
         dueDate: 1,
       }).sort({ createdAt: 1 }).lean();
 
       // A charge is what went onto the account: a credit sale that is neither
       // complimentary nor settled in cash at the counter.
-      const isCharge = (o) => o.paymentMethod !== 'Cash' && o.isComplimentary !== true;
+      const isCharge = (o) => o.paymentMethod !== 'Cash' && o.isComplimentary !== true && !o.paidAtSale;
 
       // Every movement, charges and payments alike, on one timeline.
       const moves = [];
@@ -448,7 +448,7 @@ export default function registerClients(ctx) {
         ...orderMatchesClient(req.params.id),
       }, {
         orderNumber: 1, billingNumber: 1, status: 1, total: 1, paymentMethod: 1,
-        createdAt: 1, arSettled: 1, items: 1, arPaidAmount: 1, refundedAmount: 1,
+        createdAt: 1, arSettled: 1, paidAtSale: 1, items: 1, arPaidAmount: 1, refundedAmount: 1,
       }).sort({ createdAt: -1 }).limit(limit).lean();
 
       res.json({

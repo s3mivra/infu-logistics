@@ -735,6 +735,9 @@ async function createBackdatedSale(payload, actorName) {
       }
     }
 
+    // Every part of it lands in cash, bank, a wallet or checks: nothing is owed.
+    const paidAtSale = !comp && (isSplit ? splitParts.map(p => saleAcct(p.method)) : [acct]).every(a => String(a.code).startsWith('11'));
+
     const year = dt.getFullYear();
     // A re-imported order keeps the number it had (the Orders import), when
     // nothing else holds it now; everything else takes the next one.
@@ -838,6 +841,7 @@ async function createBackdatedSale(payload, actorName) {
       transactionType: 'NORMAL',
       orderNotes: (notes || '').trim().slice(0, 300),
       isBackdated: true,
+      ...(paidAtSale ? { paidAtSale: true } : {}),
       importRef: cleanImportRef,
       // A backdated sale is never "today's" register - default isArchived:false
       // was leaving these permanently mixed into the live Active Register

@@ -19,22 +19,16 @@ export default function registerRangeReport(ctx) {
       const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
 
       // ── Receivables ── still owed today.
-      const open = (await M('Order').find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true } },
+      const open = (await M('Order').find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true } },
         { orderNumber: 1, customerName: 1, createdAt: 1, arDueDate: 1, paymentMethod: 1, total: 1, arPaidAmount: 1, refundedAmount: 1, isBackdated: 1 }).sort({ createdAt: 1 }).lean())
         .map((o) => ({ ...o, balance: arBalance(o) })).filter((o) => o.balance > 0.004);
-      // A backdated sale's money may have gone straight into the bank, a wallet or
-      // checks: its own entry says. It is listed as unsettled but nothing is owed.
-      const paidNumbers = new Set();
-      if (open.some((o) => o.isBackdated)) {
-        const wanted = new Set(open.filter((o) => o.isBackdated).map((o) => o.orderNumber));
-        for (const je of await M('JournalEntry').find({ description: /^Backdated sale: / }, { description: 1, lines: 1 }).lean()) {
-          const number = je.description.slice('Backdated sale: '.length).split(' ')[0];
-          if (wanted.has(number) && !je.lines.some((l) => l.debit > 0 && /^(12|2)/.test(l.accountCode)) && je.lines.some((l) => l.debit > 0 && /^11/.test(l.accountCode))) paidNumbers.add(number);
-        }
-      }
       const arRow = (o) => ({ orderNumber: o.orderNumber, customer: o.customerName || 'WALK-IN', date: o.createdAt, due: o.arDueDate || null, method: o.paymentMethod, total: r2(o.total), balance: o.balance });
-      const owed = open.filter((o) => !paidNumbers.has(o.orderNumber)).map(arRow);
-      const alreadyPaid = open.filter((o) => paidNumbers.has(o.orderNumber)).map(arRow);
+      const owed = open.map(arRow);
+      // Backdated sales of THIS range, paid when they were sold: shown for
+      // reference only, since a non-cash sale is usually a receivable.
+      const alreadyPaid = (await M('Order').find({ ...scope, status: 'Completed', paidAtSale: true, paymentMethod: AR_PAYMENT_METHOD_FILTER, createdAt: { $gte: from, $lte: to } },
+        { orderNumber: 1, customerName: 1, createdAt: 1, paymentMethod: 1, total: 1, refundedAmount: 1 }).sort({ createdAt: 1 }).lean())
+        .map((o) => arRow({ ...o, balance: r2((o.total || 0) - (o.refundedAmount || 0)) })).filter((o) => o.balance > 0.004);
 
       // ── Payables ── bills approved and not fully paid today.
       const bills = (await M('Bill').find({ ...scope, status: { $in: ['Approved', 'Partially Paid'] } },

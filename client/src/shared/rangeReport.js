@@ -1,6 +1,6 @@
 // The all-in-one report: every section once, as plain rows, so the PDF and the
 // Excel file can never differ. Pure.
-import { inventorySoldTable } from './inventorySoldTable.js';
+import { inventorySoldTable, inventoryOnHand } from './inventorySoldTable.js';
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const sum = (rows, k) => r2(rows.reduce((s, r) => s + (Number(r[k]) || 0), 0));
@@ -28,6 +28,7 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
   const methods = Object.entries(tot.methods || {}).map(([method, amount]) => ({ method, amount: r2(amount) })).sort((a, b) => b.amount - a.amount);
   const inv = inventorySoldSection(sold, inventory, soldOpts);
   const { ar, ap, purchases } = money;
+  const hand = inventoryOnHand(inventory, soldOpts);
   const collections = sales.collections || [];
   const owed = sum(ar.owed, 'balance'); const owing = sum(ap.bills, 'balance');
   const bought = sum(purchases, 'amount');
@@ -40,13 +41,16 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
     { key: 'methods', title: 'Sales by payment type', sheet: 'Sales by payment', columns: [T('Payment type'), M('Amount')], rows: methods.map((m) => [m.method, m.amount]), total: ['TOTAL', sum(methods, 'amount')],
       notes: ['As charged at the sale, before refunds. Credit and On Account are owed, not received.'] },
     inv,
+    { key: 'hand', title: 'Inventory on hand today', sheet: 'Inventory On Hand', columns: [T('Code'), T('Item'), T('Unit'), N('On hand'), M('Unit cost'), M('SRP'), M('Cost total'), M('SRP total')],
+      rows: hand.rows, total: [`TOTAL (${hand.rows.length} items)`, '', '', null, null, null, hand.cost, hand.srp],
+      notes: ['The stock there is now, not at the end of the range. Items at zero are left out.'] },
     { key: 'collections', title: 'Collected on account in the range', sheet: 'Collections', columns: [T('Collected'), T('Customer'), T('Order'), T('Sale date'), T('Paid by'), T('Reference'), T('Status'), M('Amount')],
       rows: collections.map((c) => [date(c.date), c.customerName, c.orderNumber, date(c.saleDate), c.method, c.reference || '', c.status || '', r2(c.amount)]), total: [`TOTAL (${collections.length})`, '', '', '', '', '', '', sum(collections, 'amount')] },
     { key: 'ar', title: 'Accounts receivable - owed to us today', sheet: 'AR', columns: [T('Date'), T('Customer'), T('Order'), T('Type'), T('Due'), M('Invoiced'), M('Balance')],
       rows: ar.owed.map((o) => [date(o.date), o.customer, o.orderNumber, o.method || '', o.due ? date(o.due) : '', o.total, o.balance]), total: [`TOTAL (${ar.owed.length})`, '', '', '', '', sum(ar.owed, 'total'), owed] },
-    ...(ar.alreadyPaid.length ? [{ key: 'arpaid', title: 'Listed in A/R, but already paid into an account', sheet: 'AR already paid', columns: [T('Date'), T('Customer'), T('Order'), T('Paid by'), M('Amount')],
+    ...(ar.alreadyPaid.length ? [{ key: 'arpaid', title: 'Backdated sales in the range, already paid when sold', sheet: 'Backdated paid', columns: [T('Date'), T('Customer'), T('Order'), T('Paid by'), M('Amount')],
       rows: ar.alreadyPaid.map((o) => [date(o.date), o.customer, o.orderNumber, o.method || '', o.balance]), total: [`TOTAL (${ar.alreadyPaid.length})`, '', '', '', sum(ar.alreadyPaid, 'balance')],
-      notes: ['Backdated sales whose money went straight to the bank, a wallet or checks. Not owed, and not in the receivable total above.'] }] : []),
+      notes: ['Their money went straight to the bank, a wallet or checks. Nothing is owed on them, so they are not in the receivables above.'] }] : []),
     { key: 'ap', title: 'Accounts payable - bills we owe today', sheet: 'AP', columns: [T('Date'), T('Supplier'), T('Bill'), T('Reference'), T('Due'), M('Amount'), M('Balance')],
       rows: ap.bills.map((b) => [date(b.date), b.supplier, b.billNumber || '', b.reference, b.due ? date(b.due) : '', b.amount, b.balance]), total: [`TOTAL (${ap.bills.length})`, '', '', '', '', sum(ap.bills, 'amount'), owing] },
     { key: 'expcat', title: 'Expenses by category', sheet: 'Expenses by category', columns: [T('Code'), T('Category'), N('Entries'), M('Amount')],
@@ -67,6 +71,9 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
     ['Gross sales', r2(tot.subtotal)], ['Sales after discount', r2(tot.total)], ['Less refunded', -refunded], ['Net sales', net],
     ['Profit (estimate)', null],
     ['Net sales', net], ['Less cost of inventory sold', -costed], ['Gross profit', r2(net - costed)], ['Less expenses', -r2(expenses.total)], ['After expenses', r2(net - costed - r2(expenses.total))],
+    ['Inventory', null],
+    ['Inventory sold in the range, at cost', costed], ['Inventory sold in the range, at SRP', r2(inv.t.srp)],
+    ['Inventory on hand today, at cost', hand.cost], ['Inventory on hand today, at SRP', hand.srp],
     ['Cash and credit', null],
     ['Sold on credit in the range', r2(tot.credit)], ['Collected on account in the range', sum(collections, 'amount')], ['Purchases in the range', bought],
     ['Owed, as of today', null],

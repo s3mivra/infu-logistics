@@ -21,7 +21,7 @@ const data = () => ({
 });
 let api; let saved; let urls;
 const build = () => makePdfExports({
-  onceAtATime: (f) => f, systemSettings: { printLogoEnabled: false }, inventory: [{ _id: 'm', itemName: 'MILK', srp: 81 }], products: [], BIZ_NAME: 'SHOP',
+  onceAtATime: (f) => f, systemSettings: { printLogoEnabled: false }, inventory: [{ _id: 'm', itemName: 'MILK', srp: 81, stockQty: 754, unitCost: 0.2387268 }, { _id: 'z', itemName: 'EMPTY', srp: 5, stockQty: 0, unitCost: 9 }], products: [], BIZ_NAME: 'SHOP',
   loadPdfLibs: async () => ({ jsPDF: function Doc(...a) { const d = new jsPDF(...a); d.save = (name) => { saved = { name, raw: d.output(), pages: d.getNumberOfPages() }; }; return d; }, autoTable }),
   apiFetch: async (u) => { urls.push(u); const k = Object.keys(api).find((x) => u.includes(`/${x}?`)); return { ok: api[k].success, status: api[k].success ? 200 : 403, json: async () => api[k] }; },
   itemDisplay: () => ({ packBase: 377 }), effectiveDisplay: () => ({ mult: 1000, unit: 'kg' }),
@@ -35,10 +35,11 @@ it('Excel: every section, with numbers that tie', async () => {
   await build().exportRangeReport('excel', range);
   expect(alerts).toEqual([]);
   expect(book.name).toBe('All-in-One-Report_2026-11-01_to_2026-11-30.xlsx');
-  expect(book.wb.SheetNames).toEqual(['Summary', 'Sales', 'Sales by payment', 'Inventory Sold', 'Collections', 'AR', 'AR already paid', 'AP', 'Expenses by category', 'Expenses', 'Purchases', 'Books']);
+  expect(book.wb.SheetNames).toEqual(['Summary', 'Sales', 'Sales by payment', 'Inventory Sold', 'Inventory On Hand', 'Collections', 'AR', 'Backdated paid', 'AP', 'Expenses by category', 'Expenses', 'Purchases', 'Books']);
   const flat = sheet('Summary').filter((r) => typeof r[1] === 'number');
   expect(flat).toEqual([['Gross sales', 1100], ['Sales after discount', 1000], ['Less refunded', -200], ['Net sales', 800],
     ['Net sales', 800], ['Less cost of inventory sold', -300], ['Gross profit', 500], ['Less expenses', -120], ['After expenses', 380],
+    ['Inventory sold in the range, at cost', 300], ['Inventory sold in the range, at SRP', 305.37], ['Inventory on hand today, at cost', 180], ['Inventory on hand today, at SRP', 61.07],
     ['Sold on credit in the range', 400], ['Collected on account in the range', 70], ['Purchases in the range', 66],
     ['Accounts receivable', 400], ['Accounts payable (bills)', 500], ['Accounts receivable', 400], ['Accounts payable', 550]]);
   const notes = JSON.stringify(sheet('Summary'));
@@ -49,6 +50,7 @@ it('Excel: every section, with numbers that tie', async () => {
   expect(sheet('AR').at(-1).at(-1)).toBe(400);   // the bank-paid one is not owed
   expect(sheet('Purchases')[1].slice(5)).toEqual(['kg', 0.754, 'Received', 132]);
   expect(sheet('Inventory Sold')[1].slice(2, 5)).toEqual(['kg', 3.77, 0.377]);
+  expect(sheet('Inventory On Hand').slice(1).filter((r) => r.length > 3)).toEqual([[undefined, 'MILK', 'kg', 0.754, 238.73, 81, 180, 61.07].map((v) => v ?? ''), expect.arrayContaining([180, 61.07])]);
   expect(urls.every((u) => u.includes('start=2026-11-01&end=2026-11-30'))).toBe(true);
 });
 
@@ -56,8 +58,8 @@ it('PDF: a summary page, then a page per section', async () => {
   await build().exportRangeReport('pdf', range);
   expect(alerts).toEqual([]);
   expect(saved.name).toBe('All-in-One-Report_2026-11-01_to_2026-11-30.pdf');
-  expect(saved.pages).toBe(12);
-  for (const t of ['Gross profit', 'Accounts receivable - owed to us today', 'already paid into an account', 'Expenses by category', 'PO-RCV-1', 'What the books say']) expect(saved.raw).toContain(t.replace(/[()]/g, '\\$&'));
+  expect(saved.pages).toBe(13);
+  for (const t of ['Gross profit', 'Accounts receivable - owed to us today', 'already paid when sold', 'Expenses by category', 'PO-RCV-1', 'What the books say']) expect(saved.raw).toContain(t.replace(/[()]/g, '\\$&'));
 });
 
 it('an empty range still makes a report, saying none', async () => {

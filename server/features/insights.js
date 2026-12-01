@@ -194,7 +194,7 @@ export default function registerInsights(ctx) {
           { $match: { 'lines.accountCode': { $regex: '^11' } } },
           { $group: { _id: '$lines.accountCode', debit: { $sum: '$lines.debit' }, credit: { $sum: '$lines.credit' } } },
         ]),
-        Order.find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true } },
+        Order.find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true } },
           { orderNumber: 1, customerName: 1, total: 1, arPaidAmount: 1, refundedAmount: 1, arDueDate: 1, createdAt: 1 }).limit(5000).lean(),
         Bill.find({ ...scope, status: { $in: ['Pending', 'Approved', 'Partially Paid'] } },
           { billNumber: 1, supplierName: 1, amount: 1, paidAmount: 1, dueDate: 1, status: 1, description: 1 }).limit(5000).lean(),

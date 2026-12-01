@@ -5,6 +5,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
+import { businessDateStr } from '../lib/businessTime.js';
 
 let app, stop, tok;
 const M = (n) => mongoose.model(n);
@@ -48,6 +49,25 @@ it('so does refunding the whole order', async () => {
   const r = await post(`/api/orders/${o._id}/refund`, { reason: 'wrong', refundAmount: 1000, inventoryAction: 'None' });
   expect(r.body.success, JSON.stringify(r.body)).toBe(true);
   expect(await creditsOf(/^Refund for order/)).toMatchObject([{ accountCode: '120000', credit: 1000 }]);
+});
+
+// ── voiding on a closed day ─────────────────────────────────────────────────
+it('a backdated sale can be voided though its day is locked; a till sale of that day cannot', async () => {
+  const o = await sale('GCash');
+  const key = businessDateStr(o.createdAt);
+  await M('EODRecord').collection.updateOne({ dateString: key }, { $set: { dateString: key, status: 'LOCKED' } }, { upsert: true });
+  const r = await post(`/api/orders/${o._id}/void`, { reason: 'Restock' });
+  expect(r.status, JSON.stringify(r.body)).toBe(200);
+  const live = await sale('GCash');
+  await M('Order').collection.updateOne({ _id: live._id }, { $set: { isBackdated: false } });
+  expect((await post(`/api/orders/${live._id}/void`, { reason: 'Restock' })).status).toBe(403);
+  await M('EODRecord').collection.deleteMany({});
+});
+it('not while a payment is collected on it', async () => {
+  const o = await sale(); const n0 = await M('JournalEntry').countDocuments();
+  await M('Order').updateOne({ _id: o._id }, { $push: { arPayments: { amount: 5, paymentMethod: 'Cash' } } });
+  expect((await post(`/api/orders/${o._id}/void`, { reason: 'Restock' })).status).toBe(409);
+  expect(await M('JournalEntry').countDocuments()).toBe(n0);
 });
 
 // ── paid straight into an account ────────────────────────────────────────────

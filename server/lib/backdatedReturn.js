@@ -80,3 +80,26 @@ export const waitingCostLines = (cost, action) => (cost > 0 ? [
     : { accountCode: '139000', accountName: 'Cost of Sales Awaiting Stock Count', debit: cost, credit: 0 },
   { accountCode: '510000', accountName: 'Cost of Goods Sold', debit: 0, credit: cost },
 ] : []);
+
+// Mark the backdated sales whose money their own entry put wholly into cash,
+// bank, a wallet or checks. Left alone: one with any part owed, with no entry to
+// go by, or with a collection on it (that needs a person to look at it).
+export async function markPaidAtSale(mongoose, scope) {
+  const Order = mongoose.model('Order');
+  const open = await Order.find({ ...scope, isBackdated: true, paidAtSale: { $ne: true }, isComplimentary: { $ne: true }, status: 'Completed', arSettled: { $ne: true }, 'arPayments.0': { $exists: false } }, { orderNumber: 1 }).lean();
+  if (!open.length) return 0;
+  const wanted = new Map(open.map((o) => [o.orderNumber, o._id]));
+  // The newest entry is the sale's, if a re-import ever reused its number.
+  const latest = new Map();
+  for (const je of await mongoose.model('JournalEntry').find({ description: /^Backdated sale: / }, { description: 1, lines: 1 }).sort({ _id: 1 }).lean()) {
+    const number = je.description.slice('Backdated sale: '.length).split(/\s/)[0];
+    if (wanted.has(number)) latest.set(number, je);
+  }
+  const ids = [...latest].filter(([, je]) => {
+    const debits = je.lines.filter((l) => Number(l.debit) > 0 && /^(11|12|2)/.test(String(l.accountCode)));
+    return debits.length && debits.every((l) => String(l.accountCode).startsWith('11'));
+  }).map(([number]) => wanted.get(number));
+  if (!ids.length) return 0;
+  const r = await Order.collection.updateMany({ _id: { $in: ids }, arSettled: { $ne: true }, 'arPayments.0': { $exists: false } }, { $set: { paidAtSale: true } });
+  return r.modifiedCount;
+}

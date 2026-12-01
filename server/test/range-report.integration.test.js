@@ -3,6 +3,7 @@ import { it, expect, beforeAll, afterAll } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
+import { markPaidAtSale } from '../lib/backdatedReturn.js';
 
 let app, stop, tok, clerk, inv;
 const M = (x) => mongoose.model(x);
@@ -31,6 +32,9 @@ beforeAll(async () => {
   await je('BD1', '2026-02-10', [['112000', 100, 0], ['410000', 0, 100]], { description: 'Backdated sale: R-BANK (note)' });
   await je('BD2', '2026-02-10', [['120000', 100, 0], ['410000', 0, 100]], { description: 'Backdated sale: R-BDCREDIT' });
   await je('BD3', '2026-02-10', [['220000', 100, 0], ['410000', 0, 100]], { description: 'Backdated sale: R-BDOLD' });
+  await order('R-BANKMAR', { paymentMethod: 'Bank Transfer', isBackdated: true, createdAt: at('2026-03-20') });
+  await je('BD4', '2026-03-20', [['112000', 100, 0], ['410000', 0, 100]], { description: 'Backdated sale: R-BANKMAR' });
+  await markPaidAtSale(mongoose, { businessType: 'log' });
   const sup = new mongoose.Types.ObjectId();
   for (const [billNumber, status, amount, paidAmount] of [['B-OPEN', 'Approved', 500, 0], ['B-PART', 'Partially Paid', 300, 100], ['B-PAID', 'Paid', 50, 50], ['B-PEND', 'Pending', 70, 0], ['B-REJ', 'Rejected', 80, 0]]) await M('Bill').create({ businessType: 'log', supplierId: sup, supplierName: 'Sup', source: 'Manual', billNumber, status, amount, paidAmount });
   await je('AR1', '2026-03-05', [['120000', 40, 0], ['410000', 0, 40]]);
@@ -46,10 +50,11 @@ beforeAll(async () => {
 }, 120000);
 afterAll(async () => { await stop(); });
 
-it('receivables: only what is still owed; a backdated sale already in the bank is apart', async () => {
+it('receivables: only what is still owed; a backdated sale paid when sold is apart, and only if it is in the range', async () => {
   const { ar } = (await get()).body;
   expect(ar.owed.map((o) => [o.orderNumber, o.balance]).sort()).toEqual([['R-BDCREDIT', 100], ['R-BDOLD', 100], ['R-OPEN', 100], ['R-OWED', 50]]);
-  expect(ar.alreadyPaid.map((o) => o.orderNumber)).toEqual(['R-BANK']);
+  expect(ar.alreadyPaid.map((o) => o.orderNumber)).toEqual(['R-BANKMAR']);
+  expect((await get('start=2026-02-01&end=2026-02-28')).body.ar.alreadyPaid.map((o) => o.orderNumber)).toEqual(['R-BANK']);
 });
 it('payables: approved bills, less what was paid', async () => {
   expect((await get()).body.ap.bills.map((b) => [b.billNumber, b.balance]).sort()).toEqual([['B-OPEN', 500], ['B-PART', 200]]);

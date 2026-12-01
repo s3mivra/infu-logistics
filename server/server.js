@@ -5,6 +5,7 @@ import { createAutoRestorer } from './lib/autoRestore.js';
 import { uppercasePartyNames } from './lib/partyNames.js';
 import { releaseCancelledOrderNumbers } from './lib/orderNumbers.js';
 import { repairBackdatedSalesOnPayables } from './lib/saleAccounts.js';
+import { markPaidAtSale } from './lib/backdatedReturn.js';
 import { LEDGER_WRITE_OPS, inLedgerMaintenance, refuseLedgerRewrite, withLedgerMaintenance } from './lib/ledgerGuard.js';
 import express from 'express';
 import { businessDayStart, businessDateStr, businessClosingDateStr, setBusinessTimeZone, DEFAULT_BUSINESS_TZ } from './lib/businessTime.js';
@@ -1425,6 +1426,14 @@ const runStartupTasks = async () => {
       }
     } catch (err) {
       log.error({ err }, 'Backdated On Account repair failed');
+    }
+    // Backdated sales from before paidAtSale was kept (or restored from a backup):
+    // the ones already paid leave Accounts Receivable. Marks only; posts nothing.
+    try {
+      const n = await markPaidAtSale(mongoose, { businessType: BUSINESS_TYPE });
+      if (n) log.info({ count: n }, '✅ Backdated sales already paid taken off Accounts Receivable');
+    } catch (err) {
+      log.error({ err }, 'Marking backdated sales already paid failed');
     }
 
     // Once: client and supplier names saved before they were kept in capitals.

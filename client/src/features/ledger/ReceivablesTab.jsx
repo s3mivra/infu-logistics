@@ -11,7 +11,7 @@ import PagedRows from '../../shared/PagedRows';
 // Accounts receivable: what clients owe, and settling it.
 // Moved out of LedgerTab.jsx as it was; it reads everything it needs from its props.
 export default function ReceivablesTab({
-  ledgerSubTab, arOutstanding, exportArPDF, agingBuckets, arAgeing, can, apiFetch, fetchArOutstanding,
+  isSuperAdmin, ledgerSubTab, arOutstanding, exportArPDF, agingBuckets, arAgeing, can, apiFetch, fetchArOutstanding,
   fetchArAgeing, fetchERPData, arPage, openArHistory, setSettleModal, setSettleForm, todayLocal, openClientCredit,
   clientCreditModal, setClientCreditModal, peso, submitClientCredit,
   arSort = 'oldest', setArSort, arMethod = '', setArMethod, arMethods = [], arShownCount, arShownDue = 0,
@@ -265,7 +265,7 @@ export default function ReceivablesTab({
                           className="bg-brand text-on-brand px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-brand/90 transition min-h-[40px]">
                           {o.paid > 0 ? 'Collect' : 'Settle'}
                         </button>
-                        {can('orders.delete') && !(o.paid > 0) && (
+                        {isSuperAdmin && !(o.paid > 0) && (
                           <button type="button" onClick={() => voidReceivable(o)} title="Remove it - a duplicate, or entered by mistake. You see what it will do first."
                             className="ml-1 min-h-[36px] px-3 py-1.5 rounded-lg bg-red-500/10 text-danger hover:bg-red-500/20 text-[11px] font-black uppercase">Void</button>
                         )}

@@ -82,6 +82,8 @@ export function checkCreditAvailable({ limit, outstanding = 0, orderTotal = 0 })
  * must never quietly offset another client's balance in an aged total.
  */
 export function arBalance(order = {}) {
+  // A backdated sale paid when it was sold never was a receivable.
+  if (order.paidAtSale) return 0;
   const total = Number(order.total) || 0;
   const paid = Number(order.arPaidAmount) || 0;
   // Money credited back is not money owed. The ledger already reduced A/R when

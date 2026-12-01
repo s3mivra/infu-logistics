@@ -906,7 +906,7 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
       status: { $in: RECEIVABLE_STATUSES },
       paymentMethod: AR_PAYMENT_METHOD_FILTER,
       isComplimentary: { $ne: true }, // comps collect no money - never an A/R
-      arSettled: { $ne: true }
+      arSettled: { $ne: true }, paidAtSale: { $ne: true }
       // paymentReference / paymentCheckDate carry the check details captured at
       // the sale, so collecting the receivable can pre-fill them instead of
       // making someone read the check number off the paper a second time.
@@ -976,7 +976,7 @@ app.get('/api/finance/ar-ageing', verifyToken, ...canViewAcct, async (req, res) 
       status: { $in: RECEIVABLE_STATUSES },
       paymentMethod: AR_PAYMENT_METHOD_FILTER,
       isComplimentary: { $ne: true },
-      arSettled: { $ne: true },
+      arSettled: { $ne: true }, paidAtSale: { $ne: true },
     }, { customerName: 1, total: 1, createdAt: 1, clientAccountId: 1, clientId: 1, arPaidAmount: 1, refundedAmount: 1 }).lean()
       .then(withArBalance);
 
@@ -1002,7 +1002,7 @@ app.get('/api/finance/ar-ageing', verifyToken, ...canViewAcct, async (req, res) 
       isParked: { $ne: true },
       paymentMethod: AR_PAYMENT_METHOD_FILTER,
       isComplimentary: { $ne: true },
-      arSettled: { $ne: true },
+      arSettled: { $ne: true }, paidAtSale: { $ne: true },
     }, { customerName: 1, total: 1, clientAccountId: 1, clientId: 1, arPaidAmount: 1, refundedAmount: 1 }).lean()
       .then(withArBalance);
 

@@ -56,7 +56,7 @@ export default function registerCollections(ctx) {
     return Order.find({
       businessType: BUSINESS_TYPE, ...tenantScope(req),
       status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER,
-      isComplimentary: { $ne: true }, arSettled: { $ne: true },
+      isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true },
       // withArBalance restates `total` as the unpaid remainder, so a client who
       // has partly paid an aged invoice is chased for what is actually left.
     }, { customerName: 1, total: 1, createdAt: 1, clientAccountId: 1, clientId: 1, arPaidAmount: 1, refundedAmount: 1 }).lean()

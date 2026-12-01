@@ -516,6 +516,10 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
     paymentCheckDate: { type: Date, default: null },
     // A/R settlement tracking (delivery partner payouts: Grab/Foodpanda/Manual Delivery)
     arSettled:        { type: Boolean, default: false },
+    // A backdated sale whose money its own entry put straight into cash, bank, a
+    // wallet or checks. Nothing is owed on it, so no A/R view counts it. (Not
+    // arSettled: nothing was collected, and it can still be voided or refunded.)
+    paidAtSale:       { type: Boolean, default: undefined },
     arSettledAt:      { type: Date },
     arSettledAmount:  { type: Number, default: 0 },
     arSettledMethod:  { type: String, default: '' },

@@ -397,10 +397,12 @@ export default function OrdersTab({ ctx }) {
   const isPaid = (order) => (Number(order.amountTendered) || 0) > 0 || (order.payments || []).length > 0
     || !['Pending', 'Parked', 'Reserved'].includes(order.status);
   const mayDeletePaid = isSuperAdmin || !!can?.('orders.delete');
-  // A closed day's sale is refunded, not voided: its void would change a day
-  // already counted.
+  // A past or backdated sale is the superadmin's to void or refund (the server refuses
+  // anyone else); the open day's follow the permission.
+  const mayUndo = (order) => isSuperAdmin || !(order.isBackdated || order.isArchived);
+  const mayVoid = (order) => !!canVoid && mayUndo(order);
   const canDelete = (order) => order.status === 'Completed'
-    ? !!canVoid && !order.isArchived
+    ? mayVoid(order)
     : OPEN_STATUSES.includes(order.status) || order.isParked;
   const [pinAsk, setPinAsk] = React.useState(null);   // { order, pin, busy, error }
 
@@ -427,7 +429,7 @@ export default function OrdersTab({ ctx }) {
     updateStatus(order._id, 'Preparing', { paymentMethod: 'Credit' });
   };
   const deleteOrder = async (order) => {
-    if (order.status === 'Completed') { handleVoidOrder(order._id); return; }
+    if (order.status === 'Completed') { handleVoidOrder(order._id, order); return; }
     const paid = isPaid(order);
     const ok = await ui.confirm({
       title: `Delete ${order.orderNumber}?`,
@@ -2592,10 +2594,10 @@ export default function OrdersTab({ ctx }) {
 
                               {/* Void and Refund are separate powers: void follows the
                                   "Void / delete orders" permission, refund the admin role. */}
-                              {order.status === 'Completed' && departmentFilter === 'All' && (canVoid || canVoidRefund) && (
+                              {order.status === 'Completed' && (canVoid || canVoidRefund) && mayUndo(order) && (
                                 <div className="flex gap-2">
-                                  {canVoid && !order.isArchived && (
-                                    <button onClick={() => handleVoidOrder(order._id)} className="flex-1 bg-red-700 border border-red-700 text-white py-2 rounded-lg hover:bg-red-800 font-bold text-xs uppercase tracking-widest transition">
+                                  {mayVoid(order) && (
+                                    <button onClick={() => handleVoidOrder(order._id, order)} className="flex-1 bg-red-700 border border-red-700 text-white py-2 rounded-lg hover:bg-red-800 font-bold text-xs uppercase tracking-widest transition">
                                       Void
                                     </button>
                                   )}

@@ -203,7 +203,7 @@ export default function registerNotify(ctx) {
 
   // ── THE THREE THAT SEND ON THEIR OWN ───────────────────────────────────────
   const scope = { businessType: BUSINESS_TYPE };
-  const openReceivables = () => Order.find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true } },
+  const openReceivables = () => Order.find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true } },
     { orderNumber: 1, customerName: 1, total: 1, arPaidAmount: 1, refundedAmount: 1, arDueDate: 1, clientId: 1, clientAccountId: 1, createdAt: 1 }).limit(5000).lean();
   const lowStockItems = async () => (await Inventory.find({ ...scope, lowStockThreshold: { $gt: 0 } }, { itemName: 1, itemCode: 1, stockQty: 1, lowStockThreshold: 1, unit: 1 }).lean())
     .filter(i => (i.stockQty || 0) <= i.lowStockThreshold).sort((a, b) => (a.stockQty || 0) - (b.stockQty || 0));

@@ -14,6 +14,20 @@ export function srpPerBase(item, { products, isLog, itemDisplay, effectiveDispla
   return (p ? Number(p.basePrice) : Number(item.srp) || 0) / pack;
 }
 
+// What is on hand now, at cost and at SRP - the Inventory tab's totals.
+export function inventoryOnHand(inventory, opts) {
+  const { isLog, itemDisplay, effectiveDisplay } = opts;
+  let cost = 0; let srp = 0;
+  const rows = (inventory || []).filter((i) => Math.abs(Number(i.stockQty) || 0) > 1e-9).map((i) => {
+    const u = isLog ? { mult: itemDisplay(i).packBase || 1, unit: 'pcs' } : effectiveDisplay(i);
+    const qty = Number(i.stockQty) || 0; const each = srpPerBase(i, opts); const unitCost = Number(i.unitCost) || 0;
+    const c = r2(qty * unitCost); const s = r2(qty * each);
+    cost += c; srp += s;
+    return [i.itemCode || '', i.itemName || '', u.unit || '', Math.round((qty / u.mult) * 1000) / 1000, r2(unitCost * u.mult), each ? r2(each * u.mult) : null, c, each ? s : null];
+  }).sort((a, b) => a[1].localeCompare(b[1]));
+  return { rows, cost: r2(cost), srp: r2(srp) };
+}
+
 export function inventorySoldTable(rows, inventory, opts) {
   const { isLog, itemDisplay, effectiveDisplay, money } = opts;
   const byId = new Map((inventory || []).map((i) => [String(i._id), i]));

@@ -4066,7 +4066,11 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
   };
 
   // --- 🚨 SAFE VOID & REFUND SYSTEM ---
-  const handleVoidOrder = async (orderId) => {
+  const handleVoidOrder = async (orderId, order = null) => {
+    // A past day's sale leaves that day's figures; say so before anything is done.
+    if (order && (order.isBackdated || order.isArchived)
+      && !(await ui.confirm({ title: `Void ${order.orderNumber}?`, confirmLabel: 'Continue',
+        message: `A ${order.isBackdated ? 'backdated' : 'past'} sale of ${new Date(order.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}, ${pdfMoney(order.total)}. The reversal is booked today, and the sale leaves that day's reports - ones already printed or sent will no longer match.` }))) return;
     const reason = window.prompt("WARNING: You are voiding a completed order.\n\nType 'Restock' if the food was NOT made (refunds inventory).\nType 'Spoilage' if the food WAS made (records as waste/loss).");
     
     if (!reason) return;

@@ -39,7 +39,7 @@ export default function registerExceptions(ctx) {
 
       // Open receivables (everything still owed on account).
       const openAr = await Order.find({
-        ...scope, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true },
+        ...scope, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true },
         status: { $nin: ['Cancelled', 'Voided', 'Refunded', 'Parked'] },
       }, { orderNumber: 1, customerName: 1, clientId: 1, clientAccountId: 1, total: 1, arPaidAmount: 1, refundedAmount: 1, arDueDate: 1, createdAt: 1, status: 1 }).lean();
       const overdueAr = openAr

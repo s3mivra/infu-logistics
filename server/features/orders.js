@@ -1438,7 +1438,7 @@ app.post('/api/orders', orderLimiter, verifyOrderAuth, async (req, res) => {
           isParked: { $ne: true },
           paymentMethod: AR_PAYMENT_METHOD_FILTER,
           isComplimentary: { $ne: true },
-          arSettled: { $ne: true },
+          arSettled: { $ne: true }, paidAtSale: { $ne: true },
         }, { total: 1, arPaidAmount: 1, refundedAmount: 1 }).lean();
         // Partial collections free up credit headroom immediately - a client who
         // has paid down half an invoice should not still be blocked for its full value.
@@ -1987,7 +1987,7 @@ async function creditRefusal({ buyerClientId, excludeId, orderTotal }) {
     businessType: BUSINESS_TYPE, _id: { $ne: excludeId },
     $or: [{ clientAccountId: buyerClientId }, { clientId: buyerClientId }],
     status: { $nin: ['Cancelled', 'Voided', 'Refunded', 'Parked'] },
-    isParked: { $ne: true }, paymentMethod: { $ne: 'Cash' }, isComplimentary: { $ne: true }, arSettled: { $ne: true },
+    isParked: { $ne: true }, paymentMethod: { $ne: 'Cash' }, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true },
   }, { total: 1, arPaidAmount: 1, refundedAmount: 1 }).lean();
   const outstanding = openRows.reduce((sum, r) => sum + arBalance(r), 0);
   const credit = checkCreditAvailable({ limit, outstanding, orderTotal });
@@ -3202,6 +3202,7 @@ app.post('/api/orders/:id/void', verifyToken, requireStaff, permit('orders.delet
   await runWithStatsRetry(voidOrderOnce, req, res);
 });
 
+// Superadmin only.
 // ── VOID FROM ACCOUNTS RECEIVABLE ────────────────────────────────────────────
 // Removing a row that should not be there - a duplicate. What that means
 // depends on what the row is, so it is worked out first and shown (GET) before
@@ -3236,7 +3237,7 @@ const receivableToVoid = async (req, order) => {
   const paid = landed.filter(a => !a.code.startsWith('12'));
   return { ...base, kind: paid.length ? 'paid' : 'sale', accounts: paid, stockBack: !noStock };
 };
-app.get('/api/orders/:id/void-receivable', verifyToken, requireStaff, permit('orders.delete'), async (req, res) => {
+app.get('/api/orders/:id/void-receivable', verifyToken, requireSuperAdmin, async (req, res) => {
   try {
     const order = mongoose.Types.ObjectId.isValid(req.params.id) && await Order.findOne({ _id: req.params.id, businessType: BUSINESS_TYPE, ...tenantScope(req) }).lean();
     if (!order) return res.status(404).json({ success: false, error: 'Order not found.' });
@@ -3245,7 +3246,7 @@ app.get('/api/orders/:id/void-receivable', verifyToken, requireStaff, permit('or
     res.json({ success: true, ...plan });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
-app.post('/api/orders/:id/void-receivable', verifyToken, requireStaff, permit('orders.delete'), async (req, res) => {
+app.post('/api/orders/:id/void-receivable', verifyToken, requireSuperAdmin, async (req, res) => {
   try {
     const note = String(req.body?.reason || '').trim().slice(0, 300);
     if (!note) return res.status(400).json({ success: false, error: 'A reason is required.' });
@@ -3305,19 +3306,28 @@ const voidOrderOnce = async (req, res, mayRetry) => {
         return res.status(400).json({ success: false, error: 'Only completed orders can be voided.' });
     }
 
+    // A closed day's sale, or a backdated one: voiding it changes figures already
+    // reported and can remove a receivable, so it is the superadmin's alone.
+    // Everyone else with the void permission voids the open day's orders.
+    if (isPastSale(order) && req.user?.role !== 'superadmin') {
+      await session.abortTransaction(); session.endSession();
+      return res.status(403).json({ success: false, error: 'Only the superadmin can void a past or backdated sale. Please ask them.' });
+    }
     const orderDateStr = businessDateStr(order.createdAt);
     const eodRecord = await EODRecord.findOne({ dateString: orderDateStr }).session(session);
-    // (A void from A/R of a sale that took no stock changes no count.)
-    if (eodRecord?.status === 'LOCKED' && !req.voidTookNoStock) {
+    // (A void from A/R of a sale that took no stock changes no count. Nor does a
+    // backdated one's: it was entered after that day's count, and whatever stock
+    // it took comes back on a stock card dated today.)
+    if (eodRecord?.status === 'LOCKED' && !req.voidTookNoStock && !order.isBackdated) {
       await session.abortTransaction(); session.endSession();
       return res.status(403).json({ success: false, error: `EOD locked for ${orderDateStr}. Cannot void after day is closed.` });
     }
 
     // From A/R: money collected since the row was read stops it here, inside the
     // same transaction.
-    if (req.voidNote && (order.arPayments || []).length) {
+    if ((req.voidNote || order.isBackdated || order.isArchived) && (order.arPayments || []).length) {
       await session.abortTransaction(); session.endSession();
-      return res.status(409).json({ success: false, error: 'A payment was just collected on it - refresh and try again.' });
+      return res.status(409).json({ success: false, error: `${order.orderNumber} has a payment collected on it. Reverse that first - voiding it would leave the payment with no invoice.` });
     }
     // Reject voids on already-settled A/R orders - would orphan a paired entry.
     // Operator must reverse the settlement manually first (or use full refund flow).
@@ -3772,6 +3782,9 @@ app.post('/api/orders/:id/settle-ar', verifyToken, requireStaff, requirePermissi
     if (order.paymentMethod === 'Cash')
       return res.status(400).json({ success: false, error: 'Cash sales do not require A/R settlement (already booked to Cash on Hand).' });
     if (order.arSettled) return res.status(400).json({ success: false, error: 'Order already settled.' });
+    // Its money is in the bank, wallet or checks account already: collecting it
+    // would put it there twice and leave Accounts Receivable short.
+    if (order.paidAtSale) return res.status(409).json({ success: false, error: `${order.orderNumber} was already paid when it was sold - nothing is owed on it.` });
     if (!isReceivableStatus(order.status)) return res.status(400).json({ success: false, error: 'Order must be Completed before settlement.' });
 
     const amt = Math.round((parseFloat(amount) || 0) * 100) / 100;
@@ -4511,7 +4524,19 @@ const dropRemainingOnce = async (req, res, mayRetry) => {
 };
 
 // ── REFUND FLOW ───────────────────────────────────────────────────────────────
-app.post('/api/orders/:id/refund', verifyToken, requireStaff, requirePermission('orders.refund'), async (req, res) => {
+// Undoing a closed day's sale, or a backdated one, changes figures already
+// reported and can clear a receivable: the superadmin's alone, whether by a
+// refund, an exchange or a void. The open day's orders follow the permission.
+const isPastSale = (order) => !!(order?.isBackdated || order?.isArchived);
+async function pastSaleIsSuperadmins(req, res, next) {
+  try {
+    if (req.user?.role === 'superadmin' || !mongoose.Types.ObjectId.isValid(req.params.id)) return next();
+    const order = await Order.findById(req.params.id, { isBackdated: 1, isArchived: 1 }).lean();
+    if (isPastSale(order)) return res.status(403).json({ success: false, error: 'Only the superadmin can refund or exchange a past or backdated sale. Please ask them.' });
+    return next();
+  } catch (err) { return next(err); }
+}
+app.post('/api/orders/:id/refund', verifyToken, requireStaff, requirePermission('orders.refund'), pastSaleIsSuperadmins, async (req, res) => {
   await runWithStatsRetry(refundOnce, req, res);
 });
 
@@ -4696,7 +4721,7 @@ const refundOnce = async (req, res, mayRetry) => {
 // carried through proportionally, never recomputed. Capped against what's
 // already been refunded across prior partial passes so the running total can
 // never exceed the order's collected amount.
-app.post('/api/orders/:id/partial-refund', verifyToken, requireStaff, requirePermission('orders.refund'), async (req, res) => {
+app.post('/api/orders/:id/partial-refund', verifyToken, requireStaff, requirePermission('orders.refund'), pastSaleIsSuperadmins, async (req, res) => {
   await runWithStatsRetry(partialRefundOnce, req, res);
 });
 
@@ -4869,7 +4894,7 @@ const partialRefundOnce = async (req, res, mayRetry) => {
     order.refundedAmount = Math.round((((order.refundedAmount || 0) + refundAmount)) * 100) / 100;
     // Paying off what is left settles the invoice: a refund can make an already
     // part-paid invoice fully settled without another peso arriving.
-    if (!order.arSettled && order.paymentMethod !== 'Cash' && isFullySettled(order)) {
+    if (!order.arSettled && !order.paidAtSale && order.paymentMethod !== 'Cash' && isFullySettled(order)) {
       order.arSettled = true;
       order.arSettledAt = new Date();
       order.arSettledAmount = order.arPaidAmount || 0;
@@ -4912,7 +4937,7 @@ const partialRefundOnce = async (req, res, mayRetry) => {
 // prorated against anything). Whichever is bigger, the customer pays the
 // difference or gets it back - never both a refund AND a separate charge.
 // v1 scope: replacement items are base-product only (no size/add-on picker).
-app.post('/api/orders/:id/exchange', verifyToken, requireStaff, requirePermission('orders.refund'), async (req, res) => {
+app.post('/api/orders/:id/exchange', verifyToken, requireStaff, requirePermission('orders.refund'), pastSaleIsSuperadmins, async (req, res) => {
   const session = await mongoose.startSession();
   const fail = async (status, error) => {
     await session.abortTransaction(); session.endSession();
