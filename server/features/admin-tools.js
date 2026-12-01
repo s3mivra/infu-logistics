@@ -1487,6 +1487,7 @@ app.post('/api/admin/backdate-sale/queue', verifyToken, requireStaff, requirePer
         items: (Array.isArray(r.items) ? r.items : []).map(it => ({ code: it.code || '', name: it.name, quantity: it.quantity, price: it.price, productId: it.productId || null, productCode: it.productCode || null })),
         deliveryFee: Math.max(0, Number(r.deliveryFee) || 0),
         discountAmount: Math.max(0, Number(r.discountAmount) || 0),
+        clientId: mongoose.isValidObjectId(r.clientId) ? String(r.clientId) : '',
         missingFields: Array.isArray(r.missingFields) ? r.missingFields : ['paymentMethod'],
         status: 'pending',
       });
@@ -1524,7 +1525,7 @@ app.post('/api/admin/backdate-sale/queue/:id/save', verifyToken, requireStaff, r
     const { paymentMethod, affectInventory = false, discountPercent = 0, isComplimentary = false, notes, paymentReference = '', paymentCheckDate = null } = req.body;
     if (!paymentMethod) return res.status(400).json({ success: false, error: 'A payment method is required to resolve this queue item.' });
     const result = await createBackdatedSale({
-      date: q.date, customerName: q.client, paymentMethod, affectInventory, discountPercent, isComplimentary,
+      date: q.date, customerName: q.client, clientId: q.clientId || '', paymentMethod, affectInventory, discountPercent, isComplimentary,
       paymentReference, paymentCheckDate,
       notes: notes || (q.transNo ? `Imported (queued) - ${q.transNo}` : 'Imported from Excel (queued)'),
       items: q.items,

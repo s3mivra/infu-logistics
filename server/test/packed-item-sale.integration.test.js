@@ -71,7 +71,9 @@ describe('selling a packed good takes one pack per unit sold', () => {
     const handMade = await M('Product').create({ productCode: 'BUNDLE-1', name: 'EVAP BULK', category: 'Dairy', basePrice: 130, businessType: 'log',
       baseRecipe: [{ invId: String(can._id), name: 'EVAP MILK', qty: 1000, unit: 'g' }] });
 
-    expect(await repairPackRecipes()).toBeGreaterThanOrEqual(1);
+    // Start-up runs the same repair and may have got to it first, so what counts is
+    // that it is right, not which run did it.
+    await repairPackRecipes();
     const fixed = await M('Product').findById(broken._id).lean();
     expect(fixed.baseRecipe[0]).toMatchObject({ qty: 370, packBase: 370 });
     expect((await M('Product').findById(handMade._id).lean()).baseRecipe[0].qty).toBe(1000);

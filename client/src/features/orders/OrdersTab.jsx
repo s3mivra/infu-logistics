@@ -5,6 +5,8 @@ import { LoyaltyDialog } from '../cafe/CafeExtras';
 import { statusTone } from '../../shared/statusTone';
 import SplitPayEditor, { newSplit, splitReady, splitPayload } from '../ledger/SplitPayEditor';
 import { formatPeso } from '../../shared/money.js';
+import { loadXlsx } from '../../shared/xlsx';
+import { autoClosedRows, cannotMatch, BACKDATE_COLUMNS } from '../../shared/autoClosedExport.js';
 import { afterRefund, keptQty } from '../../shared/afterRefund.js';
 import React from 'react';
 import QtyInput from '../../shared/ui/QtyInput';
@@ -465,6 +467,23 @@ export default function OrdersTab({ ctx }) {
   };
   // Holding an open order's stock keeps it off everyone else's orders until
   // this one completes - the promise a client has usually paid a deposit on.
+  // The orders the midnight close cancelled, as the sheet Backdated Sales imports.
+  const exportAutoClosed = async () => {
+    try {
+      const d = await (await apiFetch(`/api/orders/auto-closed?start=${cancelledRange.start}&end=${cancelledRange.end}`)).json();
+      if (!d.success) return ui.alert(d.error || 'Could not export.');
+      const backNote = d.alreadyBack ? ` ${d.alreadyBack} already brought back were left out.` : '';
+      const off = new Set(cannotMatch(d.orders)); const good = d.orders.filter(o => !off.has(o));
+      const offNote = off.size ? `\n\nLeft out, to enter by hand (no items, or a total above them): ${[...off].map(o => o.orderNumber).join(', ')}` : '';
+      if (!good.length) return ui.alert(`No auto-closed orders to export in this range.${backNote}${offNote}`);
+      const XLSX = await loadXlsx(); const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([BACKDATE_COLUMNS, ...autoClosedRows(good)]);
+      ws['!cols'] = BACKDATE_COLUMNS.map(h => ({ wch: Math.max(14, h.length + 2) }));
+      XLSX.utils.book_append_sheet(wb, ws, 'Backdated Sales');
+      XLSX.writeFile(wb, `Auto-closed-orders_${cancelledRange.start}_to_${cancelledRange.end}.xlsx`);
+      ui.alert(`${good.length} order(s), ${formatPeso(good.reduce((s, o) => s + (Number(o.total) || 0), 0))}, exported.${backNote}\n\nDelete the rows of any that really were cancelled, check how each was paid, then import it in Reports > Backdated Sales > Import Excel with "Reduce current inventory" on.${offNote}`);
+    } catch { ui.alert('Could not export.'); }
+  };
   const holdStock = async (order) => {
     if (!(await ui.confirm(`Hold this order's stock for ${order.customerName || 'this client'}? Nobody else's order can take it until this one completes.`))) return;
     try {
@@ -1366,6 +1385,10 @@ export default function OrdersTab({ ctx }) {
                           onChange={e => setCancelledRange(r => ({ ...r, end: e.target.value }))}
                           className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                       </div>
+                    )}
+                    {isSuperAdmin && orderFilter === 'Cancelled' && cancelledRange && (
+                      <button type="button" onClick={exportAutoClosed} title="Excel of the orders the midnight close cancelled in this range, ready for Reports > Backdated Sales > Import Excel"
+                        className="px-4 py-2 rounded-lg font-bold uppercase tracking-wider text-xs bg-white/8 text-fg/85 hover:bg-white/15">Export auto-closed</button>
                     )}
                     <div className="relative">
                       <button

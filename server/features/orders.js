@@ -549,6 +549,24 @@ app.get('/api/orders', verifyToken, requireStaff, async (req, res) => {
   }
 });
 
+// Orders the midnight close cancelled, for the superadmin to bring back through
+// Backdated Sales. One already brought back is left out.
+app.get('/api/orders/auto-closed', verifyToken, requireSuperAdmin, async (req, res) => {
+  try {
+    const { start, end } = req.query;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(start)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(end)) || start > end) return res.status(400).json({ success: false, error: 'A valid start and end date are both required.' });
+    const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
+    const found = await Order.find({ ...scope, status: 'Cancelled', createdAt: { $gte: dayStart(start), $lte: dayEnd(end) }, isComplimentary: { $ne: true }, $or: [{ autoClosed: true }, { cancelledBy: /^midnight auto-close$/i }] },
+      { orderNumber: 1, customerName: 1, clientId: 1, clientAccountId: 1, createdAt: 1, paymentMethod: 1, paymentReference: 1, total: 1, subtotal: 1, discount: 1, deliveryFee: 1, items: 1 }).sort({ createdAt: 1 }).limit(5000).lean();
+    const back = new Set(await Order.distinct('importRef', { ...scope, isBackdated: true, importRef: { $in: found.map(o => o.orderNumber) } }));
+    const refOf = (o) => String(o.clientAccountId || o.clientId || '');
+    const ids = [...new Set(found.map(refOf))].filter(id => id && mongoose.Types.ObjectId.isValid(id));
+    const codes = new Map((await ClientAccount.find({ _id: { $in: ids } }, { clientCode: 1 }).lean()).map(c => [String(c._id), c.clientCode]));
+    const orders = found.filter(o => !back.has(o.orderNumber)).map(o => ({ ...o, day: businessDateStr(o.createdAt), clientCode: codes.get(refOf(o)) || '' }));
+    res.json({ success: true, orders, alreadyBack: back.size });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+
 app.get('/api/orders/archives', verifyToken, requireSuperAdmin, async (req, res) => {
   try {
     const { search, start, end, page = 1, limit: lim = 200 } = req.query;

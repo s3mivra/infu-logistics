@@ -1976,6 +1976,7 @@ const BackdateQueueItemSchema = new mongoose.Schema({
   // with the same total as one imported straight through.
   deliveryFee: { type: Number, default: 0 },
   discountAmount: { type: Number, default: 0 },
+  clientId: { type: String, default: '' }, // the client account it was linked to
   missingFields: [{ type: String }], // e.g. ['paymentMethod']
   status: { type: String, enum: ['pending', 'resolved', 'discarded'], default: 'pending', index: true },
   resolvedOrderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', default: null },
