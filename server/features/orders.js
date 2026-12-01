@@ -31,6 +31,7 @@ import { atomic } from '../lib/atomicRoute.js';
 import { saleMoney, refundFrom, spread, tookNoStock, waitingCostOf, waitingCostLines } from '../lib/backdatedReturn.js';
 import { unrefundedLines, partlyReturned, refundsTurnedAround, netLines } from '../lib/voidAfterRefund.js';
 import { closeDayOrders } from '../lib/dayClose.js';
+import { overStock, overStockMessage } from '../lib/clientStock.js';
 import { settleBatchPayment } from '../lib/batchReceivable.js';
 import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/stockMoves.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
@@ -1177,6 +1178,17 @@ app.post('/api/orders', orderLimiter, verifyOrderAuth, async (req, res) => {
       }
     }
 
+    // A client never orders more than there is. Checked here as well as on their
+    // screen: theirs may be old, or hold a cart from yesterday.
+    if (isClientOrder) {
+      const over = await overStock(items, {
+        productOf: (id) => (mongoose.isValidObjectId(id) ? Product.findById(id).lean() : null),
+        inventoryOf: (id) => (mongoose.isValidObjectId(id) ? Inventory.findById(id).lean() : null),
+        linkedOf: (product, code) => resolveLinkedInventory(product, code), unitsPerSale: baseUnitsPerSale,
+      });
+      if (over.length) return res.status(409).json({ success: false, error: overStockMessage(over), stockLimits: over });
+    }
+
     // Re-price every line from the catalogue (see resolveCatalogPrices).
     const _tierBuyerId = isClientOrder ? String(req.user.clientId || req.user._id || '') : (onBehalfClientId || '');
     let _tierBuyerSegments = onBehalfSegments;
@@ -1892,6 +1904,12 @@ async function amendOrderCore(req, res, order, { byClient = false } = {}) {
 
     // A client's change must fit the stock that is free now.
     if (byClient) {
+      const over = await overStock(order.items.map(it => (it.toObject ? it.toObject() : it)), {
+        productOf: (id) => (mongoose.isValidObjectId(id) ? Product.findById(id).lean() : null),
+        inventoryOf: (id) => (mongoose.isValidObjectId(id) ? Inventory.findById(id).lean() : null),
+        linkedOf: (product, code) => resolveLinkedInventory(product, code), unitsPerSale: baseUnitsPerSale,
+      });
+      if (over.length) return res.status(409).json({ success: false, error: `Not enough stock. ${overStockMessage(over)} Lower the quantity or contact us.`, stockLimits: over });
       const need = new Map(); // invId -> { inv, qty }
       for (const it of order.items) {
         if (!it.productId || !mongoose.Types.ObjectId.isValid(String(it.productId))) continue;

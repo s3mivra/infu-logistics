@@ -10,6 +10,7 @@ import { loadSession, clearSession, saveSession, loadDraft, saveDraft } from './
 import { CLIENT_THEMES, applyClientTheme, cachedClientTheme, clearClientTheme } from './clientTheme';
 import { buildBillingDocHTML, printBillingDoc } from '../../shared/billingDocument';
 import PortalGuide from './PortalGuide';
+import { maxOf, clampCart, applyLimits } from './clientStock.js';
 import { afterRefund } from '../../shared/afterRefund.js';
 import {
   Package, ShoppingCart, Plus, Minus, X, LogOut, CheckCircle,
@@ -153,7 +154,7 @@ const TONE_CLS = {
 
 const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
   // Unorderable when staff 86'd it OR the linked stock is depleted (stockAvailable).
-  const unavailable = product.isAvailable === false || product.stockAvailable === false;
+  const unavailable = maxOf(product) === 0;
   const discount = (product.effectiveDiscountPercent ?? product.discountPercent) || 0;
   const base = Number(product.basePrice || 0);
   // What the server charges (lib/salePricing.js + lib/discounts.js): the sale
@@ -185,7 +186,7 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
       <div className="flex flex-col items-end gap-1 shrink-0">
         {hasSale && <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-orange-500 text-white">Sale</span>}
         <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
-          {unavailable ? 'Out of Stock' : 'In Stock'}
+          {unavailable ? 'Out of Stock' : maxOf(product) <= 10 ? `Only ${maxOf(product)} left` : 'In Stock'}
         </span>
       </div>
     </div>
@@ -732,8 +733,21 @@ export default function ClientOrderPage() {
   }, [portal, clientInfo, orderTotal, orderDiscount, linesTotal]);
 
   // Cart helpers
+  const cartRef = useRef(cart);
+  useEffect(() => { cartRef.current = cart; }, [cart]);
+  // However a line got there - typed, ordered again, or kept from yesterday - it is
+  // never more than there is. A quote asks for a price, so it is not limited.
+  useEffect(() => {
+    if (clientInfo?.requiresQuote === true) return;
+    const r = clampCart(cart, products);
+    if (!r.notes.length) return;
+    setCart(r.cart);
+    ui.toast(`${r.notes.join('. ')}.`, { duration: 4000 });
+  }, [cart, products, clientInfo?.requiresQuote]);
   const addToCart = useCallback((product) => {
-    if (product.isAvailable === false || product.stockAvailable === false) return;
+    const max = maxOf(product);
+    if (max === 0) return;
+    if ((cartRef.current.find(i => i.productId === String(product._id))?.quantity || 0) >= max) { ui.toast(`Only ${max} of ${product.name} left - you have all of them in your cart.`, { duration: 2200 }); return; }
     setCart(prev => {
       const idx = prev.findIndex(i => i.productId === String(product._id));
       if (idx >= 0) {
@@ -766,7 +780,7 @@ export default function ClientOrderPage() {
     const found = [], missing = [];
     for (const item of order.items || []) {
       const prod = products.find(p => (item.productCode && p.productCode === item.productCode) || (item.productId && String(p._id) === String(item.productId)));
-      if (!prod || prod.isAvailable === false || prod.stockAvailable === false) { missing.push(item.name); continue; }
+      if (maxOf(prod) === 0) { missing.push(item.name); continue; }
       found.push({ prod, quantity: Math.max(1, Math.round(Number(item.quantity) || 1)) });
     }
     if (!found.length) { ui.alert('None of the items on that order can be ordered right now.'); return; }
@@ -973,7 +987,12 @@ export default function ClientOrderPage() {
         setQrScanned(false);
         fetchMyOrders();
       } else {
-        ui.alert(data.error || 'Order failed. Please try again.');
+        if (data.stockLimits) {
+          // Cut the cart to what there is, so they can look at it and send again.
+          setProducts(prev => applyLimits(prev, data.stockLimits));
+          ui.alert(`${data.error}\n\nYour order was not placed. Your cart now has what is left - check it and place the order again.`);
+          fetchProducts();
+        } else ui.alert(data.error || 'Order failed. Please try again.');
       }
     } catch {
       ui.alert('Network error. Please try again.');
@@ -1319,7 +1338,7 @@ export default function ClientOrderPage() {
                         <button type="button" aria-label={`Less ${a.name}`} onClick={() => setEditDraft(d => ({ ...d, adds: d.adds.map((x, j) => (j === k ? { ...x, quantity: Math.max(0, x.quantity - 1) } : x)).filter(x => x.quantity > 0) }))}
                           className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white/10 active:bg-white/20 text-fg text-base font-black touch-manipulation select-none">−</button>
                         <span className="w-9 text-center font-mono font-bold tabular-nums">{a.quantity}</span>
-                        <button type="button" aria-label={`More ${a.name}`} onClick={() => setEditDraft(d => ({ ...d, adds: d.adds.map((x, j) => (j === k ? { ...x, quantity: x.quantity + 1 } : x)) }))}
+                        <button type="button" aria-label={`More ${a.name}`} onClick={() => setEditDraft(d => ({ ...d, adds: d.adds.map((x, j) => (j === k ? { ...x, quantity: Math.min(x.quantity + 1, maxOf(products.find(p => String(p._id) === x.productId) || { maxOrder: null })) } : x)) }))}
                           className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white/10 active:bg-white/20 text-fg text-base font-black touch-manipulation select-none">+</button>
                       </div>
                     </div>
@@ -1327,7 +1346,7 @@ export default function ClientOrderPage() {
                   {(() => {
                     // Products that can be added here: available, and needing no size or option picked.
                     const onOrder = new Set([...(slipOrder.items || []).map(it => String(it.productId)), ...(editDraft.adds || []).map(a => a.productId)]);
-                    const addable = products.filter(p => p.isAvailable !== false && p.stockAvailable !== false && !(p.modifierGroups || []).length && !onOrder.has(String(p._id)));
+                    const addable = products.filter(p => maxOf(p) > 0 && !(p.modifierGroups || []).length && !onOrder.has(String(p._id)));
                     if (!addable.length) return null;
                     return (
                       <select value="" aria-label="Add a product" onChange={e => {
@@ -1742,7 +1761,7 @@ export default function ClientOrderPage() {
           this modal itself adds an item. ──────────────────────────────────── */}
       {previewProduct && (() => {
         const p = previewProduct;
-        const unavailable = p.isAvailable === false || p.stockAvailable === false;
+        const unavailable = maxOf(p) === 0;
         const discount = (p.effectiveDiscountPercent ?? p.discountPercent) || 0;
         const base = Number(p.basePrice || 0);
         const hasSale = p.activeSalePrice != null;
@@ -1764,7 +1783,7 @@ export default function ClientOrderPage() {
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-fg text-lg leading-snug">{p.name}</h3>
                   <span className={`shrink-0 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
-                    {unavailable ? 'Out of Stock' : 'In Stock'}
+                    {unavailable ? 'Out of Stock' : maxOf(p) <= 10 ? `Only ${maxOf(p)} left` : 'In Stock'}
                   </span>
                 </div>
                 {p.description && <p className="text-fg/75 text-sm mt-2 leading-relaxed">{p.description}</p>}
@@ -2087,7 +2106,8 @@ export default function ClientOrderPage() {
                     onChange={q => setCart(prev => prev.map(i => i.productId === item.productId ? { ...i, quantity: q } : i))} />
                   <button
                     onClick={() => changeQty(item.productId, 1)}
-                    className="w-8 h-8 rounded-lg bg-brand/20 hover:bg-brand/30 text-brand-text flex items-center justify-center transition"
+                    className="w-8 h-8 rounded-lg bg-brand/20 hover:bg-brand/30 text-brand-text flex items-center justify-center transition disabled:opacity-40"
+                    disabled={!quoteOnly && item.quantity >= maxOf(products.find(p => String(p._id) === item.productId) || { maxOrder: null })}
                     aria-label={`Increase ${item.name}`}
                   >
                     <Plus size={13} />

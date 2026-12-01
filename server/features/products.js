@@ -1,6 +1,7 @@
 ﻿// products routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
+import { freeStock, maxUnits } from '../lib/clientStock.js';
 import { MONEY_MAX } from '../lib/normalize.js';
 import { sameName } from '../lib/caps.js';
 import { resolveTierUnitPrice } from '../lib/priceTiers.js';
@@ -470,7 +471,7 @@ app.get('/api/products', async (req, res) => {
     //  • LOG / 1:1 products (no recipe): the product IS a stocked good - match the
     //    linked inventory item by itemCode (then itemName) and require at least one
     //    sellable unit (unitMultiplier base units) on hand.
-    const invItems = await Inventory.find({ businessType: BUSINESS_TYPE, ...tenantScope(req) }, { _id: 1, itemCode: 1, itemName: 1, stockQty: 1, unitMultiplier: 1, displayUnit: 1, unit: 1, packSize: 1 }).lean();
+    const invItems = await Inventory.find({ businessType: BUSINESS_TYPE, ...tenantScope(req) }, { _id: 1, itemCode: 1, itemName: 1, stockQty: 1, reservedQty: 1, unitMultiplier: 1, displayUnit: 1, unit: 1, packSize: 1 }).lean();
     const invById = {}, invByCode = {}, invByName = {};
     invItems.forEach(i => {
       invById[i._id.toString()] = i;
@@ -567,6 +568,17 @@ app.get('/api/products', async (req, res) => {
             p.stockReason = 'None of the base recipe materials are linked to an inventory item, so this cannot be made.';
           }
         }
+      }
+
+      // A client sees how many they can order, and nothing that is all held for others.
+      if (buyerClientId && !isAdminCaller) {
+        const used = recipe.filter(r => r.invId && !r.nonStock && Number(r.qty) > 0);
+        const caps = used.length
+          ? used.map(r => [invById[r.invId] || invByName[String(r.name || '').trim().toLowerCase()], Number(r.qty)])
+          : [[invByCode[p.productCode] || invByName[String(p.name || '').trim().toLowerCase()], null]];
+        const max = Math.min(...caps.map(([inv, per]) => (inv ? maxUnits(freeStock(inv), per ?? baseUnitsPerSale(p, inv)) : 0)));
+        p.maxOrder = Number.isFinite(max) ? max : null;
+        if (p.stockAvailable && max < 1) { p.stockAvailable = false; p.stockReason = 'All of it is set aside for other orders.'; }
       }
 
       // A size priced but with no materials of its own sells for money while
