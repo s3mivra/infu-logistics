@@ -4,7 +4,10 @@ import { X } from 'lucide-react';
 import * as ui from '../../shared/ui';
 import { formatDateTime } from '../../shared/dates.js';
 import { formatPeso } from '../../shared/money.js';
-import { promisedShown, STATES } from './promised.js';
+import { todayStr } from '../../shared/businessDay.js';
+import { loadXlsx } from '../../shared/xlsx';
+import { arWorkbook } from '../ledger/arExcel.js';
+import { promisedShown, promisedSheets, STATES } from './promised.js';
 
 const btn = 'px-3 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-xs font-bold disabled:opacity-40';
 const PAGE = 40;
@@ -22,6 +25,13 @@ export default function PromisedStock({ apiFetch, onClose, onOpenOrder }) {
   };
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = promisedShown(data?.items, { q, show });
+  const exportExcel = async () => {
+    if (!rows.length) return ui.alert('Nothing to export.');
+    try {
+      const XLSX = await loadXlsx(); const today = todayStr();
+      XLSX.writeFile(arWorkbook(XLSX, promisedSheets(rows, { q, show }, today)), `Blocking-stock-${today}.xlsx`);
+    } catch { ui.alert('Could not export.'); }
+  };
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex justify-center items-stretch sm:p-4" role="dialog" aria-modal="true" aria-label="Orders blocking stock">
       <div className="bg-surface w-full max-w-4xl sm:rounded-2xl border border-white/10 flex flex-col overflow-hidden">
@@ -35,6 +45,7 @@ export default function PromisedStock({ apiFetch, onClose, onOpenOrder }) {
                 <option value="unpaid">All unpaid</option><option value="sent unpaid">Sent, not fully paid</option><option value="all">All, paid too</option>
               </select>
               <button type="button" className={btn} onClick={load} disabled={busy}>{busy ? 'Loading…' : 'Refresh'}</button>
+              <button type="button" className={btn} onClick={exportExcel} disabled={busy || !data}>Excel</button>
             </div>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
