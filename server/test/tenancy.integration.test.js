@@ -32,10 +32,10 @@ describe('default tenant seed + backfill', () => {
     const Tenant = mongoose.model('Tenant');
     const def = await Tenant.findOne({ slug: 'default' });
     // A legacy-style doc inserted without tenantId, then backfilled by re-running startup.
-    await Product.collection.insertOne({ name: 'Legacy', basePrice: 1, businessType: 'fb' });
+    const { insertedId } = await Product.collection.insertOne({ name: 'Legacy', basePrice: 1, businessType: 'fb' });
     const { runStartupTasks } = await import('../server.js');
     await runStartupTasks();
-    const p = await Product.collection.findOne({ name: 'Legacy' });   // inserted raw, after the one-time capitals pass
+    const p = await Product.collection.findOne({ _id: insertedId });   // not by name: start-up may be putting names in capitals
     expect(String(p.tenantId)).toBe(String(def._id));
   });
 });
