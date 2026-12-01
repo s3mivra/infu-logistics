@@ -44,9 +44,18 @@ export default function registerSaleAccounts(ctx) {
     if (typeof clientId !== 'string' || !/^[a-f0-9]{24}$/i.test(clientId)) return { error: 'Pick the client account.' };
     const client = await Client.findById(clientId).lean();
     if (!client || client.isActive === false) return { error: 'That client account was not found or is not active.' };
-    const orders = await Order.find({ ...unlinked(req), _id: { $in: ids } }, FIELDS).lean();
+    let filter = unlinked(req);
+    if (req.body.from === 'ar') {
+      // From a row of A/R: any sale there that is on nobody's account, however it
+      // came in - and one whose account no longer exists is on nobody's.
+      const refs = (await Order.find({ ...scopeOf(req), _id: { $in: ids } }, { clientId: 1, clientAccountId: 1 }).lean()).flatMap((o) => [o.clientId, o.clientAccountId]).filter(Boolean).map(String);
+      const real = new Set((await Client.find({ _id: { $in: refs.filter((r) => mongoose.isValidObjectId(r)) } }, { _id: 1 }).lean()).map((c) => String(c._id)));
+      const none = { $in: [null, '', ...refs.filter((r) => !real.has(r))] };
+      filter = { ...scopeOf(req), status: { $in: RECEIVABLE_STATUSES }, clientAccountId: none, clientId: none };
+    }
+    const orders = await Order.find({ ...filter, _id: { $in: ids } }, FIELDS).lean();
     if (orders.length !== ids.length) return { error: `${ids.length - orders.length} of these already have an account or are no longer open to change. Refresh and look again.`, code: 409 };
-    return { client, orders };
+    return { client, orders, filter };
   };
   const effect = async (req, { client, orders }) => {
     const id = String(client._id);
@@ -75,7 +84,7 @@ export default function registerSaleAccounts(ctx) {
       const e = await effect(req, p); const id = String(p.client._id);
       const batch = await Batch.create({ ...scopeOf(req), clientId: id, clientName: p.client.name, customerName: p.orders[0].customerName, linked: 0, total: e.total, by: req.user?.name || '' });
       // Only those still with none: one linked in the meantime is left alone.
-      const r = await Order.updateMany({ ...unlinked(req), _id: { $in: p.orders.map((o) => o._id) } }, { $set: { clientId: id, clientAccountId: id, accountLinkBatch: String(batch._id) } });
+      const r = await Order.updateMany({ ...p.filter, _id: { $in: p.orders.map((o) => o._id) } }, { $set: { clientId: id, clientAccountId: id, accountLinkBatch: String(batch._id) } });
       await Batch.updateOne({ _id: batch._id }, { $set: { linked: r.modifiedCount } });
       await logAudit(req, { action: 'sales_linked_to_client', entity: 'ClientAccount', entityId: id, after: { batch: String(batch._id), client: p.client.name, linked: r.modifiedCount, total: e.total, orders: p.orders.map((o) => o.orderNumber) } });
       emitToMgr?.('erpUpdated');

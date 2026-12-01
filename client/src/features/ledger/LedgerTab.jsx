@@ -2176,7 +2176,7 @@ It posts only what is not already accrued for that month.`)) return;
             advCancelModal={advCancelModal} submitCancelAdvance={submitCancelAdvance} />
 
           {/* ===== A/R OUTSTANDING SUB-TAB ===== */}
-          <ReceivablesTab isSuperAdmin={isSuperAdmin}
+          <ReceivablesTab isSuperAdmin={isSuperAdmin} clientAccounts={clientAccounts}
             ledgerSubTab={ledgerSubTab} arOutstanding={arOutstanding} exportArPDF={exportArPDF} agingBuckets={agingBuckets} arAgeing={arAgeing} can={can}
             apiFetch={apiFetch} fetchArOutstanding={fetchArOutstanding} fetchArAgeing={fetchArAgeing} fetchERPData={fetchERPData} arPage={arPage} openArHistory={openArHistory}
             arSort={arSort} setArSort={setArSort} arMethod={arMethod} setArMethod={setArMethod} arQuery={arQuery} setArQuery={setArQuery} arCustomer={arCustomer} setArCustomer={setArCustomer} arCustomers={arCustomers} arMethods={arMethods} arShownCount={arShown.length} arShownDue={arShown.reduce((t, o) => t + (Number(o.balance ?? o.total) || 0), 0)}

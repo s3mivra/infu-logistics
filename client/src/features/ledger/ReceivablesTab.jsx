@@ -7,13 +7,14 @@ import { dateStr } from '../../shared/businessDay.js';
 import { useState } from 'react';
 import CollectFromClient from './CollectFromClient';
 import VoidedReceivables from './VoidedReceivables';
+import LinkToClient from './LinkToClient';
 
 import * as ui from '../../shared/ui';
 import PagedRows from '../../shared/PagedRows';
 // Accounts receivable: what clients owe, and settling it.
 // Moved out of LedgerTab.jsx as it was; it reads everything it needs from its props.
 export default function ReceivablesTab({
-  isSuperAdmin, ledgerSubTab, arOutstanding, exportArPDF, agingBuckets, arAgeing, can, apiFetch, fetchArOutstanding,
+  isSuperAdmin, clientAccounts = [], ledgerSubTab, arOutstanding, exportArPDF, agingBuckets, arAgeing, can, apiFetch, fetchArOutstanding,
   fetchArAgeing, fetchERPData, arPage, openArHistory, setSettleModal, setSettleForm, todayLocal, openClientCredit,
   clientCreditModal, setClientCreditModal, peso, submitClientCredit,
   arSort = 'oldest', setArSort, arMethod = '', setArMethod, arMethods = [], arShownCount, arShownDue = 0,
@@ -229,6 +230,10 @@ export default function ReceivablesTab({
                         <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-0.5 rounded whitespace-nowrap">{o.paymentMethod}</span>
                         {/* Absent on an older server: no claim is made either way. */}
                         {o.account === null && <span className="block mt-1 text-[11px] font-bold text-warning">Not linked to a client account</span>}
+                        {o.account === null && isSuperAdmin && (
+                          <LinkToClient order={o} clients={clientAccounts} apiFetch={apiFetch}
+                            onDone={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
+                        )}
                         {o.source && (
                           <button type="button" aria-expanded={openRows.has(o._id)} onClick={() => setOpenRows((s) => { const n = new Set(s); if (!n.delete(o._id)) n.add(o._id); return n; })}
                             className="block mt-1 py-1 text-[11px] text-fg/80 font-bold underline underline-offset-2">

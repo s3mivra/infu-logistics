@@ -78,3 +78,26 @@ it('two people applying at once never link a sale twice', async () => {
   const rs = await Promise.all([post('apply', pick([a, c])), post('apply', pick([a, c], other))]);
   expect(rs.reduce((t, r) => t + (r.body.linked || 0), 0)).toBe(2);
 });
+it('from an A/R row: links any sale on nobody\'s account, never one that has one, and can be undone', async () => {
+  const id = String(kynd._id);
+  const ar = (o, client = kynd) => ({ ...pick([o], client), from: 'ar' });
+  const gone = String(new mongoose.Types.ObjectId());
+  const rows = [await sale('AR-1', { isBackdated: false }), await sale('AR-2', { status: 'Opening Balance', isBackdated: false, items: [] }), await sale('AR-3', { clientId: gone, clientAccountId: gone }), await sale('AR-4')];
+  expect((await post('apply', pick([rows[0]]))).status).toBe(409);   // the review list is for imported ones only
+  expect((await post('apply', ar(rows[0]), admin)).status).toBe(403);
+  for (const o of rows) {
+    const was = await M('Order').findById(o._id).lean();
+    expect((await post('preview', ar(o))).body).toMatchObject({ adds: 500, count: 1 });
+    const r = (await post('apply', ar(o))).body;
+    expect(r.linked, o.orderNumber).toBe(1);
+    const now = await M('Order').findById(o._id).lean();
+    expect([now.clientId, now.clientAccountId, now.total, now.status]).toEqual([id, id, was.total, was.status]);
+    expect((await post('apply', ar(o, other))).status).toBe(409);
+  }
+  const taken = await sale('AR-5', { clientId: String(other._id), clientAccountId: gone });
+  const done = await sale('AR-6', { status: 'Voided' });
+  for (const o of [taken, done]) expect((await post('apply', ar(o))).status).toBe(409);
+  const last = (await list()).batches[0];
+  expect((await post(`undo/${last._id}`)).body.undone).toBe(1);
+  expect((await M('Order').findById(rows[3]._id).lean()).clientAccountId).toBe('');
+});
