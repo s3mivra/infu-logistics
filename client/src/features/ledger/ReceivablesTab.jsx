@@ -4,7 +4,9 @@ import { formatPeso } from '../../shared/money.js';
 import RecordLink from '../../shared/RecordLink';
 import Pager from '../../shared/Pager';
 import { dateStr } from '../../shared/businessDay.js';
+import { useState } from 'react';
 import CollectFromClient from './CollectFromClient';
+import VoidedReceivables from './VoidedReceivables';
 
 import * as ui from '../../shared/ui';
 import PagedRows from '../../shared/PagedRows';
@@ -17,6 +19,8 @@ export default function ReceivablesTab({
   arSort = 'oldest', setArSort, arMethod = '', setArMethod, arMethods = [], arShownCount, arShownDue = 0,
   arQuery = '', setArQuery, arCustomer = '', setArCustomer, arCustomers = [],
 }) {
+  const [voidedTab, setVoidedTab] = useState(false);
+  const showVoided = isSuperAdmin && voidedTab;
   // Void a receivable: read what the row is, say what voiding it will do, ask
   // for a reason, then do it.
   const voidReceivable = async (o) => {
@@ -145,7 +149,17 @@ export default function ReceivablesTab({
           <CollectFromClient apiFetch={apiFetch} orders={arOutstanding.orders}
             onDone={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
         )}
-        {arOutstanding.orders.length === 0 ? (
+        {isSuperAdmin && (
+          <div className="flex gap-2" role="group" aria-label="Receivables list">
+            {[[false, 'Unpaid'], [true, 'Voided']].map(([v, label]) => (
+              <button key={label} type="button" aria-pressed={voidedTab === v} onClick={() => setVoidedTab(v)}
+                className={`px-4 py-2 rounded-lg text-xs font-bold ${voidedTab === v ? 'bg-brand text-white' : 'bg-white/8 text-fg/85 hover:bg-white/15'}`}>{label}</button>
+            ))}
+          </div>
+        )}
+        {showVoided ? (
+          <VoidedReceivables apiFetch={apiFetch} onChanged={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
+        ) : arOutstanding.orders.length === 0 ? (
           <div className="py-16 text-center text-fg/65 font-bold uppercase tracking-widest text-sm">No outstanding A/R </div>
         ) : (
           <div>
@@ -188,7 +202,7 @@ export default function ReceivablesTab({
                 )}
               </div>
             )}
-            {arShownCount === 0 && <p className="py-8 text-center text-fg/65 text-sm">No unpaid sales match{String(arQuery || '').trim() ? ` "${String(arQuery).trim()}"` : ''}{arMethod ? ` paid by ${arMethod}` : ''}.</p>}
+            {arShownCount === 0 && <p className="py-8 text-center text-fg/65 text-sm">No unpaid sales match{String(arQuery || '').trim() ? ` "${String(arQuery).trim()}"` : ''}{arMethod ? ` paid by ${arMethod}` : ''}. Already collected or voided ones are not listed here.</p>}
             <table className="w-full text-sm block">
 
               <tbody className="block">

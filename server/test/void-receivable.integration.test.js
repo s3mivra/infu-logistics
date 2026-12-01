@@ -184,3 +184,45 @@ it('a closed month is refused', async () => {
   await M('ClosedPeriod').create({ year: new Date(o.createdAt).getFullYear(), month: new Date(o.createdAt).getMonth() + 1, closedBy: 'x' });
   expect((await call('post', url(o), { reason: 'x' })).status).toBe(409);
 });
+
+const voided = async (q = '') => (await call('get', `/api/finance/ar-voided?q=${encodeURIComponent(q)}`)).body;
+it('the Voided list: a misclick of each kind is found there and put back exactly', async () => {
+  await M('ClosedPeriod').deleteMany({});
+  for (const make of [live, opening, () => backdated('On Account'), () => backdated('Bank Transfer')]) {
+    const o = await make(); const [b, s, l] = [await books(), await stock(), await isListed(o)];
+    for (let i = 0; i < 2; i++) {   // and again
+      expect((await call('post', url(o), { reason: 'misclick', confirmPaid: true })).status).toBe(200);
+      const num = (await M('Order').findById(o._id).lean()).orderNumber;
+      const row = (await voided(num)).rows.find((r) => String(r._id) === String(o._id));
+      expect(String(row.reason).toUpperCase()).toBe('MISCLICK');
+      const r = await call('post', `/api/orders/${o._id}/unvoid`, {});
+      expect(r.status, JSON.stringify(r.body)).toBe(200);
+      expect(moved(b, await books())).toEqual({});
+      expect(await stock()).toBe(s);
+      expect(await isListed(o)).toBe(l);
+      expect((await voided(num)).rows.some((x) => String(x._id) === String(o._id))).toBe(false);
+    }
+  }
+});
+it('a locked day does not trap the undo of a backdated sale; a closed period does', async () => {
+  const o = await backdated('On Account'); const day = new Date((await M('Order').findById(o._id).lean()).createdAt.getTime() + 8 * 3600000).toISOString().slice(0, 10);
+  await M('EODRecord').updateOne({ dateString: day }, { $set: { dateString: day, status: 'LOCKED' } }, { upsert: true, strict: false });
+  expect((await call('post', url(o), { reason: 'x' })).status).toBe(200);
+  expect((await call('post', `/api/orders/${o._id}/unvoid`, {})).status).toBe(200);
+  await M('EODRecord').deleteMany({ dateString: day });
+  expect((await call('post', url(o), { reason: 'x' })).status).toBe(200);
+  const at = (await M('Order').findById(o._id).lean()).createdAt;
+  await M('ClosedPeriod').create({ businessType: 'log', year: at.getUTCFullYear(), month: at.getUTCMonth() + 1 });
+  expect((await call('post', `/api/orders/${o._id}/unvoid`, {})).status).toBe(423);
+  await M('ClosedPeriod').deleteMany({});
+});
+it('leaves out refunds and what a re-import replaced, and will not bring the latter back', async () => {
+  const o = await M('Order').create({ businessType: 'log', orderNumber: 'REPL-1', customerName: 'R', items: [], total: 9, status: 'Voided', voidReason: 'Replaced by a re-import of T-9', paymentMethod: 'Credit' });
+  await M('Order').create({ businessType: 'log', orderNumber: 'REPL-2', customerName: 'R', items: [], total: 9, status: 'Voided', voidReason: 'REFUND: x', paymentMethod: 'Credit' });
+  expect((await voided('REPL-')).rows).toEqual([]);
+  expect((await call('post', `/api/orders/${o._id}/unvoid`, {})).status).toBe(409);
+});
+it('is the superadmin\'s alone, and a search of any text is safe', async () => {
+  expect((await call('get', '/api/finance/ar-voided', undefined, clerk)).status).toBe(403);
+  expect((await voided('.*(')).success).toBe(true);
+});

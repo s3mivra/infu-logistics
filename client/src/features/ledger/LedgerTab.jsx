@@ -47,6 +47,7 @@ import SupplierPaymentsTab from './SupplierPaymentsTab';
 import BalanceSheetTab from './BalanceSheetTab';
 import SalesDocsTab from './SalesDocsTab';
 import DuplicateSales from './DuplicateSales';
+import SaleAccounts from './SaleAccounts';
 import { BACKDATE_COLUMNS } from '../../shared/autoClosedExport.js';
 import { searchSalesDocs, searchSalesLines } from './salesSearch.js';
 import { refundedOf, netOf } from '../../shared/salesSummaryTable.js';
@@ -317,6 +318,7 @@ export default function LedgerTab({ ctx }) {
   // totals and the exports all read them.
   const [salesQ, setSalesQ] = useState('');
   const [dupOpen, setDupOpen] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
   const sliSummary = useMemo(() => searchSalesDocs(allSliSummary, salesQ), [allSliSummary, salesQ]);
   const salesLineItems = useMemo(() => searchSalesLines(allSalesLineItems, salesQ), [allSalesLineItems, salesQ]);
   const salesQFile = salesQ.trim() ? `_${salesQ.trim().replace(/[^A-Za-z0-9-]+/g, '-')}` : '';
@@ -1382,7 +1384,7 @@ It posts only what is not already accrued for that month.`)) return;
     const q = String(arQuery || '').trim().toUpperCase();
     const list = (arOutstanding?.orders || []).filter(o => (!arMethod || (o.paymentMethod || 'On Account') === arMethod)
       && (!arCustomer || (o.customerName || 'Walk-in').trim().toUpperCase() === arCustomer)
-      && (!q || [o.customerName, o.orderNumber, o.clientCode, o.customerNumber].some(v => String(v || '').toUpperCase().includes(q))));
+      && (!q || [o.customerName, o.orderNumber, o.billingNumber, o.importRef, o.clientCode, o.customerNumber].some(v => String(v || '').toUpperCase().includes(q))));
     const by = { oldest: (a, b) => when(a) - when(b), newest: (a, b) => when(b) - when(a), largest: (a, b) => due(b) - due(a), smallest: (a, b) => due(a) - due(b) }[arSort];
     return [...list].sort(by);
   }, [arOutstanding, arSort, arMethod, arQuery, arCustomer]);
@@ -3141,6 +3143,13 @@ It posts only what is not already accrued for that month.`)) return;
                       <p className="text-[10px] text-fg/70 mt-1.5">One-time fix for older backdated sales missing a journal entry. Safe to run repeatedly.</p>
                     </div>
                   </div>
+                </div>
+              )}
+
+              {isSuperAdmin && (
+                <div className="mt-2">
+                  <button type="button" onClick={() => setLinkOpen(true)} className="px-4 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-xs font-bold">Link imported sales to clients</button>
+                  {linkOpen && <SaleAccounts apiFetch={apiFetch} clientAccounts={clientAccounts} onClose={() => setLinkOpen(false)} onChanged={() => { fetchBdHistory(1); fetchERPData(); }} />}
                 </div>
               )}
 

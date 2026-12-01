@@ -803,8 +803,11 @@ export default function ClientsTab() {
                                 <td className="py-1.5 text-fg/80">{o.status}</td>
                                 <td className="py-1.5 text-fg/80">
                                   {o.paymentMethod}
-                                  {o.paymentMethod !== 'Cash' && !o.arSettled && !o.paidAtSale && o.status === 'Completed' && (
+                                  {o.paymentMethod !== 'Cash' && !o.arSettled && !o.paidAtSale && ['Completed', 'Opening Balance'].includes(o.status) && (
                                     <span className="ml-1.5 text-[8px] font-black bg-yellow-500/20 text-warning px-1 py-0.5 rounded uppercase">Unsettled</span>
+                                  )}
+                                  {o.status === 'Opening Balance' && o.arSettled && (
+                                    <span title={[o.arSettledReference, o.arSettledNote].filter(Boolean).join(' - ')} className="ml-1.5 text-[10px] font-bold text-success">Collected{o.arSettledMethod ? `: ${o.arSettledMethod}` : ''}{o.arSettledAt ? `, ${new Date(o.arSettledAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}` : ''}</span>
                                   )}
                                 </td>
                                 <td className="py-1.5 text-right tabular-nums text-fg/80">{o.itemCount}</td>

@@ -149,7 +149,7 @@ export default function registerReservations(ctx) {
   const running = new Map();
   ctx.syncOrderHold = (orderId) => {
     const id = String(orderId);
-    const next = (running.get(id) || Promise.resolve()).catch(() => {}).then(() => holdNow(id));
+    const next = (running.get(id) || Promise.resolve()).catch(() => {}).then(() => holdNow(id)).catch((err) => { if (mongoose.connection.readyState !== 1) throw err; return holdNow(id); });
     running.set(id, next);
     const done = () => { if (running.get(id) === next) running.delete(id); };
     next.then(done, done);

@@ -448,7 +448,7 @@ export default function registerClients(ctx) {
         ...orderMatchesClient(req.params.id),
       }, {
         orderNumber: 1, billingNumber: 1, status: 1, total: 1, paymentMethod: 1,
-        createdAt: 1, arSettled: 1, paidAtSale: 1, items: 1, arPaidAmount: 1, refundedAmount: 1,
+        createdAt: 1, arSettled: 1, arSettledAt: 1, arSettledMethod: 1, arSettledReference: 1, arSettledNote: 1, paidAtSale: 1, items: 1, arPaidAmount: 1, refundedAmount: 1,
       }).sort({ createdAt: -1 }).limit(limit).lean();
 
       res.json({

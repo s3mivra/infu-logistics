@@ -105,18 +105,28 @@ describe('guards', () => {
     expect(res.status).toBe(400);
   });
 
-  it('refuses a second un-void, so the reversal cannot be posted twice', async () => {
+  it('voided again after an un-void, it can be put back again - each void reversed exactly once', async () => {
     const order = await makeSale();
     const v1 = await request(app).post(`/api/orders/${order._id}/void`).set(auth(superToken)).send({ reason: 'Restock' });
     expect(v1.status, `first void failed: ${JSON.stringify(v1.body)}`).toBe(200);
     const u1 = await request(app).post(`/api/orders/${order._id}/unvoid`).set(auth(superToken));
     expect(u1.status, `first unvoid failed: ${JSON.stringify(u1.body)}`).toBe(200);
 
-    // Re-void, then attempt to reverse again - the existing UNVOID reference must block it.
+    // Re-void, then reverse again: the books and stock come back to where they were.
+    const ledger = async () => { const t = {}; for (const e of await mongoose.model('JournalEntry').find({}).lean()) for (const l of e.lines) t[l.accountCode] = +((t[l.accountCode] || 0) + (l.debit || 0) - (l.credit || 0)).toFixed(2); return JSON.stringify([Object.entries(t).sort(), (await mongoose.model('Inventory').find({}).sort({ _id: 1 }).lean()).map(i => i.stockQty)]); };
+    const was = await ledger();
     const v2 = await request(app).post(`/api/orders/${order._id}/void`).set(auth(superToken)).send({ reason: 'Restock' });
     expect(v2.status, `second void failed: ${JSON.stringify(v2.body)}`).toBe(200);
     const second = await request(app).post(`/api/orders/${order._id}/unvoid`).set(auth(superToken));
-    expect(second.status).toBe(409);
+    expect(second.status, JSON.stringify(second.body)).toBe(200);
+    expect(await ledger()).toBe(was);
+    const third = await request(app).post(`/api/orders/${order._id}/unvoid`).set(auth(superToken));
+    expect(third.status).toBe(400);
+    expect(await ledger()).toBe(was);
+    // Marked voided with nothing left to reverse: never posted twice.
+    await mongoose.model('Order').updateOne({ _id: order._id }, { $set: { status: 'Voided' } });
+    expect((await request(app).post(`/api/orders/${order._id}/unvoid`).set(auth(superToken))).status).toBe(409);
+    expect(await ledger()).toBe(was);
   });
 
   it('refuses to un-void a refund', async () => {

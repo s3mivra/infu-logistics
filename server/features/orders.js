@@ -3004,16 +3004,29 @@ app.post('/api/orders/:id/unvoid', verifyToken, requireSuperAdmin, async (req, r
         await order.save({ session });
         return order;
       }
+      // A later import holds the sale now: bringing this one back counts it twice.
+      if (/^replaced by a re-import/i.test(order.voidReason || '')) {
+        throw Object.assign(new Error('This sale was replaced by a newer import. Bringing it back would count it twice.'), { httpStatus: 409 });
+      }
       // Refunds use the same status but a different flow; reversing one here
       // would leave the refund's cash movement stranded.
       if (String(order.voidReason || '').startsWith('REFUND:')) {
         throw Object.assign(new Error('Refunds cannot be un-voided. Re-enter the sale instead.'), { httpStatus: 400 });
       }
 
-      // Same day-close and period guards the void itself respects.
+      const voidRef = mkRef('VOID', order.orderNumber);
+      const unvoidRef = mkRef('UNVOID', order.orderNumber);
+      const givenBack = new Map();
+      for (const card of await StockCard.find({ reference: { $in: [voidRef, unvoidRef] } }).session(session ?? null).lean()) {
+        givenBack.set(String(card.inventoryId), +((givenBack.get(String(card.inventoryId)) || 0) + (Number(card.qtyChange) || 0)).toFixed(6));
+      }
+      for (const [k, v] of givenBack) if (!v) givenBack.delete(k);
+
+      // Same day-close and period guards the void itself respects: what took no
+      // stock, or is backdated, changes no locked count.
       const orderDateStr = businessDateStr(order.createdAt);
       const eodRecord = await EODRecord.findOne({ dateString: orderDateStr }).session(session ?? null);
-      if (eodRecord?.status === 'LOCKED') {
+      if (eodRecord?.status === 'LOCKED' && !order.isBackdated && givenBack.size) {
         throw Object.assign(new Error(`EOD locked for ${orderDateStr}. Cannot un-void after the day is closed.`), { httpStatus: 403 });
       }
       const lock = await periodLockFor(order.createdAt);
@@ -3021,39 +3034,33 @@ app.post('/api/orders/:id/unvoid', verifyToken, requireSuperAdmin, async (req, r
         throw Object.assign(new Error(`Period ${lock.year}-${String(lock.month).padStart(2, '0')} is closed. Reopen it first.`), { httpStatus: 423 });
       }
 
-      const voidRef = mkRef('VOID', order.orderNumber);
-      const unvoidRef = mkRef('UNVOID', order.orderNumber);
 
-      // Guard against a double un-void producing a second reversal.
-      const already = await JournalEntry.findOne({ reference: unvoidRef }).session(session ?? null);
-      if (already) throw Object.assign(new Error('This void has already been reversed.'), { httpStatus: 409 });
+      // What its voids put through and no un-void has taken back yet. Netted, so an
+      // order voided again after an un-void can be put back again, and nothing is
+      // ever reversed twice.
+      const entries = await JournalEntry.find({ reference: { $in: [voidRef, unvoidRef] } }).session(session ?? null).lean();
+      const lines = netLines(entries.flatMap(e => e.lines.map(l => ({ accountCode: l.accountCode, accountName: l.accountName, debit: l.credit || 0, credit: l.debit || 0 }))));
+      if (entries.length && !lines.length && order.total > 0 && entries.some(e => e.reference === unvoidRef)) {
+        throw Object.assign(new Error('This void has already been reversed.'), { httpStatus: 409 });
+      }
 
-      // 1. Mirror the void's journal entry (swap debit/credit).
-      const voidEntry = await JournalEntry.findOne({ reference: voidRef }).session(session ?? null);
-      if (voidEntry) {
-        const lines = voidEntry.lines.map(l => ({
-          accountCode: l.accountCode, accountName: l.accountName,
-          debit: l.credit || 0, credit: l.debit || 0,
-        }));
+      // 1. Post the mirror of it (debit and credit swapped).
+      if (lines.length) {
         assertBalanced(lines, unvoidRef);
+        const sum = (k) => +lines.reduce((t, l) => t + (l[k] || 0), 0).toFixed(2);
         await JournalEntry.create([{
           reference: unvoidRef,
           description: `UNVOID of ${voidRef} by ${adminName}`,
-          lines,
-          totalDebit: voidEntry.totalCredit,
-          totalCredit: voidEntry.totalDebit,
+          lines, totalDebit: sum('debit'), totalCredit: sum('credit'),
         }], { session });
-        const heldAgain = voidEntry.lines.filter(l => l.accountCode === '139000').reduce((t, l) => t + (l.debit || 0) - (l.credit || 0), 0);
+        const heldAgain = lines.filter(l => l.accountCode === '139000').reduce((t, l) => t + (l.credit || 0) - (l.debit || 0), 0);
         if (heldAgain > 0) order.costPosted = +((Number(order.costPosted) || 0) + heldAgain).toFixed(2);
       }
 
-      // 2. Re-deduct the stock the void restored, inverting each card it wrote.
-      const voidCards = await StockCard.find({ reference: voidRef }).session(session ?? null);
-      for (const card of voidCards) {
-        const inv = await Inventory.findById(card.inventoryId).session(session ?? null);
+      // 2. Take back off the shelf the stock the void put there.
+      for (const [invId, qty] of givenBack) {
+        const inv = await Inventory.findById(invId).session(session ?? null);
         if (!inv) continue;
-        const qty = Number(card.qtyChange) || 0;   // positive when the void restored stock
-        if (qty === 0) continue;
         inv.stockQty = +(inv.stockQty - qty).toFixed(6);
         await inv.save({ session });
         await StockCard.create([{
@@ -3259,6 +3266,26 @@ const receivableToVoid = async (req, order) => {
   const paid = landed.filter(a => !a.code.startsWith('12'));
   return { ...base, kind: paid.length ? 'paid' : 'sale', accounts: paid, stockBack: !noStock };
 };
+// What was voided that had been a receivable, newest first, to put back a misclick.
+app.get('/api/finance/ar-voided', verifyToken, requireSuperAdmin, async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1); const SIZE = 25;
+    const match = {
+      businessType: BUSINESS_TYPE, ...tenantScope(req), status: 'Voided', isComplimentary: { $ne: true },
+      voidReason: { $not: /^(REFUND:|replaced by a re-import)/i },
+      $and: [
+        { $or: [{ paymentMethod: { $ne: 'Cash' } }, { voidReason: /^(removed from a\/r|opening balance removed)/i }] },
+        ...(q ? [{ $or: ['customerName', 'orderNumber', 'billingNumber', 'importRef'].map(k => ({ [k]: { $regex: q, $options: 'i' } })) }] : []),
+      ],
+    };
+    const [rows, total] = await Promise.all([
+      Order.find(match, { orderNumber: 1, billingNumber: 1, importRef: 1, customerName: 1, total: 1, paymentMethod: 1, createdAt: 1, voidedAt: 1, voidedBy: 1, voidReason: 1, paidAtSale: 1 }).sort({ voidedAt: -1, _id: -1 }).skip((page - 1) * SIZE).limit(SIZE).lean(),
+      Order.countDocuments(match),
+    ]);
+    res.json({ success: true, total, page, pages: Math.max(1, Math.ceil(total / SIZE)), rows: rows.map(o => ({ ...o, opening: /^opening balance removed/i.test(o.voidReason || ''), reason: String(o.voidReason || '').replace(/^(removed from a\/r|opening balance removed): */i, '') })) });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
 app.get('/api/orders/:id/void-receivable', verifyToken, requireSuperAdmin, async (req, res) => {
   try {
     const order = mongoose.Types.ObjectId.isValid(req.params.id) && await Order.findOne({ _id: req.params.id, businessType: BUSINESS_TYPE, ...tenantScope(req) }).lean();
