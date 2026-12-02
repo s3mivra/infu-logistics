@@ -87,14 +87,17 @@ describe('validate -> approve -> replenish', () => {
     expect(r.status).toBe(403);
   });
 
-  it('a rejected receipt comes off the expense and is owed by the custodian', async () => {
+  it('a rejected receipt comes off the expense and goes back into the fund as an IN', async () => {
     const tx = await M('RevolvingFundTx').findOne({ fundId: fund._id, description: 'DELIVERY FEE' }).lean();
     const noReason = await as(tok.accountant, 'post', `/api/revolving-funds/${fund._id}/transactions/${tx._id}/reject`).send({});
     expect(noReason.status).toBe(400);
     const r = await as(tok.accountant, 'post', `/api/revolving-funds/${fund._id}/transactions/${tx._id}/reject`).send({ reason: 'No official receipt' });
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     const je = await M('JournalEntry').findOne({ reference: r.body.reference }).lean();
-    expect(je.lines.find(l => l.accountCode === '170100').debit).toBe(200);
+    expect(je.lines.find(l => l.accountCode === '114000').debit).toBe(200);
+    const before = r.body.fund.currentBalance - 200;
+    expect(r.body.returned).toMatchObject({ type: 'replenishment', amount: 200, balanceAfter: before + 200 });
+    expect((await M('RevolvingFund').findById(fund._id).lean()).currentBalance).toBe(before + 200);
     expect(je.lines.find(l => l.accountCode === '670000').credit).toBe(200);
     const twice = await as(tok.accountant, 'post', `/api/revolving-funds/${fund._id}/transactions/${tx._id}/validate`).send({});
     expect(twice.status).toBe(409);

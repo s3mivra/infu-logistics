@@ -1848,23 +1848,32 @@ app.post('/api/revolving-funds/:id/transactions/:txId/reject', verifyToken, ...c
     if (!/^[5-9]/.test(String(tx.categoryCode || ''))) {
       return res.status(400).json({ success: false, error: 'This spend bought stock. Return or adjust the stock instead of rejecting the receipt.' });
     }
-    const fund = await RevolvingFund.findById(tx.fundId, { name: 1 }).lean();
+    // The money goes back into the fund as an IN: the spend is undone.
+    const fund = await RevolvingFund.findById(tx.fundId);
     const expName = acctMeta(tx.categoryCode)?.name || tx.categoryCode;
     const reference = await mkSeqRef('RF-REJ');
-    await JournalEntry.create({
+    const je = await JournalEntry.create({
       date: new Date(),
-      description: `Revolving fund receipt rejected (${fund?.name || 'fund'}): ${tx.description} - owed by ${tx.performedBy || 'the custodian'}. ${reason}`,
+      description: `Revolving fund spend rejected (${fund?.name || 'fund'}): ${tx.description} - back into the fund. ${reason}`,
       lines: [
-        { accountCode: '170100', accountName: 'Advances to Employees', debit: tx.amount, credit: 0 },
+        { accountCode: '114000', accountName: 'Petty Cash / Revolving Fund', debit: tx.amount, credit: 0 },
         { accountCode: tx.categoryCode, accountName: expName, debit: 0, credit: tx.amount },
       ],
       totalDebit: tx.amount, totalCredit: tx.amount, reference,
     });
     tx.validation = { status: 'Rejected', by: req.user?.name || '', at: new Date(), reason: reason.slice(0, 500), reversalRef: reference };
     await tx.save();
+    let back = null;
+    if (fund) {
+      fund.currentBalance = +((Number(fund.currentBalance) || 0) + tx.amount).toFixed(2);
+      await fund.save();
+      back = await RevolvingFundTx.create({ fundId: fund._id, type: 'replenishment', amount: tx.amount,
+        description: `Returned - rejected: ${tx.description}`.slice(0, 200), categoryCode: tx.categoryCode, performedBy: req.user?.name,
+        balanceAfter: fund.currentBalance, journalRef: je._id });
+    }
     await logAudit(req, { action: 'reject', entity: 'RevolvingFundTx', entityId: tx._id, after: { amount: tx.amount, reason, reference } });
     emitToMgr('erpUpdated');
-    res.json({ success: true, tx, reference });
+    res.json({ success: true, tx, reference, fund, returned: back });
   } catch (err) {
     (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }));
   }
