@@ -26,6 +26,7 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
   const [rejecting, setRejecting] = useState(null);   // { id, reason }
   const canValidate = auth.can('accounting.manage');
   const me = auth.decodeToken()?.name;
+  const isSuper = String(auth.decodeToken()?.role || '').toLowerCase() === 'superadmin';
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -47,7 +48,7 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
       if (!d.success) ui.alert(d.error || 'Could not save.');
       else setRejecting(null);
       await load();
-      onChanged?.();
+      onChanged?.(d.fund);
     } catch { ui.alert('Network error.'); }
     finally { setBusyId(null); }
   };
@@ -136,7 +137,9 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
                   <td className="px-3 py-2 text-right tabular-nums text-fg/80">{(r.pctRemaining * 100).toFixed(2)}%</td>
                   <td className="px-3 py-2 text-right tabular-nums text-fg/80">{peso(r.runningBalance)}</td>
                   <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${TONE[r.status] || ''}`}>{r.status}</span>
-                    {r.validatedBy && <span className="block text-fg/65 mt-0.5">by {r.validatedBy}</span>}</td>
+                    {r.validatedBy && <span className="block text-fg/65 mt-0.5">by {r.validatedBy}</span>}
+                    {r.status === 'Rejected' && (r.returned ? <span className="block text-success mt-0.5">back in the fund</span>
+                      : isSuper && <button onClick={() => decide(r, 'return')} disabled={busyId === r._id} className="mt-1 h-7 px-2 rounded-lg bg-green-700 text-white text-[10px] font-bold disabled:opacity-40">Put back in fund</button>)}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     {r.status === 'Unvalidated' && canValidate && r.spentBy !== me && (
                       <span className="inline-flex gap-1">
@@ -148,7 +151,7 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
                     )}
                     {rejecting?.id === r._id && (
                       <form className="mt-2 flex flex-col gap-1 min-w-[14rem]" onSubmit={e => { e.preventDefault(); if (rejecting.reason.trim()) decide(r, 'reject', rejecting.reason.trim()); }}>
-                        <span className="text-fg/75">{peso(r.amount)} comes off the expense and is owed by {r.spentBy || 'the custodian'}.</span>
+                        <span className="text-fg/75">{peso(r.amount)} comes off the expense and goes back into the fund.</span>
                         <input autoFocus value={rejecting.reason} onChange={e => setRejecting({ id: r._id, reason: e.target.value })}
                           placeholder="Why is the receipt not accepted?" aria-label="Reason for rejecting"
                           className="bg-page-bg border border-white/20 rounded-lg px-2 py-1.5 text-fg text-xs" />

@@ -3392,6 +3392,7 @@ const RevolvingFundTxSchema = new mongoose.Schema({
     at:          { type: Date },
     reason:      { type: String, default: '' },
     reversalRef: { type: String, default: '' },         // the JE that moved a rejected spend off the books
+    returnedRef: { type: String, default: '' },         // the JE that put it back into the fund
   },
 }, { timestamps: true });
 // Set on creation rather than by default (see above), so every path that

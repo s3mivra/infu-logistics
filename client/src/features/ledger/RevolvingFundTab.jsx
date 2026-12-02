@@ -220,7 +220,7 @@ export default function RevolvingFundTab({
 
         {rfActiveFund && (
           <RevolvingFundLiquidation key={rfActiveFund._id} apiFetch={apiFetch} fund={rfActiveFund}
-            onChanged={() => { fetchRfFunds(); fetchRfTxs(rfActiveFund._id, 1); }} />
+            onChanged={(f) => { if (f) setRfActiveFund(f); fetchRfFunds(); fetchRfTxs(rfActiveFund._id, 1); }} />
         )}
       </div>
     )}

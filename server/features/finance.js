@@ -1789,6 +1789,40 @@ app.get('/api/revolving-funds/:id/transactions', verifyToken, ...canViewAcct, as
   }
 });
 
+// A spend rejected before rejecting put the money back (it was charged to the
+// custodian as an advance): put it back into the fund now, once.
+app.post('/api/revolving-funds/:id/transactions/:txId/return', verifyToken, requireSuperAdmin, atomic(mongoose, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.txId || '')) return res.status(400).json({ success: false, error: 'Invalid transaction.' });
+    const tx = await RevolvingFundTx.findOne({ _id: req.params.txId, fundId: req.params.id });
+    if (!tx || tx.type !== 'disbursement' || tx.validation?.status !== 'Rejected') return res.status(404).json({ success: false, error: 'Rejected spend not found in this fund.' });
+    if (tx.validation.returnedRef) return res.status(409).json({ success: false, error: 'This one is already back in the fund.' });
+    const fund = await RevolvingFund.findById(tx.fundId);
+    if (!fund) return res.status(404).json({ success: false, error: 'Fund not found.' });
+    const reference = await mkSeqRef('RF-RET');
+    const je = await JournalEntry.create({
+      date: new Date(), description: `Rejected spend put back into ${fund.name}: ${tx.description}`,
+      lines: [
+        { accountCode: '114000', accountName: 'Petty Cash / Revolving Fund', debit: tx.amount, credit: 0 },
+        { accountCode: '170100', accountName: 'Advances to Employees', debit: 0, credit: tx.amount },
+      ],
+      totalDebit: tx.amount, totalCredit: tx.amount, reference,
+    });
+    fund.currentBalance = +((Number(fund.currentBalance) || 0) + tx.amount).toFixed(2);
+    await fund.save();
+    const back = await RevolvingFundTx.create({ fundId: fund._id, type: 'replenishment', amount: tx.amount,
+      description: `Returned - rejected: ${tx.description}`.slice(0, 200), categoryCode: tx.categoryCode, performedBy: req.user?.name,
+      balanceAfter: fund.currentBalance, journalRef: je._id });
+    tx.set('validation.returnedRef', reference);
+    await tx.save();
+    await logAudit(req, { action: 'return', entity: 'RevolvingFundTx', entityId: tx._id, after: { amount: tx.amount, reference } });
+    emitToMgr('erpUpdated');
+    res.json({ success: true, fund, returned: back, reference });
+  } catch (err) {
+    (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }));
+  }
+}));
+
 // ── VALIDATION ────────────────────────────────────────────────────────────────
 // Spending from a fund posts at once (see /disburse), but the fund is not
 // topped up again until every spend has been checked against its receipt.
@@ -1861,7 +1895,7 @@ app.post('/api/revolving-funds/:id/transactions/:txId/reject', verifyToken, ...c
       ],
       totalDebit: tx.amount, totalCredit: tx.amount, reference,
     });
-    tx.validation = { status: 'Rejected', by: req.user?.name || '', at: new Date(), reason: reason.slice(0, 500), reversalRef: reference };
+    tx.validation = { status: 'Rejected', by: req.user?.name || '', at: new Date(), reason: reason.slice(0, 500), reversalRef: reference, returnedRef: reference };
     await tx.save();
     let back = null;
     if (fund) {
@@ -1899,7 +1933,9 @@ app.get('/api/revolving-funds/:id/liquidation', verifyToken, ...canViewAcct, asy
     const float = Number(fund.initialAmount) || 0;
     let remaining = float;
     const rows = txs.map((t) => {
-      remaining = +(remaining - t.amount).toFixed(2);
+      // A rejected spend that went back into the fund no longer counts.
+      const back = t.validation?.status === 'Rejected' && !!t.validation?.returnedRef;
+      if (!back) remaining = +(remaining - t.amount).toFixed(2);
       const meta = acctMeta(t.categoryCode);
       return {
         _id: t._id, date: t.date, refNo: t.refNo || '', payee: t.payee || '',
@@ -1909,7 +1945,7 @@ app.get('/api/revolving-funds/:id/liquidation', verifyToken, ...canViewAcct, asy
         runningBalance: remaining,
         spentBy: t.performedBy || '',
         status: t.validation?.status || 'Validated',
-        validatedBy: t.validation?.by || '', reason: t.validation?.reason || '',
+        validatedBy: t.validation?.by || '', reason: t.validation?.reason || '', returned: back,
       };
     });
     const sum = (list) => +list.reduce((s, r) => s + r.amount, 0).toFixed(2);

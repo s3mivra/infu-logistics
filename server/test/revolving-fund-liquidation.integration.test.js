@@ -103,6 +103,17 @@ describe('validate -> approve -> replenish', () => {
     expect(twice.status).toBe(409);
   });
 
+  it('one rejected the old way is put back once, by the superadmin', async () => {
+    const tx = await M('RevolvingFundTx').create({ fundId: fund._id, type: 'disbursement', amount: 50, description: 'OLD GAS', categoryCode: '760000', validation: { status: 'Rejected', reversalRef: 'RF-REJ-OLD' } });
+    const bal = (await M('RevolvingFund').findById(fund._id).lean()).currentBalance;
+    expect((await as(tok.accountant, 'post', `/api/revolving-funds/${fund._id}/transactions/${tx._id}/return`).send({})).status).toBe(403);
+    const r = await as(tok.owner, 'post', `/api/revolving-funds/${fund._id}/transactions/${tx._id}/return`).send({});
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.fund.currentBalance).toBe(bal + 50);
+    expect((await as(tok.owner, 'post', `/api/revolving-funds/${fund._id}/transactions/${tx._id}/return`).send({})).status).toBe(409);
+    await M('RevolvingFundTx').deleteMany({ _id: { $in: [tx._id, r.body.returned._id] } });
+    await M('RevolvingFund').updateOne({ _id: fund._id }, { $inc: { currentBalance: -50 } });
+  });
   it('once every receipt is checked, approval tops the fund up with a check voucher', async () => {
     const tx = await M('RevolvingFundTx').findOne({ fundId: fund._id, description: 'DIESEL' }).lean();
     const v = await as(tok.accountant, 'post', `/api/revolving-funds/${fund._id}/transactions/${tx._id}/validate`).send({});
