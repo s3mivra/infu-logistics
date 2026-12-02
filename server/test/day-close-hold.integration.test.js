@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
 import { closeDayOrders, AUTO_CLOSE_NAME } from '../lib/dayClose.js';
-import { paidInFull } from '../lib/orderHold.js';
+import { paidInFull, paidSome } from '../lib/orderHold.js';
 
 let app, stop, tok, inv, prod; const M = (x) => mongoose.model(x);
 const call = (m, p, b) => request(app)[m](p).set('Authorization', `Bearer ${tok}`).send(b);
@@ -56,6 +56,7 @@ it('paid in full', () => {
   const split = (...ms) => ({ paymentMethod: 'Split', payments: ms.map((method) => ({ method, amount: 5 })) });
   expect([paidInFull(split('Cash', 'GCash')), paidInFull(split('Cash', 'Credit'))]).toEqual([true, false]);
   expect(paidInFull({ paymentMethod: 'Cash', isComplimentary: true })).toBe(false);
+  expect([paidSome(split('Cash', 'Credit')), paidSome(split('Credit')), paidSome({ paymentMethod: 'Credit' }), paidSome({ paymentMethod: 'Credit', amountPaid: 50 })]).toEqual([true, false, false, true]);
 });
 
 describe('the hold', () => {
@@ -67,6 +68,11 @@ describe('the hold', () => {
     await put(o, { status: 'Completed' }); await settles(0);
     expect((await M('Inventory').findById(inv._id).lean()).stockQty).toBeCloseTo(before - 3 * CAN, 4);
     expect((await holds(o)).map((h) => [h.status, h.auto, h.expiresAt])).toEqual([['Released', true, null]]);
+  });
+  it('a partly paid order (cash and credit) holds it too', async () => {
+    const o = await place(2);
+    await put(o, { status: 'Preparing', paymentMethod: 'Split', payments: [{ method: 'Cash', amount: 120 }, { method: 'Credit', amount: 80 }] }); await settles(2 * CAN);
+    await put(o, { status: 'Cancelled' }); await settles(0);
   });
   it.each(['Credit', 'On Account'])('an order sent on %s holds nothing', async (m) => {
     const o = await place(); await put(o, { status: 'Preparing', paymentMethod: m }); await settles(0);

@@ -10,7 +10,16 @@ export function paidInFull(order) {
   if (parts.length) return parts.every((p) => !CREDIT.has(p.method));
   return order.paymentMethod !== 'Split' && !CREDIT.has(order.paymentMethod || 'Cash');
 }
-export const holdsStock = (order) => !!order?.sentAt && !order.isArchived && ACTIVE.has(order.status) && paidInFull(order);
+// Paid at least in part: money came in now, all of it or some (a split with a
+// credit part, or a down payment). Only an order on credit alone pays nothing.
+export function paidSome(order) {
+  if (!order || order.isComplimentary) return false;
+  if (paidInFull(order)) return true;
+  if ((order.payments || []).some((p) => Number(p.amount) > 0 && !CREDIT.has(p.method))) return true;
+  return Number(order.amountPaid) > 0 || (order.arPayments || []).some((p) => Number(p.amount) > 0)
+    || (order.reservationDeposits || []).some((d) => Number(d.amount) > 0);
+}
+export const holdsStock = (order) => !!order?.sentAt && !order.isArchived && ACTIVE.has(order.status) && paidSome(order);
 
 // The stock the rest of the order will take, as completing it would: the recipe
 // (the size's when it has one), or the product's own stock item.
