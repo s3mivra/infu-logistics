@@ -1564,7 +1564,7 @@ export default function OrdersTab({ ctx }) {
                                 </button>
                               )}
                               {canAmend(order) && (order.clientId || order.clientAccountId) && (
-                                <button onClick={() => holdStock(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title="Hold this order's stock for the client" aria-label="Hold stock for this order">
+                                <button onClick={() => holdStock(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title="Hold this order's stock for the client - a held order is not closed at midnight" aria-label="Hold stock for this order">
                                   <Lock size={14} />
                                 </button>
                               )}

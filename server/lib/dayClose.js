@@ -5,6 +5,7 @@
 // or is on its way: it stays open and carries over, like a reservation, and is a
 // sale on the day it is completed.
 import { releaseCancelledOrderNumbers } from './orderNumbers.js';
+import { moneyIn } from './orderHold.js';
 
 export const CLOSES = ['Pending', 'Parked'];
 export const CARRIES_OVER = ['Reserved', 'Partially Fulfilled', 'Preparing', 'Ready', 'Out for Delivery', 'Awaiting Pickup', 'Partially Delivered'];
@@ -12,11 +13,17 @@ export const CARRIES_OVER = ['Reserved', 'Partially Fulfilled', 'Preparing', 'Re
 export const AUTO_CLOSE_NAME = 'Midnight auto-close';
 
 export async function closeDayOrders(Order, { by, onError = () => {} }) {
-  const ids = (await Order.find({ status: { $in: CLOSES }, isArchived: false }, { _id: 1 }).lean()).map((o) => o._id);
+  // Kept, not cancelled: an order with money on it (paid or part paid, a down
+  // payment) and one whose stock is held for the client.
+  const M = Order.db?.models || {};
+  const held = M.Reservation ? new Set((await M.Reservation.distinct('orderId', { status: 'Open', orderId: { $ne: null } })).map(String)) : new Set();
+  const waiting = await Order.find({ status: { $in: CLOSES }, isArchived: false }, { _id: 1, amountPaid: 1, arPayments: 1, reservationDeposits: 1 }).lean();
+  const ids = waiting.filter((o) => !held.has(String(o._id)) && !moneyIn(o)).map((o) => o._id);
+  const kept = waiting.filter((o) => !ids.includes(o._id)).map((o) => o._id);
   // Only those still waiting: one sent in the meantime is left alone.
   await Order.updateMany({ _id: { $in: ids }, status: { $in: CLOSES } }, { $set: { status: 'Cancelled', isParked: false, cancelledBy: by, cancelledAt: new Date(), autoClosed: true } });
   // The latest numbers among them go back for tomorrow's first orders.
   try { await releaseCancelledOrderNumbers(ids); } catch (err) { onError(err); }
-  await Order.updateMany({ isArchived: false, status: { $nin: CARRIES_OVER } }, { $set: { isArchived: true, isParked: false } });
+  await Order.updateMany({ isArchived: false, status: { $nin: CARRIES_OVER }, _id: { $nin: kept } }, { $set: { isArchived: true, isParked: false } });
   return ids.length;
 }

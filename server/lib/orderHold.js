@@ -16,10 +16,14 @@ export function paidSome(order) {
   if (!order || order.isComplimentary) return false;
   if (paidInFull(order)) return true;
   if ((order.payments || []).some((p) => Number(p.amount) > 0 && !CREDIT.has(p.method))) return true;
-  return Number(order.amountPaid) > 0 || (order.arPayments || []).some((p) => Number(p.amount) > 0)
-    || (order.reservationDeposits || []).some((d) => Number(d.amount) > 0);
+  return moneyIn(order);
 }
-export const holdsStock = (order) => !!order?.sentAt && !order.isArchived && ACTIVE.has(order.status) && paidSome(order);
+// Money actually taken on it so far: collections, A/R payments, a down payment.
+export const moneyIn = (order) => Number(order?.amountPaid) > 0 || (order?.arPayments || []).some((p) => Number(p.amount) > 0)
+  || (order?.reservationDeposits || []).some((d) => Number(d.amount) > 0);
+// Sent and paid at least in part; or not sent yet but money already taken on it.
+export const holdsStock = (order) => !!order && !order.isArchived && !order.isComplimentary
+  && ((!!order.sentAt && ACTIVE.has(order.status) && paidSome(order)) || (['Pending', 'Reserved'].includes(order.status) && moneyIn(order)));
 
 // The stock the rest of the order will take, as completing it would: the recipe
 // (the size's when it has one), or the product's own stock item.

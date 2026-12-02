@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import request from 'supertest';
 import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
 import { closeDayOrders, AUTO_CLOSE_NAME } from '../lib/dayClose.js';
-import { paidInFull, paidSome } from '../lib/orderHold.js';
+import { paidInFull, paidSome, holdsStock } from '../lib/orderHold.js';
 
 let app, stop, tok, inv, prod; const M = (x) => mongoose.model(x);
 const call = (m, p, b) => request(app)[m](p).set('Authorization', `Bearer ${tok}`).send(b);
@@ -28,6 +28,18 @@ const holds = (o) => M('Reservation').find({ orderId: o._id }).lean();
 const settles = async (want) => { for (let i = 0; i < 60 && Math.abs((await reserved()) - want) > 1e-6; i++) await new Promise((r) => setTimeout(r, 50)); await new Promise((r) => setTimeout(r, 120)); expect(await reserved()).toBeCloseTo(want, 4); };
 
 describe('closing the day', () => {
+  it('keeps a waiting order with money on it, or with its stock held', async () => {
+    const paid = await M('Order').create({ businessType: 'log', orderNumber: 'DK-PAID', status: 'Pending', items: [], total: 9, amountPaid: 4 });
+    const dep = await M('Order').create({ businessType: 'log', orderNumber: 'DK-DEP', status: 'Pending', items: [], total: 9, reservationDeposits: [{ amount: 2 }] });
+    const held = await M('Order').create({ businessType: 'log', orderNumber: 'DK-HELD', status: 'Pending', items: [], total: 9 });
+    await M('Order').create({ businessType: 'log', orderNumber: 'DK-NONE', status: 'Pending', items: [], total: 9 });
+    await M('Reservation').create({ businessType: 'log', reservationNumber: 'RSV-DK', orderId: held._id, status: 'Open', items: [], clientName: 'X' });
+    await closeDayOrders(M('Order'), { by: AUTO_CLOSE_NAME });
+    const now = Object.fromEntries((await M('Order').find({ orderNumber: /^DK-/ }).lean()).map((o) => [o.orderNumber.slice(3), [o.status, o.isArchived]]));
+    expect(now).toEqual({ PAID: ['Pending', false], DEP: ['Pending', false], HELD: ['Pending', false], NONE: ['Cancelled', true] });
+    expect([paid, dep].map((o) => holdsStock(o.toObject()))).toEqual([true, true]);
+    await M('Order').deleteMany({ orderNumber: /^DK-/ }); await M('Reservation').deleteMany({ reservationNumber: 'RSV-DK' });
+  });
   it('cancels only what was never paid or sent, archives what is done, carries the rest', async () => {
     const ST = ['Pending', 'Parked', 'Preparing', 'Ready', 'Out for Delivery', 'Awaiting Pickup', 'Partially Delivered', 'Partially Fulfilled', 'Reserved', 'Completed', 'Cancelled', 'Voided', 'Refunded'];
     for (const s of ST) await M('Order').create({ businessType: 'log', orderNumber: `DC-${s}`, status: s, items: [], total: 1, isParked: s === 'Parked' });
