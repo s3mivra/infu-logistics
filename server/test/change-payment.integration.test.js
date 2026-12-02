@@ -106,7 +106,7 @@ describe('refuses', () => {
     expect([(await change(o, parts(['Credit', 1560]), admin)).status, (await call('get', url(o), undefined, admin)).status]).toEqual([403, 403]);
   });
   it('collected, voided, backdated, complimentary, or with an exchange or deposit', async () => {
-    for (const x of [{ arSettled: true }, { arPayments: [{ amount: 1, paymentMethod: 'Cash' }] }, { status: 'Voided' }, { status: 'Preparing' }, { isBackdated: true }, { isComplimentary: true }, { refundHistory: [{ reference: 'E', amount: 5, reason: 'EXCHANGE: x' }] }, { reservationDeposits: [{ amount: 5 }] }, { refundedAmount: 50 }, { total: 99 }]) {
+    for (const x of [{ arSettled: true }, { arPayments: [{ amount: 1, paymentMethod: 'Cash' }] }, { status: 'Voided' }, { status: 'Preparing' }, { isComplimentary: true }, { refundHistory: [{ reference: 'E', amount: 5, reason: 'EXCHANGE: x' }] }, { reservationDeposits: [{ amount: 5 }] }, { refundedAmount: 50 }, { total: 99 }]) {
       const o = await sale(1); await M('Order').updateOne({ _id: o._id }, { $set: x });
       expect((await change(o, parts(['Credit', 1560]))).status, JSON.stringify(x)).toBe(409);
     }
@@ -126,4 +126,16 @@ describe('refuses', () => {
     const owed = await onList(o);
     expect(diff(b, await net())).toEqual({ 111000: -owed, 120000: owed });
   });
+});
+it('a backdated sale: On Account to GCash and Credit, the books moved account by account', async () => {
+  const r = await call('post', '/api/admin/backdate-sale', { date: '2026-11-10', customerName: 'Bd Kape', clientId: String(client._id), paymentMethod: 'On Account', items: [{ productId: String(prod._id), name: 'Cp Crate', price: 1000, quantity: 3 }] });
+  expect(r.status, JSON.stringify(r.body)).toBe(200);
+  const o = await M('Order').findOne({ customerName: /bd kape/i, isBackdated: true }).lean();
+  const b = await net();
+  await ok(o, parts(['GCash', 1000], ['Credit', 2000]));
+  const d = diff(b, await net());
+  expect(d['120000']).toBe(-1000);
+  expect(Object.values(d).reduce((t, v) => t + v, 0)).toBeCloseTo(0, 2);
+  expect(Object.keys(d).length).toBe(2);
+  expect((await read(o)).payments.map((p) => [p.method, p.amount])).toEqual([['GCash', 1000], ['Credit', 2000]]);
 });

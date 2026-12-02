@@ -6,12 +6,16 @@ import { captureError } from '../lib/errorLog.js';
 import { debitAccountFor } from '../lib/ledger.js';
 import { businessDateStr } from '../lib/businessTime.js';
 import { isAnonymousCustomerName } from '../lib/customerName.js';
+import { saleDebitAccount } from '../lib/saleAccounts.js';
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const refuse = (error, code = 409) => Object.assign(new Error(error), { httpStatus: code });
 
 export default function registerChangePayment(ctx) {
-  const { app, mongoose, IS_PROD, BUSINESS_TYPE, tenantScope, verifyToken, requireSuperAdmin, logAudit, emitToMgr, emitToOps, periodLockFor } = ctx;
+  const { app, mongoose, IS_PROD, BUSINESS_TYPE, tenantScope, verifyToken, requireSuperAdmin, logAudit, emitToMgr, emitToOps, periodLockFor, accountForPaymentMethod } = ctx;
+  // Where a payment method is booked: a backdated sale books to the method's own account (a bank, a wallet).
+  const ON_CREDIT = new Set(['On Account', 'Credit', 'Charge', 'A/R']);
+  const acctFor = (order, m) => (order.isBackdated && accountForPaymentMethod && !ON_CREDIT.has(m) ? saleDebitAccount(accountForPaymentMethod, m) : debitAccountFor(m));
   const Order = mongoose.model('Order'); const JournalEntry = mongoose.model('JournalEntry');
 
   const readParts = (body) => {
@@ -36,21 +40,21 @@ export default function registerChangePayment(ctx) {
     if (!order) throw refuse('Order not found.', 404);
     const no = order.orderNumber;
     if (order.status !== 'Completed') throw refuse(`${no} is ${order.status}. Only a completed sale is changed here.`);
-    if (order.isBackdated) throw refuse('A backdated sale is booked differently. Void it and enter it again with the right payment.');
     if (order.isComplimentary) throw refuse('A complimentary order has no payment.');
     if (order.arSettled || (order.arPayments || []).length) throw refuse(`${no} has a collection recorded on it. Delete that first, then change the payment.`);
     if ((order.reservationDeposits || []).length) throw refuse(`${no} used a reservation deposit, so its payment cannot be changed here.`);
     if ((order.refundHistory || []).some((h) => /^EXCHANGE:/.test(String(h.reason || '')))) throw refuse(`${no} had an exchange, so its payment cannot be changed here.`);
     const refunds = (order.refundHistory || []).filter((h) => Number(h.amount) > 0.005);
     const refs = refunds.map((h) => h.reference).filter(Boolean);
-    const entries = await JournalEntry.find({ reference: { $in: [no, `PAYFIX-${no}`, ...refs] } }).session(session ?? null).lean();
+    const esc = no.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const entries = await JournalEntry.find({ $or: [{ reference: { $in: [no, `PAYFIX-${no}`, ...refs] } }, ...(order.isBackdated ? [{ description: new RegExp(`^Backdated sale: ${esc}( |$)`) }] : [])] }).session(session ?? null).lean();
     const net = (list) => { const m = {}; for (const e of list) for (const l of e.lines || []) if (/^1[12]/.test(String(l.accountCode))) m[l.accountCode] = r2((m[l.accountCode] || 0) + (Number(l.debit) || 0) - (Number(l.credit) || 0)); return m; };
     const refundEntries = entries.filter((e) => refs.includes(e.reference));
     if (Math.abs(r2(refunds.reduce((t, h) => t + Number(h.amount), 0)) - r2(order.refundedAmount)) > 0.05 || new Set(refundEntries.map((e) => e.reference)).size !== refunds.length) throw refuse('Its refund entry was not found, so this cannot be worked out safely.');
     const booked = net(entries.filter((e) => !refs.includes(e.reference)));
-    if (Object.entries(booked).some(([code, v]) => v && !['111000', '120000'].includes(code))) throw refuse(`${no} was booked to an account this does not handle.`);
-    const now = { cash: booked['111000'] || 0, owed: booked['120000'] || 0 };
-    const total = r2(now.cash + now.owed);
+    if (!order.isBackdated && Object.entries(booked).some(([code, v]) => v && !['111000', '120000'].includes(code))) throw refuse(`${no} was booked to an account this does not handle.`);
+    const total = r2(Object.values(booked).reduce((t, v) => t + v, 0));
+    const now = { cash: r2(total - (booked['120000'] || 0)), owed: booked['120000'] || 0, accounts: booked };
     if (Math.abs(total - r2(order.total)) > 0.01) throw refuse(`${no} is ${r2(order.total).toFixed(2)} but its entries took in ${total.toFixed(2)}, so this cannot be worked out safely.`);
     const refunded = net(refundEntries);
     const current = { total: r2(order.total), refunded: r2(order.refundedAmount), refundedFromCash: r2(-(refunded['111000'] || 0)), refundedFromOwed: r2(-(refunded['120000'] || 0)), booked: now, owedNow: r2(now.owed + (refunded['120000'] || 0)), method: order.paymentMethod, payments: order.payments || [] };
@@ -59,13 +63,21 @@ export default function registerChangePayment(ctx) {
   const apply = ({ order, current }, parts) => {
     const sum = r2(parts.reduce((t, p) => t + p.amount, 0));
     if (Math.abs(sum - current.total) > 0.005) throw refuse(`The payments add up to ${sum.toFixed(2)}, but the sale is ${current.total.toFixed(2)}.`, 400);
-    const owedSale = r2(parts.filter((p) => debitAccountFor(p.method).code === '120000').reduce((t, p) => t + p.amount, 0));
+    const owedSale = r2(parts.filter((p) => acctFor(order, p.method).code === '120000').reduce((t, p) => t + p.amount, 0));
     const owed = r2(owedSale - current.refundedFromOwed);
     if (owed < -0.005) throw refuse(`${current.refundedFromOwed.toFixed(2)} of its refund was taken off what is owed, so at least that much must be on credit or collected later.`);
     if (owedSale > 0 && isAnonymousCustomerName(order.customerName)) throw refuse("Who owes this? Put the customer's name on the order first.", 400);
     const move = r2(owedSale - current.booked.owed);   // from cash to receivable; below zero, the other way
     const one = parts.length === 1;
-    return { owed: Math.max(0, owed), move,
+    // Per account, what the payments should have booked less what was: the correcting lines.
+    const want = {}; const names = {};
+    for (const p of parts) { const a = acctFor(order, p.method); want[a.code] = r2((want[a.code] || 0) + p.amount); names[a.code] = a.name; }
+    const fix = [];
+    for (const code of new Set([...Object.keys(want), ...Object.keys(current.booked.accounts)])) {
+      const d = r2((want[code] || 0) - (current.booked.accounts[code] || 0));
+      if (Math.abs(d) > 0.005) fix.push({ accountCode: code, accountName: names[code] || (code === '111000' ? 'Cash on Hand' : code === '120000' ? 'Accounts Receivable' : code), debit: d > 0 ? d : 0, credit: d < 0 ? -d : 0 });
+    }
+    return { owed: Math.max(0, owed), move, fix,
       set: { paymentMethod: one ? parts[0].method : 'Split', payments: one ? [] : parts, arPaidAmount: owedSale > 0 ? Math.max(0, r2(current.total - current.refunded - Math.max(0, owed))) : 0, batchPaymentSet: true,
         ...(parts.some((p) => p.reference) ? { paymentReference: parts.map((p) => p.reference).filter(Boolean).join(', ').slice(0, 60) } : {}) } };
   };
@@ -92,11 +104,10 @@ export default function registerChangePayment(ctx) {
         const p = await plan(req, session); const a = apply(p, parts); const { order } = p;
         const r = await Order.updateOne({ _id: order._id, status: 'Completed', arSettled: { $ne: true }, 'arPayments.0': { $exists: false }, updatedAt: order.updatedAt }, { $set: a.set }, { session });
         if (!r.modifiedCount) throw refuse('It changed while you were looking at it. Refresh and try again.');
-        if (Math.abs(a.move) > 0.005) {
-          const amt = Math.abs(a.move);
-          const line = (code, name, up) => ({ accountCode: code, accountName: name, debit: up ? amt : 0, credit: up ? 0 : amt });
+        if (a.fix.length) {
+          const amt = r2(a.fix.reduce((t, l) => t + l.debit, 0));
           await JournalEntry.create([{ reference: `PAYFIX-${order.orderNumber}`, date: new Date(), description: `Payment corrected on ${order.orderNumber}: ${parts.map((x) => `${x.method} ₱${x.amount.toFixed(2)}`).join(' + ')} (was ${order.paymentMethod}) - ${reason}`,
-            lines: [line('120000', 'Accounts Receivable', a.move > 0), line('111000', 'Cash on Hand', a.move < 0)], totalDebit: amt, totalCredit: amt }], { session });
+            lines: a.fix, totalDebit: amt, totalCredit: amt }], { session });
         }
         done = { order, ...a };
       });
