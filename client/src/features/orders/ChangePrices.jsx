@@ -69,7 +69,7 @@ export default function ChangePrices({ order, apiFetch, priceTiers = [], onClose
     <div className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Change prices">
       <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-3">
         <div className="flex items-start justify-between gap-2">
-          <div><h3 className="text-lg font-black text-fg">Change price tier</h3><p className="text-xs text-fg/75">{order.orderNumber} · {order.customerName || 'Walk-in'} · {formatPeso(order.total)}</p></div>
+          <div><h3 className="text-lg font-black text-fg">Change prices</h3><p className="text-xs text-fg/75">{order.orderNumber} · {order.customerName || 'Walk-in'} · {formatPeso(order.total)}</p></div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
         </div>
         <label className="block text-xs font-bold text-fg/75">Price tier
@@ -78,6 +78,7 @@ export default function ChangePrices({ order, apiFetch, priceTiers = [], onClose
             {priceTiers.filter((t) => t.isActive !== false).map((t) => <option key={t._id || t.name} value={t.name}>{t.name}</option>)}
           </select>
         </label>
+        <p className="text-[11px] text-fg/65">Pick a tier to fill in every price, or type a new price on any product below.</p>
         <div className="divide-y divide-white/5">
           {(order.items || []).map((it, i) => (
             <div key={i} className="flex items-center gap-2 py-2">

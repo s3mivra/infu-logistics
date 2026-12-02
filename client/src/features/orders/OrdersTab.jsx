@@ -2634,7 +2634,7 @@ export default function OrdersTab({ ctx }) {
                                 <button type="button" onClick={() => setPayChange(order)} className="w-full border border-white/15 text-fg/85 py-2 rounded-lg hover:bg-white/5 font-bold text-xs uppercase tracking-wider transition">Change payment</button>
                               )}
                               {order.status === 'Completed' && isSuperAdmin && !order.isComplimentary && (
-                                <button type="button" onClick={() => setPriceChange(order)} className="w-full border border-white/15 text-fg/85 py-2 rounded-lg hover:bg-white/5 font-bold text-xs uppercase tracking-wider transition">Change price tier</button>
+                                <button type="button" onClick={() => setPriceChange(order)} className="w-full border border-white/15 text-fg/85 py-2 rounded-lg hover:bg-white/5 font-bold text-xs uppercase tracking-wider transition">Change prices / tier</button>
                               )}
                               {/* Void and Refund are separate powers: void follows the
                                   "Void / delete orders" permission, refund the admin role. */}
