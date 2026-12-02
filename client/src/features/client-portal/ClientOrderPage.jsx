@@ -10,7 +10,7 @@ import { loadSession, clearSession, saveSession, loadDraft, saveDraft } from './
 import { CLIENT_THEMES, applyClientTheme, cachedClientTheme, clearClientTheme } from './clientTheme';
 import { buildBillingDocHTML, printBillingDoc } from '../../shared/billingDocument';
 import PortalGuide from './PortalGuide';
-import { maxOf, clampCart, applyLimits } from './clientStock.js';
+import { maxOf, clampCart, applyLimits, orderable } from './clientStock.js';
 import { afterRefund } from '../../shared/afterRefund.js';
 import {
   Package, ShoppingCart, Plus, Minus, X, LogOut, CheckCircle,
@@ -923,14 +923,14 @@ export default function ClientOrderPage() {
   const [requestingQuote, setRequestingQuote] = useState(false);
 
   const handleRequestQuote = async () => {
-    if (!cart.length || requestingQuote) return;
+    if (!orderable(cart).length || requestingQuote) return;
     setRequestingQuote(true);
     try {
       const res = await fetch(`${API_URL}/api/client/quotations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          items: cart.map(c => ({
+          items: orderable(cart).map(c => ({
             productId: c.productId, name: c.name,
             quantity: c.quantity, price: c.price,
           })),
@@ -951,7 +951,7 @@ export default function ClientOrderPage() {
   };
 
   const handleSubmitOrder = async () => {
-    if (!cart.length || submitting) return;
+    if (!orderable(cart).length || submitting) return;
     if (needsReference && !paymentReference.trim()) {
       ui.alert(paymentMethod === 'Check'
         ? 'Enter the check number before placing the order.'
@@ -967,7 +967,7 @@ export default function ClientOrderPage() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          items: cart,
+          items: orderable(cart),
           table: 'Client Order',
           customerName: clientInfo?.name || clientInfo?.username || 'Client',
           paymentMethod,
@@ -2083,8 +2083,10 @@ export default function ClientOrderPage() {
                 </button>
               </div>
             )}
-            {cart.map(item => (
-              <div key={item.productId} className="flex items-center gap-2 sm:gap-3 bg-sidebar-bg border border-white/5 rounded-xl px-3 sm:px-4 py-3">
+            {cart.map(item => {
+              const lineMax = quoteOnly ? Infinity : maxOf(products.find(p => String(p._id) === item.productId) || { maxOrder: null });
+              return (
+              <div key={item.productId} className={`flex items-center gap-2 sm:gap-3 bg-sidebar-bg border rounded-xl px-3 sm:px-4 py-3 ${item.quantity === 0 ? 'border-danger/30 opacity-80' : 'border-white/5'}`}>
                 <div className="flex-1 min-w-0">
                   {item.productCode && (
                     <p className="text-fg/65 text-[10px] font-mono uppercase tracking-widest truncate">{item.productCode}</p>
@@ -2093,6 +2095,9 @@ export default function ClientOrderPage() {
                   {showPrices
                     ? <p className="text-fg/75 text-[11px] tabular-nums">{peso(netPrice(item))} each</p>
                     : <p className="text-fg/65 text-[10px] italic">Price confirmed by our team</p>}
+                  {lineMax === 0
+                    ? <p className="text-danger text-[10px] font-bold">Out of stock - not ordered. Tap − to remove.</p>
+                    : Number.isFinite(lineMax) && <p className="text-fg/65 text-[10px] tabular-nums">{lineMax} available</p>}
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                   <button
@@ -2102,12 +2107,12 @@ export default function ClientOrderPage() {
                   >
                     <Minus size={13} />
                   </button>
-                  <QtyInput value={item.quantity} label={`Quantity of ${item.name}`}
+                  <QtyInput value={item.quantity} label={`Quantity of ${item.name}`} max={Number.isFinite(lineMax) && lineMax > 0 ? lineMax : undefined}
                     onChange={q => setCart(prev => prev.map(i => i.productId === item.productId ? { ...i, quantity: q } : i))} />
                   <button
                     onClick={() => changeQty(item.productId, 1)}
                     className="w-8 h-8 rounded-lg bg-brand/20 hover:bg-brand/30 text-brand-text flex items-center justify-center transition disabled:opacity-40"
-                    disabled={!quoteOnly && item.quantity >= maxOf(products.find(p => String(p._id) === item.productId) || { maxOrder: null })}
+                    disabled={item.quantity >= lineMax}
                     aria-label={`Increase ${item.name}`}
                   >
                     <Plus size={13} />
@@ -2117,7 +2122,8 @@ export default function ClientOrderPage() {
                   {showPrices ? peso(netPrice(item) * item.quantity) : `×${item.quantity}`}
                 </p>
               </div>
-            ))}
+            );
+            })}
 
             {/* Payment method (pre-set, can be changed) */}
             <div className="bg-sidebar-bg border border-white/10 rounded-xl p-4 space-y-3">
@@ -2251,7 +2257,7 @@ export default function ClientOrderPage() {
               <>
                 <button
                   onClick={handleRequestQuote}
-                  disabled={requestingQuote || cart.length === 0}
+                  disabled={requestingQuote || orderable(cart).length === 0}
                   className="w-full bg-brand hover:bg-brand-dark text-on-brand font-black py-4 rounded-xl transition shadow-lg shadow-brand/20 uppercase tracking-widest text-sm flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {requestingQuote ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle size={16} />}
@@ -2265,7 +2271,7 @@ export default function ClientOrderPage() {
             ) : (
               <button
                 onClick={handleSubmitOrder}
-                disabled={submitting || cart.length === 0 || (needsReference && !paymentReference.trim())}
+                disabled={submitting || orderable(cart).length === 0 || (needsReference && !paymentReference.trim())}
                 className="w-full bg-brand hover:bg-brand-dark text-on-brand font-black py-4 rounded-xl transition shadow-lg shadow-brand/20 uppercase tracking-widest text-sm flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {submitting ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle size={16} />}
