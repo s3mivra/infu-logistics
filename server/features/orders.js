@@ -565,8 +565,23 @@ app.get('/api/orders/auto-closed', verifyToken, requireSuperAdmin, async (req, r
     const refOf = (o) => String(o.clientAccountId || o.clientId || '');
     const ids = [...new Set(found.map(refOf))].filter(id => id && mongoose.Types.ObjectId.isValid(id));
     const codes = new Map((await ClientAccount.find({ _id: { $in: ids } }, { clientCode: 1 }).lean()).map(c => [String(c._id), c.clientCode]));
-    const orders = found.filter(o => !back.has(o.orderNumber)).map(o => ({ ...o, day: businessDateStr(o.createdAt), clientCode: codes.get(refOf(o)) || '' }));
-    res.json({ success: true, orders, alreadyBack: back.size });
+    // Entered again after the close: the same customer and amount on a sale from
+    // that day to 3 days later. Marked, not left out - a customer may well order
+    // the same again - so the import starts with it set to "don't import".
+    const left = found.filter(o => !back.has(o.orderNumber));
+    const names = [...new Set(left.map(o => String(o.customerName || '').trim()).filter(Boolean))];
+    const later = names.length ? await Order.find({ ...scope, status: { $nin: ['Cancelled', 'Voided', 'Refunded', 'Parked'] }, isParked: { $ne: true },
+      customerName: { $in: names.map(n => new RegExp(`^${escapeRegex(n)}$`, 'i')) }, createdAt: { $gte: dayStart(start), $lte: new Date(dayEnd(end).getTime() + 3 * 86400000) } },
+      { orderNumber: 1, customerName: 1, total: 1, createdAt: 1, status: 1 }).lean() : [];
+    const againOf = (o) => later.find(x => String(x.customerName || '').trim().toLowerCase() === String(o.customerName || '').trim().toLowerCase()
+      && Math.abs((Number(x.total) || 0) - (Number(o.total) || 0)) < 0.01 && x.createdAt >= o.createdAt && x.createdAt - o.createdAt <= 3 * 86400000 + 86400000);
+    const orders = []; const enteredAgain = [];
+    for (const o of left) {
+      const again = againOf(o);
+      if (again) enteredAgain.push({ orderNumber: o.orderNumber, customerName: o.customerName, total: o.total, as: again.orderNumber, status: again.status });
+      orders.push({ ...o, day: businessDateStr(o.createdAt), clientCode: codes.get(refOf(o)) || '', ...(again ? { enteredAgainAs: again.orderNumber } : {}) });
+    }
+    res.json({ success: true, orders, alreadyBack: back.size, enteredAgain });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 

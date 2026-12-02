@@ -60,3 +60,17 @@ it('one waiting in the review queue keeps its client account', async () => {
   expect(r.status, JSON.stringify(r.body)).toBe(200);
   expect((await M('Order').findOne({ importRef: 'AC-Q' }).lean()).clientAccountId).toBe(String(client._id));
 });
+it('marks one entered again for the same customer and amount, and says as what', async () => {
+  await order('AC-AGAIN', { createdAt: new Date('2026-03-20T04:00:00Z'), customerName: 'Liblib Kapehan', total: 12090, cancelledBy: 'Midnight auto-close' });
+  await order('AC-LATER', { status: 'Completed', isArchived: true, createdAt: new Date('2026-03-21T03:00:00Z'), customerName: 'LIBLIB KAPEHAN', total: 12090, cancelledBy: '' });
+  await order('AC-SAMEDIFF', { createdAt: new Date('2026-03-22T04:00:00Z'), customerName: 'Liblib Kapehan', total: 500 });
+  await order('AC-VOIDAGAIN', { createdAt: new Date('2026-03-25T04:00:00Z'), customerName: 'Other', total: 70 });
+  await order('AC-VOIDED', { status: 'Voided', createdAt: new Date('2026-03-25T08:00:00Z'), customerName: 'Other', total: 70, cancelledBy: '' });
+  await order('AC-OLDER', { status: 'Completed', createdAt: new Date('2026-03-01T04:00:00Z'), customerName: 'Third', total: 9, cancelledBy: '' });
+  await order('AC-THIRD', { createdAt: new Date('2026-03-15T04:00:00Z'), customerName: 'Third', total: 9 });
+  const r = (await get()).body;
+  const mine = r.enteredAgain.filter((x) => x.orderNumber.startsWith('AC-') && x.orderNumber !== 'AC-OLD');
+  expect(mine.map((x) => ({ ...x, customerName: x.customerName.toUpperCase() }))).toEqual([{ orderNumber: 'AC-AGAIN', customerName: 'LIBLIB KAPEHAN', total: 12090, as: 'AC-LATER', status: 'Completed' }]);
+  const by = Object.fromEntries(r.orders.map((o) => [o.orderNumber, o.enteredAgainAs || '']));
+  expect([by['AC-AGAIN'], by['AC-SAMEDIFF'], by['AC-VOIDAGAIN'], by['AC-THIRD']]).toEqual(['AC-LATER', '', '', '']);
+});

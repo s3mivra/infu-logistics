@@ -814,12 +814,15 @@ Cost of goods sold booked for ${costed} order(s) - ${php(costSum)}.` : '')
 
   const [bdImportProgress, setBdImportProgress] = useState(null); // { done, total }
 
+  // A sale marked "don't import" is left out of everything below.
+  const bdKeep = (bdImportPreview?.groups || []).filter(g => !g.leftOut);
   const confirmBdImport = async () => {
     if (!bdImportPreview) return;
+    if (!bdKeep.length) return ui.alert('Every sale is marked "Don\'t import". Nothing to import.');
     // A split whose parts do not add up to the sale would be refused one by one
     // mid-import - say which, before anything is posted.
-    const badSplits = bdImportPreview.groups.filter(g => g.paymentMethod === 'Split' && !splitReady(g.total, g.payments || []));
-    const noCheckNo = bdImportPreview.groups.filter(g => (g.paymentMethod || bdImportSettings.paymentMethod) === 'Check' && !(g.checkNumber || '').trim());
+    const badSplits = bdKeep.filter(g => g.paymentMethod === 'Split' && !splitReady(g.total, g.payments || []));
+    const noCheckNo = bdKeep.filter(g => (g.paymentMethod || bdImportSettings.paymentMethod) === 'Check' && !(g.checkNumber || '').trim());
     if (noCheckNo.length) return ui.alert(`Enter the check number for: ${noCheckNo.slice(0, 10).map(g => g.client || g.transNo || 'a sale').join(', ')}${noCheckNo.length > 10 ? ` and ${noCheckNo.length - 10} more` : ''}.`);
     if (badSplits.length) return ui.alert(`Fix the split payment on: ${badSplits.map(g => g.client || g.transNo || 'a sale').join(', ')} - the parts must add up to the sale total, with at least two parts, and each check needs its number.`);
     if (bdImportSettings.replaceExisting && !(await ui.confirm({
@@ -828,7 +831,7 @@ Cost of goods sold booked for ${costed} order(s) - ${php(costSum)}.` : '')
       confirmLabel: 'Import and replace',
     }))) return;
     setBdImporting(true);
-    const total = bdImportPreview.groups.length;
+    const total = bdKeep.length;
     setBdImportProgress({ done: 0, total });
     // Each successful row broadcasts a socket event the dashboard reacts to
     // with a full data refetch - fine for one sale, but a storm of them (plus
@@ -839,7 +842,7 @@ Cost of goods sold booked for ${costed} order(s) - ${php(costSum)}.` : '')
     let ok = 0, fail = 0, dupes = 0;
     const errors = [];
     try {
-      for (const g of bdImportPreview.groups) {
+      for (const g of bdKeep) {
         const label = g.client || g.transNo || 'row';
         if (!g.date) { fail++; errors.push(`${label}: missing/unreadable date`); setBdImportProgress(p => ({ ...p, done: p.done + 1 })); continue; }
         try {
@@ -890,7 +893,8 @@ Cost of goods sold booked for ${costed} order(s) - ${php(costSum)}.` : '')
     fetchERPData();
     fetchBdHistory();
     const totalDupes = dupes + (bdImportPreview.queuedDupes || 0);
-    ui.alert(`Imported ${ok} sale(s).${totalDupes ? `\n\n${totalDupes} skipped - already imported/queued (same reference).` : ''}${fail ? `\n\n${fail} failed:\n${errors.slice(0, 10).join('\n')}` : ''}`);
+    const leftOut = bdImportPreview.groups.length - bdKeep.length;
+    ui.alert(`Imported ${ok} sale(s).${leftOut ? `\n\n${leftOut} left out, as marked.` : ''}${totalDupes ? `\n\n${totalDupes} skipped - already imported/queued (same reference).` : ''}${fail ? `\n\n${fail} failed:\n${errors.slice(0, 10).join('\n')}` : ''}`);
   };
 
   // ── Backdate Sale - history (both manual entries and bulk imports) ──────────
@@ -3418,7 +3422,7 @@ It posts only what is not already accrued for that month.`)) return;
                   <div>
                     <h2 className="font-black text-fg text-lg">Import Backdated Sales</h2>
                     <p className="text-fg/70 text-xs mt-0.5">
-                      {bdImportPreview.groups.length} sale(s) · {bdImportPreview.groups.reduce((s, g) => s + g.items.length, 0)} line item(s)
+                      {bdKeep.length} sale(s) to import, {peso(bdKeep.reduce((s, g) => s + (Number(g.total) || 0), 0))}{bdKeep.length < bdImportPreview.groups.length ? ` · ${bdImportPreview.groups.length - bdKeep.length} left out` : ''} · {bdKeep.reduce((s, g) => s + g.items.length, 0)} line item(s)
                       {bdImportPreview.skipped > 0 && ` · ${bdImportPreview.skipped} row(s) skipped`}
                     </p>
                   </div>
@@ -3457,9 +3461,16 @@ It posts only what is not already accrued for that month.`)) return;
                 </div>
                 <div className="p-5 space-y-3 max-h-[50vh] overflow-y-auto">
                   {bdImportPreview.groups.map((g, gi) => (
-                    <div key={gi} className="bg-white/5 border border-white/10 rounded-xl p-3">
+                    <div key={gi} className={`border rounded-xl p-3 ${g.leftOut ? 'bg-transparent border-dashed border-white/15 opacity-60' : 'bg-white/5 border-white/10'}`}>
                       <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-                        <span className="font-black text-fg text-sm">{g.client || 'Walk-in'}</span>
+                        <span className="flex items-center gap-2 min-w-0">
+                          <button type="button" aria-pressed={!!g.leftOut} title={g.leftOut ? 'Import this sale after all' : 'Leave this sale out - for one that was cancelled for real, voided, or entered again'}
+                            onClick={() => setBdImportPreview(p => ({ ...p, groups: p.groups.map((x, i) => i === gi ? { ...x, leftOut: !x.leftOut } : x) }))}
+                            className={`shrink-0 px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${g.leftOut ? 'bg-brand/20 text-brand-text' : 'bg-red-500/10 text-danger hover:bg-red-500/20'}`}>{g.leftOut ? 'Import it' : "Don't import"}</button>
+                          <span className={`font-black text-sm ${g.leftOut ? 'line-through text-fg/60' : 'text-fg'}`}>{g.client || 'Walk-in'}</span>
+                          {g.leftOut && <span className="text-[10px] font-bold text-fg/60">left out</span>}
+                          {g.enteredAgainAs && <span className="text-[10px] font-bold text-warning" title="The same customer and amount was entered again after the midnight close">looks entered again as {g.enteredAgainAs}</span>}
+                        </span>
                         <div className="flex items-center gap-2 text-[11px] text-fg/70 font-bold">
                           {bdImportPreview.multiSheet && g.sheet && <span className="text-[9px] bg-white/10 text-fg/75 px-1.5 py-0.5 rounded uppercase tracking-wider">{g.sheet}</span>}
                           {g.transNo && <span>{g.transNo}</span>}
@@ -3552,8 +3563,8 @@ It posts only what is not already accrued for that month.`)) return;
                 )}
                 <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-white/10">
                   <button onClick={() => !bdImporting && setBdImportPreview(null)} disabled={bdImporting} className="text-sm font-bold px-4 py-2 rounded-xl text-fg/75 hover:text-fg transition disabled:opacity-30">Cancel</button>
-                  <button onClick={confirmBdImport} disabled={bdImporting} className="flex items-center gap-2 bg-brand hover:bg-brand/90 disabled:opacity-50 text-on-brand font-bold text-sm px-5 py-2 rounded-xl transition">
-                    {bdImporting ? `Importing ${bdImportProgress ? `${bdImportProgress.done}/${bdImportProgress.total}` : '…'}` : `Import ${bdImportPreview.groups.length} Sale(s)`}
+                  <button onClick={confirmBdImport} disabled={bdImporting || !bdKeep.length} className="flex items-center gap-2 bg-brand hover:bg-brand/90 disabled:opacity-50 text-on-brand font-bold text-sm px-5 py-2 rounded-xl transition">
+                    {bdImporting ? `Importing ${bdImportProgress ? `${bdImportProgress.done}/${bdImportProgress.total}` : '…'}` : `Import ${bdKeep.length} Sale(s)`}
                   </button>
                 </div>
               </div>

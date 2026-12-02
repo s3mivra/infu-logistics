@@ -1,7 +1,7 @@
 // Auto-closed orders as the sheet Backdated Sales -> Import Excel reads.
 import { roundMoney } from './money.js';
 
-export const BACKDATE_COLUMNS = ['TRANSACTION NO.', 'PAYABLE TO', 'CLIENT CODE', 'SUBMITTED DATE', 'TERMS OF PAYMENT', 'PAYMENT REFERENCE', 'ITEM CODE', 'DESCRIPTION', 'QTY', 'UNIT PRICE', 'ORDER DISCOUNT', 'DELIVERY FEE'];
+export const BACKDATE_COLUMNS = ['TRANSACTION NO.', 'PAYABLE TO', 'CLIENT CODE', 'SUBMITTED DATE', 'TERMS OF PAYMENT', 'PAYMENT REFERENCE', 'ITEM CODE', 'DESCRIPTION', 'QTY', 'UNIT PRICE', 'ORDER DISCOUNT', 'DELIVERY FEE', 'ENTERED AGAIN AS'];
 
 // One row per item; the order's own figures on its first row. Discounts of every
 // kind go out as one amount, so the order comes back at exactly what it was.
@@ -14,7 +14,7 @@ export function autoClosedRows(orders) {
     const discount = Math.max(0, roundMoney(gross + fee - (Number(o.total) || 0)));
     return items.map((i, n) => [
       ...(n ? ['', '', '', '', '', ''] : [o.orderNumber, o.customerName || 'Walk-in', o.clientCode || '', o.day, o.paymentMethod || '', o.paymentReference || '']),
-      i.productCode || '', i.name, Number(i.quantity), each(i), ...(n ? ['', ''] : [discount, fee]),
+      i.productCode || '', i.name, Number(i.quantity), each(i), ...(n ? ['', '', ''] : [discount, fee, o.enteredAgainAs || '']),
     ]);
   });
 }

@@ -43,6 +43,11 @@ describe('export, then import', () => {
     const { groups } = roundTrip([order(), order({ orderNumber: 'ORD-9', paymentMethod: '', clientCode: '', customerName: 'Nobody' })]);
     expect(groups.map((g) => [g.needsPaymentMethod, g.clientId])).toEqual([[false, 'c1'], [true, '']]);
   });
+  it('one entered again comes in marked and set to "don\'t import"; the others do not', () => {
+    const { groups } = roundTrip([order(), order({ orderNumber: 'ORD-AG', enteredAgainAs: 'ORD-2026-A2000' })]);
+    expect(groups.map((g) => [g.transNo, !!g.leftOut, g.enteredAgainAs || ''])).toEqual([['ORD-2026-A1799', false, ''], ['ORD-AG', true, 'ORD-2026-A2000']]);
+    expect(groups[1]).toMatchObject({ total: 2400, paymentMethod: 'Cash' });
+  });
   it('says which orders cannot come back at their total', () => {
     expect(cannotMatch([order(), order({ orderNumber: 'VAT', total: 2688 }), order({ orderNumber: 'EMPTY', items: [] })]).map((o) => o.orderNumber)).toEqual(['VAT', 'EMPTY']);
   });

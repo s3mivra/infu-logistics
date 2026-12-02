@@ -476,7 +476,8 @@ export default function OrdersTab({ ctx }) {
     try {
       const d = await (await apiFetch(`/api/orders/auto-closed?start=${cancelledRange.start}&end=${cancelledRange.end}`)).json();
       if (!d.success) return ui.alert(d.error || 'Could not export.');
-      const backNote = d.alreadyBack ? ` ${d.alreadyBack} already brought back were left out.` : '';
+      const backNote = (d.alreadyBack ? ` ${d.alreadyBack} already brought back were left out.` : '')
+        + ((d.enteredAgain || []).length ? `\n\nThese look entered again (same customer and amount, up to 3 days later), so they will start as "Don't import": ${d.enteredAgain.map(x => `${x.orderNumber} as ${x.as}`).join(', ')}.` : '');
       const off = new Set(cannotMatch(d.orders)); const good = d.orders.filter(o => !off.has(o));
       const offNote = off.size ? `\n\nLeft out, to enter by hand (no items, or a total above them): ${[...off].map(o => o.orderNumber).join(', ')}` : '';
       if (!good.length) return ui.alert(`No auto-closed orders to export in this range.${backNote}${offNote}`);

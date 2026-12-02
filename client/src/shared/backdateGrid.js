@@ -154,6 +154,7 @@ export const parseBackdateGrid = (grid, sheetName, { products = [], clients = []
     discount: col(['orderdiscount']),
     delivery: col(['deliveryfee']),
     reference: col(['paymentreference']),
+    again: col(['enteredagainas']),
   };
   // The plain "code" column is the item's, never the client's.
   idx.code = header.findIndex((c, i) => i !== idx.clientCode && (c.includes('code')));
@@ -223,6 +224,7 @@ export const parseBackdateGrid = (grid, sheetName, { products = [], clients = []
     if (cellOf('terms')) g.terms = cellOf('terms');
     if (cellOf('clientCode')) g.clientCode = cellOf('clientCode');
     if (cellOf('reference')) g.payRef = cellOf('reference');
+    if (cellOf('again')) g.enteredAgainAs = cellOf('again');
     if (cellOf('discount')) g.ownDiscount = bdNumify(cellOf('discount'));
     if (cellOf('delivery')) g.ownDelivery = bdNumify(cellOf('delivery'));
     byTrans.get(key).items.push({
@@ -251,6 +253,7 @@ export const parseBackdateGrid = (grid, sheetName, { products = [], clients = []
       needsPaymentMethod: idx.terms >= 0 ? !method : needsPaymentMethod,
       ...(method ? { paymentMethod: method } : {}),
       ...(payRef ? (method === 'Check' ? { checkNumber: payRef } : { reference: payRef }) : {}),
+      ...(g.enteredAgainAs ? { leftOut: true } : {}),
       ...clientLink({ code: g.clientCode, name: g.client }, clients) };
   });
   // A group whose transaction no. or client carries the mark - someone wrote
