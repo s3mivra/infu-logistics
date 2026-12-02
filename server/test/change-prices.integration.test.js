@@ -49,3 +49,16 @@ it('a cash sale is refused until its payment is on credit', async () => {
   expect(r.status).toBe(409);
   expect(r.body.error).toMatch(/Change payment/);
 });
+it('a backdated sale paid by GCash: prices changed per product, the difference to the GCash account', async () => {
+  const r0 = await call('post', '/api/admin/backdate-sale', { date: '2026-11-10', customerName: 'Bd Gcash', paymentMethod: 'GCash', items: [{ productId: String(prod._id), name: 'Tp Crate', price: 1000, quantity: 2 }, { name: 'Loose Item', price: 50, quantity: 4 }] });
+  expect(r0.status, JSON.stringify(r0.body)).toBe(200);
+  const o = await M('Order').findOne({ customerName: /bd gcash/i, isBackdated: true }).lean();
+  const b = await net();
+  const r = await call('post', url(o), { prices: [1100, 50], reason: 'price was 1100' });
+  expect(r.status, JSON.stringify(r.body)).toBe(200);
+  const d = diff(b, await net());
+  expect(d['120000']).toBeUndefined();
+  expect(Object.values(d).filter((v) => v > 0)).toEqual([200]);
+  expect(Object.values(d).reduce((t, v) => t + v, 0)).toBeCloseTo(0, 2);
+  expect((await M('Order').findById(o._id).lean()).total).toBe(Number(o.total) + 200);
+});

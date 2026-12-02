@@ -4,6 +4,7 @@
 // cost and the original entry are not touched.
 import { captureError } from '../lib/errorLog.js';
 import { saleRevenueLines } from '../lib/vatPosting.js';
+import { saleDebitAccount } from '../lib/saleAccounts.js';
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const refuse = (error, code = 409) => Object.assign(new Error(error), { httpStatus: code });
@@ -12,7 +13,7 @@ const addOnsOf = (it) => (it.selectedAddOns || []).reduce((t, a) => t + (Number(
 const lineAmount = (it, price, pct) => r2((Number(price) + addOnsOf(it)) * (Number(it.quantity) || 0) * (1 - (Number(pct) || 0) / 100));
 
 export default function registerChangePrices(ctx) {
-  const { app, mongoose, IS_PROD, BUSINESS_TYPE, tenantScope, verifyToken, requireSuperAdmin, logAudit, emitToMgr, emitToOps, periodLockFor } = ctx;
+  const { app, mongoose, IS_PROD, BUSINESS_TYPE, tenantScope, verifyToken, requireSuperAdmin, logAudit, emitToMgr, emitToOps, periodLockFor, accountForPaymentMethod } = ctx;
   const Order = mongoose.model('Order'); const JournalEntry = mongoose.model('JournalEntry');
 
   const plan = async (req, session) => {
@@ -25,14 +26,18 @@ export default function registerChangePrices(ctx) {
     if (r2(order.refundedAmount) > 0 || (order.refundHistory || []).length) throw refuse(`${no} had a refund, so its prices cannot be changed here.`);
     if (order.arSettled || (order.arPayments || []).length) throw refuse(`${no} has a collection recorded on it. Delete that first.`);
     if ((order.reservationDeposits || []).length) throw refuse(`${no} used a reservation deposit, so its prices cannot be changed here.`);
-    if (r2(order.discount) > 0 || order.isVatExempt) throw refuse(`${no} has an order discount or SC/PWD, so its prices cannot be changed here.`);
+    if (r2(order.discount) > 0 || (order.isVatExempt && !order.isBackdated)) throw refuse(`${no} has an order discount or SC/PWD, so its prices cannot be changed here.`);
     const parts = (order.payments || []).filter((p) => Number(p.amount) > 0);
     const credit = parts.length ? parts.filter((p) => ON_CREDIT.has(p.method)) : (ON_CREDIT.has(order.paymentMethod) ? [{ method: order.paymentMethod, amount: order.total }] : []);
-    if (!credit.length) throw refuse(`${no} was paid (${order.paymentMethod}). Use Change payment to put it on credit first, or refund the difference.`);
-    return { order, owedNow: r2(credit.reduce((t, p) => t + Number(p.amount), 0)) };
+    if (credit.length) return { order, owedNow: r2(credit.reduce((t, p) => t + Number(p.amount), 0)), acct: { code: '120000', name: 'Accounts Receivable' }, method: null };
+    // A backdated sale already paid: the record is corrected, the difference
+    // going to the account it was paid into (the biggest part of a split).
+    if (!order.isBackdated || !accountForPaymentMethod) throw refuse(`${no} was paid (${order.paymentMethod}). Use Change payment to put it on credit first, or refund the difference.`);
+    const main = parts.length ? parts.reduce((a, b) => (Number(b.amount) > Number(a.amount) ? b : a)).method : order.paymentMethod;
+    return { order, owedNow: 0, acct: saleDebitAccount(accountForPaymentMethod, main), method: main, paidAmount: parts.length ? Number(parts.find((x) => x.method === main).amount) : Number(order.total) };
   };
 
-  const work = ({ order, owedNow }, body) => {
+  const work = ({ order, owedNow, method, paidAmount }, body) => {
     const prices = Array.isArray(body?.prices) ? body.prices : [];
     const items = order.items || [];
     if (prices.length !== items.length) throw refuse('Give a price for every line.', 400);
@@ -46,7 +51,8 @@ export default function registerChangePrices(ctx) {
     const subtotal = r2(lines.reduce((t, l) => t + l.now, 0));
     const goods = r2(subtotal - lines.reduce((t, l) => t + l.was, 0));
     const total = r2(Number(order.total) + goods);
-    const owed = r2(owedNow + goods);
+    const owed = method ? 0 : r2(owedNow + goods);
+    if (method && paidAmount + goods < -0.005) throw refuse('The new prices take off more than was paid that way.');
     if (owed < -0.005) throw refuse(`It would be ${Math.abs(owed).toFixed(2)} below zero on credit. Change the payment first.`);
     const oldSub = Number(order.subtotal) || 0;
     const scale = oldSub > 0 ? subtotal / oldSub : 1;
@@ -74,6 +80,7 @@ export default function registerChangePrices(ctx) {
       let done;
       await mongoose.connection.transaction(async (session) => {
         const p = await plan(req, session); const w = work(p, req.body); const { order } = p;
+        const isPart = (x) => (p.method ? x.method === p.method : ON_CREDIT.has(x.method));
         if (Math.abs(w.goods) < 0.005 && w.lines.every((l) => l.same)) throw refuse('Nothing changes.', 400);
         const items = order.items.map((it, i) => (w.lines[i].same ? it : { ...it, price: w.lines[i].to, discountPercent: 0 }));
         // The credit part grows or shrinks by the difference.
@@ -81,7 +88,7 @@ export default function registerChangePrices(ctx) {
         if (payments.filter((x) => Number(x.amount) > 0).length) {
           let left = w.goods;
           payments = payments.map((x) => {
-            if (!ON_CREDIT.has(x.method) || Math.abs(left) < 0.005) return x;
+            if (!isPart(x) || Math.abs(left) < 0.005) return x;
             const amount = r2(Math.max(0, Number(x.amount) + left)); left = r2(left - (amount - Number(x.amount)));
             return { ...x, amount };
           });
@@ -93,7 +100,7 @@ export default function registerChangePrices(ctx) {
         if (amt > 0.005) {
           const up = w.goods > 0;
           const lines = [
-            { accountCode: '120000', accountName: 'Accounts Receivable', debit: up ? amt : 0, credit: up ? 0 : amt },
+            { accountCode: p.acct.code, accountName: p.acct.name, debit: up ? amt : 0, credit: up ? 0 : amt },
             ...saleRevenueLines({ gross: amt, vatAmount: Math.abs(w.vatDelta), side: up ? 'credit' : 'debit', revenueName: 'Sales Revenue' }),
           ];
           await JournalEntry.create([{ reference: `PRICEFIX-${order.orderNumber}`, date: new Date(),

@@ -55,7 +55,7 @@ export default function ChangePrices({ order, apiFetch, priceTiers = [], onClose
     if (!reason.trim()) return ui.alert('Say why the prices are being changed.');
     if (!view?.success) return ui.alert(view?.error || 'Check the prices.');
     if (!(await ui.confirm({ title: `Re-price ${order.orderNumber}?`, confirmLabel: 'Change prices',
-      message: `${formatPeso(order.total)} → ${formatPeso(view.total)} (${view.goods >= 0 ? '+' : ''}${formatPeso(view.goods)}).\n\nWhat the client owes becomes ${formatPeso(view.owed)}. One entry dated today moves the difference between A/R and sales${Math.abs(view.vatDelta) > 0.005 ? ' and output VAT' : ''}.` }))) return;
+      message: `${formatPeso(order.total)} → ${formatPeso(view.total)} (${view.goods >= 0 ? '+' : ''}${formatPeso(view.goods)}).\n\n${view.owed > 0 ? `What the client owes becomes ${formatPeso(view.owed)}. ` : ''}One entry dated today moves the difference between ${view.owed > 0 ? 'A/R' : 'the account it was paid into'} and sales${Math.abs(view.vatDelta) > 0.005 ? ' and output VAT' : ''}.` }))) return;
     setBusy(true);
     try {
       const d = await (await apiFetch(url, { method: 'POST', body: JSON.stringify({ prices, tier, reason }) })).json();
