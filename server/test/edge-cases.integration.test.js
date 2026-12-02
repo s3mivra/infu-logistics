@@ -78,6 +78,8 @@ describe('order completion variants', () => {
     // Selling below zero set to block (the default warns; test/stock-control.integration.test.js).
     await mongoose.model('Settings').findOneAndUpdate({ key: 'negativeStockMode' }, { value: 'block' }, { upsert: true });
     const o = await mkOrder({ items: [{ productId: ids.scarceProductId, name: 'EC Scarce Brew', price: 50, quantity: 1 }], table: 'Takeout', paymentMethod: 'Cash' });
+    // Refused at the till now, with the stock left (409); before, at completion (400).
+    if (o.status === 409) { expect(o.body.stockLimits[0]).toMatchObject({ max: 0 }); return; }
     const done = await complete(o.body.order._id);
     expect(done.status).toBe(400);
   });

@@ -146,9 +146,11 @@ describe('selling below zero', () => {
 
   it('blocks when set to block, naming the item and the setting', async () => {
     expect((await setMode('block')).body.negativeStockMode).toBe('block');
-    const refused = await sell(8);
-    expect(refused.status).toBe(400);
-    expect(refused.body.error).toMatch(/INSUFFICIENT STOCK.*SACK.*Selling below zero is turned off in Settings/);
+    // The till is cut to what is left before the order is even placed.
+    const refused = await auth('post', '/api/orders').send({ table: 'Counter', paymentMethod: 'Cash', customerName: 'Walk In', items: [{ productId: String(product._id), name: 'Sack', price: 100, quantity: 8 }] });
+    expect(refused.status).toBe(409);
+    expect(refused.body.stockLimits).toEqual([expect.objectContaining({ index: 0, asked: 8, max: 5 })]);
+    expect(refused.body.error).toMatch(/only 5 left/);
     expect(await stock()).toBe(5);
     expect(await M('StockCard').countDocuments({ type: 'Sale' })).toBe(0);
     // What is there can still be sold.

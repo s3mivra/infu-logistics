@@ -1195,7 +1195,9 @@ app.post('/api/orders', orderLimiter, verifyOrderAuth, async (req, res) => {
 
     // A client never orders more than there is. Checked here as well as on their
     // screen: theirs may be old, or hold a cart from yesterday.
-    if (isClientOrder) {
+    // Staff too (logistics) when selling below zero is set to Block: the till is cut to what is left.
+    // Not an offline sale sent late - it already happened at the counter.
+    if (isClientOrder || (BUSINESS_TYPE === 'log' && !req.body.placedAt && !reserveOnly && (await readNegativeStockMode(Settings)) === 'block')) {
       await oneAtATime(res);
       res.on('finish', () => { if (res.statusCode < 400) menuUpdatedSoon(); });   // the others' screens have less to offer
       const taken = await committedStock({ mongoose, scope: { businessType: BUSINESS_TYPE, ...tenantScope(req) }, unitsPerSale: baseUnitsPerSale });
@@ -1204,7 +1206,7 @@ app.post('/api/orders', orderLimiter, verifyOrderAuth, async (req, res) => {
         inventoryOf: (id) => (mongoose.isValidObjectId(id) ? Inventory.findById(id).lean() : null),
         linkedOf: (product, code) => resolveLinkedInventory(product, code), unitsPerSale: baseUnitsPerSale,
       }, taken);
-      if (over.length) return res.status(409).json({ success: false, error: overStockMessage(over), stockLimits: over });
+      if (over.length) return res.status(409).json({ success: false, error: `Not enough stock. ${overStockMessage(over)}`, stockLimits: over });
     }
 
     // Re-price every line from the catalogue (see resolveCatalogPrices).

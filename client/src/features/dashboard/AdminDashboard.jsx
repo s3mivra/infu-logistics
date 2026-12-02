@@ -2800,6 +2800,13 @@ export default function AdminDashboard() {
         if (BUSINESS_TYPE === 'log') fetchERPData();
         resetPosForm();
         fetchOrders();
+      } else if (data.stockLimits?.length) {
+        // Cut the cart to what is left and say so; nothing was placed.
+        const cut = new Map(data.stockLimits.map(l => [l.index, l.max]));
+        setPosCart(cart => cart.map((it, i) => (cut.has(i) ? { ...it, quantity: cut.get(i) } : it)).filter(it => Number(it.quantity) > 0));
+        ui.alert(`${data.error}
+
+The order was not placed. The cart now has what is left - check it and place the order again.`);
       } else {
         ui.alert(data.error);
       }

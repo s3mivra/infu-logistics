@@ -1,5 +1,5 @@
 // What a client may order from the portal: no more than is on the shelf and not held
-// for someone else. Staff are not limited by this - the till has its own setting.
+// for someone else. Staff orders too (logistics), except an offline sale sent late.
 import { wantedStock, paidInFull } from './orderHold.js';
 
 // Sent: promised, until completed or cancelled. Placed and not paid: for a day.
@@ -13,7 +13,7 @@ export const maxUnits = (free, per) => (per > 0 ? Math.max(0, Math.floor(free / 
 // the same pile in order. Returns only the lines that ask for too many.
 export async function overStock(items, lookups, taken = new Map()) {
   const left = new Map(); const over = [];
-  for (const it of items) {
+  for (const [index, it] of items.entries()) {
     const qty = Number(it.quantity) || 0;
     const need = new Map();
     for (const w of await wantedStock({ items: [{ ...it, quantity: 1, fulfilledQty: 0 }] }, lookups)) {
@@ -23,7 +23,7 @@ export async function overStock(items, lookups, taken = new Map()) {
     }
     const max = Math.min(qty, ...[...need].map(([id, per]) => maxUnits(left.get(id), per)));
     for (const [id, per] of need) left.set(id, left.get(id) - per * max);
-    if (max < qty) over.push({ productId: String(it.productId || ''), name: it.name || 'this item', asked: qty, max });
+    if (max < qty) over.push({ index, productId: String(it.productId || ''), name: it.name || 'this item', asked: qty, max });
   }
   return over;
 }
