@@ -6,9 +6,10 @@
 // meant matching rows by NAME, which breaks the moment two clients share one.
 // Here everything is keyed by account id.
 import { roundMoney } from '../lib/money.js';
-import { ageingBuckets, resolveCreditLimit, withArBalance, arBalance, DEFAULT_CREDIT_MODE, isReceivableStatus } from '../lib/credit.js';
+import { ageingBuckets, resolveCreditLimit, withArBalance, arBalance, DEFAULT_CREDIT_MODE, isReceivableStatus, RECEIVABLE_STATUSES } from '../lib/credit.js';
 
 import { captureError } from '../lib/errorLog.js';
+import { nameKey } from '../lib/unlinkedSales.js';
 import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { businessDateStr } from '../lib/businessTime.js';
 
@@ -417,8 +418,21 @@ export default function registerClients(ctx) {
         deposits = r2(deps.reduce((t, d) => t + (Number(d.amount) || 0) - (Number(d.liquidatedAmount) || 0), 0));
       }
 
+      // Sales under this client's exact name that are on nobody's account: not on
+      // this statement until they are linked, so the statement says so.
+      const key = nameKey(client.name);
+      const first = key.split(' ')[0];
+      const unlinked = first ? (await Order.find({
+        businessType: BUSINESS_TYPE, ...tenantScope(req), status: { $in: RECEIVABLE_STATUSES },
+        clientId: { $in: [null, ''] }, clientAccountId: { $in: [null, ''] }, paymentMethod: { $ne: 'Cash' }, isComplimentary: { $ne: true },
+        customerName: new RegExp(first, 'i'),   // nameKey is letters, digits and spaces only
+      }, { orderNumber: 1, customerName: 1, total: 1, createdAt: 1, status: 1, paymentMethod: 1, arPaidAmount: 1, refundedAmount: 1, arSettled: 1, paidAtSale: 1 }).limit(2000).lean())
+        .filter((o) => nameKey(o.customerName) === key)
+        .map((o) => ({ _id: String(o._id), orderNumber: o.orderNumber, date: o.createdAt, total: r2(Number(o.total) || 0), owed: o.arSettled ? 0 : r2(arBalance(o)) })) : [];
+
       res.json({
         success: true,
+        unlinked,
         client: {
           _id: String(client._id), name: client.name, clientCode: client.clientCode,
           phone: client.phone || '', email: client.email || '',

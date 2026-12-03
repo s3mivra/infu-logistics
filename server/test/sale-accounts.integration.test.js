@@ -152,3 +152,15 @@ it('a sale linked here, then moved, then moved back, can still have the link und
   expect((await post(`undo/${first}`)).body.undone).toBe(1);
   expect((await M('Order').findById(o._id).lean()).clientAccountId).toBe('');
 });
+it('the statement of account names sales under the client\'s name on nobody\'s account, and drops them once linked', async () => {
+  const z = await M('ClientAccount').create({ clientCode: 'SA-Z', username: 'saz', name: 'Zeta Cafe', password: 'x', isActive: true });
+  const s1 = await sale('SA-Z1', { customerName: 'ZETA CAFE', isBackdated: false });
+  await sale('SA-Z2', { customerName: 'Zeta Cafe Annex' });
+  const soa = async () => (await call('get', `/api/clients/${z._id}/statement?start=2026-01-01&end=2099-01-01`)).body;
+  const before = await soa();
+  expect(before.unlinked.map((o) => [o.orderNumber, o.owed])).toEqual([['SA-Z1', 500]]);
+  expect(before.closingBalance).toBe(0);
+  expect((await post('apply', { clientId: String(z._id), orderIds: [String(s1._id)], from: 'ar' })).body.linked).toBe(1);
+  const after = await soa();
+  expect([after.unlinked.length, after.closingBalance]).toEqual([0, 500]);
+});

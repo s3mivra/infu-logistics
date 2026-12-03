@@ -279,6 +279,22 @@ export default function ClientsTab() {
     finally { setSoaLoading(false); }
   }, [apiFetch]);
 
+  // Sales under this client's name on nobody's account: linked here, then the statement is built again.
+  const linkUnlinked = async () => {
+    const list = soa?.unlinked || []; if (!list.length) return;
+    const owed = list.reduce((t, o) => t + o.owed, 0);
+    if (!(await ui.confirm({ title: `Put ${list.length} sale(s) on ${soa.client.name}'s account?`, confirmLabel: 'Link them',
+      message: `${list.map((o) => o.orderNumber).slice(0, 15).join(', ')}${list.length > 15 ? '…' : ''}
+
+${peso(owed)} still owed on them. Only the account link changes, and it can be undone from Reports → Backdated Sales → Link imported sales.` }))) return;
+    try {
+      const d = await (await apiFetch('/api/sales/unlinked/apply', { method: 'POST', body: JSON.stringify({ clientId: soa.client._id, orderIds: list.map((o) => o._id), from: 'ar' }) })).json();
+      if (!d.success) return ui.alert(d.error || 'Could not link them.');
+      ui.toast(`${d.linked} linked to ${soa.client.name}.`, { tone: 'success' });
+      loadStatement(soaFor, soaRange);
+    } catch { ui.alert('Network error.'); }
+  };
+
   const openStatement = (client) => {
     setSoaFor(client);
     setSoa(null);
@@ -854,6 +870,12 @@ export default function ClientsTab() {
             </div>
 
             <div className="p-5 max-h-[65vh] overflow-y-auto">
+              {!soaLoading && soa?.unlinked?.length > 0 && (
+                <div className="mb-3 rounded-xl border border-warning/40 bg-amber-400/10 p-3 flex flex-wrap items-center gap-2">
+                  <p className="flex-1 min-w-[200px] text-xs text-fg"><b>{soa.unlinked.length} sale(s) named {soa.client.name} are not on this account</b>, {peso(soa.unlinked.reduce((t, o) => t + o.owed, 0))} owed. They are not on this statement until linked: {soa.unlinked.slice(0, 6).map((o) => o.orderNumber).join(', ')}{soa.unlinked.length > 6 ? '…' : ''}</p>
+                  {isSuperAdmin && <button type="button" onClick={linkUnlinked} className="px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black">Link them</button>}
+                </div>
+              )}
               {soaLoading || !soa ? (
                 <p className="text-fg/65 text-sm font-bold py-6 text-center">{soaLoading ? 'Building the statement…' : 'Nothing to show for this period.'}</p>
               ) : (
