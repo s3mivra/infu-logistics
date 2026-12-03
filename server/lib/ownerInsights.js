@@ -27,11 +27,11 @@ export function explainChanges({ cur, prev, costMovers = [], productMovers = [] 
   const out = [];
   const salesPct = pctChange(cur.revenue, prev.revenue);
   if (salesPct === null) {
-    if (cur.revenue > 0) out.push({ kind: 'sales', tone: 'neutral', text: `Sales were ${fmtMoney(cur.revenue)}, with nothing in the previous period to compare against.` });
+    if (cur.revenue > 0) out.push({ kind: 'sales', tone: 'neutral', text: `Income in the books was ${fmtMoney(cur.revenue)}, with nothing in the previous period to compare against.` });
   } else if (Math.abs(salesPct) >= 1) {
-    out.push({ kind: 'sales', tone: salesPct > 0 ? 'good' : 'bad', text: `Sales ${dir(salesPct)} ${Math.abs(salesPct)}% (${fmtMoney(cur.revenue)} vs ${fmtMoney(prev.revenue)}).` });
+    out.push({ kind: 'sales', tone: salesPct > 0 ? 'good' : 'bad', text: `Income in the books ${dir(salesPct)} ${Math.abs(salesPct)}% (${fmtMoney(cur.revenue)} vs ${fmtMoney(prev.revenue)}).` });
   } else {
-    out.push({ kind: 'sales', tone: 'neutral', text: `Sales were flat at ${fmtMoney(cur.revenue)}.` });
+    out.push({ kind: 'sales', tone: 'neutral', text: `Income in the books was flat at ${fmtMoney(cur.revenue)}.` });
   }
 
   const m = marginOf(cur), pm = marginOf(prev);
@@ -43,9 +43,9 @@ export function explainChanges({ cur, prev, costMovers = [], productMovers = [] 
       // Name the cost move most likely behind it: a rise when margin fell, a drop when it rose.
       const cause = pts < 0 ? risers[0] : fallers[0];
       const why = cause ? ` — ${cause.itemName} cost ${dir(cause.changePct)} ${Math.abs(cause.changePct)}%` : '';
-      out.push({ kind: 'margin', tone: pts > 0 ? 'good' : 'bad', text: `Gross margin ${dir(pts)} ${Math.abs(pts)} pts to ${m}%${why}.` });
+      out.push({ kind: 'margin', tone: pts > 0 ? 'good' : 'bad', text: `Margin after stock costs and losses ${dir(pts)} ${Math.abs(pts)} pts to ${m}%${why}.` });
     } else {
-      out.push({ kind: 'margin', tone: 'neutral', text: `Gross margin held at ${m}%.` });
+      out.push({ kind: 'margin', tone: 'neutral', text: `Margin after stock costs and losses held at ${m}%.` });
     }
   }
 

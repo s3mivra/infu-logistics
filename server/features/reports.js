@@ -9,7 +9,7 @@ import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
 import { basePerPack } from '../lib/units.js';
 import { inventorySold } from '../lib/inventorySold.js';
-import { bucketFor, resolveClientKey, RECEIVABLE_STATUSES, isReceivableStatus } from '../lib/credit.js';
+import { bucketFor, resolveClientKey, RECEIVABLE_STATUSES, isReceivableStatus, arBalance } from '../lib/credit.js';
 import { captureError } from '../lib/errorLog.js';
 import { sectionAncestor } from '../lib/chartOfAccounts.js';
 import { buildBalanceSheet } from '../lib/consolidate.js';
@@ -1194,8 +1194,9 @@ app.get('/api/owner/overview', verifyToken, requireStaff, requirePermission('own
       salesBetween(lastMonthStart, lastMonthSameDay),
       ledger(null),
       ledger({ date: { $gte: monthStart, $lte: periodEnd } }),
-      Order.find({ ...bizScope, status: 'Completed', paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true } },
-        { total: 1, arPaidAmount: 1, refundedAmount: 1, arDueDate: 1 }).limit(20000).lean(),
+      // Every receivable, opening balances carried in from before included - the A/R list and the cash outlook read the same.
+      Order.find({ ...bizScope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true } },
+        { total: 1, arPaidAmount: 1, refundedAmount: 1, arDueDate: 1, paidAtSale: 1 }).limit(20000).lean(),
       Bill.find({ ...bizScope, status: { $in: ['Pending', 'Approved', 'Partially Paid'] } }, { amount: 1, paidAmount: 1, dueDate: 1, status: 1 }).lean(),
       Inventory.find(bizScope, { stockQty: 1, unitCost: 1, lowStockThreshold: 1 }).lean(),
       mongoose.model('RequisitionSlip').countDocuments({ status: 'Pending' }),
@@ -1210,7 +1211,7 @@ app.get('/api/owner/overview', verifyToken, requireStaff, requirePermission('own
       $and: [{ $or: [{ costPosted: { $exists: false } }, { costPosted: { $lte: 0 } }] }, { $or: [{ stockMoves: { $exists: false } }, { stockMoves: { $size: 0 } }] }],
     });
 
-    const owed = arOrders.map(o => Math.max(0, r2((o.total || 0) - (o.arPaidAmount || 0) - (o.refundedAmount || 0)))).map((bal, i) => ({ bal, due: arOrders[i].arDueDate })).filter(x => x.bal > 0.004);
+    const owed = arOrders.map(o => Math.max(0, r2(arBalance(o)))).map((bal, i) => ({ bal, due: arOrders[i].arDueDate })).filter(x => x.bal > 0.004);
     const overdueAr = owed.filter(x => x.due && new Date(x.due) < now);
     const openBills = bills.map(b => ({ left: Math.max(0, r2((b.amount || 0) - (b.paidAmount || 0))), due: b.dueDate, status: b.status })).filter(b => b.left > 0.004);
     const in7 = new Date(now.getTime() + 7 * 86400000);

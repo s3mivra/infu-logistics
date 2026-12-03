@@ -48,6 +48,14 @@ describe('the Owner role', () => {
     expect((await as(tok.ovOwner, 'get', '/api/owner/overview?start=2026-02-01&end=2026-01-01')).status).toBe(400);
   });
 
+  it('customers owe you counts an opening balance carried in, like the A/R list', async () => {
+    const before = (await as(tok.ovOwner, 'get', '/api/owner/overview')).body.receivables;
+    const o = await mongoose.model('Order').create({ businessType: process.env.BUSINESS_TYPE || 'log', orderNumber: 'OV-OPEN', status: 'Opening Balance', paymentMethod: 'On Account', customerName: 'Old Kape', items: [], subtotal: 700, total: 700, isArchived: true });
+    const after = (await as(tok.ovOwner, 'get', '/api/owner/overview')).body.receivables;
+    expect([after.total - before.total, after.count - before.count]).toEqual([700, 1]);
+    await mongoose.model('Order').deleteOne({ _id: o._id });
+  });
+
   it('looks but does not key in work', async () => {
     expect((await as(tok.ovOwner, 'get', '/api/reports/sales-summary')).status).toBe(200);
     expect((await as(tok.ovOwner, 'post', '/api/check-vouchers').send({ payeeName: 'X', amount: 1, sourceAccount: '111000', chargeAccount: '760000', notes: 'x' })).status).toBe(403);

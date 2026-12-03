@@ -12,7 +12,7 @@ describe('ownerInsights', () => {
       cur: { revenue: 1000, cogs: 640, orders: 10 }, prev: { revenue: 1000, cogs: 600, orders: 10 },
       costMovers: [{ itemName: 'Flour', changePct: 12 }],
     });
-    expect(out.find(i => i.kind === 'margin').text).toBe('Gross margin down 4 pts to 36% — Flour cost up 12%.');
+    expect(out.find(i => i.kind === 'margin').text).toBe('Margin after stock costs and losses down 4 pts to 36% — Flour cost up 12%.');
   });
 
   it('ranks cost movers by what they cost the business', () => {
