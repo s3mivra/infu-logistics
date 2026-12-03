@@ -43,6 +43,28 @@ export default function SaleAccounts({ apiFetch, clientAccounts, onClose, onChan
     const d = await ask('/api/sales/unlinked/apply', body);
     if (d) { ui.toast(`${d.linked} linked to ${p.client.name}.`, { tone: 'success' }); onChanged?.(); await load(); }
   };
+  // Every name with exactly one client of that name: all its sales, linked in one go.
+  // Each name is its own batch, so any one can still be undone below.
+  const sure = (data?.groups || []).filter((g) => g.suggested && !g.sameName.length);
+  const linkAll = async () => {
+    if (!sure.length) return;
+    const total = sure.reduce((t, g) => t + g.total, 0); const owed = sure.reduce((t, g) => t + g.owed, 0);
+    const list = sure.slice(0, 12).map((g) => `${g.name} → ${g.suggested.name}${g.suggested.clientCode ? ` (${g.suggested.clientCode})` : ''}: ${g.sales.length}, ${formatPeso(g.owed)} owed`).join('\n');
+    if (!(await ui.confirm({ title: `Link ${sure.reduce((t, g) => t + g.sales.length, 0)} sales to ${sure.length} clients?`, confirmLabel: 'Link all',
+      message: `Only names that match exactly one client are linked. ${formatPeso(total)} of sales, ${formatPeso(owed)} still owed.
+
+${list}${sure.length > 12 ? `
+…and ${sure.length - 12} more` : ''}
+
+Only the account link changes. Each client is its own batch and can be undone.` }))) return;
+    let linked = 0; const failed = [];
+    for (const g of sure) {
+      const d = await ask('/api/sales/unlinked/apply', { clientId: g.suggested._id, orderIds: g.sales.map((x) => x._id) });
+      if (d) linked += d.linked; else failed.push(g.name);
+    }
+    ui.toast(`${linked} sale(s) linked.${failed.length ? ` Not linked: ${failed.join(', ')}.` : ''}`, { tone: failed.length ? 'warn' : 'success' });
+    onChanged?.(); await load();
+  };
   const undo = async (b) => {
     if (!(await ui.confirm({ title: `Undo ${b.linked} sale(s) linked to ${b.clientName}?`, message: b.moved ? `It goes back to ${b.fromName}. If money was collected on it since, it is left where it is.` : 'They go back to having no account. Any moved to another account since are left there.', confirmLabel: 'Undo' }))) return;
     const d = await ask(`/api/sales/unlinked/undo/${b._id}`, {});
@@ -56,7 +78,11 @@ export default function SaleAccounts({ apiFetch, clientAccounts, onClose, onChan
         <div className="flex items-start gap-3 p-4 border-b border-white/10">
           <div className="flex-1 min-w-0 space-y-2">
             <h3 className="text-lg font-black text-fg">Link imported sales to clients</h3>
-            <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Search customer" aria-label="Search customer" className="w-full sm:w-72 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg" />
+            <div className="flex flex-wrap items-center gap-2">
+              <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Search customer" aria-label="Search customer" className="w-full sm:w-72 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg" />
+              {sure.length > 0 && <button type="button" disabled={busy} onClick={linkAll} className="px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-40">Link all that match ({sure.length} client{sure.length === 1 ? '' : 's'})</button>}
+            </div>
+            {data && <p className="text-[11px] text-fg/65">{sure.length} name(s) match exactly one client. The rest need a client picked by hand below.</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
         </div>
