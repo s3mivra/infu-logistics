@@ -1710,7 +1710,7 @@ export default function OrdersTab({ ctx }) {
 
                         {!collapsedOrders[order._id] && (
                           <div className="px-4 pb-4 flex flex-col gap-3 border-t border-white/5 pt-3">
-                            {['Preparing', 'Ready'].includes(order.status) && (
+                            {/logistic/i.test(departmentFilter || '') && ['Preparing', 'Ready'].includes(order.status) && (
                               <button type="button" data-testid="pack-check" onClick={() => setPackOrder(order)}
                                 className="w-full bg-white/8 text-fg/90 hover:bg-white/15 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition">
                                 Scan check
