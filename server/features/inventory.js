@@ -1815,6 +1815,9 @@ async function runInventoryImport(req, res, attempt) {
     // 'add': every row ADDS its quantity to the item (stock arriving), instead
     // of setting the item to it (a stock count). New items are created either way.
     const addMode = req.body?.mode === 'add';
+    // 'subtract': every row TAKES its quantity off the item (stock going out) -
+    // worked out as a recount to what is left, so lots and the books follow.
+    const subtractMode = req.body?.mode === 'subtract';
     const postEntry = opening ? async () => [] : (docs, opts) => JournalEntry.create(docs, opts);
     if (!Array.isArray(items) || items.length === 0) {
       await session.abortTransaction(); session.endSession();
@@ -1971,8 +1974,8 @@ async function runInventoryImport(req, res, attempt) {
       if (Number.isNaN(qty) || qty < 0) { summary.errors.push(`Row ${i+1} (${itemName}): invalid Qty`); continue; }
 
       const { base: baseUnit, mult } = resolveUnit(displayUnit);
-      const newBaseQty = qty * mult;                         // storage qty in base units
-      const newCostPerBase = (unitCostFromExcel != null && unitCostFromExcel >= 0)
+      let newBaseQty = qty * mult;                         // storage qty in base units
+      let newCostPerBase = (unitCostFromExcel != null && unitCostFromExcel >= 0)
         ? unitCostFromExcel / mult                            // convert ₱/displayUnit → ₱/baseUnit
         : null;
 
@@ -2015,12 +2018,20 @@ async function runInventoryImport(req, res, attempt) {
         }).session(session);
       }
 
+      if (subtractMode) {
+        if (!existing) { summary.errors.push(`Row ${i+1} (${itemName}): not in stock, nothing to take off`); continue; }
+        if (looseCount && existing.unit === 'pcs' && Number(existing.packSize) > 1) { summary.errors.push(`Row ${i+1} (${itemName}): counted in pieces but stored in packs - take it off by hand`); continue; }
+        const left = +((existing.stockQty || 0) - newBaseQty).toFixed(6);
+        if (left < 0) { summary.errors.push(`Row ${i+1} (${itemName}): only ${existing.stockQty || 0} ${existing.unit || baseUnit} in stock, cannot take off ${newBaseQty}`); continue; }
+        newBaseQty = left; newCostPerBase = null;
+      }
+
       // Pre-generate one reference for this import row (shared by StockCard + JournalEntry)
       const impRef = await mkSeqRef('INV-IMP');
 
       if (existing) touchedItems.set(String(existing._id), existing);
       const importKey = itemCode || itemName.toLowerCase();
-      const isRepeatBatchRow = existing && (addMode || seenThisImport.has(importKey));
+      const isRepeatBatchRow = existing && !subtractMode && (addMode || seenThisImport.has(importKey));
       seenThisImport.add(importKey);
 
       if (existing && isRepeatBatchRow) {

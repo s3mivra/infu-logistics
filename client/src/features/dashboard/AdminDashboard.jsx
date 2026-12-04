@@ -4609,13 +4609,14 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
     if (importSubmitting) return;
     const validRows = importRows.filter(r => !r._error && !r._isCategory && !r._skipped && r.itemName && r.displayUnit);
     if (validRows.length === 0) return ui.alert('No valid rows to import.');
-    const adding = importMode === 'add';
+    const adding = importMode === 'add'; const taking = importMode === 'subtract';
     if (!(await ui.confirm({
-      title: adding ? 'Add to stock from import?' : 'Replace stock from import?',
+      title: adding ? 'Add to stock from import?' : taking ? 'Take off stock from import?' : 'Replace stock from import?',
       message: adding
         ? `This will ADD the sheet's quantities to current stock for ${validRows.length} item(s).`
+        : taking ? `This will TAKE the sheet's quantities OFF current stock for ${validRows.length} item(s).`
         : `This will REPLACE current stock for ${validRows.length} item(s).`,
-      detail: adding ? 'New items will be created. What is added is booked as a journal adjustment.' : 'New items will be created. Differences will be booked as journal adjustments.',
+      detail: taking ? 'Items not in stock, or with less than the sheet says, are skipped. What is taken off is booked as a journal adjustment.' : adding ? 'New items will be created. What is added is booked as a journal adjustment.' : 'New items will be created. Differences will be booked as journal adjustments.',
       confirmLabel: 'Import',
       tone: 'danger',
     }))) return;
@@ -4628,7 +4629,7 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
       setImportProgress(Math.round(prog));
     }, 120);
     try {
-      const payload = { ...inventoryImportPayload(validRows), ...(importOpeningRef.current ? { opening: true } : {}), ...(importMode === 'add' ? { mode: 'add' } : {}) };
+      const payload = { ...inventoryImportPayload(validRows), ...(importOpeningRef.current ? { opening: true } : {}), ...(['add', 'subtract'].includes(importMode) ? { mode: importMode } : {}) };
       const res = await apiFetch('/api/inventory/import', {
         method: 'POST',
         body: JSON.stringify(payload)

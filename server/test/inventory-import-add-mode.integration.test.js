@@ -40,6 +40,16 @@ describe('import that adds to stock', () => {
     expect(await stockOf('NEW-1')).toBe(3);
   });
 
+  it("with mode 'subtract', takes the sheet's quantity off, and refuses to go below zero", async () => {
+    const r = await as('post', '/api/inventory/import').send({ mode: 'subtract', items: [row(3), row(2)] });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(await stockOf('UBE-1')).toBe(5);
+    const over = await as('post', '/api/inventory/import').send({ mode: 'subtract', items: [row(9), { itemCode: 'NONE-1', itemName: 'NOT HERE', unit: 'pcs', qty: 1 }] });
+    expect(JSON.stringify(over.body)).toMatch(/only 5/);
+    expect(await stockOf('UBE-1')).toBe(5);
+    expect(await mongoose.model('Inventory').findOne({ itemCode: 'NONE-1' })).toBeNull();
+  });
+
   it('the stock sheet link remembers which way a pull applies', async () => {
     const st = await mongoose.model('Settings').findOneAndUpdate({ key: 'inventorySheet' }, { $set: { value: { url: 'https://docs.google.com/spreadsheets/d/abc/edit', tabs: 'all', checkTime: '' } } }, { upsert: true, new: true });
     expect(st).toBeTruthy();

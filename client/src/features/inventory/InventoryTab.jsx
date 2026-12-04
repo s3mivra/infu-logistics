@@ -212,7 +212,7 @@ export default function InventoryTab({ ctx }) {
   // Linked Google Sheet - superadmin only, like the stock import it feeds.
   const [sheet, setSheet, reloadSheet] = useInventorySheet(apiFetch, !!isSuperAdmin);
   // A pull imports the way the sheet link says (follow its counts, or add to stock).
-  const parseForPull = (f) => { setImportMode?.(sheet?.stockMode === 'add' ? 'add' : 'follow'); return parseImportFile(f); };
+  const parseForPull = (f) => { setImportMode?.((['add', 'subtract'].includes(sheet?.stockMode) ? sheet.stockMode : 'follow')); return parseImportFile(f); };
   const [pullSheet, pullingSheet] = usePull(apiFetch, parseForPull, reloadSheet, sheet?.tabs);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [purchasesOpen, setPurchasesOpen] = useState(false);

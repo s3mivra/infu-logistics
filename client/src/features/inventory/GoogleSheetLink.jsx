@@ -110,7 +110,7 @@ export default function GoogleSheetModal({
   // The stock sheet only: does a pull set each item to the sheet's count, or
   // add the sheet's quantities to the stock?
   const isStockSheet = base === '/api/inventory-sheet';
-  const [stockMode, setStockMode] = useState(sheet?.stockMode === 'add' ? 'add' : 'follow');
+  const [stockMode, setStockMode] = useState((['add', 'subtract'].includes(sheet?.stockMode) ? sheet.stockMode : 'follow'));
   // 'all', or the names ticked. availableTabs is what the sheet had when last read.
   const [tabs, setTabs] = useState(sheet?.tabs || 'all');
   const [available, setAvailable] = useState(sheet?.availableTabs || []);
@@ -121,7 +121,7 @@ export default function GoogleSheetModal({
 
   const dirty = url.trim() !== (sheet?.url || '') || checkTime !== (sheet?.checkTime || '')
     || JSON.stringify(tabs) !== JSON.stringify(sheet?.tabs || 'all')
-    || (isStockSheet && stockMode !== (sheet?.stockMode === 'add' ? 'add' : 'follow'));
+    || (isStockSheet && stockMode !== (['add', 'subtract'].includes(sheet?.stockMode) ? sheet.stockMode : 'follow'));
   const noneTicked = Array.isArray(tabs) && tabs.length === 0;
 
   // Reads the tab names of the link in the box - works before it is saved.
@@ -241,13 +241,16 @@ export default function GoogleSheetModal({
               <legend className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">When pulled, the sheet's quantities</legend>
               <div className="flex flex-wrap gap-2">
                 {[['follow', 'Replace stock (follow the sheet)', 'Each item becomes the count in the sheet - for a stock count.'],
-                  ['add', 'Add to stock (increase)', 'The sheet\'s quantities are added to what is already in stock - for deliveries or stock coming in.']].map(([v, label]) => (
+                  ['add', 'Add to stock (increase)', 'The sheet\'s quantities are added to what is already in stock - for deliveries or stock coming in.'],
+                  ['subtract', 'Take off stock (decrease)', 'The sheet\'s quantities are taken off what is in stock - for stock going out.']].map(([v, label]) => (
                   <button key={v} type="button" onClick={() => setStockMode(v)} aria-pressed={stockMode === v}
                     className={`px-3 py-2 rounded-lg text-xs font-bold border transition ${stockMode === v ? 'bg-brand text-on-brand border-brand' : 'border-white/15 text-fg/80 hover:text-fg'}`}>{label}</button>
                 ))}
               </div>
               <p className="text-[10px] text-fg/70 mt-1 leading-snug">
-                {stockMode === 'add'
+                {stockMode === 'subtract'
+                  ? 'Each pull takes the sheet\'s quantities off current stock - pull each sheet once, or it is taken off twice.'
+                  : stockMode === 'add'
                   ? 'Each pull adds the sheet\'s quantities to current stock - pull each sheet of arrivals once, or it is added twice.'
                   : 'Each pull sets every item to the count in the sheet. You can still switch this in the preview before importing.'}
               </p>

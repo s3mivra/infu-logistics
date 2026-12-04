@@ -8,9 +8,13 @@ import { todayStr } from '../../../shared/businessDay.js';
 export default function ImportModal() {
   const { BIZ_NAME, importModal, importProgress, importRows, importSubmitting, loadPdfLibs, peso, setImportModal, submitImport, importMode = 'follow', setImportMode } = useDashboard();
   const adding = importMode === 'add';
+  const taking = importMode === 'subtract';
   // Adding: every existing item shows as stock coming in on top of what is
   // there (the same as an extra batch row), with its new total.
-  const rows = adding ? importRows.map(r => (r._newItem || r._error || r._skipped || r._isCategory ? r : { ...r, _diff: Number(r.qty) || 0, _newBatch: true })) : importRows;
+  const rows = adding ? importRows.map(r => (r._newItem || r._error || r._skipped || r._isCategory ? r : { ...r, _diff: Number(r.qty) || 0, _newBatch: true }))
+    // Taking off: each item goes down by the sheet's quantity; an item not in stock cannot.
+    : taking ? importRows.map(r => (r._error || r._skipped || r._isCategory ? r : r._newItem ? { ...r, _error: 'Not in stock, nothing to take off' } : { ...r, _diff: -(Number(r.qty) || 0), _newBatch: false }))
+    : importRows;
 
   if (!(importModal)) return null;
 
@@ -20,10 +24,10 @@ export default function ImportModal() {
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
             <div>
               <h2 className="text-fg font-black text-lg">Stock count</h2>
-              <p className="text-fg/70 text-xs font-bold uppercase tracking-widest mt-0.5">From a sheet · {adding ? 'adds to quantities' : 'replaces quantities'} · audited via journal entries</p>
+              <p className="text-fg/70 text-xs font-bold uppercase tracking-widest mt-0.5">From a sheet · {adding ? 'adds to quantities' : taking ? 'takes off quantities' : 'replaces quantities'} · audited via journal entries</p>
               {setImportMode && (
                 <div className="mt-2 inline-flex rounded-lg border border-white/15 overflow-hidden" role="radiogroup" aria-label="How the import changes stock" data-testid="import-mode">
-                  {[['follow', 'Follow the sheet', 'Each item becomes the sheet\'s count'], ['add', 'Add to stock', 'The sheet\'s quantities are added to what is there']].map(([v, label, hint]) => (
+                  {[['follow', 'Follow the sheet', 'Each item becomes the sheet\'s count'], ['add', 'Add to stock', 'The sheet\'s quantities are added to what is there'], ['subtract', 'Take off stock', 'The sheet\'s quantities are taken off what is there']].map(([v, label, hint]) => (
                     <button key={v} type="button" role="radio" aria-checked={importMode === v} title={hint} onClick={() => setImportMode(v)}
                       className={`px-3 py-1.5 text-[11px] font-black uppercase tracking-wider transition ${importMode === v ? 'bg-brand text-on-brand' : 'text-fg/70 hover:text-fg'}`}>{label}</button>
                   ))}
