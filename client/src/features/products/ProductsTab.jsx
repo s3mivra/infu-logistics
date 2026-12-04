@@ -8,7 +8,7 @@ import * as ui from '../../shared/ui';
 import StockLinkReview from './StockLinkReview';
 import { stockLeft } from '../../shared/stockLeft.js';
 import RecipeMatrix from './RecipeMatrix';
-import ProductQrCodes from './ProductQrCodes';
+import ProductQrCodes, { ProductQrPopup } from './ProductQrCodes';
 import LinkAddOns from './LinkAddOns';
 import { columnsOf, readiness, marginOf, rowKeyOf } from '../../shared/recipeMatrix';
 
@@ -281,6 +281,7 @@ export default function ProductsTab({ ctx }) {
   const [editorOpen, setEditorOpen] = React.useState(false);
   const [linkReviewOpen, setLinkReviewOpen] = React.useState(false);
   const [qrOpen, setQrOpen] = React.useState(false);
+  const [qrOne, setQrOne] = React.useState(null);
   const [draftRestored, setDraftRestored] = React.useState(false);
   const DRAFT_KEY = 'semivra.productDraft';
   const LAST_CAT_KEY = 'semivra.lastProductCategory';
@@ -1383,6 +1384,8 @@ export default function ProductsTab({ ctx }) {
             <form onSubmit={saveFromEditor} className="bg-page-bg sm:rounded-2xl border border-white/10 w-full max-w-6xl flex flex-col overflow-hidden shadow-2xl">
               <header className="flex items-center gap-3 px-5 py-3 border-b border-white/10 bg-surface">
                 <h3 className="text-lg font-black text-fg flex-1 truncate">{editingProduct ? `Edit ${formData.name || 'product'}` : (formData.name ? `New: ${formData.name}` : 'New product')}</h3>
+                {editingProduct && <button type="button" onClick={() => setQrOne({ ...editingProduct })} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-[11px] font-bold uppercase tracking-wider">QR code</button>}
+                {qrOne && <ProductQrPopup product={qrOne} onClose={() => setQrOne(null)} />}
                 {draftRestored && !editingProduct && (
                   <span className="hidden sm:flex items-center gap-2 text-xs text-fg/75">
                     Restored your unsaved draft

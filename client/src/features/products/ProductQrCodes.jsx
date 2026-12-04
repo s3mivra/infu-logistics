@@ -57,7 +57,7 @@ const printPdf = async (list, setBusy) => {
   } catch { ui.alert('Could not make the PDF.'); } finally { setBusy(false); }
 };
 
-function Card({ p }) {
+function Card({ p, onPrint }) {
   const ref = useRef(null);
   const png = () => qrPng(ref.current.querySelector('svg'), p.productCode, p.name);
   const copy = async () => {
@@ -82,6 +82,7 @@ function Card({ p }) {
       <div className="flex gap-1.5 w-full">
         <button type="button" onClick={copy} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-[11px] font-bold"><Copy size={12} /> Copy</button>
         <button type="button" onClick={download} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-text text-[11px] font-bold"><Download size={12} /> Download</button>
+        {onPrint && <button type="button" onClick={onPrint} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-brand text-on-brand text-[11px] font-bold"><Printer size={12} /> Print</button>}
       </div>
     </div>
   );
@@ -120,6 +121,22 @@ export default function ProductQrCodes({ products = [], onClose }) {
           </div>
           {list.length > limit && <button type="button" onClick={() => setLimit((l) => l + 60)} className="mt-3 px-3 py-2 rounded-lg bg-white/8 text-fg/85 text-xs font-bold">Show more ({list.length - limit})</button>}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// One product's QR, from its edit screen: copy, download or print it.
+export function ProductQrPopup({ product, onClose }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Product QR code" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-xs p-4 space-y-3">
+        <div className="flex items-center justify-between"><h3 className="text-base font-black text-fg">QR code</h3>
+          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10 text-fg/80"><X size={16} /></button></div>
+        {product?.productCode
+          ? <Card p={product} onPrint={busy ? undefined : () => printPdf([product], setBusy)} />
+          : <p className="text-sm text-fg/75">This product has no item code yet, so it has no QR. Give it one and save first.</p>}
       </div>
     </div>
   );
