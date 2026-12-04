@@ -2,8 +2,9 @@
 // packing check reads with a phone. Each one can be copied or downloaded as a
 // labelled PNG to print on a shelf, a box or a sticker.
 import { useMemo, useRef, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import QRCode from 'react-qr-code';
-import { X, Copy, Download, Search } from 'lucide-react';
+import { X, Copy, Download, Search, Printer } from 'lucide-react';
 import * as ui from '../../shared/ui';
 
 // The SVG on screen → a PNG with the code and name written under it.
@@ -24,6 +25,37 @@ export const qrPng = (svg, code, name) => new Promise((resolve, reject) => {
   img.onerror = reject;
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
 });
+
+// A QR as a PNG data URL, with no label: the PDF writes the label itself.
+const qrDataUrl = (code) => new Promise((resolve, reject) => {
+  const xml = renderToStaticMarkup(<QRCode value={code} size={256} />).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  const img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 512); g.drawImage(img, 0, 0, 512, 512); resolve(c.toDataURL('image/png')); };
+  img.onerror = reject;
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+});
+
+// Every QR listed, on A4: 4 across, 5 down, each with its code and name.
+const printPdf = async (list, setBusy) => {
+  if (!list.length) return;
+  setBusy(true);
+  try {
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const cols = 4, rows = 5, mx = 10, my = 12, cw = (210 - mx * 2) / cols, ch = (297 - my * 2) / rows, q = 38;
+    for (let i = 0; i < list.length; i++) {
+      const k = i % (cols * rows);
+      if (i && !k) doc.addPage();
+      const x = mx + (k % cols) * cw, y = my + Math.floor(k / cols) * ch;
+      doc.setDrawColor(200); doc.setLineDashPattern([1, 1], 0); doc.rect(x + 1, y + 1, cw - 2, ch - 2);
+      doc.addImage(await qrDataUrl(list[i].productCode), 'PNG', x + (cw - q) / 2, y + 3, q, q);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(String(list[i].productCode), x + cw / 2, y + q + 8, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7);
+      doc.text(doc.splitTextToSize(String(list[i].name || ''), cw - 6).slice(0, 2), x + cw / 2, y + q + 12, { align: 'center' });
+    }
+    doc.save(`Product-QR-codes-${new Date().toISOString().slice(0, 10)}.pdf`);
+  } catch { ui.alert('Could not make the PDF.'); } finally { setBusy(false); }
+};
 
 function Card({ p }) {
   const ref = useRef(null);
@@ -58,6 +90,7 @@ function Card({ p }) {
 export default function ProductQrCodes({ products = [], onClose }) {
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(60);
+  const [busy, setBusy] = useState(false);
   const withCode = useMemo(() => products.filter((p) => p.productCode), [products]);
   const noCode = products.length - withCode.length;
   const list = withCode.filter((p) => !q.trim() || `${p.productCode} ${p.name}`.toLowerCase().includes(q.trim().toLowerCase()))
@@ -69,9 +102,13 @@ export default function ProductQrCodes({ products = [], onClose }) {
           <div className="flex-1 space-y-2">
             <h3 className="text-lg font-black text-fg">Product QR codes</h3>
             <p className="text-[11px] text-fg/70">Each QR holds the product's item code. Print it on the product so the packing check can scan it.{noCode ? ` ${noCode} product(s) have no item code and are not shown.` : ''}</p>
+            <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-72">
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/60" />
               <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(60); }} placeholder="Search code or name" aria-label="Search products" className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-2 py-2 text-xs text-fg" />
+            </div>
+            <button type="button" disabled={busy || !list.length} onClick={() => printPdf(list, setBusy)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-40"><Printer size={13} /> {busy ? 'Making PDF…' : `Print ${q.trim() ? 'these' : 'all'} as PDF (${list.length})`}</button>
             </div>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
