@@ -34,6 +34,7 @@ import RevolvingFundDisburseModal from '../ledger/modals/RevolvingFundDisburseMo
 import RevolvingFundReplenishModal from '../ledger/modals/RevolvingFundReplenishModal';
 import RefundModal from '../orders/modals/RefundModal';
 import NotificationBell from '../notifications/NotificationBell';
+import HelpAlerts from '../notifications/HelpAlerts';
 import HelpTip from '../../shared/HelpTip';
 import PhoneTabBar from './PhoneTabBar';
 import { withPrintedBy, setPrintedBy } from '../../shared/printedBy';
@@ -7995,6 +7996,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
 
       {/* ── CLOCK OUT / BREAK CHOICE MODAL ───────────────────────────────── */}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <HelpAlerts apiFetch={apiFetch} socket={socket} />
       <PhoneTabBar activeTab={activeTab} go={setActiveTab} can={can} alertCount={notifData.count || 0} openMenu={() => setDashDrawerOpen(true)} />
       <StaffGuide open={guideOpen && showsGuide(activeAdmin)} onClose={() => setGuideOpen(false)}
         user={activeAdmin} businessType={BUSINESS_TYPE} can={can} />

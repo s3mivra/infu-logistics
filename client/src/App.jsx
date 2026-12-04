@@ -39,6 +39,7 @@ const SuperAdminPanel = lazyRetry(() => import('./features/super-admin/SuperAdmi
 const QRCodeComponent = lazyRetry(() => import('./features/qr/QRCode'));
 const ClientLogin = lazyRetry(() => import('./features/client-portal/ClientLogin'));
 const ClientOrderPage = lazyRetry(() => import('./features/client-portal/ClientOrderPage'));
+const HelpButton = lazyRetry(() => import('./features/client-portal/HelpButton'));
 const ClientOnboarding = lazyRetry(() => import('./features/client-portal/ClientOnboarding'));
 const LegalPage = lazyRetry(() => import('./features/legal/LegalPage'));
 //fix
@@ -121,9 +122,9 @@ function App() {
                 there (the server refuses the sign-in as well). */}
             {HAS_CLIENT_LOGIN && <>
               <Route path="/client-login" element={<ClientLogin />} />
-              <Route path="/client-order" element={<ClientOrderPage />} />
+              <Route path="/client-order" element={<><ClientOrderPage /><HelpButton /></>} />
               <Route path="/client/portal" element={<ClientLogin />} />
-              <Route path="/client/portal/:userid" element={<ClientOrderPage />} />
+              <Route path="/client/portal/:userid" element={<><ClientOrderPage /><HelpButton /></>} />
               <Route path="/client-onboard/:token" element={<ClientOnboarding />} />
             </>}
             <Route path="/privacy" element={<LegalPage doc="privacy" />} />
