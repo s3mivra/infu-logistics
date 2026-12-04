@@ -17,6 +17,7 @@ export default function PackCheck({ order, lines, products = [], apiFetch, onClo
   const [pair, setPair] = useState(readPair);
   const [phoneOn, setPhoneOn] = useState(false);
   const [showPair, setShowPair] = useState(false);
+  const [elsewhere, setElsewhere] = useState(false);
   const [state, setState] = useState({ counts: {}, wrong: [], last: null });
   const seenAt = useRef(0);
 
@@ -41,8 +42,10 @@ export default function PackCheck({ order, lines, products = [], apiFetch, onClo
     const onScan = (d) => { if (d?.sessionId === pair.id) setPhoneOn(true); };
     const onConn = (d) => { if (d?.sessionId === pair.id) { setPhoneOn(true); setShowPair(false); } };
     const onEnd = (d) => { if (d?.sessionId === pair.id) { localStorage.removeItem(PAIR_KEY); setPair(null); setPhoneOn(false); } };
+    const onPick = (d) => { if (d?.sessionId === pair.id) setElsewhere(d.orderId !== String(order._id)); };
+    setElsewhere(false); socket.on('scannerOrder', onPick);
     socket.on('scannerScan', onScan); socket.on('scannerConnected', onConn); socket.on('scannerEnded', onEnd);
-    return () => { socket.off('scannerScan', onScan); socket.off('scannerConnected', onConn); socket.off('scannerEnded', onEnd); };
+    return () => { socket.off('scannerScan', onScan); socket.off('scannerConnected', onConn); socket.off('scannerEnded', onEnd); socket.off('scannerOrder', onPick); };
   }, [pair, order._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const newPair = async () => {
@@ -81,7 +84,7 @@ export default function PackCheck({ order, lines, products = [], apiFetch, onClo
         <div className="flex-1 overflow-auto p-4 space-y-3">
           <div className="rounded-xl border border-white/10 p-3 flex flex-wrap items-center gap-2">
             <Smartphone size={16} className={phoneOn ? 'text-success' : 'text-fg/60'} />
-            <p className="flex-1 text-xs font-bold text-fg/85">{!pair ? 'No phone paired' : phoneOn ? 'Phone scanner connected - scans go to this order' : 'Phone paired - scans go to this order'}</p>
+            <p className="flex-1 text-xs font-bold text-fg/85">{!pair ? 'No phone paired' : elsewhere ? 'The phone picked another order - its scans go there' : phoneOn ? 'Phone scanner connected - scans go to this order' : 'Phone paired - scans go to this order'}</p>
             {pair && <button type="button" onClick={() => setShowPair(true)} className="px-2.5 py-1.5 rounded-lg bg-white/8 text-fg/85 text-[11px] font-bold">Show QR</button>}
             {pair ? <button type="button" onClick={unpair} className="px-2.5 py-1.5 rounded-lg bg-white/8 text-fg/85 text-[11px] font-bold">Unpair</button>
               : <button type="button" onClick={newPair} className="px-2.5 py-1.5 rounded-lg bg-brand text-on-brand text-[11px] font-black">Pair a phone</button>}

@@ -144,6 +144,43 @@ export default function registerScanner(ctx) {
     } catch (err) { fail(req, res, err); }
   });
 
+  // The phone picks the order it is scanning for, and sees that order's products and counts.
+  app.get('/api/scanner/link/:token/orders', async (req, res) => {
+    try {
+      const s = await live(req.params.token);
+      if (!s) return res.status(404).json({ success: false, error: 'This scanner link is not valid any more.' });
+      const list = await Order.find({ businessType: BUSINESS_TYPE, status: { $in: ['Preparing', 'Ready'] }, isArchived: { $ne: true } },
+        { orderNumber: 1, customerName: 1, status: 1, items: 1, createdAt: 1 }).sort({ createdAt: -1 }).limit(60).lean();
+      res.json({ success: true, current: s.orderId ? String(s.orderId) : null,
+        orders: list.map((o) => ({ _id: String(o._id), orderNumber: o.orderNumber, customerName: o.customerName || 'Walk-in', status: o.status,
+          lines: (o.items || []).filter((i) => i.itemStatus !== 'Cancelled').length, qty: (o.items || []).reduce((t, i) => t + (i.itemStatus === 'Cancelled' ? 0 : Number(i.quantity) || 0), 0) })) });
+    } catch (err) { fail(req, res, err); }
+  });
+  app.post('/api/scanner/link/:token/order', async (req, res) => {
+    try {
+      const s = await live(req.params.token);
+      if (!s) return res.status(404).json({ success: false, error: 'This scanner link is not valid any more.' });
+      if (!mongoose.isValidObjectId(req.body?.orderId)) return res.status(400).json({ success: false, error: 'Pick an order.' });
+      const o = await Order.findOne({ _id: req.body.orderId, businessType: BUSINESS_TYPE, status: { $in: ['Preparing', 'Ready'] } }, { _id: 1 }).lean();
+      if (!o) return res.status(404).json({ success: false, error: 'That order is not being prepared any more.' });
+      await ScanSession.updateOne({ _id: s._id }, { $set: { orderId: o._id } });
+      emit('scannerOrder', { sessionId: String(s._id), orderId: String(o._id) });
+      res.json({ success: true });
+    } catch (err) { fail(req, res, err); }
+  });
+  app.get('/api/scanner/link/:token/check', async (req, res) => {
+    try {
+      const s = await live(req.params.token);
+      if (!s) return res.status(404).json({ success: false, error: 'This scanner link is not valid any more.' });
+      if (!s.orderId) return res.json({ success: true, order: null });
+      const o = await Order.findOne({ _id: s.orderId, businessType: BUSINESS_TYPE }, { orderNumber: 1, customerName: 1, status: 1, items: 1 }).lean();
+      if (!o) return res.json({ success: true, order: null });
+      const rows = await rowsOf(o); const st = await stateOf(o._id);
+      res.json({ success: true, order: { _id: String(o._id), orderNumber: o.orderNumber, customerName: o.customerName || 'Walk-in', status: o.status,
+        lines: rows.filter((r) => !r.off).map((r) => ({ key: r.key, name: r.name, code: r.code, qty: r.qty, scanned: Math.min(r.qty, (st.counts || {})[r.key] || 0) })) }, last: st.last || null });
+    } catch (err) { fail(req, res, err); }
+  });
+
   app.post('/api/scanner/link/:token/scan', async (req, res) => {
     try {
       const s = await live(req.params.token);

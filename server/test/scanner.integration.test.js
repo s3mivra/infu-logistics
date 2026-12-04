@@ -49,6 +49,12 @@ describe('phone scanner', () => {
     expect((await mongoose.model('Order').findById(o._id).lean()).items[0].itemStatus).toBe('Preparing');
     expect((await mongoose.model('Order').findById(o._id).lean()).status).toBe('Preparing');
     expect((await request(app).post(`/api/pack-check/${o._id}/adjust`).set('Authorization', `Bearer ${staff}`).send({ reset: true })).body.counts).toEqual({});
+    // The phone lists open orders, picks one, and sees its lines and counts.
+    const ol = await request(app).get(`/api/scanner/link/${p.body.token}/orders`);
+    expect(ol.body.orders.map((x) => x.orderNumber)).toContain('ORD-SCAN-1');
+    expect((await request(app).post(`/api/scanner/link/${p.body.token}/order`).send({ orderId: String(o._id) })).status).toBe(200);
+    const ck = await request(app).get(`/api/scanner/link/${p.body.token}/check`);
+    expect(ck.body.order).toMatchObject({ orderNumber: 'ORD-SCAN-1', lines: [{ name: 'MILK', qty: 2, scanned: 0 }] });
     expect((await request(app).post(`/api/scanner/${p.body.id}/end`).set('Authorization', `Bearer ${staff}`).send({})).status).toBe(200);
     expect((await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'P10001' })).status).toBe(404);
   });

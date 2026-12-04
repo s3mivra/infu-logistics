@@ -24,6 +24,29 @@ export default function ScannerPage() {
   const video = useRef(null);
   const lastRead = useRef({ code: '', at: 0 });
   const [resting, setResting] = useState(false);
+  const [check, setCheck] = useState(null);      // the order being scanned for: its lines and counts
+  const [picking, setPicking] = useState(false);
+  const [orders, setOrders] = useState(null);
+  const base = `${API_URL}/api/scanner/link/${encodeURIComponent(token)}`;
+
+  // The order's lines and counts, kept fresh (scans from any screen show here too).
+  const loadCheck = () => fetch(`${base}/check`).then((r) => r.json()).then((d) => { if (d.success) setCheck(d.order); }).catch(() => {});
+  useEffect(() => {
+    if (!link) return undefined;
+    loadCheck(); const t = setInterval(loadCheck, 2500);
+    return () => clearInterval(t);
+  }, [link]); // eslint-disable-line react-hooks/exhaustive-deps
+  const openPicker = async () => {
+    setPicking(true); setOrders(null);
+    try { const d = await (await fetch(`${base}/orders`)).json(); setOrders(d.success ? d.orders : []); } catch { setOrders([]); }
+  };
+  const pick = async (o) => {
+    try {
+      const d = await (await fetch(`${base}/order`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: o._id }) })).json();
+      if (!d.success) { setError(d.error || 'Could not pick it.'); return; }
+      setPicking(false); setLast(null); await loadCheck();
+    } catch { setError('No connection.'); }
+  };
 
   useEffect(() => {
     fetch(`${API_URL}/api/scanner/link/${encodeURIComponent(token)}`).then((r) => r.json())
@@ -44,7 +67,7 @@ export default function ScannerPage() {
       const ok = d.result ? d.result.ok : !!d.product;
       scanSound(ok);
       const row = { code, name: d.result?.text || d.product, at: now, ok, done: d.result?.done, order: d.result?.orderNumber };
-      setLast(row); setRecent((r) => [row, ...r].slice(0, 15));
+      setLast(row); setRecent((r) => [row, ...r].slice(0, 15)); loadCheck();
     } catch { scanSound(false); setLast({ code, name: null, at: now, failed: true }); }
   };
 
@@ -89,6 +112,31 @@ export default function ScannerPage() {
         <p className="text-sm font-black text-success">Scanner for {BUSINESS_NAME || 'this business'}</p>
         <p className="text-[11px] text-fg/75">Paired by {link.pairedBy} · works until {new Date(link.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>
       </div>
+      <div className="rounded-xl border border-white/10 bg-surface px-3 py-2 flex items-center gap-2">
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] uppercase tracking-wider text-fg/60 font-bold">Scanning for</p>
+          <p className="text-sm font-black truncate">{check ? `${check.orderNumber} · ${check.customerName}` : 'No order picked'}</p>
+        </div>
+        <button type="button" onClick={openPicker} className="px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black">{check ? 'Change order' : 'Pick order'}</button>
+      </div>
+      {picking && <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Pick an order">
+        <div className="bg-surface w-full max-w-md max-h-[80vh] rounded-t-2xl sm:rounded-2xl flex flex-col">
+          <div className="flex items-center justify-between p-3 border-b border-white/10">
+            <p className="font-black">Pick the order to scan</p>
+            <button type="button" onClick={() => setPicking(false)} className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold">Close</button>
+          </div>
+          <div className="overflow-auto p-2 space-y-1.5">
+            {!orders && <p className="text-sm text-fg/70 p-2">Loading…</p>}
+            {orders && !orders.length && <p className="text-sm text-fg/70 p-2">No orders are being prepared right now.</p>}
+            {(orders || []).map((o) => (
+              <button key={o._id} type="button" onClick={() => pick(o)} className={`w-full text-left rounded-xl border px-3 py-2.5 ${check?._id === o._id ? 'border-brand bg-brand/10' : 'border-white/10 bg-white/5'}`}>
+                <p className="text-sm font-black">{o.orderNumber} <span className="text-[10px] font-bold text-fg/60 uppercase">{o.status}</span></p>
+                <p className="text-xs text-fg/75">{o.customerName} · {o.lines} product{o.lines === 1 ? '' : 's'}, {o.qty} pcs</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>}
       <div className="relative rounded-2xl overflow-hidden bg-black aspect-[3/4]">
         <video ref={video} playsInline muted className="w-full h-full object-cover" />
         <div className={`absolute inset-[18%] border-4 rounded-2xl pointer-events-none transition-colors ${resting ? 'border-amber-400' : 'border-white/70'}`} />
@@ -100,7 +148,19 @@ export default function ScannerPage() {
         <p className="text-lg font-black">{last.ok === false || last.failed ? '✗ ' : '✓ '}{last.code}</p>
         <p className="text-sm font-bold">{last.failed ? 'Not sent - check the connection' : last.name || 'No product has this code'}</p>
         {last.order && <p className="text-[11px] opacity-80">{last.order}{last.done ? ' - everything checked' : ''}</p>}
-        {!last.order && !last.failed && <p className="text-[11px] opacity-80">Open Scan check on an order to tick it off.</p>}
+        {!last.order && !last.failed && <p className="text-[11px] opacity-80">Pick an order above to tick it off.</p>}
+      </div>}
+      {check && <div className="rounded-xl border border-white/10 bg-surface p-2">
+        <p className="text-xs font-black px-1 pb-1">{check.lines.reduce((t, l) => t + l.scanned, 0)} of {check.lines.reduce((t, l) => t + l.qty, 0)} scanned</p>
+        <ul className="divide-y divide-white/5">
+          {check.lines.map((l) => (
+            <li key={l.key} className={`flex items-center gap-2 px-1 py-2 ${l.scanned >= l.qty ? 'text-success' : ''}`}>
+              <span className="text-base">{l.scanned >= l.qty ? '✓' : '○'}</span>
+              <span className="flex-1 min-w-0"><span className="block text-sm font-bold truncate">{l.name}</span><span className="block text-[10px] opacity-60">{l.code || 'No item code'}</span></span>
+              <span className="text-sm font-black tabular-nums">{l.scanned}/{l.qty}</span>
+            </li>
+          ))}
+        </ul>
       </div>}
       <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { lastRead.current = { code: '', at: 0 }; send(typed.trim()); setTyped(''); } }} className="flex gap-2">
         <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or type the item code" aria-label="Item code" className="flex-1 bg-surface border border-white/10 rounded-xl px-3 py-2 text-sm" />
