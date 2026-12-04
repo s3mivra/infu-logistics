@@ -1,7 +1,7 @@
 // reports routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
-import { atomic } from '../lib/atomicRoute.js';
+import { atomic } from '../lib/atomicRoute.js';
 import { sameName, nameKeyOf } from '../lib/caps.js';
 import { roundMoney } from '../lib/money.js';
 import { buildCashFlow } from '../lib/cashFlow.js';
@@ -1175,7 +1175,13 @@ app.get('/api/owner/overview', verifyToken, requireStaff, requirePermission('own
     const salesBetween = async (from, to) => {
       const [row] = await Order.aggregate([
         { $match: { ...bizScope, status: 'Completed', isComplimentary: { $ne: true }, ...saleWhen(from, to) } },
-        { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
+        // Paid by Stock Transfer: stock sent to a branch, not a sale - taken off.
+        { $addFields: { _sale: { $subtract: ['$total', { $cond: [
+          { $regexMatch: { input: { $ifNull: ['$paymentMethod', ''] }, regex: 'stock\\s*transfer|branch\\s*transfer', options: 'i' } }, '$total',
+          { $reduce: { input: { $ifNull: ['$payments', []] }, initialValue: 0, in: { $add: ['$$value', { $cond: [
+            { $regexMatch: { input: { $ifNull: ['$$this.method', ''] }, regex: 'stock\\s*transfer|branch\\s*transfer', options: 'i' } }, { $ifNull: ['$$this.amount', 0] }, 0] }] } } }] }] } } },
+        { $match: { _sale: { $gt: 0.005 } } },
+        { $group: { _id: null, total: { $sum: '$_sale' }, count: { $sum: 1 } } },
       ]);
       return { total: r2(row?.total), count: row?.count || 0 };
     };

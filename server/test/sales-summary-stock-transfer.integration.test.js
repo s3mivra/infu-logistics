@@ -29,4 +29,15 @@ describe('stock transfers in the sales summary', () => {
     expect(r.body.transfers.map((x) => [x.orderNumber, x.amount])).toEqual([['ST-2', 500], ['ST-3', 200]]);
     expect(r.body.transferTotals).toEqual({ total: 700, count: 2 });
   });
+
+  it('keeps them out of the Owner Overview sales', async () => {
+    const now = new Date();
+    await sale('OV-1', 400, { paymentMethod: 'Cash', createdAt: now, completedAt: now });
+    await sale('OV-2', 900, { paymentMethod: 'Stock Transfer', createdAt: now, completedAt: now });
+    await sale('OV-3', 300, { paymentMethod: 'Split', payments: [{ method: 'Cash', amount: 100 }, { method: 'stock transfer', amount: 200 }], createdAt: now, completedAt: now });
+    const r = await request(app).get('/api/owner/overview').set('Authorization', `Bearer ${tok}`);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.sales.today).toBe(500);
+    expect(r.body.sales.todayCount).toBe(2);
+  });
 });
