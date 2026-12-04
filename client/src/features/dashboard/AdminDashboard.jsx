@@ -6088,7 +6088,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
       doc.setFont(undefined, 'normal'); doc.setFontSize(8.5); doc.setTextColor(110);
       doc.text(`${tr.length} transfer${tr.length === 1 ? '' : 's'}  ·  stock sent to branches, kept out of the sales above`, 14, ty + 5); doc.setTextColor(0);
       autoTable(doc, {
-        startY: ty + 8, head: [['Date', 'Order', 'Customer ID', 'Branch / customer', 'Paid by', 'Items', 'Amount']],
+        startY: ty + 8, head: [['Date', 'Order / transfer', 'Customer ID', 'Branch / customer', 'Type', 'Items', 'Amount']],
         body: tr.map(t => [formatDate(t.date), t.orderNumber, t.customerId, t.customerName, t.method, (t.items || []).join(', '), pdfMoney(t.amount)]),
         foot: [[{ content: 'TOTAL STOCK TRANSFERS', colSpan: 6 }, { content: pdfMoney(salesSummary.transferTotals?.total || 0), styles: { halign: 'right' } }]],
         showFoot: 'lastPage', styles: { fontSize: 7.5, cellPadding: 2 }, headStyles: { fillColor: [30, 30, 30] }, footStyles: { fillColor: [45, 45, 45], textColor: 255, fontStyle: 'bold' },

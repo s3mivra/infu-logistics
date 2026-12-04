@@ -271,11 +271,11 @@ export default function SalesByOrderTab({
         {salesSummary?.transfers?.length > 0 && (
           <section className="mt-6" aria-label="Stock transfers">
             <h4 className="text-sm font-black text-fg">Stock transfers (not sales)</h4>
-            <p className="text-[11px] text-fg/65 mb-2">Stock sent to branches, paid by Stock Transfer. Not counted in the sales above.</p>
+            <p className="text-[11px] text-fg/65 mb-2">Stock sent to branches: hub transfers (at cost) and sales paid by Stock Transfer. Not counted in the sales above.</p>
             <div className="rounded-xl border border-white/10 overflow-x-auto">
               <table className="w-full text-xs">
                 <thead><tr className="text-left text-[10px] uppercase tracking-wider text-fg/60">
-                  <th className="py-1.5 px-3">Date</th><th className="py-1.5 px-3">Order</th><th className="py-1.5 px-3">Branch / customer</th><th className="py-1.5 px-3">Paid by</th><th className="py-1.5 px-3 text-right">Amount</th>
+                  <th className="py-1.5 px-3">Date</th><th className="py-1.5 px-3">Order / transfer</th><th className="py-1.5 px-3">Branch / customer</th><th className="py-1.5 px-3">Paid by</th><th className="py-1.5 px-3 text-right">Amount</th>
                 </tr></thead>
                 <tbody>
                   {salesSummary.transfers.map((t, i) => (

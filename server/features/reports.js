@@ -1722,6 +1722,23 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
         items: [...new Set((o.items || []).map(i => i.name).filter(Boolean))],
       };
     }).filter(Boolean);
+    // Stock sent to branches through the hub (HT-…): never a sale, listed here
+    // with the rest, at cost as on its slip. Voided, refused or not yet approved ones are left out.
+    if (mongoose.modelNames().includes('CrossTransfer')) {
+      const hubMatch = { businessType: BUSINESS_TYPE, direction: 'outbound', status: { $in: ['Pending', 'Accepted', 'Released', 'Received'] } };
+      if (start || end) hubMatch.createdAt = { ...(start ? { $gte: dayStart(start) } : {}), ...(end ? { $lte: dayEnd(end) } : {}) };
+      const hub = await mongoose.model('CrossTransfer').find(hubMatch, { shipmentRef: 1, reference: 1, partnerName: 1, partnerSlug: 1, billedTo: 1, itemName: 1, qtyBase: 1, unitCost: 1, createdAt: 1 }).sort({ createdAt: 1 }).limit(5000).lean();
+      const byShip = new Map();
+      for (const t of hub) {
+        const key = t.shipmentRef || String(t.reference || '').replace(/-L\d+$/, '') || String(t._id);
+        if (!byShip.has(key)) byShip.set(key, { date: t.createdAt, orderNumber: key, customerId: '', customerName: String(t.billedTo || t.partnerName || t.partnerSlug || '').toUpperCase(), method: 'Hub transfer (at cost)', amount: 0, items: [] });
+        const sh = byShip.get(key);
+        sh.amount = roundMoney(sh.amount + roundMoney((Number(t.qtyBase) || 0) * (Number(t.unitCost) || 0)));
+        if (t.itemName && !sh.items.includes(t.itemName)) sh.items.push(t.itemName);
+      }
+      transfers.push(...byShip.values());
+      transfers.sort((x, y) => new Date(x.date) - new Date(y.date));
+    }
     const transferTotals = { total: roundMoney(transfers.reduce((t, x) => t + x.amount, 0)), count: transfers.length };
 
     const totals = rows.reduce((t, r) => {
