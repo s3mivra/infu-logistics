@@ -1717,15 +1717,17 @@ export default function OrdersTab({ ctx }) {
                               </button>
                             )}
                             {['Pending', 'Preparing', 'Ready'].includes(order.status) && (
-                              <button type="button" data-testid="print-order-qr" onClick={() => {
-                                // One label for each product in the order (in this view), by its item code.
+                              <button type="button" data-testid="print-order-qr" onClick={async () => {
+                                // One label for each unit in the order (in this view): 3x is three stickers.
                                 const byId = new Map((products || []).map(p => [String(p._id), p]));
-                                const seen = new Set(); const list = [];
+                                const list = [];
                                 for (const i of order.items.filter(x => departmentFilter === 'All' || departmentOf(x) === departmentFilter)) {
                                   const code = String(i.productCode || byId.get(String(i.productId || ''))?.productCode || '').trim();
-                                  if (code && !seen.has(code)) { seen.add(code); list.push({ productCode: code, name: i.name }); }
+                                  const n = Math.max(1, Math.ceil(Number(i.quantity) || 1));
+                                  if (code) for (let k = 0; k < n; k++) list.push({ productCode: code, name: i.name });
                                 }
                                 if (!list.length) return ui.alert('No product in this order has an item code.');
+                                if (list.length > 100 && !(await ui.confirm({ title: `Print ${list.length} labels?`, message: `One per unit ordered: ${Math.ceil(list.length / 20)} A4 pages.`, confirmLabel: 'Print' }))) return;
                                 printQrPdf(list);
                               }}
                                 className="w-full bg-white/8 text-fg/90 hover:bg-white/15 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition">
