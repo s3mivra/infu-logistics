@@ -37,6 +37,20 @@ export default function registerScanner(ctx) {
     emit('packCheckUpdated', out);
     return out;
   };
+  // A line scanned in full is ready; taken back below its quantity, it is being prepared again.
+  const syncReady = async (orderId, counts) => {
+    const order = await Order.findOne({ _id: orderId, businessType: BUSINESS_TYPE }, { items: 1 }).lean();
+    if (!order) return;
+    const set = {};
+    (order.items || []).forEach((it, i) => {
+      const full = (counts[String(i)] || 0) >= (Number(it.quantity) || 0) && (Number(it.quantity) || 0) > 0;
+      if (full && ['Received', 'Preparing'].includes(it.itemStatus)) set[`items.${i}.itemStatus`] = 'Finished';
+      else if (!full && it.itemStatus === 'Finished') set[`items.${i}.itemStatus`] = 'Preparing';
+    });
+    if (!Object.keys(set).length) return;
+    await Order.updateOne({ _id: orderId }, { $set: set });
+    emitToOps?.('orderUpdated', await Order.findById(orderId).lean());
+  };
   const applyScan = async (orderId, rawCode) => {
     const order = await Order.findOne({ _id: orderId, businessType: BUSINESS_TYPE }, { items: 1, orderNumber: 1 }).lean();
     if (!order) return { ok: false, text: 'That order is gone.' };
@@ -51,6 +65,7 @@ export default function registerScanner(ctx) {
     }
     const wrong = last.ok ? (st.wrong || []) : [{ code: c, extra: !last.text.includes('not in'), at: last.at }, ...(st.wrong || [])];
     await save(orderId, { counts, wrong, last });
+    if (last.ok) await syncReady(orderId, counts);
     return { ...last, orderNumber: order.orderNumber, done: rows.filter((r) => !r.off).every((r) => (counts[r.key] || 0) >= r.qty) };
   };
   const emit = (evt, data) => { emitToOps?.(evt, data); emitToMgr?.(evt, data); };
@@ -100,12 +115,14 @@ export default function registerScanner(ctx) {
       const order = await Order.findOne({ _id: req.params.orderId, businessType: BUSINESS_TYPE }, { items: 1 }).lean();
       if (!order) return res.status(404).json({ success: false, error: 'Not found.' });
       const st = await stateOf(req.params.orderId);
-      if (req.body?.reset) return res.json({ success: true, ...(await save(req.params.orderId, { counts: {}, wrong: [], last: null })) });
+      if (req.body?.reset) { const out = await save(req.params.orderId, { counts: {}, wrong: [], last: null }); await syncReady(req.params.orderId, {}); return res.json({ success: true, ...out }); }
       const rows = await rowsOf(order); const row = rows.find((r) => r.key === String(req.body?.key));
       if (!row) return res.status(400).json({ success: false, error: 'No such line.' });
       const counts = { ...(st.counts || {}) };
       counts[row.key] = Math.max(0, Math.min(row.qty, (counts[row.key] || 0) + (Number(req.body?.delta) > 0 ? 1 : -1)));
-      res.json({ success: true, ...(await save(req.params.orderId, { counts, wrong: st.wrong || [], last: st.last || null })) });
+      const out = await save(req.params.orderId, { counts, wrong: st.wrong || [], last: st.last || null });
+      await syncReady(req.params.orderId, counts);
+      res.json({ success: true, ...out });
     } catch (err) { fail(req, res, err); }
   });
 
