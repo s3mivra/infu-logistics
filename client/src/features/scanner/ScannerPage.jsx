@@ -6,8 +6,12 @@ import { useParams } from 'react-router-dom';
 import jsQR from 'jsqr';
 import { API_URL } from '../../shared/apiBase.js';
 import { BUSINESS_NAME } from '../../shared/businessType.js';
+import { scanSound } from '../../shared/scanSound.js';
 
-const SAME_CODE_MS = 1800;
+// After any read the scanner rests a moment, so one product is not read twice;
+// the same code needs a longer gap.
+const REST_MS = 1200;
+const SAME_CODE_MS = 2500;
 
 export default function ScannerPage() {
   const { token } = useParams();
@@ -19,6 +23,7 @@ export default function ScannerPage() {
   const [typed, setTyped] = useState('');
   const video = useRef(null);
   const lastRead = useRef({ code: '', at: 0 });
+  const [resting, setResting] = useState(false);
 
   useEffect(() => {
     fetch(`${API_URL}/api/scanner/link/${encodeURIComponent(token)}`).then((r) => r.json())
@@ -28,15 +33,19 @@ export default function ScannerPage() {
 
   const send = async (code) => {
     const now = Date.now();
+    if (now - lastRead.current.at < REST_MS) return;
     if (code === lastRead.current.code && now - lastRead.current.at < SAME_CODE_MS) return;
     lastRead.current = { code, at: now };
+    setResting(true); setTimeout(() => setResting(false), REST_MS);
     try { navigator.vibrate?.(80); } catch { /* none */ }
     try {
       const d = await (await fetch(`${API_URL}/api/scanner/link/${encodeURIComponent(token)}/scan`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) })).json();
-      if (!d.success) { setError(d.error || 'Not sent.'); return; }
-      const row = { code, name: d.product, at: now };
+      if (!d.success) { setError(d.error || 'Not sent.'); scanSound(false); return; }
+      const ok = d.result ? d.result.ok : !!d.product;
+      scanSound(ok);
+      const row = { code, name: d.result?.text || d.product, at: now, ok, done: d.result?.done, order: d.result?.orderNumber };
       setLast(row); setRecent((r) => [row, ...r].slice(0, 15));
-    } catch { setLast({ code, name: null, at: now, failed: true }); }
+    } catch { scanSound(false); setLast({ code, name: null, at: now, failed: true }); }
   };
 
   // The camera: the browser's own QR reader where there is one, jsQR elsewhere (iPhone).
@@ -82,13 +91,16 @@ export default function ScannerPage() {
       </div>
       <div className="relative rounded-2xl overflow-hidden bg-black aspect-[3/4]">
         <video ref={video} playsInline muted className="w-full h-full object-cover" />
-        <div className="absolute inset-[18%] border-4 border-white/70 rounded-2xl pointer-events-none" />
+        <div className={`absolute inset-[18%] border-4 rounded-2xl pointer-events-none transition-colors ${resting ? 'border-amber-400' : 'border-white/70'}`} />
+        <p className="absolute bottom-2 inset-x-0 text-center text-xs font-black text-white drop-shadow">{resting ? 'Wait…' : 'Ready - point at a product QR'}</p>
       </div>
       {camError && <p className="text-xs text-warning font-bold">{camError}</p>}
       {error && <p className="text-xs text-danger font-bold">{error}</p>}
-      {last && <div className={`rounded-xl p-3 ${last.failed ? 'bg-red-500/15' : last.name ? 'bg-emerald-500/15' : 'bg-amber-500/15'}`}>
-        <p className="text-lg font-black">{last.code}</p>
-        <p className="text-xs">{last.failed ? 'Not sent - check the connection' : last.name || 'No product has this code'}</p>
+      {last && <div className={`rounded-xl p-3 ${last.failed || last.ok === false ? 'bg-red-500/20' : 'bg-emerald-500/20'}`}>
+        <p className="text-lg font-black">{last.ok === false || last.failed ? '✗ ' : '✓ '}{last.code}</p>
+        <p className="text-sm font-bold">{last.failed ? 'Not sent - check the connection' : last.name || 'No product has this code'}</p>
+        {last.order && <p className="text-[11px] opacity-80">{last.order}{last.done ? ' - everything checked' : ''}</p>}
+        {!last.order && !last.failed && <p className="text-[11px] opacity-80">Open Scan check on an order to tick it off.</p>}
       </div>}
       <form onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { lastRead.current = { code: '', at: 0 }; send(typed.trim()); setTyped(''); } }} className="flex gap-2">
         <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or type the item code" aria-label="Item code" className="flex-1 bg-surface border border-white/10 rounded-xl px-3 py-2 text-sm" />

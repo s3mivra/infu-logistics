@@ -13,8 +13,46 @@ export default function registerScanner(ctx) {
     businessType: { type: String, index: true },
     token: { type: String, unique: true },
     pairedBy: String, pairedById: String,
-    expiresAt: Date, endedAt: Date, phoneSeenAt: Date, scans: { type: Number, default: 0 },
+    expiresAt: Date, endedAt: Date, phoneSeenAt: Date, scans: { type: Number, default: 0 }, orderId: { type: mongoose.Schema.Types.ObjectId, default: null },
   }, { timestamps: true }));
+  // One packing check per order, kept here so every screen showing it sees each scan at once.
+  const PackState = mongoose.models.PackState || mongoose.model('PackState', new mongoose.Schema({
+    businessType: { type: String, index: true },
+    orderId: { type: mongoose.Schema.Types.ObjectId, unique: true },
+    counts: { type: Object, default: {} },
+    wrong: { type: Array, default: [] },
+    last: { type: Object, default: null },
+  }, { timestamps: true, minimize: false }));
+  const Order = mongoose.model('Order'); const Product = mongoose.model('Product');
+  const stateOf = async (orderId) => (await PackState.findOne({ orderId, businessType: BUSINESS_TYPE }).lean()) || { counts: {}, wrong: [], last: null };
+  const rowsOf = async (order) => {
+    const ids = (order.items || []).map((i) => i.productId).filter(Boolean);
+    const codes = new Map((await Product.find({ _id: { $in: ids } }, { productCode: 1 }).lean()).map((p) => [String(p._id), p.productCode || '']));
+    return (order.items || []).map((i, idx) => ({ key: String(idx), name: i.name, qty: Number(i.quantity) || 0,
+      code: String(i.productCode || codes.get(String(i.productId || '')) || '').trim().toUpperCase(), off: i.itemStatus === 'Cancelled' }));
+  };
+  const save = async (orderId, st) => {
+    await PackState.updateOne({ orderId, businessType: BUSINESS_TYPE }, { $set: { counts: st.counts, wrong: st.wrong.slice(0, 30), last: st.last } }, { upsert: true });
+    const out = { orderId: String(orderId), counts: st.counts, wrong: st.wrong.slice(0, 30), last: st.last };
+    emit('packCheckUpdated', out);
+    return out;
+  };
+  const applyScan = async (orderId, rawCode) => {
+    const order = await Order.findOne({ _id: orderId, businessType: BUSINESS_TYPE }, { items: 1, orderNumber: 1 }).lean();
+    if (!order) return { ok: false, text: 'That order is gone.' };
+    const rows = await rowsOf(order); const st = await stateOf(orderId); const counts = { ...(st.counts || {}) };
+    const c = String(rawCode).trim().toUpperCase();
+    const row = rows.find((r) => !r.off && r.code && r.code === c && (counts[r.key] || 0) < r.qty);
+    let last;
+    if (row) { counts[row.key] = (counts[row.key] || 0) + 1; last = { ok: true, code: c, text: `${row.name} ${counts[row.key]}/${row.qty}`, at: Date.now() }; }
+    else {
+      const extra = rows.some((r) => r.code === c);
+      last = { ok: false, code: c, text: extra ? `${c}: already all scanned` : `${c}: not in ${order.orderNumber}`, at: Date.now() };
+    }
+    const wrong = last.ok ? (st.wrong || []) : [{ code: c, extra: !last.text.includes('not in'), at: last.at }, ...(st.wrong || [])];
+    await save(orderId, { counts, wrong, last });
+    return { ...last, orderNumber: order.orderNumber, done: rows.filter((r) => !r.off).every((r) => (counts[r.key] || 0) >= r.qty) };
+  };
   const emit = (evt, data) => { emitToOps?.(evt, data); emitToMgr?.(evt, data); };
   const fail = (req, res, err) => { captureError(req, err); res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }); };
   const live = (token) => (typeof token === 'string' && /^[a-f0-9]{48}$/.test(token)
@@ -38,6 +76,39 @@ export default function registerScanner(ctx) {
     } catch (err) { fail(req, res, err); }
   });
 
+  // Which order the phone's scans go to: the Scan check last opened on the paired screen.
+  app.post('/api/scanner/:id/order', verifyToken, requireStaff, async (req, res) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id) || !mongoose.isValidObjectId(req.body?.orderId)) return res.status(400).json({ success: false, error: 'Not found.' });
+      await ScanSession.updateOne({ _id: req.params.id, businessType: BUSINESS_TYPE }, { $set: { orderId: req.body.orderId } });
+      res.json({ success: true });
+    } catch (err) { fail(req, res, err); }
+  });
+
+  app.get('/api/pack-check/:orderId', verifyToken, requireStaff, async (req, res) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.orderId)) return res.status(404).json({ success: false, error: 'Not found.' });
+      const st = await stateOf(req.params.orderId);
+      res.json({ success: true, counts: st.counts || {}, wrong: st.wrong || [], last: st.last || null });
+    } catch (err) { fail(req, res, err); }
+  });
+
+  // By hand: one more or one less on a line, or start over.
+  app.post('/api/pack-check/:orderId/adjust', verifyToken, requireStaff, async (req, res) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.orderId)) return res.status(404).json({ success: false, error: 'Not found.' });
+      const order = await Order.findOne({ _id: req.params.orderId, businessType: BUSINESS_TYPE }, { items: 1 }).lean();
+      if (!order) return res.status(404).json({ success: false, error: 'Not found.' });
+      const st = await stateOf(req.params.orderId);
+      if (req.body?.reset) return res.json({ success: true, ...(await save(req.params.orderId, { counts: {}, wrong: [], last: null })) });
+      const rows = await rowsOf(order); const row = rows.find((r) => r.key === String(req.body?.key));
+      if (!row) return res.status(400).json({ success: false, error: 'No such line.' });
+      const counts = { ...(st.counts || {}) };
+      counts[row.key] = Math.max(0, Math.min(row.qty, (counts[row.key] || 0) + (Number(req.body?.delta) > 0 ? 1 : -1)));
+      res.json({ success: true, ...(await save(req.params.orderId, { counts, wrong: st.wrong || [], last: st.last || null })) });
+    } catch (err) { fail(req, res, err); }
+  });
+
   // The phone: is this link real, for this business, and still paired?
   app.get('/api/scanner/link/:token', async (req, res) => {
     try {
@@ -57,9 +128,10 @@ export default function registerScanner(ctx) {
       if (!code) return res.status(400).json({ success: false, error: 'Nothing was read.' });
       if (s.scans > 20000) return res.status(429).json({ success: false, error: 'Too many scans on this link. Pair again.' });
       await ScanSession.updateOne({ _id: s._id }, { $inc: { scans: 1 }, $set: { phoneSeenAt: new Date() } });
-      const p = await mongoose.model('Product').findOne({ productCode: code, businessType: BUSINESS_TYPE }, { name: 1 }).lean();
+      const p = await Product.findOne({ productCode: code, businessType: BUSINESS_TYPE }, { name: 1 }).lean();
       emit('scannerScan', { sessionId: String(s._id), code, at: Date.now() });
-      res.json({ success: true, code, product: p?.name || null });
+      const result = s.orderId ? await applyScan(s.orderId, code) : null;
+      res.json({ success: true, code, product: p?.name || null, result });
     } catch (err) { fail(req, res, err); }
   });
 }

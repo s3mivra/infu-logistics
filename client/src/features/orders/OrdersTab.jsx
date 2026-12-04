@@ -1710,7 +1710,7 @@ export default function OrdersTab({ ctx }) {
 
                         {!collapsedOrders[order._id] && (
                           <div className="px-4 pb-4 flex flex-col gap-3 border-t border-white/5 pt-3">
-                            {['Pending', 'Preparing', 'Ready'].includes(order.status) && (
+                            {['Preparing', 'Ready'].includes(order.status) && (
                               <button type="button" data-testid="pack-check" onClick={() => setPackOrder(order)}
                                 className="w-full bg-white/8 text-fg/90 hover:bg-white/15 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition">
                                 Scan check
@@ -2750,7 +2750,7 @@ export default function OrdersTab({ ctx }) {
 
 
             {packOrder && <PackCheck order={packOrder} apiFetch={apiFetch} products={products}
-              lines={packOrder.items.filter(i => i.itemStatus !== 'Cancelled' && (departmentFilter === 'All' || departmentOf(i) === departmentFilter))}
+              lines={packOrder.items.map((i, idx) => ({ ...i, idx })).filter(i => i.itemStatus !== 'Cancelled' && (departmentFilter === 'All' || departmentOf(i) === departmentFilter))}
               onClose={() => setPackOrder(null)} />}
             {amendModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => !amendModal.busy && setAmendModal(null)}>

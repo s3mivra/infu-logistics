@@ -28,6 +28,23 @@ describe('phone scanner', () => {
     expect(s.body.code).toBe('P10001');
     expect((await mongoose.model('ScanSession').findById(p.body.id).lean()).scans).toBe(1);
     expect((await request(app).get(`/api/scanner/link/${'a'.repeat(48)}`)).status).toBe(404);
+    // Tied to an order: each scan ticks a line off, on the server, for every screen.
+    const o = await mongoose.model('Order').create({ orderNumber: 'ORD-SCAN-1', businessType: 'log', status: 'Preparing', total: 10, subtotal: 10, discount: 0,
+      items: [{ name: 'MILK', productCode: 'P50013', price: 5, quantity: 2 }] });
+    expect((await request(app).post(`/api/scanner/${p.body.id}/order`).set('Authorization', `Bearer ${staff}`).send({ orderId: String(o._id) })).status).toBe(200);
+    const a1 = await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'p50013' });
+    expect(a1.body.result).toMatchObject({ ok: true, done: false });
+    await new Promise((r) => setTimeout(r, 10));
+    const a2 = await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'P50013' });
+    expect(a2.body.result).toMatchObject({ ok: true, done: true });
+    const a3 = await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'P99999' });
+    expect(a3.body.result.ok).toBe(false);
+    const st = await request(app).get(`/api/pack-check/${o._id}`).set('Authorization', `Bearer ${staff}`);
+    expect(st.body.counts).toEqual({ 0: 2 });
+    expect(st.body.wrong).toHaveLength(1);
+    const adj = await request(app).post(`/api/pack-check/${o._id}/adjust`).set('Authorization', `Bearer ${staff}`).send({ key: '0', delta: -1 });
+    expect(adj.body.counts).toEqual({ 0: 1 });
+    expect((await request(app).post(`/api/pack-check/${o._id}/adjust`).set('Authorization', `Bearer ${staff}`).send({ reset: true })).body.counts).toEqual({});
     expect((await request(app).post(`/api/scanner/${p.body.id}/end`).set('Authorization', `Bearer ${staff}`).send({})).status).toBe(200);
     expect((await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'P10001' })).status).toBe(404);
   });

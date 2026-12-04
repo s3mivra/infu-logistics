@@ -88,7 +88,7 @@ function Card({ p, onPrint }) {
   );
 }
 
-export default function ProductQrCodes({ products = [], onClose }) {
+export default function ProductQrCodes({ products = [], onClose, inline = false }) {
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(60);
   const [busy, setBusy] = useState(false);
@@ -97,8 +97,8 @@ export default function ProductQrCodes({ products = [], onClose }) {
   const list = withCode.filter((p) => !q.trim() || `${p.productCode} ${p.name}`.toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a, b) => String(a.productCode).localeCompare(String(b.productCode)));
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex justify-center items-stretch sm:p-4" role="dialog" aria-modal="true" aria-label="Product QR codes">
-      <div className="bg-surface w-full max-w-6xl sm:rounded-2xl border border-white/10 flex flex-col overflow-hidden">
+    <div className={inline ? '' : 'fixed inset-0 z-50 bg-black/60 flex justify-center items-stretch sm:p-4'} role={inline ? 'region' : 'dialog'} aria-modal={inline ? undefined : 'true'} aria-label="Product QR codes">
+      <div className={inline ? 'bg-surface w-full rounded-2xl border border-white/10 flex flex-col' : 'bg-surface w-full max-w-6xl sm:rounded-2xl border border-white/10 flex flex-col overflow-hidden'}>
         <div className="flex items-start gap-3 p-4 border-b border-white/10">
           <div className="flex-1 space-y-2">
             <h3 className="text-lg font-black text-fg">Product QR codes</h3>
@@ -112,7 +112,7 @@ export default function ProductQrCodes({ products = [], onClose }) {
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-40"><Printer size={13} /> {busy ? 'Making PDF…' : `Print ${q.trim() ? 'these' : 'all'} as PDF (${list.length})`}</button>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
+          {!inline && <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>}
         </div>
         <div className="flex-1 overflow-auto p-4">
           {!list.length && <p className="text-sm text-fg/75">No products{q ? ' match' : ' with an item code'}.</p>}

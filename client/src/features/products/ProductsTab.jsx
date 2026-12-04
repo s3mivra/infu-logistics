@@ -280,7 +280,7 @@ export default function ProductsTab({ ctx }) {
   // ── Product editor state ─────────────────────────────────────────────────
   const [editorOpen, setEditorOpen] = React.useState(false);
   const [linkReviewOpen, setLinkReviewOpen] = React.useState(false);
-  const [qrOpen, setQrOpen] = React.useState(false);
+  const [view, setView] = React.useState('products');
   const [qrOne, setQrOne] = React.useState(null);
   const [draftRestored, setDraftRestored] = React.useState(false);
   const DRAFT_KEY = 'semivra.productDraft';
@@ -533,8 +533,18 @@ export default function ProductsTab({ ctx }) {
     } finally { setQuickBusy(false); }
   };
 
+  const viewTabs = (
+    <div className="flex gap-1.5 mb-4" role="tablist" aria-label="Products sections">
+      {[['products', 'Products'], ['qr', 'QR codes']].map(([v, label]) => (
+        <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+          className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition ${view === v ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10'}`}>{label}</button>
+      ))}
+    </div>
+  );
+  if (view === 'qr') return (<>{viewTabs}<ProductQrCodes inline products={products} /></>);
   return (
     <>
+      {viewTabs}
       <div className="flex flex-col gap-6">
         {/* FIX 1: Changed h-fixed to h-auto on mobile, and added gap-6 */}
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-auto lg:h-[calc(100vh-180px)]">
@@ -590,8 +600,6 @@ export default function ProductsTab({ ctx }) {
                   <button onClick={() => exportStockLinkAuditPDF?.()} title="Run the stock link audit and download the results"
                     className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit PDF</button>
                 )}
-                <button onClick={() => setQrOpen(true)} className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">QR codes</button>
-                {qrOpen && <ProductQrCodes products={products} onClose={() => setQrOpen(false)} />}
                 <button onClick={exportMenuItemsPDF} className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 {can('products.manage') && (
                   <button onClick={openNew} className="flex items-center gap-1.5 text-xs bg-brand hover:bg-brand-dark text-on-brand px-3 py-2 rounded-lg font-black uppercase tracking-wider transition">
