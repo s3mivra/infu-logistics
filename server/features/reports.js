@@ -1673,7 +1673,22 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
       : {};
 
     const CREDIT_METHODS = ['On Account', 'Credit', 'Charge', 'A/R'];
+    // Paid by "Stock Transfer": stock sent to a branch, not a sale. Kept out of
+    // the sales and totals, and listed on its own under the A/R collected.
+    const IS_TRANSFER = (m) => /stock\s*transfer|branch\s*transfer/i.test(String(m || ''));
+    const transfers = [];
     const rows = orders.map(o => {
+      const all = (o.payments && o.payments.length) ? o.payments : [{ method: o.paymentMethod || 'Cash', amount: o.total || 0 }];
+      const moved = roundMoney(all.filter(p => IS_TRANSFER(p.method)).reduce((t, p) => t + (Number(p.amount) || 0), 0));
+      if (moved > 0) {
+        const refId = o.clientId || o.clientAccountId || '';
+        transfers.push({ date: o.completedAt || o.createdAt, orderNumber: o.orderNumber, customerId: (clientCodeById[String(refId)] || WALK_IN_CUSTOMER_CODE).toUpperCase(),
+          customerName: (o.customerName || 'WALK-IN').toUpperCase(), method: all.find(p => IS_TRANSFER(p.method))?.method || 'Stock Transfer', amount: moved,
+          items: [...new Set((o.items || []).map(i => i.name).filter(Boolean))] });
+        if (moved >= (Number(o.total) || 0) - 0.005) return null;
+        const keep = ((Number(o.total) || 0) - moved) / (Number(o.total) || 1);
+        o = { ...o, payments: all.filter(p => !IS_TRANSFER(p.method)), total: roundMoney((Number(o.total) || 0) - moved), subtotal: roundMoney((Number(o.subtotal) || 0) * keep) };
+      }
       // Credit (sold on account) is owed, not received: its own column, never E-Wallet.
       const ch = { cash: 0, ewallet: 0, bank: 0, delivery: 0, credit: 0 };
       const methods = {};
@@ -1700,7 +1715,8 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
         // Product names, so the report can be searched by product.
         items: [...new Set((o.items || []).map(i => i.name).filter(Boolean))],
       };
-    });
+    }).filter(Boolean);
+    const transferTotals = { total: roundMoney(transfers.reduce((t, x) => t + x.amount, 0)), count: transfers.length };
 
     const totals = rows.reduce((t, r) => {
       t.cash += r.cash; t.ewallet += r.ewallet; t.bank += r.bank; t.delivery += r.delivery; t.credit += r.credit; t.total += r.total; t.subtotal += r.subtotal; t.refunded += r.refunded;
@@ -1768,7 +1784,7 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
       return t;
     }, { total: 0, count: 0, undeposited: 0, methods: {}, customers: {} });
 
-    res.json({ success: true, rows, totals, collections, collectionTotals });
+    res.json({ success: true, rows, totals, collections, collectionTotals, transfers, transferTotals });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 

@@ -454,6 +454,13 @@ export default function LedgerTab({ ctx }) {
       ...col.map(c => [dateStr(c.date), c.orderNumber, dateStr(c.saleDate), c.customerName, c.method, c.reference || '', c.amount]),
       [], ['TOTAL COLLECTED', '', '', '', '', '', salesSummary.collectionTotals?.total || 0],
     ]), 'AR collected');
+    // Stock sent to branches (paid by Stock Transfer): not sales.
+    const tr = salesSummary.transfers || [];
+    if (tr.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['Date', 'Order', 'Customer ID', 'Branch / customer', 'Paid by', 'Items', 'Amount'],
+      ...tr.map(t => [dateStr(t.date), t.orderNumber, t.customerId, t.customerName, t.method, (t.items || []).join(', '), t.amount]),
+      [], ['TOTAL STOCK TRANSFERS (not sales)', '', '', '', '', '', salesSummary.transferTotals?.total || 0],
+    ]), 'Stock transfers');
     await addInventorySoldSheet(XLSX, wb, { ...sssRange, source: salesSource || '', search });
     XLSX.writeFile(wb, `Sales-${day ? 'Daily' : 'Summary'}_${sssRange.start}_to_${sssRange.end}${search ? `_${search.replace(/[^A-Za-z0-9-]+/g, "-")}` : ""}.xlsx`);
     })(summary, rows);

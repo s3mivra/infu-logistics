@@ -266,6 +266,36 @@ export default function SalesByOrderTab({
             )}
           </section>
         )}
+        {/* Paid by Stock Transfer: stock sent to a branch. Not a sale, so it is
+            kept out of the sales and totals above and listed here. */}
+        {salesSummary?.transfers?.length > 0 && (
+          <section className="mt-6" aria-label="Stock transfers">
+            <h4 className="text-sm font-black text-fg">Stock transfers (not sales)</h4>
+            <p className="text-[11px] text-fg/65 mb-2">Stock sent to branches, paid by Stock Transfer. Not counted in the sales above.</p>
+            <div className="rounded-xl border border-white/10 overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead><tr className="text-left text-[10px] uppercase tracking-wider text-fg/60">
+                  <th className="py-1.5 px-3">Date</th><th className="py-1.5 px-3">Order</th><th className="py-1.5 px-3">Branch / customer</th><th className="py-1.5 px-3">Paid by</th><th className="py-1.5 px-3 text-right">Amount</th>
+                </tr></thead>
+                <tbody>
+                  {salesSummary.transfers.map((t, i) => (
+                    <tr key={`${t.orderNumber}-${i}`} className="border-t border-white/5">
+                      <td className="py-1.5 px-3 whitespace-nowrap">{formatDate(t.date)}</td>
+                      <td className="py-1.5 px-3 font-mono whitespace-nowrap">{t.orderNumber}</td>
+                      <td className="py-1.5 px-3">{t.customerName}</td>
+                      <td className="py-1.5 px-3 whitespace-nowrap">{t.method}</td>
+                      <td className="py-1.5 px-3 text-right font-mono font-bold whitespace-nowrap">{money2(t.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-white/[0.04] font-black text-sm">
+                <span>Total stock transfers</span>
+                <span className="font-mono tabular-nums">{money2(salesSummary.transferTotals?.total || 0)}</span>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
     )}
     </>
