@@ -11,6 +11,7 @@ import { useDashboard } from '../dashboard/DashboardContext';
 import RangePresets from '../../shared/RangePresets';
 import SearchSelect from '../../shared/ui/SearchSelect';
 import { useRefreshTick } from '../../shared/refreshBus';
+import HelpHistory from './HelpHistory';
 import { loadXlsx } from '../../shared/xlsx';
 
 // Order changes arrive on the dashboard's signed-in connection. This tab used
@@ -43,6 +44,7 @@ export default function ClientsTab() {
     } catch { ui.alert('Network error.'); }
   };
   const [importing, setImporting] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   // Invitation and sign-in links exist only where clients sign in (logistics).
   const canInvite = HAS_CLIENT_LOGIN && can('clients.invite');
   const canLinks = HAS_CLIENT_LOGIN && can('clients.links');
@@ -472,6 +474,8 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
             )}
           </p>
         </div>
+        {HAS_CLIENT_LOGIN && <button type="button" onClick={() => setHelpOpen(true)} className="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-fg/85 text-xs font-bold hover:bg-white/10">Help requests</button>}
+        {helpOpen && <HelpHistory apiFetch={apiFetch} onClose={() => setHelpOpen(false)} />}
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
           <input

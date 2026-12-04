@@ -51,6 +51,17 @@ export default function registerHelpRequests(ctx) {
     } catch (err) { fail(req, res, err); }
   });
 
+  app.get('/api/help-requests/history', verifyToken, requireStaff, async (req, res) => {
+    try {
+      const f = { businessType: BUSINESS_TYPE };
+      if (['Open', 'Handled'].includes(req.query.status)) f.status = req.query.status;
+      const q = String(req.query.q || '').trim().slice(0, 60);
+      if (q) { const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); f.$or = [{ clientName: rx }, { clientCode: rx }, { message: rx }]; }
+      const requests = await HelpRequest.find(f).sort({ status: -1, createdAt: -1 }).limit(300).lean();
+      res.json({ success: true, requests });
+    } catch (err) { fail(req, res, err); }
+  });
+
   app.post('/api/help-requests/:id/handle', verifyToken, requireStaff, async (req, res) => {
     try {
       if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, error: 'Not found.' });

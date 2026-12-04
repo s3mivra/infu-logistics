@@ -31,5 +31,9 @@ describe('help requests', () => {
     expect(h.status).toBe(200);
     expect((await request(app).get('/api/help-requests').set('Authorization', `Bearer ${staff}`)).body.requests).toHaveLength(0);
     expect((await request(app).post(`/api/help-requests/${l.body.requests[0]._id}/handle`).set('Authorization', `Bearer ${staff}`).send({})).status).toBe(409);
+    const hist = await request(app).get('/api/help-requests/history?q=help&status=Handled').set('Authorization', `Bearer ${staff}`);
+    expect(hist.body.requests).toHaveLength(1);
+    expect(hist.body.requests[0]).toMatchObject({ status: 'Handled', handledBy: expect.any(String) });
+    expect((await request(app).get('/api/help-requests/history?q=(').set('Authorization', `Bearer ${staff}`)).status).toBe(200);
   });
 });
