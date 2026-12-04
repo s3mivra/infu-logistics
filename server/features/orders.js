@@ -2526,6 +2526,24 @@ const completeOrderOnce = async (req, res, mayRetry) => {
       order.markModified('items'); 
     }
 
+    // An item not on the menu, added to an order still waiting at the counter:
+    // typed-in name and price, no recipe, so nothing is taken from stock.
+    if (req.body.addOpenItem) {
+      const o = req.body.addOpenItem;
+      const name = String(o.name || '').trim().slice(0, 120).toUpperCase();
+      const price = Math.round((Number(o.price) || 0) * 100) / 100;
+      const quantity = Math.max(1, Math.floor(Number(o.quantity) || 1));
+      if (previousStatus !== 'Pending' || !name || !(Number(o.price) >= 0)) {
+        await session.abortTransaction(); session.endSession();
+        return res.status(400).json({ success: false, error: previousStatus !== 'Pending' ? 'Items can only be added while the order is pending.' : 'Type the item\'s name and price.' });
+      }
+      order.items.push({
+        name, price, listPrice: price, quantity, selectedAddOns: [], discountPercent: 0, isOpenItem: true,
+        department: String(o.department || order.items[0]?.department || '').slice(0, 60) || undefined,
+      });
+      order.markModified('items');
+    }
+
     recomputeOrderTotals(order);
 
     // Cash tendered - only for cash orders transitioning to Preparing

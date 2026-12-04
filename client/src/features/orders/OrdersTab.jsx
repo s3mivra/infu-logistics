@@ -360,6 +360,26 @@ export default function OrdersTab({ ctx }) {
     }]);
     setOpenItem(null);
   };
+  // The same, on a pending order's card: { [orderId]: { name, price, qty, department } }.
+  const [cardOpenItem, setCardOpenItem] = React.useState({});
+  const setCardItem = (id, patch) => setCardOpenItem(prev => ({ ...prev, [id]: patch === null ? null : { ...prev[id], ...patch } }));
+  const addOpenItemToOrder = async (e, order) => {
+    e.preventDefault();
+    const it = cardOpenItem[order._id];
+    const name = (it?.name || '').trim(), qty = Math.max(1, parseInt(it?.qty, 10) || 1);
+    if (!name) return ui.alert('Type what it is.');
+    if (it.price === '' || !(Number(it.price) >= 0)) return ui.alert('Type its price.');
+    try {
+      const res = await apiFetch(`/api/orders/${order._id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ addOpenItem: { name, price: Number(it.price), quantity: qty, department: it.department || departments[0] || DEFAULT_DEPARTMENT } }),
+      });
+      const data = await res.json();
+      if (!data.success) return ui.alert(data.error || 'The item could not be added.');
+      setCardItem(order._id, null);
+      fetchOrders();
+    } catch (err) { console.error(err); ui.alert('The item could not be added.'); }
+  };
   // A split payment being typed on an open order: { [orderId]: parts }.
   const [splitParts, setSplitParts] = React.useState({});
   const [promisedOpen, setPromisedOpen] = React.useState(false);
@@ -1835,6 +1855,45 @@ export default function OrdersTab({ ctx }) {
                                 );
                               })}
                             </div>
+
+                            {order.status === 'Pending' && departmentFilter === 'All' && (() => {
+                              const it = cardOpenItem[order._id];
+                              return (
+                                <div className="border-t border-white/5 pt-2.5">
+                                  {!it ? (
+                                    <button type="button" onClick={() => setCardItem(order._id, { name: '', price: '', qty: 1, department: departments[0] || '' })}
+                                      className="w-full text-[10px] font-bold uppercase tracking-wider text-brand-text border border-dashed border-brand/40 rounded-lg py-1.5 hover:bg-brand/10 transition">
+                                      + Item not on the menu
+                                    </button>
+                                  ) : (
+                                    <form onSubmit={e => addOpenItemToOrder(e, order)} className="bg-white/5 border border-white/10 rounded-lg p-2.5 space-y-2">
+                                      <input autoFocus value={it.name} onChange={e => setCardItem(order._id, { name: e.target.value })} maxLength={120}
+                                        placeholder="What is it?" aria-label="Item name"
+                                        className="w-full bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                                      <div className="flex gap-2">
+                                        <input type="number" min="0" step="0.01" value={it.price} onChange={e => setCardItem(order._id, { price: e.target.value })}
+                                          placeholder="Price ₱" aria-label="Price"
+                                          className="w-1/2 bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                                        <input type="number" min="1" step="1" value={it.qty} onChange={e => setCardItem(order._id, { qty: e.target.value })}
+                                          placeholder="Qty" aria-label="Quantity"
+                                          className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                                        {departments.length > 1 && (
+                                          <select value={it.department} onChange={e => setCardItem(order._id, { department: e.target.value })} aria-label="Made by"
+                                            className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-1.5 py-2 text-fg text-xs font-bold outline-none">
+                                            {departments.map(d => <option key={d} value={d}>{d}</option>)}
+                                          </select>
+                                        )}
+                                      </div>
+                                      <div className="flex gap-2">
+                                        <button type="button" onClick={() => setCardItem(order._id, null)} className="flex-1 bg-white/5 text-fg/80 rounded-lg py-1.5 text-[11px] font-bold uppercase tracking-wider">Cancel</button>
+                                        <button type="submit" className="flex-1 bg-brand text-on-brand rounded-lg py-1.5 text-[11px] font-black uppercase tracking-wider">Add to order</button>
+                                      </div>
+                                      <p className="text-[10px] text-fg/65">Not on the menu, so nothing is taken from stock. Add it in Menu Setup if it is sold often.</p>
+                                    </form>
+                                  )}
+                                </div>
+                              );
+                            })()}
 
                             {order.status === 'Pending' && departmentFilter === 'All' && (
                               <div className="flex flex-col gap-1.5 border-t border-white/5 pt-2.5">
