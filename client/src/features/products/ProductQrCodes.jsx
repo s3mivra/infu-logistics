@@ -36,7 +36,7 @@ const qrDataUrl = (code) => new Promise((resolve, reject) => {
 });
 
 // Every QR listed, on A4: 4 across, 5 down, each with its code and name.
-const printPdf = async (list, setBusy) => {
+export const printPdf = async (list, setBusy = () => {}) => {
   if (!list.length) return;
   setBusy(true);
   try {

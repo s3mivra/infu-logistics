@@ -10,6 +10,7 @@ import { autoClosedRows, cannotMatch, BACKDATE_COLUMNS } from '../../shared/auto
 import { afterRefund, keptQty } from '../../shared/afterRefund.js';
 import React from 'react';
 import PackCheck from './PackCheck';
+import { printPdf as printQrPdf } from '../products/ProductQrCodes';
 import QtyInput from '../../shared/ui/QtyInput';
 import { cartLineTotal, targetAboveNormal } from '../../shared/cartDiscount';
 import { Menu, X, Lock, Unlock, QrCode, Package, Users, ShoppingCart, ChefHat, FileText, Plus, Edit, Trash2, CheckCircle, Check, Clock, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Printer, Gift, Smartphone, Truck, Search, Tag, Footprints, Utensils, ShoppingBag, Bike, Car, UserX, UserCheck, Flame } from 'lucide-react';
@@ -1713,6 +1714,22 @@ export default function OrdersTab({ ctx }) {
                               <button type="button" data-testid="pack-check" onClick={() => setPackOrder(order)}
                                 className="w-full bg-white/8 text-fg/90 hover:bg-white/15 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition">
                                 Scan check
+                              </button>
+                            )}
+                            {['Pending', 'Preparing', 'Ready'].includes(order.status) && (
+                              <button type="button" data-testid="print-order-qr" onClick={() => {
+                                // One label for each product in the order (in this view), by its item code.
+                                const byId = new Map((products || []).map(p => [String(p._id), p]));
+                                const seen = new Set(); const list = [];
+                                for (const i of order.items.filter(x => departmentFilter === 'All' || departmentOf(x) === departmentFilter)) {
+                                  const code = String(i.productCode || byId.get(String(i.productId || ''))?.productCode || '').trim();
+                                  if (code && !seen.has(code)) { seen.add(code); list.push({ productCode: code, name: i.name }); }
+                                }
+                                if (!list.length) return ui.alert('No product in this order has an item code.');
+                                printQrPdf(list);
+                              }}
+                                className="w-full bg-white/8 text-fg/90 hover:bg-white/15 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition">
+                                Print QR codes
                               </button>
                             )}
                             {/* Start prep is for the whole order (the lines in this
