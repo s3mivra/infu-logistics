@@ -3,7 +3,7 @@
 // labelled PNG to print on a shelf, a box or a sticker.
 import { useMemo, useRef, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import QRCode from 'react-qr-code';
+import { QRCode } from 'react-qr-code';
 import { X, Copy, Download, Search, Printer } from 'lucide-react';
 import * as ui from '../../shared/ui';
 
@@ -28,11 +28,11 @@ export const qrPng = (svg, code, name) => new Promise((resolve, reject) => {
 
 // A QR as a PNG data URL, with no label: the PDF writes the label itself.
 const qrDataUrl = (code) => new Promise((resolve, reject) => {
-  const xml = renderToStaticMarkup(<QRCode value={code} size={256} />).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  const xml = renderToStaticMarkup(<QRCode value={code} size={256} />); const svgXml = /xmlns=/.test(xml.slice(0, 200)) ? xml : xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
   const img = new Image();
   img.onload = () => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 512); g.drawImage(img, 0, 0, 512, 512); resolve(c.toDataURL('image/png')); };
   img.onerror = reject;
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgXml)}`;
 });
 
 // Every QR listed, on A4: 4 across, 5 down, each with its code and name.

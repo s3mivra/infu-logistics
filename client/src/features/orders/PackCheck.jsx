@@ -2,7 +2,7 @@
 // the paired phone ticks one off. A code that is not in the order, or one too
 // many, shows in red. The phone is paired once here and stays paired (12 hours).
 import { useEffect, useMemo, useState } from 'react';
-import QRCode from 'react-qr-code';
+import { QRCode } from 'react-qr-code';
 import { X, Smartphone, CheckCircle2, Circle, AlertTriangle, Minus, Plus } from 'lucide-react';
 import { socket } from '../../shared/staffSocket.js';
 import * as ui from '../../shared/ui';
@@ -82,9 +82,14 @@ export default function PackCheck({ order, lines, products = [], apiFetch, onClo
               {pair ? <button type="button" onClick={unpair} className="px-2.5 py-1.5 rounded-lg bg-white/8 text-fg/85 text-[11px] font-bold">Unpair</button>
                 : <button type="button" onClick={newPair} className="px-2.5 py-1.5 rounded-lg bg-brand text-on-brand text-[11px] font-black">Pair a phone</button>}
             </div>
-            {pair && showPair && <div className="flex flex-col sm:flex-row items-center gap-3">
-              <div className="bg-white p-2 rounded-lg"><QRCode value={link} size={150} /></div>
-              <p className="text-[11px] text-fg/75">Scan this with the phone's camera. It opens a scanner page that shows this business's name - that is how you know it is the right link. Only this screen gets its scans. It works for 12 hours or until Unpair.</p>
+            {pair && showPair && <div className="fixed inset-0 z-[10000] bg-black/75 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Pair a phone" onClick={(e) => { if (e.target === e.currentTarget) setShowPair(false); }}>
+              <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-sm p-5 space-y-3 text-center">
+                <div className="flex items-center justify-between"><h3 className="text-base font-black text-fg">Scan with the phone</h3>
+                  <button type="button" onClick={() => setShowPair(false)} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10 text-fg/80"><X size={16} /></button></div>
+                <div className="bg-white p-3 rounded-xl inline-block"><QRCode value={link} size={220} /></div>
+                <p className="text-[11px] text-fg/75">Open the phone's camera and point it here. The scanner page shows this business's name - that is how you know it is the right link. Only this screen gets its scans. It works for 12 hours or until Unpair.</p>
+                <p className="text-xs font-bold text-fg/85">{phoneOn ? 'Phone connected.' : 'Waiting for the phone…'}</p>
+              </div>
             </div>}
           </div>
 
