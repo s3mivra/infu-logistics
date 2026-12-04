@@ -39,14 +39,21 @@ export default function registerScanner(ctx) {
   };
   // A line scanned in full is ready; taken back below its quantity, it is being prepared again.
   const syncReady = async (orderId, counts) => {
-    const order = await Order.findOne({ _id: orderId, businessType: BUSINESS_TYPE }, { items: 1 }).lean();
+    const order = await Order.findOne({ _id: orderId, businessType: BUSINESS_TYPE }, { items: 1, status: 1 }).lean();
     if (!order) return;
-    const set = {};
+    const set = {}; const after = [];
     (order.items || []).forEach((it, i) => {
       const full = (counts[String(i)] || 0) >= (Number(it.quantity) || 0) && (Number(it.quantity) || 0) > 0;
-      if (full && ['Received', 'Preparing'].includes(it.itemStatus)) set[`items.${i}.itemStatus`] = 'Finished';
-      else if (!full && it.itemStatus === 'Finished') set[`items.${i}.itemStatus`] = 'Preparing';
+      let st = it.itemStatus;
+      if (full && ['Received', 'Preparing'].includes(st)) st = 'Finished';
+      else if (!full && st === 'Finished') st = 'Preparing';
+      if (st !== it.itemStatus) set[`items.${i}.itemStatus`] = st;
+      if (st !== 'Cancelled') after.push(st);
     });
+    // Everything scanned: the order is ready. A line taken back: it is being prepared again.
+    const allDone = after.length > 0 && after.every((st) => st === 'Finished' || st === 'Delivered');
+    if (allDone && order.status === 'Preparing') set.status = 'Ready';
+    else if (!allDone && order.status === 'Ready' && Object.keys(set).length) set.status = 'Preparing';
     if (!Object.keys(set).length) return;
     await Order.updateOne({ _id: orderId }, { $set: set });
     emitToOps?.('orderUpdated', await Order.findById(orderId).lean());

@@ -38,6 +38,7 @@ describe('phone scanner', () => {
     const a2 = await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'P50013' });
     expect(a2.body.result).toMatchObject({ ok: true, done: true });
     expect((await mongoose.model('Order').findById(o._id).lean()).items[0].itemStatus).toBe('Finished');
+    expect((await mongoose.model('Order').findById(o._id).lean()).status).toBe('Ready');
     const a3 = await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'P99999' });
     expect(a3.body.result.ok).toBe(false);
     const st = await request(app).get(`/api/pack-check/${o._id}`).set('Authorization', `Bearer ${staff}`);
@@ -46,6 +47,7 @@ describe('phone scanner', () => {
     const adj = await request(app).post(`/api/pack-check/${o._id}/adjust`).set('Authorization', `Bearer ${staff}`).send({ key: '0', delta: -1 });
     expect(adj.body.counts).toEqual({ 0: 1 });
     expect((await mongoose.model('Order').findById(o._id).lean()).items[0].itemStatus).toBe('Preparing');
+    expect((await mongoose.model('Order').findById(o._id).lean()).status).toBe('Preparing');
     expect((await request(app).post(`/api/pack-check/${o._id}/adjust`).set('Authorization', `Bearer ${staff}`).send({ reset: true })).body.counts).toEqual({});
     expect((await request(app).post(`/api/scanner/${p.body.id}/end`).set('Authorization', `Bearer ${staff}`).send({})).status).toBe(200);
     expect((await request(app).post(`/api/scanner/link/${p.body.token}/scan`).send({ code: 'P10001' })).status).toBe(404);
