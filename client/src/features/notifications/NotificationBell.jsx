@@ -2,6 +2,8 @@
 import { createPortal } from 'react-dom';
 import { Bell, AlertTriangle, AlertCircle, Info, RefreshCw, ChevronDown } from 'lucide-react';
 import { useDashboard } from '../dashboard/DashboardContext';
+import HelpHistory from '../clients/HelpHistory';
+import { HAS_CLIENT_LOGIN } from '../../shared/businessType.js';
 
 // Header bell: one collapsible panel aggregating everything that needs
 // attention, grouped by area (stock, expiry, receivables...), with every row
@@ -50,7 +52,8 @@ export default function NotificationBell({ align = 'right', full = false }) {
   // The bell used to fetch its own copy every two minutes while the badge
   // recounted instantly in the browser, so the two could show different
   // numbers for the same stock. One feed, read in both places, cannot.
-  const { setActiveTab, setLedgerSubTab, setInvSubTab, notifData, notifLoading, loadNotifications } = useDashboard();
+  const { setActiveTab, setLedgerSubTab, setInvSubTab, notifData, notifLoading, loadNotifications, apiFetch } = useDashboard();
+  const [helpOpen, setHelpOpen] = useState(false);
   const [open, setOpen] = useState(false);
   // Which group tab is showing ('all' = every group, in sections), and which
   // sections are folded away. Both are only for this sitting.
@@ -212,6 +215,8 @@ export default function NotificationBell({ align = 'right', full = false }) {
                 {data.criticalCount > 0 && ` · ${data.criticalCount} critical`}
               </p>
             </div>
+            {HAS_CLIENT_LOGIN && <button type="button" onClick={() => { setOpen(false); setHelpOpen(true); }}
+              className="ml-auto mr-2 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-fg/80 text-[10px] font-bold uppercase tracking-wider">Help requests</button>}
             <button
               onClick={load}
               disabled={loading}
@@ -256,6 +261,7 @@ export default function NotificationBell({ align = 'right', full = false }) {
         </div>,
         document.body
       )}
+      {helpOpen && createPortal(<HelpHistory apiFetch={apiFetch} onClose={() => setHelpOpen(false)} />, document.body)}
     </div>
   );
 }

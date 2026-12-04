@@ -40,6 +40,7 @@ const QRCodeComponent = lazyRetry(() => import('./features/qr/QRCode'));
 const ClientLogin = lazyRetry(() => import('./features/client-portal/ClientLogin'));
 const ClientOrderPage = lazyRetry(() => import('./features/client-portal/ClientOrderPage'));
 const HelpButton = lazyRetry(() => import('./features/client-portal/HelpButton'));
+const ScannerPage = lazyRetry(() => import('./features/scanner/ScannerPage'));
 const ClientOnboarding = lazyRetry(() => import('./features/client-portal/ClientOnboarding'));
 const LegalPage = lazyRetry(() => import('./features/legal/LegalPage'));
 //fix
@@ -117,6 +118,7 @@ function App() {
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/admin-panel" element={<SuperAdminPanel />} />
             <Route path="/generate-qr" element={<QRCodeComponent />} />
+            <Route path="/scan/:token" element={<ScannerPage />} />
             {/* The client portal: logistics only. A cafe's customers order from
                 the table QR and have no account, so these pages do not exist
                 there (the server refuses the sign-in as well). */}

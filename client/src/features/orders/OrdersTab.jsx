@@ -9,6 +9,7 @@ import { loadXlsx } from '../../shared/xlsx';
 import { autoClosedRows, cannotMatch, BACKDATE_COLUMNS } from '../../shared/autoClosedExport.js';
 import { afterRefund, keptQty } from '../../shared/afterRefund.js';
 import React from 'react';
+import PackCheck from './PackCheck';
 import QtyInput from '../../shared/ui/QtyInput';
 import { cartLineTotal, targetAboveNormal } from '../../shared/cartDiscount';
 import { Menu, X, Lock, Unlock, QrCode, Package, Users, ShoppingCart, ChefHat, FileText, Plus, Edit, Trash2, CheckCircle, Check, Clock, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Printer, Gift, Smartphone, Truck, Search, Tag, Footprints, Utensils, ShoppingBag, Bike, Car, UserX, UserCheck, Flame } from 'lucide-react';
@@ -574,6 +575,7 @@ export default function OrdersTab({ ctx }) {
   const unitNow = (it) => Number(it.price || 0) * (1 - Math.max(Number(it.productDiscountPercent) || 0, Number(it.discountPercent) || 0) / 100);
   // Products that can be added in place: sellable, and not needing a size or
   // option picked (those go through a new order - the server enforces the same).
+  const [packOrder, setPackOrder] = React.useState(null);
   const amendableProducts = React.useMemo(() => (products || []).filter(p =>
     p.isAvailable !== false && !p.isArchived && (p.basePrice || 0) > 0 && !(p.modifierGroups || []).length
   ), [products]);
@@ -1707,6 +1709,12 @@ export default function OrdersTab({ ctx }) {
 
                         {!collapsedOrders[order._id] && (
                           <div className="px-4 pb-4 flex flex-col gap-3 border-t border-white/5 pt-3">
+                            {['Pending', 'Preparing', 'Ready'].includes(order.status) && (
+                              <button type="button" data-testid="pack-check" onClick={() => setPackOrder(order)}
+                                className="w-full bg-white/8 text-fg/90 hover:bg-white/15 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition">
+                                Scan check
+                              </button>
+                            )}
                             {/* Start prep is for the whole order (the lines in this
                                 view); each line is then marked ready on its own. */}
                             {(order.status === 'Preparing' || order.status === 'Ready') && (() => {
@@ -2722,6 +2730,9 @@ export default function OrdersTab({ ctx }) {
             )}
 
 
+            {packOrder && <PackCheck order={packOrder} apiFetch={apiFetch} products={products}
+              lines={packOrder.items.filter(i => i.itemStatus !== 'Cancelled' && (departmentFilter === 'All' || departmentOf(i) === departmentFilter))}
+              onClose={() => setPackOrder(null)} />}
             {amendModal && (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => !amendModal.busy && setAmendModal(null)}>
                 <div role="dialog" aria-modal="true" aria-labelledby="amend-title" className="bg-sidebar-bg border border-white/10 rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>

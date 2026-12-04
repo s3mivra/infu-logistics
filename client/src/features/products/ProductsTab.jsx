@@ -8,6 +8,7 @@ import * as ui from '../../shared/ui';
 import StockLinkReview from './StockLinkReview';
 import { stockLeft } from '../../shared/stockLeft.js';
 import RecipeMatrix from './RecipeMatrix';
+import ProductQrCodes from './ProductQrCodes';
 import LinkAddOns from './LinkAddOns';
 import { columnsOf, readiness, marginOf, rowKeyOf } from '../../shared/recipeMatrix';
 
@@ -279,6 +280,7 @@ export default function ProductsTab({ ctx }) {
   // ── Product editor state ─────────────────────────────────────────────────
   const [editorOpen, setEditorOpen] = React.useState(false);
   const [linkReviewOpen, setLinkReviewOpen] = React.useState(false);
+  const [qrOpen, setQrOpen] = React.useState(false);
   const [draftRestored, setDraftRestored] = React.useState(false);
   const DRAFT_KEY = 'semivra.productDraft';
   const LAST_CAT_KEY = 'semivra.lastProductCategory';
@@ -587,6 +589,8 @@ export default function ProductsTab({ ctx }) {
                   <button onClick={() => exportStockLinkAuditPDF?.()} title="Run the stock link audit and download the results"
                     className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit PDF</button>
                 )}
+                <button onClick={() => setQrOpen(true)} className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">QR codes</button>
+                {qrOpen && <ProductQrCodes products={products} onClose={() => setQrOpen(false)} />}
                 <button onClick={exportMenuItemsPDF} className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 {can('products.manage') && (
                   <button onClick={openNew} className="flex items-center gap-1.5 text-xs bg-brand hover:bg-brand-dark text-on-brand px-3 py-2 rounded-lg font-black uppercase tracking-wider transition">
