@@ -66,11 +66,11 @@ export default function CollectionsTab({
                 Refresh
               </button>
               <button onClick={() => checkRegisterPdf(checkRegister, checkFilter)} disabled={!checkRegister?.checks?.length}
-                className="bg-white/5 hover:bg-white/10 text-fg/65 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px] disabled:opacity-40">
+                className="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition min-h-[40px] shadow disabled:opacity-40">
                 Export PDF
               </button>
               <button onClick={() => checkRegisterExcel(checkRegister, checkFilter)} disabled={!checkRegister?.checks?.length}
-                className="bg-white/5 hover:bg-white/10 text-fg/65 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px] disabled:opacity-40">
+                className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition min-h-[40px] shadow disabled:opacity-40">
                 Export Excel
               </button>
             </div>
@@ -231,11 +231,11 @@ export default function CollectionsTab({
               Run
             </button>
             <button onClick={() => collectionPdf(collectionReport, collRange)} disabled={!collectionReport}
-              className="bg-white/8 text-fg px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-white/15 transition min-h-[40px] disabled:opacity-40">
+              className="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition min-h-[40px] shadow disabled:opacity-40">
               Export PDF
             </button>
             <button onClick={() => collectionExcel(collectionReport, collRange)} disabled={!collectionReport}
-              className="bg-white/8 text-fg px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-white/15 transition min-h-[40px] disabled:opacity-40">
+              className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition min-h-[40px] shadow disabled:opacity-40">
               Export Excel
             </button>
           </div>

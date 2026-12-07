@@ -137,8 +137,8 @@ export default function ReceivablesTab({
               )}
             </div>
             {(showVoided || arOutstanding.orders.length > 0) && <button onClick={() => exportArPDF(showVoided ? { voided: true, q: voidedQ } : { orders: arShown, filters: arFilters })} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
-            {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArExcel} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> Excel</button>}
-            {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArPdf} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
+            {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArExcel} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition shrink-0 shadow"><Download size={14} /> Export Excel</button>}
+            {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArPdf} className="flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition shrink-0 shadow"><Download size={14} /> Export PDF</button>}
           </div>
         </div>
 
@@ -230,7 +230,13 @@ export default function ReceivablesTab({
           </div>
         )}
         {showVoided ? (
+          <>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={exportArExcel} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider shadow"><Download size={14} /> Export voided to Excel</button>
+            <button type="button" onClick={exportArPdf} className="flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider shadow"><Download size={14} /> Export voided to PDF</button>
+          </div>
           <VoidedReceivables apiFetch={apiFetch} onSearched={setVoidedQ} onChanged={() => { fetchArOutstanding?.(); fetchArAgeing?.(); fetchERPData?.(); }} />
+          </>
         ) : arOutstanding.orders.length === 0 ? (
           <div className="py-16 text-center text-fg/65 font-bold uppercase tracking-widest text-sm">No outstanding A/R </div>
         ) : (

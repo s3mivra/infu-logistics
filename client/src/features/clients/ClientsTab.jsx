@@ -966,7 +966,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                   <FileText size={15} /> Print
                 </button>
                 <button onClick={excelStatement} disabled={!soa}
-                  className="flex items-center gap-2 bg-white/8 text-fg disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl hover:bg-white/15 transition">
+                  className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 font-black text-sm px-4 py-2 rounded-xl transition shadow">
                   <FileText size={15} /> Excel
                 </button>
               </div>
