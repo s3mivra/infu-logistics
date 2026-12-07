@@ -488,7 +488,9 @@ async function maybePromoteBackdateClient(customerName) {
     if (isAnonymousCustomerName(name)) return;
     const nameRegex = new RegExp(`^${escapeRegex(name)}$`, 'i');
 
-    let account = await ClientAccount.findOne({ name: nameRegex, source: 'pos' });
+    // Any client already under this name - one with a portal login included -
+    // takes the sale; a second record is never made beside it.
+    let account = await ClientAccount.findOne({ name: nameRegex, mergedInto: { $in: [null, undefined] } }).sort({ source: 1 });
     if (!account) {
       const count = await Order.countDocuments({
         businessType: BUSINESS_TYPE,
