@@ -55,7 +55,7 @@ describe('order number after a cancel', () => {
 });
 
 describe('closing the day', () => {
-  it('open tickets at the end of the day give their numbers back, newest first', async () => {
+  it('logistics: open tickets stay open at the end of the day and keep their numbers', async () => {
     const kept = await place();
     await as('put', `/api/orders/${kept._id}`).send({ status: 'Completed' });
     const a = await place();
@@ -63,10 +63,9 @@ describe('closing the day', () => {
     const r = await as('post', '/api/orders/archive');
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     const Order = mongoose.model('Order');
-    expect((await Order.findById(a._id).lean()).orderNumber).toBe(`${a.orderNumber}-X`);
-    expect((await Order.findById(b._id).lean()).orderNumber).toBe(`${b.orderNumber}-X`);
+    for (const o of [a, b]) expect(await Order.findById(o._id).lean()).toMatchObject({ orderNumber: o.orderNumber, status: 'Pending', isArchived: false });
     const next = await place();
-    expect(next.orderNumber).toBe(a.orderNumber);
+    expect(next.orderNumber).not.toBe(a.orderNumber);
   });
 });
 

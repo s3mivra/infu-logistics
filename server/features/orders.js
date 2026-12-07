@@ -3680,7 +3680,7 @@ app.post('/api/orders/archive', verifyToken, requireStaff, permit('orders.delete
   try {
     // Cancels what was never paid or sent, archives what is done; a sent order
     // carries over (lib/dayClose.js).
-    await closeDayOrders(Order, { by: req.user?.name || 'EOD Sweep', onError: (err) => captureError(req, err) });
+    await closeDayOrders(Order, { by: req.user?.name || 'EOD Sweep', keepPending: BUSINESS_TYPE === 'log', onError: (err) => captureError(req, err) });
     try { await ctx.syncAllOrderHolds?.(); } catch (err) { captureError(req, err); }
 
     emitToAll('ordersArchived');

@@ -62,7 +62,9 @@ describe('closing the day', () => {
     const waiting = await place();
     expect((await call('post', '/api/orders/archive', {})).status).toBe(200);
     const [a, b] = await Promise.all([sent, waiting].map((o) => M('Order').findById(o._id).lean()));
-    expect([a.status, a.isArchived, b.status, b.autoClosed]).toEqual(['Preparing', false, 'Cancelled', true]);
+    // Logistics: a pending order is not cancelled by closing the day.
+    expect([a.status, a.isArchived, b.status, !!b.autoClosed, b.isArchived]).toEqual(['Preparing', false, 'Pending', false, false]);
+    await call('delete', `/api/orders/${waiting._id}`).catch(() => {}); await M('Order').deleteOne({ _id: waiting._id });
     await put(sent, { status: 'Completed' });
     expect((await M('Order').findById(sent._id).lean()).completedAt).toBeTruthy();
     await settles(0);
