@@ -218,6 +218,24 @@ export default function ClientsTab() {
   });
   const [soaLoading, setSoaLoading] = useState(false);
 
+  // Walk-in records that copy a client's name: list them, then merge them all.
+  const [mergingCopies, setMergingCopies] = useState(false);
+  const mergeWalkInCopies = async () => {
+    try {
+      const d = await (await apiFetch('/api/clients/walk-in-duplicates')).json();
+      if (!d.success) return ui.alert(d.error || 'Could not look for copies.');
+      if (!d.pairs.length) return ui.alert('No Walk-in copies found. Every Walk-in record has a name of its own.');
+      const shown = d.pairs.slice(0, 15).map((p) => `${p.from.name} (${p.from.clientCode}) → ${p.into.name} (${p.into.clientCode})${p.into.hasLogin ? ' · has login' : ''}`).join('\n');
+      const more = d.pairs.length > 15 ? `\n…and ${d.pairs.length - 15} more` : '';
+      if (!(await ui.confirm({ title: `Merge ${d.pairs.length} Walk-in cop${d.pairs.length === 1 ? 'y' : 'ies'}?`, message: `${shown}${more}\n\nTheir sales, credit and prices move to the client on the right. The Walk-in record is switched off, not deleted.`, confirmLabel: 'Merge them' }))) return;
+      setMergingCopies(true);
+      const r = await (await apiFetch('/api/clients/walk-in-duplicates/merge', { method: 'POST', body: JSON.stringify({}) })).json();
+      if (!r.success) return ui.alert(r.error || 'Could not merge.');
+      ui.toast(`${r.merged.length} merged${r.failed.length ? `, ${r.failed.length} could not be` : ''}.`, { tone: r.failed.length ? 'warning' : 'success' });
+      if (r.failed.length) ui.alert(r.failed.map((f) => `${f.from.name}: ${f.error}`).join('\n'));
+      load();
+    } catch { ui.alert('Network error.'); } finally { setMergingCopies(false); }
+  };
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -563,6 +581,11 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
           <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
             onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; importClients(f); }} />
         </label>
+        {isSuperAdmin && <button onClick={mergeWalkInCopies} disabled={mergingCopies}
+          title="Find Walk-in records that copy a client's name and merge each into that client"
+          className="flex items-center gap-1.5 text-[10px] border border-amber-400/40 text-warning hover:bg-amber-400/10 px-3 py-2.5 rounded-xl font-black uppercase tracking-wider transition disabled:opacity-40">
+          <Link2 size={13} /> {mergingCopies ? 'Merging…' : 'Merge Walk-in copies'}
+        </button>}
         <button onClick={load} disabled={loading}
           className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg flex items-center justify-center transition disabled:opacity-40"
           aria-label="Refresh clients">

@@ -46,6 +46,18 @@ export default function registerClients(ctx) {
     const { id, targetId } = req.params;
     if (!mongoose.Types.ObjectId.isValid(id) || !mongoose.Types.ObjectId.isValid(targetId)) return res.status(400).json({ success: false, error: 'Invalid client.' });
     if (id === targetId) return res.status(400).json({ success: false, error: 'Pick a different client to merge into.' });
+    try {
+      const moved = await mergeClients(req, id, targetId);
+      res.json({ success: true, moved });
+    } catch (err) {
+      if (err.status) return res.status(err.status).json({ success: false, error: err.message });
+      captureError(req, err);
+      res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message });
+    }
+  });
+
+  // One client merged into another, in one transaction; throws { status } on a refusal.
+  async function mergeClients(req, id, targetId) {
     const session = await mongoose.startSession();
     try {
       let moved = {};
@@ -121,12 +133,46 @@ export default function registerClients(ctx) {
         moved.into = { id: T, name: to.name, clientCode: to.clientCode };
       });
       try { await ctx.logAudit?.(req, { action: 'merge', entity: 'ClientAccount', entityId: targetId, after: moved }); } catch { /* best-effort */ }
-      res.json({ success: true, moved });
-    } catch (err) {
-      if (err.status) return res.status(err.status).json({ success: false, error: err.message });
-      captureError(req, err);
-      res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message });
+      return moved;
     } finally { session.endSession(); }
+  }
+
+  // Walk-in records made beside a client that already had the name (before
+  // the promotion learned to look for one). Each pairs with the client it
+  // copies: one with a portal login first, else the oldest other record.
+  const nameKey = (n) => String(n || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  async function walkInDuplicates(req) {
+    const all = await ClientAccount.find({ mergedInto: { $in: [null, undefined] }, ...tenantScope(req) }, { name: 1, clientCode: 1, source: 1, createdAt: 1, username: 1 }).sort({ createdAt: 1 }).lean();
+    const groups = new Map();
+    for (const c of all) { const k = nameKey(c.name); if (!k) continue; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    const pairs = [];
+    for (const list of groups.values()) {
+      if (list.length < 2) continue;
+      const keep = list.find((c) => c.source === 'portal') || list[0];
+      for (const c of list) if (c !== keep && c.source === 'pos') pairs.push({ from: { _id: String(c._id), name: c.name, clientCode: c.clientCode || '' }, into: { _id: String(keep._id), name: keep.name, clientCode: keep.clientCode || '', hasLogin: keep.source === 'portal' } });
+    }
+    return pairs;
+  }
+  const ownerOnly = (req, res) => {
+    if (String(req.user?.role || '').toLowerCase() === 'superadmin') return true;
+    res.status(403).json({ success: false, error: 'Only the owner can merge clients.' }); return false;
+  };
+  app.get('/api/clients/walk-in-duplicates', verifyToken, requireStaff, async (req, res) => {
+    if (!ownerOnly(req, res)) return;
+    try { res.json({ success: true, pairs: await walkInDuplicates(req) }); }
+    catch (err) { captureError(req, err); res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }); }
+  });
+  app.post('/api/clients/walk-in-duplicates/merge', verifyToken, requireStaff, async (req, res) => {
+    if (!ownerOnly(req, res)) return;
+    try {
+      const pairs = await walkInDuplicates(req);
+      const merged = []; const failed = [];
+      for (const p of pairs) {
+        try { await mergeClients(req, p.from._id, p.into._id); merged.push(p); }
+        catch (err) { failed.push({ ...p, error: err.message }); }
+      }
+      res.json({ success: true, merged, failed });
+    } catch (err) { captureError(req, err); res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }); }
   });
 
   // An order belongs to a client through EITHER field: portal orders carry

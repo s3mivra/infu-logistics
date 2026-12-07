@@ -60,4 +60,23 @@ describe('merging two client accounts', () => {
     expect(d.username).not.toBe('fabrika');
     expect(d.source).toBe('pos');
   });
+
+  it('finds every Walk-in copy of a client and merges them all at once', async () => {
+    const real = await M('ClientAccount').create({ clientCode: 'CUS-1000-W1', username: 'dearme2', password: 'h', name: 'DEAR YOU', source: 'portal' });
+    const copy = await M('ClientAccount').create({ clientCode: 'CUS-1000-W2', username: '_pos_w2', password: 'x', name: 'Dear  You', source: 'pos' });
+    const alone = await M('ClientAccount').create({ clientCode: 'CUS-1000-W3', username: '_pos_w3', password: 'x', name: 'ONLY WALKIN', source: 'pos' });
+    await M('Order').create({ businessType: 'log', orderNumber: 'WD-1', status: 'Completed', paymentMethod: 'Credit', total: 500, subtotal: 500, items: [], clientAccountId: String(copy._id), customerName: copy.name });
+    expect((await as(cashier, 'get', '/api/clients/walk-in-duplicates')).status).toBe(403);
+    const list = await as(owner, 'get', '/api/clients/walk-in-duplicates');
+    const mine = list.body.pairs.filter((p) => p.from._id === String(copy._id));
+    expect(mine).toHaveLength(1);
+    expect(mine[0].into._id).toBe(String(real._id));
+    expect(list.body.pairs.some((p) => p.from._id === String(alone._id))).toBe(false);
+    const r = await as(owner, 'post', '/api/clients/walk-in-duplicates/merge');
+    expect(r.body.success).toBe(true);
+    expect(r.body.merged.some((p) => p.from._id === String(copy._id))).toBe(true);
+    expect((await M('Order').findOne({ orderNumber: 'WD-1' }).lean()).clientAccountId).toBe(String(real._id));
+    expect((await M('ClientAccount').findById(copy._id).lean()).isActive).toBe(false);
+    expect((await M('ClientAccount').findById(real._id).lean()).username).toBe('dearme2');
+  });
 });
