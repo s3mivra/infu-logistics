@@ -646,10 +646,17 @@ export default function ClientOrderPage() {
       if (d?.orderNumber) ui.toast(`Order ${d.orderNumber} was updated${d.status ? ` - ${d.status}` : ''}.`, { tone: 'info' });
     };
     socket.on('myOrderUpdated', mine);
+    // A phone app put in the background loses its connection and misses
+    // changes: catch up when it comes back, reconnects or gets online again.
+    const back = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    window.addEventListener('online', refresh);
+    socket.on('connect', refresh);
     socket.on('orderUpdated', refresh);
     socket.on('erpUpdated', refresh);
-    const iv = setInterval(refresh, 30000);
-    return () => { socket.off('myOrderUpdated', mine); socket.off('orderUpdated', refresh); socket.off('erpUpdated', refresh); clearInterval(iv); };
+    const iv = setInterval(refresh, 15000);
+    return () => { document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back); window.removeEventListener('online', refresh); socket.off('connect', refresh); socket.off('myOrderUpdated', mine); socket.off('orderUpdated', refresh); socket.off('erpUpdated', refresh); clearInterval(iv); };
   }, [token, fetchMyOrders]);
 
   // Keep an open slip in sync with the live order list - otherwise a status
