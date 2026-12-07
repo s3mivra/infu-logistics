@@ -222,6 +222,10 @@ export default function CollectionsTab({
               className="bg-brand text-on-brand px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-brand/90 transition min-h-[40px]">
               Run
             </button>
+            <button onClick={() => collectionPdf(collectionReport, collRange)} disabled={!collectionReport}
+              className="bg-white/8 text-fg px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-white/15 transition min-h-[40px] disabled:opacity-40">
+              Export PDF
+            </button>
           </div>
         </div>
 
@@ -313,7 +317,7 @@ export default function CollectionsTab({
                         {r.floatDays > 0 && <span className="block text-[9px] text-warning">+{r.floatDays}d float</span>}
                       </td>
                       </>)}
-                      <td className="py-2.5 text-fg font-bold"><RecordLink kind="order" value={r.orderNumber} /></td>
+                      <td className="py-2.5 text-fg font-bold"><RecordLink kind="order" value={r.orderNumber} />{r.billingNumber && r.billingNumber !== r.orderNumber && <span className="block text-[10px] font-normal text-fg/65">{r.billingNumber}</span>}</td>
                       <td className="py-2.5 text-fg/70"><RecordLink kind="client" value={r.client} /></td>
                       <td className="py-2.5"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{r.depositedTo || '-'}</span></td>
                       <td className="py-2.5 text-fg/75 text-xs">
@@ -334,4 +338,30 @@ export default function CollectionsTab({
     )}
     </>
   );
+}
+
+// The report as run, on A4: totals, the three breakdowns and every collection.
+async function collectionPdf(rep, range) {
+  if (!rep) return;
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const m = (n) => `P${(Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const d = (x) => (x ? new Date(x).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text('Collection Report', 14, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  doc.text(`${range.start} to ${range.end} - by ${range.basis === 'deposit' ? 'deposit' : 'collection'} date`, 14, 22);
+  doc.text(`Total collected ${m(rep.totalCollected)}   Collections ${rep.count}   Not yet deposited ${m(rep.undepositedTotal)}`, 14, 28);
+  let y = 33;
+  for (const [title, list, key] of [['By client', rep.byClient, 'client'], ['By account', rep.byMethod, 'method'], ['By collector', rep.byCollector, 'collector']]) {
+    autoTable(doc, { startY: y, head: [[title, 'Amount']], body: (list || []).map((r) => [r[key] || '-', m(r.amount)]), styles: { fontSize: 8 }, columnStyles: { 1: { halign: 'right' } }, margin: { left: 14, right: 14 } });
+    y = doc.lastAutoTable.finalY + 4;
+  }
+  autoTable(doc, {
+    startY: y,
+    head: [['Collected', 'Deposited', 'Invoice', 'Client', 'To', 'Reference', 'Amount']],
+    body: (rep.collections || []).map((r) => [d(r.collectionDate), r.depositDate ? d(r.depositDate) : 'In transit', [r.orderNumber, r.billingNumber && r.billingNumber !== r.orderNumber ? r.billingNumber : ''].filter(Boolean).join(' / '), r.client || '', r.depositedTo || '-', r.referenceNumber || '-', m(r.amount)]),
+    foot: [['', '', '', '', '', 'Total', m(rep.totalCollected)]],
+    styles: { fontSize: 7.5 }, columnStyles: { 6: { halign: 'right' } }, margin: { left: 14, right: 14 },
+  });
+  doc.save(`Collection-report-${range.start}-to-${range.end}.pdf`);
 }

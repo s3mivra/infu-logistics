@@ -348,7 +348,7 @@ export default function registerClients(ctx) {
         moves.push({
           at: o.createdAt,
           kind: 'charge',
-          reference: o.billingNumber || o.orderNumber || '',
+          reference: o.billingNumber && o.billingNumber !== o.orderNumber ? `${o.billingNumber} / ${o.orderNumber}` : (o.orderNumber || ''),
           orNumber: o.orNumber || '',
           description: `Order ${o.orderNumber || ''}`.trim(),
           dueDate: o.dueDate || null,

@@ -2532,7 +2532,7 @@ app.get('/api/reports/collections', verifyToken, ...canViewReports, requirePermi
       businessType: BUSINESS_TYPE, ...tenantScope(req),
       'arPayments.0': { $exists: true },
     }, {
-      orderNumber: 1, customerName: 1, total: 1, paymentMethod: 1, createdAt: 1,
+      billingNumber: 1, orderNumber: 1, customerName: 1, total: 1, paymentMethod: 1, createdAt: 1,
       arPaidAmount: 1, arPayments: 1, arSettled: 1, clientAccountId: 1, clientId: 1,
     }).lean();
 
@@ -2555,7 +2555,7 @@ app.get('/api/reports/collections', verifyToken, ...canViewReports, requirePermi
         rows.push({
           orderId: o._id,
           paymentId: p._id,
-          orderNumber: o.orderNumber,
+          orderNumber: o.orderNumber, billingNumber: o.billingNumber || '',
           client: keyOf(o),
           invoiceTotal: Math.round((Number(o.total) || 0) * 100) / 100,
           amount: amt,
