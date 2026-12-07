@@ -82,6 +82,18 @@ describe('a sale nobody put a name to', () => {
   });
 });
 
+describe('a name that already has a client', () => {
+  it('goes onto that client, never a second Walk-in record beside it', async () => {
+    const own = await M('ClientAccount').create({ clientCode: 'CUS-1000-DM1', username: 'dearme', password: 'x', name: 'DEAR ME', source: 'portal' });
+    const orders = [];
+    for (let i = 0; i < 4; i++) orders.push(await completedSale(i % 2 ? 'Dear  Me' : 'DEAR ME'));
+    const onIt = () => M('Order').countDocuments({ clientAccountId: String(own._id) });
+    expect(await waitFor(async () => (await onIt()) === 4)).toBe(true);
+    expect(await M('ClientAccount').countDocuments({ name: /dear\s+me/i, source: 'pos' })).toBe(0);
+    await M('ClientAccount').deleteOne({ _id: own._id });
+  });
+});
+
 describe('a regular who does give a name', () => {
   it('is still promoted on the third completed order', async () => {
     // The guard must not cost the feature it protects.
