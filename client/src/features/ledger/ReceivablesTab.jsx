@@ -28,6 +28,31 @@ export default function ReceivablesTab({
   const [voidedQ, setVoidedQ] = useState('');   // the search the Voided list is showing
   const [openRows, setOpenRows] = useState(() => new Set());
   const showVoided = isSuperAdmin && voidedTab;
+  // The unpaid list on screen, as filtered, on A4 landscape.
+  const exportArPdf = async () => {
+    if (!arShown.length) return ui.alert('Nothing to export: no unpaid sales match what you picked.');
+    try {
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      const m = (n) => `P${(Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const day = (x) => (x ? new Date(x).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+      const owed = arShown.reduce((t, o) => t + (Number(o.balance ?? o.total) || 0), 0);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Accounts Receivable', 14, 15);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      doc.text(`As of ${todayStr()} - ${arShown.length} unpaid sale(s)${arShown.length < arOutstanding.orders.length ? ` (filtered from ${arOutstanding.orders.length})` : ''} - still owed ${m(owed)}`, 14, 21);
+      autoTable(doc, {
+        startY: 25,
+        head: [['Order', 'BIL no.', 'Date', 'Age', 'Client', 'Account', 'Payment', 'Due', 'Invoiced', 'Still owed']],
+        body: arShown.map((o) => [o.orderNumber, o.billingNumber && o.billingNumber !== o.orderNumber ? o.billingNumber : '', day(o.createdAt),
+          `${Math.floor((Date.now() - new Date(o.createdAt).getTime()) / 86400000)}d`, o.customerName || 'Walk-in',
+          o.account ? `${o.account.name}${o.account.clientCode ? ` (${o.account.clientCode})` : ''}` : 'Not linked', o.paymentMethod || '',
+          o.arDueDate ? `${day(o.arDueDate)}${o.overdue ? ' OVERDUE' : ''}` : '', m(o.total), m(o.balance ?? o.total)]),
+        foot: [['', '', '', '', '', '', '', '', 'Total', m(owed)]],
+        styles: { fontSize: 7.5 }, columnStyles: { 8: { halign: 'right' }, 9: { halign: 'right' } }, margin: { left: 10, right: 10 },
+      });
+      doc.save(`Accounts-receivable-${todayStr()}.pdf`);
+    } catch { ui.alert('Could not make the PDF.'); }
+  };
   // The Excel of whichever list is on screen, as filtered.
   const exportArExcel = async () => {
     try {
@@ -94,6 +119,7 @@ export default function ReceivablesTab({
             </div>
             {(showVoided || arOutstanding.orders.length > 0) && <button onClick={() => exportArPDF(showVoided ? { voided: true, q: voidedQ } : { orders: arShown, filters: arFilters })} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
             {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArExcel} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> Excel</button>}
+            {!showVoided && arOutstanding.orders.length > 0 && <button type="button" onClick={exportArPdf} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
           </div>
         </div>
 
