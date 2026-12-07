@@ -50,6 +50,13 @@ describe('closing the day', () => {
     for (const s of ['Completed', 'Cancelled', 'Voided', 'Refunded']) expect(now[s], s).toEqual([s, true, false]);
     await M('Order').deleteMany({ orderNumber: /^DC-/ });
   });
+  it('logistics at midnight: a pending order is never cancelled; only completed and cancelled are put away', async () => {
+    for (const st of ['Pending', 'Parked', 'Preparing', 'Completed', 'Cancelled']) await M('Order').create({ businessType: 'log', orderNumber: `DL-${st}`, status: st, items: [], total: 1, isParked: st === 'Parked' });
+    await closeDayOrders(M('Order'), { by: AUTO_CLOSE_NAME, keepPending: true });
+    const now = Object.fromEntries((await M('Order').find({ orderNumber: /^DL-/ }).lean()).map((o) => [o.orderNumber.slice(3), [o.status, o.isArchived]]));
+    expect(now).toEqual({ Pending: ['Pending', false], Parked: ['Parked', false], Preparing: ['Preparing', false], Completed: ['Completed', true], Cancelled: ['Cancelled', true] });
+    await M('Order').deleteMany({ orderNumber: /^DL-/ });
+  });
   it('through the app: a sent order carries over and is a sale on the day it is completed', async () => {
     const sent = await place(); await put(sent, { status: 'Preparing', paymentMethod: 'Cash' });
     const waiting = await place();

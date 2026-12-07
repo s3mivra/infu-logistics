@@ -3048,7 +3048,7 @@ function scheduleMidnightArchive() {
     try {
       // Steps A and B: cancel what was never paid or sent, archive what is done;
       // a sent order carries over (lib/dayClose.js).
-      await closeDayOrders(Order, { by: AUTO_CLOSE_NAME, onError: (err) => log.error({ err }, 'Order-number release failed') });
+      await closeDayOrders(Order, { by: AUTO_CLOSE_NAME, keepPending: BUSINESS_TYPE === 'log', onError: (err) => log.error({ err }, 'Order-number release failed') });
       try { await ctx.syncAllOrderHolds?.(); } catch (err) { log.error({ err }, 'Stock hold sync during midnight close failed'); }
       emitToAll('ordersArchived'); // Tell all iPads/phones to clear their screens
 
