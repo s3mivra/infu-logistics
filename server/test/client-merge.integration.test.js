@@ -48,4 +48,16 @@ describe('merging two client accounts', () => {
     expect(list.body.clients.some((c) => String(c._id) === String(dup._id))).toBe(false);
     expect((await as(owner, 'post', `/api/clients/${dup._id}/merge-into/${keep._id}`)).status).toBe(409);
   });
+
+  it('the login follows whoever has one: a portal account merged into a till-only record keeps signing in', async () => {
+    const withLogin = await M('ClientAccount').create({ clientCode: 'CUS-1000-L1', username: 'fabrika', password: 'hashed', name: 'FABRIKA PORTAL', source: 'portal' });
+    const noLogin = await M('ClientAccount').create({ clientCode: 'CUS-1000-L2', username: '_pos_l2', password: 'x', name: 'FABRIKA DINING', source: 'pos' });
+    const r = await as(owner, 'post', `/api/clients/${withLogin._id}/merge-into/${noLogin._id}`);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    const k = await M('ClientAccount').findById(noLogin._id).lean();
+    expect(k).toMatchObject({ username: 'fabrika', password: 'hashed', source: 'portal' });
+    const d = await M('ClientAccount').findById(withLogin._id).lean();
+    expect(d.username).not.toBe('fabrika');
+    expect(d.source).toBe('pos');
+  });
 });

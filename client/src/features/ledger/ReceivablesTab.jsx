@@ -245,6 +245,7 @@ export default function ReceivablesTab({
                       {/* A set width, so the client name below starts in the same place on every row. */}
                       <td className="block flex-none w-[10.5rem] min-w-0">
                         <RecordLink kind="order" value={o.orderNumber} className="block text-fg font-bold whitespace-nowrap" />
+                        {o.billingNumber && o.billingNumber !== o.orderNumber && <span className="block text-[11px] text-fg/70 tabular-nums whitespace-nowrap">{o.billingNumber}</span>}
                         <span className="flex items-center gap-1.5 mt-1 text-xs text-fg/75 whitespace-nowrap">
                           {formatDate(o.createdAt)}
                           <span className={`text-[10px] font-black px-1.5 py-0.5 rounded ${ageBadge}`}>{days}d</span>

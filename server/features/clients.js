@@ -104,8 +104,19 @@ export default function registerClients(ctx) {
         from.isActive = false;
         from.mergedInto = to._id;
         from.mergedAt = new Date();
+        // The login follows whoever has one: merging a client with a portal
+        // account into one without leaves the kept record able to sign in.
+        const takeLogin = from.source === 'portal' && to.source !== 'portal';
+        if (takeLogin) {
+          const login = { username: from.username, password: from.password };
+          from.username = `${from.username}#merged-${S}`;
+          from.source = 'pos';
+          await from.save({ session });
+          to.username = login.username; to.password = login.password; to.source = 'portal';
+          moved.login = login.username;
+        }
         await to.save({ session });
-        await from.save({ session });
+        if (!takeLogin) await from.save({ session });
         moved.from = { id: S, name: from.name, clientCode: from.clientCode };
         moved.into = { id: T, name: to.name, clientCode: to.clientCode };
       });
