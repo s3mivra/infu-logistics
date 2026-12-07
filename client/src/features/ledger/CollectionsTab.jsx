@@ -65,6 +65,10 @@ export default function CollectionsTab({
                 className="bg-white/5 hover:bg-white/10 text-fg/65 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px]">
                 Refresh
               </button>
+              <button onClick={() => checkRegisterPdf(checkRegister, checkFilter)} disabled={!checkRegister?.checks?.length}
+                className="bg-white/5 hover:bg-white/10 text-fg/65 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px] disabled:opacity-40">
+                Export PDF
+              </button>
             </div>
           </div>
 
@@ -396,4 +400,31 @@ async function collectionExcel(rep, range) {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet((list || []).map((r) => ({ [name.slice(3)]: r[key] || '-', Amount: Number(r.amount) || 0 }))), name);
   }
   XLSX.writeFile(wb, `Collection-report-${range.start}-to-${range.end}.xlsx`);
+}
+
+// The check register as shown (with its status filter), on A4 landscape.
+async function checkRegisterPdf(reg, filter) {
+  if (!reg?.checks?.length) return;
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+  const m = (n) => `P${(Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const d = (x) => (x ? new Date(x).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+  const today = new Date().toLocaleDateString('en-CA');
+  const s = reg.summary || {};
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Check Register', 10, 15);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  doc.text(`As of ${today} - ${filter || 'All statuses'} - ${reg.checks.length} check(s)`, 10, 21);
+  doc.text(`Ready to deposit ${m(s.readyToDepositTotal)} (${s.readyToDepositCount || 0})   Post-dated ${m(s.postDatedTotal)}   In clearing ${m(s.inClearingTotal)} (${s.inClearingCount || 0})   Bounced ${m(s.bouncedTotal)} (${s.bouncedCount || 0})`, 10, 26);
+  const total = reg.checks.reduce((t, c) => t + (Number(c.amount) || 0), 0);
+  autoTable(doc, {
+    startY: 30,
+    head: [['Check no.', 'Bank', 'Drawer', 'Client', 'Invoice', 'Check date', 'Amount', 'Status', 'Note']],
+    body: reg.checks.map((c) => [c.checkNumber || '', c.checkBank || '', c.checkDrawer || '', c.client || '',
+      `${c.orderNumber || ''}${c.groupSize > 1 ? ` (one check, ${c.groupSize} sales)` : ''}`,
+      `${d(c.checkDate)}${c.postDated ? ' post-dated' : ''}`, m(c.amount), c.status || '',
+      c.status === 'Bounced' ? (c.bounceReason || '') : c.daysInClearing > 6 ? `${c.daysInClearing}d in clearing` : '']),
+    foot: [['', '', '', '', '', 'Total', m(total), '', '']],
+    styles: { fontSize: 7.5 }, columnStyles: { 6: { halign: 'right' } }, margin: { left: 10, right: 10 },
+  });
+  doc.save(`Check-register-${today}.pdf`);
 }
