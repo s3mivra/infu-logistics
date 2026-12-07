@@ -349,6 +349,40 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
     } catch { ui.alert('Network error.'); }
   };
 
+  // The statement as a PDF file to save or send, with the running balance.
+  const pdfStatement = async () => {
+    if (!soa) return;
+    try {
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const m = (n) => (n || n === 0 ? `P${(Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '');
+      const c = soa.client;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text('STATEMENT OF ACCOUNT', 14, 16);
+      doc.setFontSize(11); doc.text(String(BUSINESS_NAME || '').toUpperCase(), 196, 16, { align: 'right' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      const info = [`Account: ${c.registeredName || c.name}${c.clientCode ? ` (${c.clientCode})` : ''}`,
+        ...(c.tin ? [`TIN: ${c.tin}`] : []), ...(c.registeredAddress ? [`Address: ${c.registeredAddress}`] : []),
+        `Period: ${fmtDay(soa.period.start)} - ${fmtDay(soa.period.end)}`];
+      info.forEach((t, i) => doc.text(t, 14, 23 + i * 5));
+      autoTable(doc, {
+        startY: 25 + info.length * 5,
+        head: [['Date', 'Reference', 'Particulars', 'Charges', 'Payments', 'Balance']],
+        body: [[fmtDay(soa.period.start), '', 'Balance brought forward', '', '', m(soa.openingBalance)],
+          ...soa.rows.map((r) => [fmtDay(r.at), r.reference || '', r.description || '', r.charge ? m(r.charge) : '', r.payment ? m(r.payment) : '', m(r.balance)])],
+        styles: { fontSize: 7.5 }, columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } }, margin: { left: 14, right: 14 },
+      });
+      let y = doc.lastAutoTable.finalY + 6;
+      const line = (label, v, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.text(label, 140, y); doc.text(m(v), 196, y, { align: 'right' }); y += 5; };
+      line('Charges this period', soa.totals.charges); line('Payments received', soa.totals.payments);
+      if (soa.deposits > 0) line('Less deposits on hand', soa.deposits);
+      doc.setFontSize(11); line('AMOUNT DUE', soa.netDue, true); doc.setFontSize(9);
+      const a = soa.aged || {};
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Ageing - current ${m(a.current)} · 31-60 days ${m(a.d31_60)} · 61-90 days ${m(a.d61_90)} · over 90 days ${m(a.d90_plus)}`, 14, y + 4);
+      doc.save(`Statement-${String(c.name).replace(/[^A-Za-z0-9-]+/g, '-')}-${String(soa.period.end).slice(0, 10)}.pdf`);
+    } catch { ui.alert('Could not make the PDF.'); }
+  };
+
   // The same statement as a spreadsheet: every line with its running balance.
   const excelStatement = async () => {
     if (!soa) return;
@@ -964,6 +998,10 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                 <button onClick={printStatement} disabled={!soa}
                   className="flex items-center gap-2 bg-brand text-on-brand disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl hover:bg-brand-dark transition">
                   <FileText size={15} /> Print
+                </button>
+                <button onClick={pdfStatement} disabled={!soa}
+                  className="flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white disabled:opacity-50 font-black text-sm px-4 py-2 rounded-xl transition shadow">
+                  <FileText size={15} /> PDF
                 </button>
                 <button onClick={excelStatement} disabled={!soa}
                   className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 font-black text-sm px-4 py-2 rounded-xl transition shadow">
