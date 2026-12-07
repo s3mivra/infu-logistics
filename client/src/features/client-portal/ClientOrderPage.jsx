@@ -638,10 +638,18 @@ export default function ClientOrderPage() {
   useEffect(() => {
     if (!token) return;
     const refresh = () => fetchMyOrders();
+    // Signed in on the socket too, so the server can tell this client the
+    // moment we change one of their orders.
+    socket.auth = { token }; socket.disconnect(); socket.connect();
+    const mine = (d) => {
+      refresh();
+      if (d?.orderNumber) ui.toast(`Order ${d.orderNumber} was updated${d.status ? ` - ${d.status}` : ''}.`, { tone: 'info' });
+    };
+    socket.on('myOrderUpdated', mine);
     socket.on('orderUpdated', refresh);
     socket.on('erpUpdated', refresh);
     const iv = setInterval(refresh, 30000);
-    return () => { socket.off('orderUpdated', refresh); socket.off('erpUpdated', refresh); clearInterval(iv); };
+    return () => { socket.off('myOrderUpdated', mine); socket.off('orderUpdated', refresh); socket.off('erpUpdated', refresh); clearInterval(iv); };
   }, [token, fetchMyOrders]);
 
   // Keep an open slip in sync with the live order list - otherwise a status

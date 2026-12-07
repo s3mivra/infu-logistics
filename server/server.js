@@ -2888,7 +2888,13 @@ const {
 // Clients call  socket.emit('joinRoom', role)  after login.
 // Rooms: 'cashier' (staff + all roles), 'manager' (superadmin only), 'kitchen' (kitchen display)
 // Helpers so server code stays clean:
-const emitToOps  = (evt, data) => io.to('cashier').to('kitchen').emit(evt, data);   // operational events
+const emitToOps  = (evt, data) => {   // operational events
+  io.to('cashier').to('kitchen').emit(evt, data);
+  // The client whose order it is hears that it changed (only that it did:
+  // the portal then fetches its own copy through the client API).
+  const cid = evt === 'orderUpdated' && data?.clientId ? String(data.clientId) : '';
+  if (cid) io.to(`client:${cid}`).emit('myOrderUpdated', { orderId: String(data._id || ''), orderNumber: data.orderNumber || '', status: data.status || '' });
+};
 const emitToAll  = (evt, data) => io.emit(evt, data);                               // menu / archive - everyone
 autoRestorer = createAutoRestorer({
   Product, Inventory, log,
@@ -2913,6 +2919,8 @@ io.use(async (socket, next) => {
     // Only a current STAFF session joins staff rooms: an approval token, a
     // client token or a token from before the user's last privilege change
     // (tokenVersion) is treated as anonymous, exactly as verifyToken refuses it.
+    // A client-portal session joins only its own room, for its own orders.
+    if (decoded?.aud === 'client' && decoded.clientId) { socket.data.clientId = String(decoded.clientId); return next(); }
     if (decoded?.aud !== 'staff' || !evaluateStaffAccess(decoded).ok || !decoded._id) return next();
     const tv = await currentTokenVersion(decoded._id);
     if ((decoded.tv || 0) < tv) return next();
@@ -2956,6 +2964,7 @@ io.on('connection', (socket) => {
   // Back-compat shim: ignore client-declared roles for room placement so an
   // attacker can't elevate by spoofing the joinRoom payload. The verified
   // handshake already placed them correctly above.
+  if (socket.data.clientId) socket.join(`client:${socket.data.clientId}`);
   socket.on('joinRoom', () => { /* intentionally no-op; rooms are server-decided */ });
 
   // Customer-facing display on a second device. The till picks a random

@@ -349,6 +349,25 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
     } catch { ui.alert('Network error.'); }
   };
 
+  // The same statement as a spreadsheet: every line with its running balance.
+  const excelStatement = async () => {
+    if (!soa) return;
+    const XLSX = await loadXlsx();
+    const rows = [
+      { Date: fmtDay(soa.period.start), Reference: '', Particulars: 'Balance brought forward', Charges: '', Payments: '', Balance: soa.openingBalance },
+      ...soa.rows.map((r) => ({ Date: fmtDay(r.at), Reference: r.reference || '', Particulars: r.description || '', Charges: r.charge || '', Payments: r.payment || '', Balance: r.balance })),
+      {},
+      { Particulars: 'Charges this period', Balance: soa.totals.charges },
+      { Particulars: 'Payments received', Balance: soa.totals.payments },
+      ...(soa.deposits > 0 ? [{ Particulars: 'Less deposits on hand', Balance: soa.deposits }] : []),
+      { Particulars: 'AMOUNT DUE', Balance: soa.netDue },
+    ];
+    const ws = XLSX.utils.json_to_sheet(rows, { header: ['Date', 'Reference', 'Particulars', 'Charges', 'Payments', 'Balance'] });
+    XLSX.utils.sheet_add_aoa(ws, [[`Statement of account - ${soa.client.name}${soa.client.clientCode ? ` (${soa.client.clientCode})` : ''} - ${fmtDay(soa.period.start)} to ${fmtDay(soa.period.end)}`]], { origin: 'H1' });
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Statement');
+    XLSX.writeFile(wb, `Statement-${String(soa.client.name).replace(/[^\w-]+/g, '-')}-${String(soa.period.end).slice(0, 10)}.xlsx`);
+  };
+
   // Printed on the shop's own letterhead, with the running balance column the
   // client will check against their own books.
   const printStatement = () => {
@@ -945,6 +964,10 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                 <button onClick={printStatement} disabled={!soa}
                   className="flex items-center gap-2 bg-brand text-on-brand disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl hover:bg-brand-dark transition">
                   <FileText size={15} /> Print
+                </button>
+                <button onClick={excelStatement} disabled={!soa}
+                  className="flex items-center gap-2 bg-white/8 text-fg disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl hover:bg-white/15 transition">
+                  <FileText size={15} /> Excel
                 </button>
               </div>
             </div>
