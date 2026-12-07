@@ -69,6 +69,10 @@ export default function CollectionsTab({
                 className="bg-white/5 hover:bg-white/10 text-fg/65 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px] disabled:opacity-40">
                 Export PDF
               </button>
+              <button onClick={() => checkRegisterExcel(checkRegister, checkFilter)} disabled={!checkRegister?.checks?.length}
+                className="bg-white/5 hover:bg-white/10 text-fg/65 px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px] disabled:opacity-40">
+                Export Excel
+              </button>
             </div>
           </div>
 
@@ -427,4 +431,26 @@ async function checkRegisterPdf(reg, filter) {
     styles: { fontSize: 7.5 }, columnStyles: { 6: { halign: 'right' } }, margin: { left: 10, right: 10 },
   });
   doc.save(`Check-register-${today}.pdf`);
+}
+
+// The check register as shown (with its status filter), as a workbook.
+async function checkRegisterExcel(reg, filter) {
+  if (!reg?.checks?.length) return;
+  const XLSX = await import('xlsx');
+  const d = (x) => (x ? new Date(x).toLocaleDateString('en-CA') : '');
+  const today = new Date().toLocaleDateString('en-CA');
+  const s = reg.summary || {};
+  const total = reg.checks.reduce((t, c) => t + (Number(c.amount) || 0), 0);
+  const aoa = [
+    ['Check Register', today], [filter || 'All statuses', `${reg.checks.length} check(s)`],
+    ['Ready to deposit', Number(s.readyToDepositTotal) || 0, 'Post-dated', Number(s.postDatedTotal) || 0, 'In clearing', Number(s.inClearingTotal) || 0, 'Bounced', Number(s.bouncedTotal) || 0],
+    [],
+    ['Check no.', 'Bank', 'Drawer', 'Client', 'Invoice', 'Sales on this check', 'Check date', 'Post-dated', 'Amount', 'Status', 'Days in clearing', 'Bounce reason'],
+    ...reg.checks.map((c) => [c.checkNumber || '', c.checkBank || '', c.checkDrawer || '', c.client || '', c.orderNumber || '', c.groupSize || 1,
+      d(c.checkDate), c.postDated ? 'Yes' : '', Number(c.amount) || 0, c.status || '', c.daysInClearing || '', c.bounceReason || '']),
+    ['Total', '', '', '', '', '', '', '', total],
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Checks');
+  XLSX.writeFile(wb, `Check-register-${today}.xlsx`);
 }
