@@ -226,6 +226,10 @@ export default function CollectionsTab({
               className="bg-white/8 text-fg px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-white/15 transition min-h-[40px] disabled:opacity-40">
               Export PDF
             </button>
+            <button onClick={() => collectionExcel(collectionReport, collRange)} disabled={!collectionReport}
+              className="bg-white/8 text-fg px-4 py-2 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-white/15 transition min-h-[40px] disabled:opacity-40">
+              Export Excel
+            </button>
           </div>
         </div>
 
@@ -364,4 +368,32 @@ async function collectionPdf(rep, range) {
     styles: { fontSize: 7.5 }, columnStyles: { 6: { halign: 'right' } }, margin: { left: 14, right: 14 },
   });
   doc.save(`Collection-report-${range.start}-to-${range.end}.pdf`);
+}
+
+// The same report as a workbook: every collection, then the three breakdowns.
+async function collectionExcel(rep, range) {
+  if (!rep) return;
+  const XLSX = await import('xlsx');
+  const d = (x) => (x ? new Date(x).toISOString().slice(0, 10) : '');
+  const rows = (rep.collections || []).map((r) => ({
+    Collected: d(r.collectionDate), Deposited: r.depositDate ? d(r.depositDate) : 'In transit',
+    Invoice: r.orderNumber || '', 'BIL number': r.billingNumber && r.billingNumber !== r.orderNumber ? r.billingNumber : '',
+    Client: r.client || '', To: r.depositedTo || '', Reference: r.referenceNumber || '', Note: r.note || '',
+    'Collected by': r.collectedBy || '', Amount: Number(r.amount) || 0,
+  }));
+  rows.push({ Reference: 'Total', Amount: Number(rep.totalCollected) || 0 });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Collections');
+  const sum = [
+    { Item: 'Period', Value: `${range.start} to ${range.end}` },
+    { Item: 'Date basis', Value: range.basis === 'deposit' ? 'Deposit date' : 'Collection date' },
+    { Item: 'Total collected', Value: Number(rep.totalCollected) || 0 },
+    { Item: 'Collections', Value: rep.count },
+    { Item: 'Not yet deposited', Value: Number(rep.undepositedTotal) || 0 },
+  ];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sum), 'Summary');
+  for (const [name, list, key] of [['By client', rep.byClient, 'client'], ['By account', rep.byMethod, 'method'], ['By collector', rep.byCollector, 'collector']]) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet((list || []).map((r) => ({ [name.slice(3)]: r[key] || '-', Amount: Number(r.amount) || 0 }))), name);
+  }
+  XLSX.writeFile(wb, `Collection-report-${range.start}-to-${range.end}.xlsx`);
 }
