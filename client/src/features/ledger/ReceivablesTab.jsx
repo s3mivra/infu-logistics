@@ -28,8 +28,27 @@ export default function ReceivablesTab({
   const [voidedQ, setVoidedQ] = useState('');   // the search the Voided list is showing
   const [openRows, setOpenRows] = useState(() => new Set());
   const showVoided = isSuperAdmin && voidedTab;
+  // The voided list, as searched: the same rows as its Excel, on A4 landscape.
+  const exportVoidedPdf = async () => {
+    try {
+      const d = await (await apiFetch(`/api/finance/ar-voided?all=1&q=${encodeURIComponent(voidedQ)}`)).json();
+      if (!d.success) return ui.alert(d.error || 'Could not load the voided list.');
+      if (!d.rows.length) return ui.alert('Nothing to export: nothing voided matches.');
+      const [[, aoa]] = voidedSheets(d.rows, d.total, voidedQ, todayStr());
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+      const m = (n) => (typeof n === 'number' ? `P${n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : String(n ?? ''));
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Voided receivables (not owed)', 10, 15);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`As of ${todayStr()} - ${aoa[1][0]}`, 10, 21);
+      const body = aoa.slice(4, -1).map((r) => r.map(m));
+      autoTable(doc, { startY: 25, head: [aoa[3]], body, foot: [aoa[aoa.length - 1].map(m)],
+        styles: { fontSize: 6.5 }, columnStyles: { 12: { halign: 'right' } }, margin: { left: 10, right: 10 } });
+      doc.save(`Voided-receivables-${todayStr()}.pdf`);
+    } catch { ui.alert('Could not make the PDF.'); }
+  };
   // The unpaid list on screen, as filtered, on A4 landscape.
   const exportArPdf = async () => {
+    if (showVoided) return exportVoidedPdf();
     if (!arShown.length) return ui.alert('Nothing to export: no unpaid sales match what you picked.');
     try {
       const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
@@ -119,7 +138,7 @@ export default function ReceivablesTab({
             </div>
             {(showVoided || arOutstanding.orders.length > 0) && <button onClick={() => exportArPDF(showVoided ? { voided: true, q: voidedQ } : { orders: arShown, filters: arFilters })} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
             {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArExcel} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> Excel</button>}
-            {!showVoided && arOutstanding.orders.length > 0 && <button type="button" onClick={exportArPdf} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
+            {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArPdf} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
           </div>
         </div>
 
