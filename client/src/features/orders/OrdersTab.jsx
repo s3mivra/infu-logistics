@@ -10,6 +10,7 @@ import { autoClosedRows, cannotMatch, BACKDATE_COLUMNS } from '../../shared/auto
 import { afterRefund, keptQty } from '../../shared/afterRefund.js';
 import React from 'react';
 import PackCheck from './PackCheck';
+import OrderHistory from './OrderHistory';
 import { printPdf as printQrPdf } from '../products/ProductQrCodes';
 import QtyInput from '../../shared/ui/QtyInput';
 import { cartLineTotal, targetAboveNormal } from '../../shared/cartDiscount';
@@ -407,6 +408,7 @@ export default function OrdersTab({ ctx }) {
 
   // Amend: correct an open order's quantities before it is completed. Once it
   // is Completed it is an invoice, and only a refund may change it.
+  const [historyFor, setHistoryFor] = React.useState(null);   // the order whose history popup is open
   const [amendModal, setAmendModal] = React.useState(null); // { order, qty: [], reason, busy, error }
   const canAmend = (order) => (isSuperAdmin || can?.('orders.manage'))
     && !order.isParked
@@ -1654,11 +1656,12 @@ export default function OrdersTab({ ctx }) {
                                 Not paid yet
                               </span>
                             )}
-                            {order.revision > 0 && (
-                              <span title={(order.amendments || []).map(a => `Rev ${a.revision} · ${a.by}: ${a.reason}`).join('\n')}
-                                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-info">
-                                Rev {order.revision}
-                              </span>
+                            {(order.revision > 0 || ['Completed', 'Cancelled', 'Voided', 'Refunded'].includes(order.status)) && (
+                              <button type="button" onClick={(e) => { e.stopPropagation(); setHistoryFor(order); }}
+                                title="See every revision and how this order ended"
+                                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-info hover:bg-sky-500/30 underline underline-offset-2">
+                                {order.revision > 0 ? `Rev ${order.revision} · History` : 'History'}
+                              </button>
                             )}
                             {allDeptDone && order.status !== 'Completed' && (
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-500/15 text-success flex items-center gap-1">
@@ -2864,6 +2867,7 @@ export default function OrdersTab({ ctx }) {
                 </div>
               </div>
             )}
+            {historyFor && <OrderHistory order={historyFor} onClose={() => setHistoryFor(null)} />}
           </div>
   );
 }
