@@ -1,11 +1,11 @@
 ﻿// finance routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
-import { sheetDay, SHEET_DATE_HELP } from '../lib/sheetDate.js';
+import { sheetDay, SHEET_DATE_HELP } from '../lib/sheetDate.js';
 import { sameName } from '../lib/caps.js';
 import { positiveMoney } from '../lib/normalize.js';
 import { buildOpeningEntry } from '../lib/setupBooks.js';
-import { ageingBuckets, ageingByClient, resolveCreditLimit, resolveClientKey, arBalance, withArBalance, DEFAULT_CREDIT_MODE, RECEIVABLE_STATUSES } from '../lib/credit.js';
+import { ageingBuckets, ageingByClient, resolveCreditLimit, resolveClientKey, arBalance, paymentLabel, withArBalance, DEFAULT_CREDIT_MODE, RECEIVABLE_STATUSES } from '../lib/credit.js';
 import { businessDateStr } from '../lib/businessTime.js';
 import { INPUT_VAT } from '../lib/vatPosting.js';
 import { loadVatConfig } from '../lib/vatSettings.js';
@@ -910,7 +910,7 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
       // paymentReference / paymentCheckDate carry the check details captured at
       // the sale, so collecting the receivable can pre-fill them instead of
       // making someone read the check number off the paper a second time.
-    }, { orderNumber: 1, billingNumber: 1, importRef: 1, customerName: 1, table: 1, total: 1, paymentMethod: 1, createdAt: 1, arTermsDays: 1, arDueDate: 1, arPaidAmount: 1, refundedAmount: 1, arPayments: 1, paymentReference: 1, paymentCheckDate: 1, clientId: 1, clientAccountId: 1, status: 1, isBackdated: 1, cashier: 1, orderNotes: 1, arAccount: 1, transferCost: 1, 'items.name': 1, 'items.quantity': 1, 'items.price': 1 })
+    }, { orderNumber: 1, billingNumber: 1, importRef: 1, customerName: 1, table: 1, total: 1, paymentMethod: 1, createdAt: 1, arTermsDays: 1, arDueDate: 1, arPaidAmount: 1, refundedAmount: 1, arPayments: 1, paymentReference: 1, paymentCheckDate: 1, clientId: 1, clientAccountId: 1, status: 1, isBackdated: 1, cashier: 1, orderNotes: 1, arAccount: 1, transferCost: 1, payments: 1, 'items.name': 1, 'items.quantity': 1, 'items.price': 1 })
       .sort({ createdAt: -1 }).limit(500).lean();
 
     // Stored credit the client is sitting on (from a past overpayment). Attached
@@ -957,6 +957,7 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
         account: accountOf.get(String(r.clientAccountId || '')) || accountOf.get(String(r.clientId || '')) || null,
         source: r.arAccount === '170300' ? 'Stock transfer (owed at cost)' : r.status !== 'Completed' ? 'Opening balance' : r.importRef ? 'Imported' : r.isBackdated ? 'Backdated by hand' : 'Till / portal',
         // Stock sent on a transfer is owed by a branch / affiliate, at cost.
+        paymentLabel: paymentLabel(r), payments: undefined,
         stockTransfer: r.arAccount === '170300',
         ...(r.arAccount === '170300' ? { total: Number(r.transferCost) || 0 } : {}),
         affiliate: r.arAccount === '170300' || affiliateIds.has(String(r.clientAccountId || '')) || affiliateIds.has(String(r.clientId || '')),

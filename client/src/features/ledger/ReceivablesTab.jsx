@@ -64,7 +64,7 @@ export default function ReceivablesTab({
         head: [['Order', 'BIL no.', 'Date', 'Age', 'Client', 'Account', 'Payment', 'Due', 'Invoiced', 'Still owed']],
         body: arShown.map((o) => [o.orderNumber, o.billingNumber && o.billingNumber !== o.orderNumber ? o.billingNumber : '', day(o.createdAt),
           `${Math.floor((Date.now() - new Date(o.createdAt).getTime()) / 86400000)}d`, o.customerName || 'Walk-in',
-          o.account ? `${o.account.name}${o.account.clientCode ? ` (${o.account.clientCode})` : ''}` : 'Not linked', o.paymentMethod || '',
+          o.account ? `${o.account.name}${o.account.clientCode ? ` (${o.account.clientCode})` : ''}` : 'Not linked', o.paymentLabel || o.paymentMethod || '',
           o.arDueDate ? `${day(o.arDueDate)}${o.overdue ? ' OVERDUE' : ''}` : '', m(o.total), m(o.balance ?? o.total)]),
         foot: [['', '', '', '', '', '', '', '', 'Total', m(owed)]],
         styles: { fontSize: 7.5 }, columnStyles: { 8: { halign: 'right' }, 9: { halign: 'right' } }, margin: { left: 10, right: 10 },
@@ -338,7 +338,7 @@ export default function ReceivablesTab({
                       </td>
                       <td className="block flex-1 basis-[9rem] min-w-0">
                         <span className="block text-fg/80 break-words"><RecordLink kind="client" value={o.customerName} />{o.affiliate && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-fg/70 bg-white/5 border border-white/10 rounded px-1 py-0.5 align-middle">Affiliate</span>}</span>
-                        <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-0.5 rounded whitespace-nowrap">{o.paymentMethod}</span>
+                        <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-0.5 rounded ">{o.paymentLabel || o.paymentMethod}</span>
                         {/* Amber when the sale is under another name than the account it is on. */}
                         {o.account?.name && (
                           <span className={`block mt-1 text-[11px] break-words ${clientKey(o.account.name) === clientKey(o.customerName) ? 'text-fg/70' : 'font-bold text-warning'}`}>

@@ -12,7 +12,7 @@ const account = (o) => (o.account === null ? '' : arParty(o).name);
 
 export function unpaidSheets({ orders, filters = [] }, of, today, now = Date.now()) {
   const head = ['Order', 'Billing no.', 'Reference', 'Client account', 'Client code', 'Name on the sale', 'Payment', 'Source', 'Date', 'Days', 'Due', 'Overdue', 'Invoiced', 'Collected', 'Refunded', 'Owed', 'Items', 'Note', 'Entered by'];
-  const rows = orders.map((o) => [o.orderNumber, o.billingNumber || '', o.importRef || '', account(o), o.account?.clientCode || '', o.customerName || 'Walk-in', o.paymentMethod || '', o.source || '', day(o.createdAt),
+  const rows = orders.map((o) => [o.orderNumber, o.billingNumber || '', o.importRef || '', account(o), o.account?.clientCode || '', o.customerName || 'Walk-in', o.paymentLabel || o.paymentMethod || '', o.source || '', day(o.createdAt),
     Math.max(0, Math.floor((now - new Date(o.createdAt).getTime()) / 86400000)), day(o.arDueDate), o.overdue ? 'Yes' : '', num(o.total), num(o.paid ?? o.arPaidAmount), num(o.refundedAmount), num(owed(o)),
     (o.items || []).map((i) => `${i.quantity} x ${i.name}`).join(', ').slice(0, 30000), o.orderNotes || '', o.cashier || '']);
   const total = ['Total', ...Array(11).fill(''), sum(orders, (o) => o.total), sum(orders, (o) => o.paid ?? o.arPaidAmount), sum(orders, (o) => o.refundedAmount), sum(orders, owed)];

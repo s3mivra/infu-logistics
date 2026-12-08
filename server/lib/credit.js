@@ -81,6 +81,13 @@ export function checkCreditAvailable({ limit, outstanding = 0, orderTotal = 0 })
  * Clamped at zero: an overpayment is a payable, not a negative receivable, and
  * must never quietly offset another client's balance in an aged total.
  */
+// "Split" says nothing: name the parts, e.g. "Cash 500.00 + Credit 1,200.00".
+export function paymentLabel(o = {}) {
+  const parts = (o.payments || []).filter((p) => p.method && Number(p.amount) > 0);
+  if (o.paymentMethod !== 'Split' || !parts.length) return o.paymentMethod || '';
+  return parts.map((p) => `${p.method} ${Number(p.amount).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(' + ');
+}
+
 export function arBalance(order = {}) {
   // A backdated sale paid when it was sold never was a receivable.
   if (order.paidAtSale) return 0;
