@@ -132,3 +132,23 @@ describe('sales by market segment', () => {
     ]);
   });
 });
+
+describe('a transfer completed before transfers were booked apart', () => {
+  it('gets the transfer booking once, and not twice', async () => {
+    const { syncTransferBooking } = await import('../lib/stockTransfer.js');
+    const JE = mongoose.model('JournalEntry');
+    const o = await sale('OLD-T1', 500, { paymentMethod: 'Stock Transfer' });
+    await JE.create({ reference: 'OLD-T1', description: 'Sales & COGS for Order OLD-T1', totalDebit: 700, totalCredit: 700, lines: [
+      { accountCode: '119900', accountName: 'Stock Transfer', debit: 500, credit: 0 },
+      { accountCode: '410000', accountName: 'Sales Revenue', debit: 0, credit: 500 },
+      { accountCode: '510000', accountName: 'Cost of Goods Sold', debit: 200, credit: 0 },
+      { accountCode: '130000', accountName: 'Inventory Asset', debit: 0, credit: 200 },
+    ] });
+    expect(await syncTransferBooking(o.toObject())).toBe('posted');
+    expect(await syncTransferBooking(o.toObject())).toBe(null);
+    const by = {};
+    for (const e of await JE.find({ reference: { $in: ['OLD-T1', 'TRF-OLD-T1'] } }).lean()) for (const l of e.lines) by[l.accountCode] = (by[l.accountCode] || 0) + (l.debit || 0) - (l.credit || 0);
+    for (const k of Object.keys(by)) if (!by[k]) delete by[k];
+    expect(by).toEqual({ 130000: -200, 160200: 200 });
+  });
+});

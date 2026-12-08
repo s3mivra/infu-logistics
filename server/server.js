@@ -1364,6 +1364,24 @@ const runStartupTasks = async () => {
       log.error({ err }, 'Sealing sensitive fields failed - they stay readable as before; will retry next start');
     }
 
+    // Once: sales paid by Stock Transfer before they were booked apart get
+    // the same transfer booking now (lib/stockTransfer.js) - stock at cost to
+    // Hub Transfer Clearing, their sales revenue and cost of sales undone.
+    // Safe to run again: an order already booked is left as it is.
+    try {
+      const done = await Settings.findOne({ key: 'transferBookingV1' }).lean();
+      if (!done) {
+        const { syncTransferBooking, transferOrderFilter } = await import('./lib/stockTransfer.js');
+        const past = await Order.find({ status: 'Completed', isComplimentary: { $ne: true }, ...transferOrderFilter() }, { orderNumber: 1, status: 1, paymentMethod: 1, payments: 1 }).lean();
+        let booked = 0;
+        for (const o of past) if (await syncTransferBooking(o)) booked += 1;
+        await Settings.findOneAndUpdate({ key: 'transferBookingV1' }, { key: 'transferBookingV1', value: { booked, at: new Date() } }, { upsert: true });
+        log.info({ booked, checked: past.length }, '✅ Past stock transfers booked apart from sales');
+      }
+    } catch (err) {
+      log.error({ err }, 'Booking past stock transfers apart failed - they stay booked as sales; will retry next start');
+    }
+
     // Once: names and typed text already stored, into capitals (lib/caps.js).
     // Straight through the driver with an update pipeline - no document is
     // loaded, nothing else on it changes. Journal entries are left as written.
