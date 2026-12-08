@@ -76,3 +76,41 @@ describe('stock that left on a transfer', () => {
     expect(row).toMatchObject({ soldQty: 3, transferredQty: 8 });
   });
 });
+
+describe('a sale paid by Stock Transfer, in the books', () => {
+  it('nets to stock moved at cost - no sales revenue, no cost of sales - and a void undoes it', async () => {
+    const M = (n) => mongoose.model(n);
+    const auth = (m, p) => request(app)[m](p).set('Authorization', `Bearer ${tok}`);
+    const inv = await M('Inventory').create({ businessType: 'log', itemName: 'BOOKED ITEM', stockQty: 50, unitCost: 40, unit: 'pcs' });
+    const prod = await M('Product').create({ name: 'BOOKED ITEM', category: 'General', basePrice: 100, inventoryId: inv._id, linkedInventoryId: inv._id });
+    const placed = await auth('post', '/api/orders').send({ table: 'Pickup', paymentMethod: 'Stock Transfer', customerName: 'Branch B',
+      items: [{ productId: String(prod._id), name: 'BOOKED ITEM', price: 100, quantity: 2 }] });
+    expect(placed.body.success, JSON.stringify(placed.body)).toBe(true);
+    const id = placed.body.order._id; const no = placed.body.order.orderNumber;
+    const done = await auth('put', `/api/orders/${id}`).send({ status: 'Completed' });
+    expect(done.status, JSON.stringify(done.body)).toBe(200);
+
+    const net = async () => {
+      const rows = await M('JournalEntry').find({ reference: { $in: [no, `TRF-${no}`, `TRF-REV-${no}`, `VOID-${no}`] } }).lean();
+      const by = {};
+      for (const e of rows) for (const l of e.lines) by[l.accountCode] = Math.round(((by[l.accountCode] || 0) + (l.debit || 0) - (l.credit || 0)) * 100) / 100;
+      for (const k of Object.keys(by)) if (!by[k]) delete by[k];
+      return { by, refs: rows.map((e) => e.reference) };
+    };
+    const after = await net();
+    expect(after.refs).toContain(`TRF-${no}`);
+    const cost = -(after.by["130000"] || 0);
+    expect(cost).toBe(80);
+    expect(after.by['510000'] || 0).toBe(0);
+    expect(after.by['410000'] || 0).toBe(0);
+    expect(after.by['160200'] || 0).toBe(cost);
+    // Nothing else is left in the books for it.
+    expect(Object.keys(after.by).sort()).toEqual(cost ? ['130000', '160200'] : []);
+
+    const v = await auth('post', `/api/orders/${id}/void`).send({ reason: 'Restock' });
+    expect(v.status, JSON.stringify(v.body)).toBe(200);
+    const gone = await net();
+    expect(gone.refs).toContain(`TRF-REV-${no}`);
+    expect(gone.by['160200'] || 0).toBe(0);
+  });
+});

@@ -34,6 +34,7 @@ import { closeDayOrders } from '../lib/dayClose.js';
 import { overStock, overStockMessage, committedStock, oneAtATime } from '../lib/clientStock.js';
 import { settleBatchPayment } from '../lib/batchReceivable.js';
 import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/stockMoves.js';
+import { syncTransferBooking } from '../lib/stockTransfer.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
 export default function registerOrders(ctx) {
   // Every completed sale used to tell every open screen - dashboards, QR
@@ -2964,6 +2965,8 @@ const completeOrderOnce = async (req, res, mayRetry) => {
       }], { session });
 
       log.info(`[ERP LEDGER] Single AUTO Entry ${reference} created.`);
+      // Paid by Stock Transfer: booked as stock moved to a branch, not a sale.
+      if (!order.isComplimentary) await syncTransferBooking({ ...order.toObject?.() ?? order, status: 'Completed' }, { session });
       emitToMgr('erpUpdated');
 
       await applyStatsDelta(order, 1, session);
@@ -3139,6 +3142,7 @@ app.post('/api/orders/:id/unvoid', verifyToken, requireSuperAdmin, async (req, r
       // Mirror image of the void's own -1 delta - the order is back to counting
       // toward dashboard totals.
       await applyStatsDelta(order, 1, session);
+      await syncTransferBooking(order, { session });
       await order.save({ session });
       return order;
     // Same retry budget/backoff as the other 5 applyStatsDelta call sites
@@ -3652,6 +3656,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
     // audit reports). Captured from the verified JWT, not request body.
     order.voidedBy = adminName;
     order.voidedAt = new Date();
+    await syncTransferBooking(order, { session });
     await order.save({ session });
     await logAudit(req, { action: 'void', entity: 'Order', entityId: order._id, after: { orderNumber: order.orderNumber, reason: req.voidNote || reason, ...(req.voidNote ? { from: 'Accounts Receivable', amount: order.total } : {}), voidedBy: adminName } });
     
