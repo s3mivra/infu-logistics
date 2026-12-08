@@ -77,4 +77,54 @@ export default function registerRangeReport(ctx) {
       res.json({ success: true, asOf: new Date(), ar: { owed, all, alreadyPaid, books: arBooks }, ap: { bills, books: apBooks }, dueFrom: { books: dueBooks }, purchases });
     } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
   });
+
+  // ── Where the A/R and A/P lists and the ledger part ── the Books health
+  // check gives one difference; this splits it by sale and bill, and by the
+  // kind of entry that moved the account. Reads only.
+  app.get('/api/reports/books-gap', verifyToken, requireStaff, requirePermission('reports.view'), requirePermission('accounting.view'), async (req, res) => {
+    try {
+      const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
+      const byRef = async (code) => new Map((await M('JournalEntry').aggregate([{ $match: { 'lines.accountCode': code } }, { $unwind: '$lines' }, { $match: { 'lines.accountCode': code } },
+        { $group: { _id: '$reference', d: { $sum: { $ifNull: ['$lines.debit', 0] } }, c: { $sum: { $ifNull: ['$lines.credit', 0] } }, n: { $sum: 1 }, desc: { $first: '$description' }, date: { $min: '$date' } } }])).map((x) => [String(x._id || ''), x]));
+      const kind = (ref) => { const m = String(ref || '').match(/^([A-Z]+(?:-[A-Z]+)*)-/); return m ? m[1] : (ref ? 'Sale (order number)' : 'No reference'); };
+
+      // A/R: each open sale, what the list says it owes against what the
+      // ledger holds for it (its sale entry and every collection on it).
+      const ar = await byRef('120000');
+      const orders = await M('Order').find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: { $ne: 'Cash' }, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true }, isParked: { $ne: true }, arAccount: { $ne: '170400' } },
+        { orderNumber: 1, customerName: 1, createdAt: 1, status: 1, total: 1, arPaidAmount: 1, refundedAmount: 1, importRef: 1, isBackdated: 1, paymentMethod: 1, payments: 1 }).lean();
+      const used = new Set();
+      // Index references by the order number they end with, so this is not N x M.
+      const tail = new Map();
+      for (const r of ar.keys()) for (const base of new Set([r, r.replace(/-\d{1,2}$/, '')])) { const parts = base.split('-'); for (let k = 0; k < parts.length; k++) { const t = parts.slice(k).join('-'); if (!tail.has(t)) tail.set(t, []); tail.get(t).push(r); } }
+      const sourceOf = (o) => (o.status !== 'Completed' ? 'Opening balance' : o.importRef ? 'Imported' : o.isBackdated ? 'Backdated by hand' : 'Till / portal');
+      const rows = orders.map((o) => {
+        const list = r2(Math.max(0, (Number(o.total) || 0) - (Number(o.refundedAmount) || 0) - (Number(o.arPaidAmount) || 0)));
+        const on = String(o.orderNumber || '');
+        const refs = new Set([...(tail.get(on) || [])]);
+        for (const r of refs) used.add(r);
+        const ledger = r2([...refs].reduce((t, r) => t + ar.get(r).d - ar.get(r).c, 0));
+        return { orderNumber: on, customer: o.customerName || 'WALK-IN', date: o.createdAt, source: sourceOf(o), method: paymentLabel(o), list, ledger, gap: r2(list - ledger), entries: [...refs] };
+      });
+      const off = rows.filter((x) => Math.abs(x.gap) > 0.009);
+      const bySource = {};
+      for (const x of off) { const b = (bySource[x.source] ||= { source: x.source, sales: 0, gap: 0, neverPosted: 0 }); b.sales++; b.gap = r2(b.gap + x.gap); if (!x.entries.length) b.neverPosted++; }
+      // What else moved A/R: entries that belong to no open sale.
+      const otherAr = {};
+      for (const [r, x] of ar) { if (used.has(r)) continue; const k = kind(r); const b = (otherAr[k] ||= { kind: k, entries: 0, net: 0, sample: r, description: x.desc || '' }); b.entries++; b.net = r2(b.net + x.d - x.c); }
+
+      // A/P: bills against their entries, and everything else in 220000.
+      const ap = await byRef('220000');
+      const bills = await M('Bill').find({ ...scope, status: { $in: ['Approved', 'Partially Paid'] } }, { billNumber: 1, supplierName: 1, createdAt: 1, amount: 1, paidAmount: 1, journalEntryRef: 1, status: 1 }).lean();
+      const notPosted = bills.filter((b) => !b.journalEntryRef || !ap.has(String(b.journalEntryRef)))
+        .map((b) => ({ billNumber: b.billNumber, supplier: b.supplierName || '', date: b.createdAt, status: b.status, unpaid: r2((b.amount || 0) - (b.paidAmount || 0)), journalEntryRef: b.journalEntryRef || '' }));
+      const apByKind = {};
+      for (const [r, x] of ap) { const k = kind(r); const b = (apByKind[k] ||= { kind: k, entries: 0, net: 0, sample: r, description: x.desc || '' }); b.entries++; b.net = r2(b.net + x.c - x.d); }
+
+      const sortGap = (a, b) => Math.abs(b.gap ?? b.net) - Math.abs(a.gap ?? a.net);
+      res.json({ success: true,
+        ar: { list: r2(rows.reduce((t, x) => t + x.list, 0)), ledgerOnSales: r2(rows.reduce((t, x) => t + x.ledger, 0)), bySource: Object.values(bySource).sort(sortGap), sales: off.sort(sortGap).slice(0, 500), salesOff: off.length, other: Object.values(otherAr).sort(sortGap) },
+        ap: { notPosted, byKind: Object.values(apByKind).sort(sortGap) } });
+    } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+  });
 }

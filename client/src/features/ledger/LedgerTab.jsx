@@ -62,6 +62,7 @@ import { readDailySales } from '../../shared/dailySales';
 import { startTask, updateTask, endTask } from '../../shared/progress';
 import { loadXlsx } from '../../shared/xlsx';
 import { pnlStatementRows, statementNumber, monthLabel } from './pnlRows';
+import BooksGap from './BooksGap.jsx';
 // ── LedgerTab - extracted from AdminDashboard.jsx ──
 // All state and handlers come in via the `ctx` prop.
 // The P&L and the Balance Sheet each used to be two pages, one per period
@@ -1042,6 +1043,7 @@ Cost of goods sold booked for ${costed} order(s) - ${php(costSum)}.` : '')
   // Books health: subledgers vs their control accounts.
   const [bookshealth, setBooksHealth] = useState(null);
   const [bookshealthLoading, setBooksHealthLoading] = useState(false);
+  const [gapOpen, setGapOpen] = useState(null);
   const loadBooksHealth = async () => {
     setBooksHealthLoading(true);
     try {
@@ -3826,6 +3828,7 @@ It posts only what is not already accrued for that month.`)) return;
                         </tr>
                       </thead>
                       <tbody>
+                        {gapOpen && <tr><td><BooksGap apiFetch={apiFetch} which={gapOpen} onClose={() => setGapOpen(null)} /></td></tr>}
                         {(bookshealth.checks || []).map(c => (
                           <tr key={c.key} className={`border-b border-white/5 ${c.ok ? '' : 'bg-red-500/[0.06]'}`}>
                             <td className="py-2.5 pr-3">
@@ -3834,6 +3837,7 @@ It posts only what is not already accrued for that month.`)) return;
                                 <span className="text-fg font-semibold">{c.label}</span>
                               </span>
                               {!c.ok && <span className="block text-[11px] text-fg/65 mt-1 pl-3.5 leading-snug">{c.fix}</span>}
+                              {!c.ok && (c.key === 'ar' || c.key === 'ap') && <button type="button" onClick={() => setGapOpen(c.key)} className="mt-1 ml-3.5 bg-brand/15 text-brand-text hover:bg-brand/25 px-2.5 py-1 rounded-lg text-[11px] font-black">Find the gap</button>}
                               {/* A count check (the stock card) names the items that do not agree. */}
                               {!c.ok && c.count && (c.detail || []).length > 0 && (
                                 <ul className="mt-1.5 pl-3.5 space-y-0.5 text-[11px] text-fg/80">
