@@ -18,12 +18,21 @@ export default function registerRangeReport(ctx) {
       const from = dayStart(start); const to = dayEnd(end);
       const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
 
-      // ── Receivables ── still owed today.
-      const open = (await M('Order').find({ ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, arSettled: { $ne: true }, paidAtSale: { $ne: true } },
-        { orderNumber: 1, customerName: 1, createdAt: 1, arDueDate: 1, paymentMethod: 1, total: 1, arPaidAmount: 1, refundedAmount: 1, isBackdated: 1 }).sort({ createdAt: 1 }).lean())
-        .map((o) => ({ ...o, balance: arBalance(o) })).filter((o) => o.balance > 0.004);
-      const arRow = (o) => ({ orderNumber: o.orderNumber, customer: o.customerName || 'WALK-IN', date: o.createdAt, due: o.arDueDate || null, method: o.paymentMethod, total: r2(o.total), balance: o.balance });
-      const owed = open.map(arRow);
+      // ── Receivables ── every credit sale of the range, settled or not, and
+      // any older one still owed today: what it was, what came in, what is left.
+      const proj = { orderNumber: 1, customerName: 1, createdAt: 1, arDueDate: 1, paymentMethod: 1, total: 1, arPaidAmount: 1, refundedAmount: 1, isBackdated: 1, arSettled: 1, arAccount: 1, transferCost: 1, paidAtSale: 1 };
+      const base = { ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, paidAtSale: { $ne: true } };
+      const listed = await M('Order').find({ ...base, $or: [{ createdAt: { $gte: from, $lte: to } }, { arSettled: { $ne: true } }] }, proj).sort({ createdAt: 1 }).lean();
+      const arRow = (o) => {
+        const invoiced = o.arAccount === '170300' && o.transferCost != null ? r2(o.transferCost) : r2((o.total || 0) - (o.refundedAmount || 0));
+        const balance = o.arSettled ? 0 : o.balance;
+        const paid = r2(Math.max(0, invoiced - balance));
+        return { orderNumber: o.orderNumber, customer: o.customerName || 'WALK-IN', date: o.createdAt, due: o.arDueDate || null, method: o.paymentMethod, total: invoiced, paid, balance,
+          affiliate: o.arAccount === '170300', status: balance <= 0.004 ? 'Settled' : paid > 0.004 ? 'Partly paid' : 'Outstanding' };
+      };
+      const all = listed.map((o) => ({ ...o, balance: arBalance(o) }))
+        .filter((o) => o.createdAt >= from && o.createdAt <= to || (!o.arSettled && o.balance > 0.004)).map(arRow);
+      const owed = all.filter((o) => o.balance > 0.004);
       // Backdated sales of THIS range, paid when they were sold: shown for
       // reference only, since a non-cash sale is usually a receivable.
       const alreadyPaid = (await M('Order').find({ ...scope, status: 'Completed', paidAtSale: true, paymentMethod: AR_PAYMENT_METHOD_FILTER, createdAt: { $gte: from, $lte: to } },
@@ -64,7 +73,7 @@ export default function registerRangeReport(ctx) {
       ].sort((a, b) => new Date(a.date) - new Date(b.date));
 
       const [arBooks, apBooks, dueBooks] = await Promise.all([control('120', 'debit'), control('220', 'credit'), control('170300', 'debit')]);
-      res.json({ success: true, asOf: new Date(), ar: { owed, alreadyPaid, books: arBooks }, ap: { bills, books: apBooks }, dueFrom: { books: dueBooks }, purchases });
+      res.json({ success: true, asOf: new Date(), ar: { owed, all, alreadyPaid, books: arBooks }, ap: { bills, books: apBooks }, dueFrom: { books: dueBooks }, purchases });
     } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
   });
 }

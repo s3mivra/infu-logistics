@@ -113,7 +113,7 @@ export default function makePdfExports(deps) {
       doc.setFontSize(9); doc.text(`${start} to ${end}`, 14, 20);
       autoTable(doc, {
         startY: 25, theme: 'plain', tableWidth: 150, styles: { fontSize: 9, cellPadding: 1 }, columnStyles: { 1: { halign: 'right' } },
-        body: r.summary.map(([l, v]) => (v === null ? [{ content: l, colSpan: 2, styles: { fontStyle: 'bold', fillColor: [235, 235, 235] } }] : [l, pdfMoney(v)])),
+        body: r.summary.map(([l, v]) => (v === null ? [{ content: l.toUpperCase(), colSpan: 2, styles: { fontStyle: 'bold', fillColor: [30, 64, 120], textColor: 255, fontSize: 10 } }] : [l, pdfMoney(v)])),
       });
       const note = (lines) => {
         for (const line of lines.flatMap(n => doc.splitTextToSize(n, width))) {
@@ -127,14 +127,15 @@ export default function makePdfExports(deps) {
       const show = (v, k) => (v === null || v === undefined || v === '' ? (k === 't' ? '' : '-') : k === 'm' ? pdfMoney(v) : k === 'n' ? Number(v).toLocaleString(undefined, { maximumFractionDigits: 3 }) : String(v));
       for (const s of r.sections) {
         doc.addPage(); doc.lastNoteY = 0;
-        doc.setFontSize(13); doc.text(s.title, 14, 14);
-        doc.setFontSize(8); doc.text(`${start} to ${end}`, 14, 19);
+        doc.setFillColor(30, 64, 120); doc.rect(10, 7, doc.internal.pageSize.getWidth() - 20, 10, 'F');
+        doc.setFont(undefined, 'bold'); doc.setFontSize(13); doc.setTextColor(255); doc.text(s.title, 14, 14); doc.setTextColor(0); doc.setFont(undefined, 'normal');
+        doc.setFontSize(8); doc.text(`${start} to ${end}`, 14, 21);
         const cells = (row) => row.map((v, i) => ({ content: show(v, s.columns[i].kind), styles: s.columns[i].kind === 't' ? {} : { halign: 'right' } }));
         // A total spans its leading blank columns, so its label is never squeezed.
         const foot = s.total && cells(s.total);
         if (foot) { let span = 1; while (span < foot.length && s.columns[span].kind === 't' && !s.total[span]) span++; foot.splice(0, span, { content: String(s.total[0]), colSpan: span }); }
         autoTable(doc, {
-          startY: 23, theme: 'grid', headStyles, footStyles, showFoot: 'lastPage', rowPageBreak: 'avoid', styles: { fontSize: 7, cellPadding: 1.2, valign: 'middle' },
+          startY: 25, theme: 'grid', headStyles, footStyles, showFoot: 'lastPage', rowPageBreak: 'avoid', styles: { fontSize: 7, cellPadding: 1.2, valign: 'middle' },
           head: [s.columns.map(c => ({ content: c.label, styles: c.kind === 't' ? {} : { halign: 'right' } }))],
           body: s.rows.length ? s.rows.map(cells) : [[{ content: 'None in this range.', colSpan: s.columns.length, styles: { halign: 'center' } }]],
           ...(foot && s.rows.length ? { foot: [foot] } : {}),
