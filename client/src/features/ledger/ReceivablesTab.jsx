@@ -142,6 +142,40 @@ export default function ReceivablesTab({
           </div>
         </div>
 
+        {/* Due from Affiliates / Branches: what each related business owes, stock transfers at cost. */}
+        {!showVoided && arOutstanding.orders.some(o => o.affiliate) && (() => {
+          const by = new Map();
+          for (const o of arOutstanding.orders.filter(x => x.affiliate)) {
+            const name = o.account?.name || o.customerName || 'Unnamed branch';
+            const g = by.get(name) || { name, owed: 0, orders: [], transfers: 0, oldest: o.createdAt };
+            g.owed += Number(o.balance ?? o.total) || 0; g.orders.push(o.orderNumber);
+            if (o.stockTransfer) g.transfers++;
+            if (new Date(o.createdAt) < new Date(g.oldest)) g.oldest = o.createdAt;
+            by.set(name, g);
+          }
+          const groups = [...by.values()].sort((a, b) => b.owed - a.owed);
+          const peso = (n) => `₱${Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          return (
+            <div className="rounded-xl border border-info/30 bg-info/5 p-3">
+              <div className="flex justify-between items-baseline gap-2 mb-2">
+                <p className="text-xs font-black uppercase tracking-widest text-info">Due from Affiliates / Branches</p>
+                <p className="text-sm font-black text-fg tabular-nums">{peso(groups.reduce((t, g) => t + g.owed, 0))}</p>
+              </div>
+              <div className="divide-y divide-white/5">
+                {groups.map(g => (
+                  <div key={g.name} className="flex justify-between items-start gap-3 py-1.5 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-bold text-fg break-words"><RecordLink kind="client" value={g.name} /></p>
+                      <p className="text-fg/60 break-words">{g.orders.length} order(s){g.transfers ? ` · ${g.transfers} stock transfer(s), at cost` : ''} · oldest {Math.floor((Date.now() - new Date(g.oldest).getTime()) / 86400000)}d · {g.orders.join(', ')}</p>
+                    </div>
+                    <p className="font-black text-fg tabular-nums whitespace-nowrap">{peso(g.owed)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* AR Aging Summary */}
         {arOutstanding.orders.length > 0 && (() => {
           // Age on the unpaid remainder - a partly collected invoice
