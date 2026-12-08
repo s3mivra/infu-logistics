@@ -1,6 +1,6 @@
 // The all-in-one report: every section once, as plain rows, so the PDF and the
 // Excel file can never differ. Pure.
-import { inventorySoldTable, inventoryOnHand } from './inventorySoldTable.js';
+import { inventorySoldTable, inventoryOnHand, srpPerBase } from './inventorySoldTable.js';
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const sum = (rows, k) => r2(rows.reduce((s, r) => s + (Number(r[k]) || 0), 0));
@@ -32,7 +32,42 @@ export function inventoryTransferredSection(sold, inventory, opts) {
     notes: ['Stock sent to branches on sales paid by Stock Transfer. Owed back at cost (Due from Affiliates); not counted in the inventory sold.'] };
 }
 
-export function rangeReport({ sales, sold, expenses, money, inventory, date, unitOf, soldOpts }) {
+// Each item from the start of the range to its end: beginning + purchases +
+// transfers in - sales - transfers out + other = ending, in quantity, at cost
+// and at SRP. Two pages (quantities, values) plus the totals.
+export function rollforwardSections(rf, inventory, opts) {
+  if (!rf?.rows?.length) return null;
+  const byId = new Map((inventory || []).map((i) => [String(i._id), i]));
+  const q3 = (n) => Math.round(n * 1000) / 1000;
+  const keys = ['beginning', 'purchases', 'transfersIn', 'sales', 'transfersOut', 'other', 'ending'];
+  const tot = { cost: Object.fromEntries(keys.map((k) => [k, 0])), srp: Object.fromEntries(keys.map((k) => [k, 0])) };
+  const lines = rf.rows.map((r) => {
+    const item = byId.get(r.invId);
+    const u = !item ? { mult: 1, unit: r.unit } : opts.isLog ? { mult: opts.itemDisplay(item).packBase || 1, unit: 'pcs' } : opts.effectiveDisplay(item);
+    const each = item ? srpPerBase(item, opts) : 0;
+    const cost = Object.fromEntries(keys.map((k) => [k, r2(r[k] * r.unitCost)]));
+    const srp = Object.fromEntries(keys.map((k) => [k, r2(r[k] * each)]));
+    for (const k of keys) { tot.cost[k] += cost[k]; tot.srp[k] += srp[k]; }
+    return { r, u, cost, srp };
+  }).sort((a, b) => a.r.itemName.localeCompare(b.r.itemName));
+  for (const k of keys) { tot.cost[k] = r2(tot.cost[k]); tot.srp[k] = r2(tot.srp[k]); }
+  const qty = { key: 'rollqty', title: 'Inventory roll-forward - quantities', sheet: 'Roll-forward Qty',
+    columns: [T('Code'), T('Item'), T('Unit'), N('Beginning'), N('Purchases'), N('Transfers in'), N('Sales'), N('Transfers out'), N('Other'), N('Ending')],
+    rows: lines.map(({ r, u }) => [r.itemCode, r.itemName, u.unit || '', ...keys.map((k) => q3(r[k] / (u.mult || 1)))]),
+    notes: ['Beginning + purchases + transfers in - sales - transfers out + other (adjustments, spoilage, counts) = ending. Sales leave out stock transfers.'] };
+  const val = { key: 'rollval', title: 'Inventory roll-forward - at cost and at SRP', sheet: 'Roll-forward Value',
+    columns: [T('Code'), T('Item'), M('Beginning at cost'), M('Sales at cost'), M('Transfers at cost'), M('Ending at cost'), M('Beginning at SRP'), M('Sales at SRP'), M('Transfers at SRP'), M('Ending at SRP')],
+    rows: lines.map(({ r, cost, srp }) => [r.itemCode, r.itemName, cost.beginning, cost.sales, cost.transfersOut, cost.ending, srp.beginning, srp.sales, srp.transfersOut, srp.ending]),
+    total: [`TOTAL (${lines.length} items)`, '', tot.cost.beginning, tot.cost.sales, tot.cost.transfersOut, tot.cost.ending, tot.srp.beginning, tot.srp.sales, tot.srp.transfersOut, tot.srp.ending],
+    notes: ['At each item\'s cost and SRP today.'] };
+  const summary = [['Inventory: beginning to ending', null],
+    ['Beginning inventory, at cost', tot.cost.beginning], ['Add purchases, at cost', tot.cost.purchases], ['Add transfers in, at cost', tot.cost.transfersIn],
+    ['Less sales, at cost', -tot.cost.sales], ['Less transfers out, at cost', -tot.cost.transfersOut], ['Other (adjustments, spoilage, counts), at cost', tot.cost.other], ['Ending inventory, at cost', tot.cost.ending],
+    ['Beginning inventory, at SRP', tot.srp.beginning], ['Sales, at SRP', tot.srp.sales], ['Transfers out, at SRP', tot.srp.transfersOut], ['Ending inventory, at SRP', tot.srp.ending]];
+  return { sections: [qty, val], summary, tot };
+}
+
+export function rangeReport({ sales, sold, expenses, money, inventory, date, unitOf, soldOpts, rollforward }) {
   const tot = sales.totals || {}; const rows = sales.rows || [];
   const refunded = r2(tot.refunded); const net = r2((tot.total || 0) - refunded);
   const methods = Object.entries(tot.methods || {}).map(([method, amount]) => ({ method, amount: r2(amount) })).sort((a, b) => b.amount - a.amount);
@@ -88,6 +123,8 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
     total: [`TOTAL (${trf.length})`, '', '', '', r2(trfT.srp), r2(trfT.cost)],
     notes: ['Owed back by the branch at cost (Due from Affiliates / Branches). Not in sales, cost of sales or profit.'] });
   if (trfInv) sections.push(trfInv);
+  const roll = rollforwardSections(rollforward, inventory, soldOpts || {});
+  if (roll) sections.push(...roll.sections);
   const costed = r2(inv.t.cost);
   const summary = [
     ['Sales', null],
@@ -101,6 +138,7 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
       ['Transfers in the range, at SRP', r2(trfT.srp)], ['Transfers in the range, at cost', r2(trfT.cost)],
       ...(due ? [['Due from affiliates, brought forward', due.opening], ['Add: transferred in the range, at cost', due.added], ['Less: settled in the range', -due.reduced], ['Due from affiliates, end of range', due.closing]] : []),
       ...(trfInv ? [['Inventory transferred out, at cost', r2(trfInv.t?.cost)], ['Inventory transferred out, at SRP', r2(trfInv.t?.srp)]] : [])] : []),
+    ...(roll ? roll.summary : []),
     ['Cash and credit', null],
     ['Sold on credit in the range', r2(tot.credit)], ['Collected on account in the range', sum(collections, 'amount')], ['Purchases in the range', bought],
     ['Owed, with balances forwarded', null],

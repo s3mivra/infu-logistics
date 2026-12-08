@@ -6,6 +6,7 @@ import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { arBalance, paymentLabel, RECEIVABLE_STATUSES } from '../lib/credit.js';
 import { AR_PAYMENT_METHOD_FILTER } from '../lib/ledger.js';
 import { roundMoney as r2 } from '../lib/money.js';
+import { isTransferOrder, transferOrderFilter } from '../lib/stockTransfer.js';
 
 export default function registerRangeReport(ctx) {
   const { app, mongoose, IS_PROD, BUSINESS_TYPE, tenantScope, verifyToken, requireStaff, requirePermission } = ctx;
@@ -125,6 +126,46 @@ export default function registerRangeReport(ctx) {
       res.json({ success: true,
         ar: { list: r2(rows.reduce((t, x) => t + x.list, 0)), ledgerOnSales: r2(rows.reduce((t, x) => t + x.ledger, 0)), bySource: Object.values(bySource).sort(sortGap), sales: off.sort(sortGap).slice(0, 500), salesOff: off.length, other: Object.values(otherAr).sort(sortGap) },
         ap: { notPosted, byKind: Object.values(apByKind).sort(sortGap) } });
+    } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+  });
+
+  // ── Inventory roll-forward ── each item from the start of the range to its
+  // end, through what came in, what was sold, what was transferred out and
+  // everything else, from the stock card. The end is worked back from stock
+  // on hand now through what moved after the range, so it always ties.
+  // Quantities in base units; the client values them at cost and at SRP.
+  app.get('/api/reports/inventory-rollforward', verifyToken, requireStaff, requirePermission('reports.view'), async (req, res) => {
+    try {
+      const { start, end } = req.query;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(start)) || !/^\d{4}-\d{2}-\d{2}$/.test(String(end)) || start > end) return res.status(400).json({ success: false, error: 'A valid start and end date are both required.' });
+      const from = dayStart(start); const to = dayEnd(end);
+      const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
+      const items = await M('Inventory').find(scope, { itemCode: 1, itemName: 1, unit: 1, unitCost: 1, stockQty: 1 }).lean();
+      const ids = items.map((i) => String(i._id));
+      const cards = await M('StockCard').find({ inventoryId: { $in: ids }, date: { $gte: from } }, { inventoryId: 1, type: 1, reference: 1, date: 1, qtyChange: 1 }).lean();
+      // Sales that were stock transfers count as transfers out.
+      const saleRefs = [...new Set(cards.filter((c) => c.type === 'Sale' && c.reference && c.date <= to).map((c) => String(c.reference)))];
+      const moved = new Set(saleRefs.length ? (await M('Order').find({ ...scope, orderNumber: { $in: saleRefs }, ...transferOrderFilter() }, { orderNumber: 1, paymentMethod: 1, payments: 1 }).lean()).filter(isTransferOrder).map((o) => String(o.orderNumber)) : []);
+      const t = new Map(ids.map((id) => [id, { after: 0, purchases: 0, sales: 0, transfersOut: 0, transfersIn: 0, other: 0 }]));
+      for (const c of cards) {
+        const x = t.get(String(c.inventoryId)); if (!x) continue;
+        const q = Number(c.qtyChange) || 0;
+        if (c.date > to) { x.after += q; continue; }
+        if (c.type === 'Restock' || c.type === 'Initial') x.purchases += q;
+        else if (c.type === 'Sale' && moved.has(String(c.reference))) x.transfersOut -= q;
+        else if (c.type === 'Sale') x.sales -= q;
+        else if (c.type === 'Transfer Out') x.transfersOut -= q;
+        else if (c.type === 'Transfer In') x.transfersIn += q;
+        else x.other += q;
+      }
+      const rows = items.map((i) => {
+        const x = t.get(String(i._id));
+        const ending = (Number(i.stockQty) || 0) - x.after;
+        const beginning = ending - x.purchases - x.transfersIn + x.sales + x.transfersOut - x.other;
+        return { invId: String(i._id), itemCode: i.itemCode || '', itemName: i.itemName || '', unit: i.unit || '', unitCost: Number(i.unitCost) || 0,
+          beginning, purchases: x.purchases, transfersIn: x.transfersIn, sales: x.sales, transfersOut: x.transfersOut, other: x.other, ending };
+      }).filter((r) => [r.beginning, r.purchases, r.transfersIn, r.sales, r.transfersOut, r.other, r.ending].some((v) => Math.abs(v) > 1e-9));
+      res.json({ success: true, rows });
     } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
   });
 }

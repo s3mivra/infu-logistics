@@ -1,5 +1,5 @@
 import { inventorySoldTable } from '../../shared/inventorySoldTable.js';
-import { inventorySoldSection, inventoryTransferredSection, rangeReport } from '../../shared/rangeReport.js';
+import { inventorySoldSection, inventoryTransferredSection, rangeReport, rollforwardSections } from '../../shared/rangeReport.js';
 import { loadXlsx } from '../../shared/xlsx';
 import { dateStr } from '../../shared/businessDay.js';
 import { formatDate, formatDateTime } from '../../shared/dates.js';
@@ -67,6 +67,23 @@ export default function makePdfExports(deps) {
   // A section as an Excel sheet: amounts stay numbers.
   const sectionRows = (s) => [s.columns.map(c => c.label), ...s.rows, ...(s.total ? [[], s.total] : []), ...((s.notes || []).length ? [[], ...s.notes.map(n => [n])] : [])];
   const appendSheet = (XLSX, wb, s) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sectionRows(s)), s.sheet.slice(0, 31));
+  // The roll-forward of a range (beginning to ending), or null if it cannot load.
+  const loadRollforward = async ({ start, end }) => {
+    try { const d = await (await apiFetch(`/api/reports/inventory-rollforward?start=${start}&end=${end}`)).json(); return d.success ? rollforwardSections(d, inventory, soldOpts()) : null; } catch { return null; }
+  };
+  // A section on its own page, under a coloured band.
+  const pdfSectionPage = (doc, autoTable, s, sub) => {
+    const show = (v, k) => (v === null || v === undefined || v === '' ? (k === 't' ? '' : '-') : k === 'm' ? pdfMoney(v) : k === 'n' ? Number(v).toLocaleString(undefined, { maximumFractionDigits: 3 }) : String(v));
+    doc.addPage();
+    doc.setFillColor(30, 64, 120); doc.rect(10, 7, doc.internal.pageSize.getWidth() - 20, 10, 'F');
+    doc.setFont(undefined, 'bold'); doc.setFontSize(13); doc.setTextColor(255); doc.text(s.title, 14, 14); doc.setTextColor(0); doc.setFont(undefined, 'normal');
+    doc.setFontSize(8); doc.text(sub, 14, 21);
+    const cells = (row) => row.map((v, i) => ({ content: show(v, s.columns[i].kind), styles: s.columns[i].kind === 't' ? {} : { halign: 'right' } }));
+    autoTable(doc, { startY: 25, theme: 'grid', headStyles: { fillColor: [30, 30, 30], textColor: 255 }, footStyles: { fillColor: [70, 70, 70], textColor: 255, fontStyle: 'bold' }, showFoot: 'lastPage', rowPageBreak: 'avoid', styles: { fontSize: 7, cellPadding: 1.2 },
+      head: [s.columns.map(c => ({ content: c.label, styles: c.kind === 't' ? {} : { halign: 'right' } }))], body: s.rows.map(cells),
+      ...(s.total ? { foot: [[{ content: String(s.total[0]), colSpan: 2 }, ...cells(s.total).slice(2)]] } : {}) });
+    if ((s.notes || []).length) { doc.setFontSize(8); doc.setTextColor(90); doc.text(doc.splitTextToSize(s.notes.join(' '), doc.internal.pageSize.getWidth() - 28), 14, doc.lastAutoTable.finalY + 5); doc.setTextColor(0); }
+  };
   // The Inventory Sold sheet, for the Sales page's Excel files. If it cannot be
   // loaded the file says so rather than going without it unnoticed.
   const addInventorySoldSheet = async (XLSX, wb, range) => {
@@ -76,6 +93,8 @@ export default function makePdfExports(deps) {
       appendSheet(XLSX, wb, inventorySoldSection(d, inventory, soldOpts()));
       const tr = inventoryTransferredSection(d, inventory, soldOpts());
       if (tr) appendSheet(XLSX, wb, tr);
+      const roll = await loadRollforward(range);
+      if (roll) { XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Inventory: beginning to ending'], ...roll.summary.slice(1)]), 'Roll-forward'); for (const x of roll.sections) appendSheet(XLSX, wb, x); }
     } catch (err) { XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Inventory Sold could not be loaded', err?.message || 'Network error']]), 'Inventory Sold'); }
   };
 
@@ -94,9 +113,10 @@ export default function makePdfExports(deps) {
         get('Sales', `/api/reports/sales-summary?${range}`), get('Inventory sold', `/api/reports/inventory-sold?${range}`),
         get('Expenses', `/api/expenses?${range}&limit=5000`), get('A/R, A/P and purchases', `/api/reports/range-money?${range}`),
       ]);
+      const rollforward = await get('Inventory roll-forward', `/api/reports/inventory-rollforward?${range}`);
       const byId = new Map(inventory.map(i => [String(i._id), i]));
       const unitOf = (p) => { const i = byId.get(p.invId); return !i ? { mult: 1, unit: p.unit } : BUSINESS_TYPE === 'log' ? { mult: itemDisplay(i).packBase || 1, unit: 'pcs' } : effectiveDisplay(i); };
-      const r = rangeReport({ sales, sold, expenses, money, inventory, date: kind === 'excel' ? (d) => dateStr(new Date(d)) : formatDate, unitOf, soldOpts: soldOpts() });
+      const r = rangeReport({ sales, sold, expenses, money, inventory, date: kind === 'excel' ? (d) => dateStr(new Date(d)) : formatDate, unitOf, soldOpts: soldOpts(), rollforward });
       const name = `Gross-Sales-Profit-Summary_${start}_to_${end}`;
       if (kind === 'excel') {
         const XLSX = await loadXlsx(); const wb = XLSX.utils.book_new();
@@ -202,6 +222,13 @@ export default function makePdfExports(deps) {
           footStyles: { fillColor: [70, 70, 70], textColor: 255, fontStyle: 'bold' }, showFoot: 'lastPage',
           didParseCell: (c) => { if (c.section === 'head' && c.column.index >= 3) c.cell.styles.halign = 'right'; },
         });
+      }
+      const roll = await loadRollforward({ start, end });
+      if (roll) {
+        doc.addPage(); doc.setFillColor(30, 64, 120); doc.rect(10, 7, doc.internal.pageSize.getWidth() - 20, 10, 'F');
+        doc.setFont(undefined, 'bold'); doc.setFontSize(13); doc.setTextColor(255); doc.text('Inventory: beginning to ending', 14, 14); doc.setTextColor(0); doc.setFont(undefined, 'normal');
+        autoTable(doc, { startY: 22, theme: 'grid', tableWidth: 150, styles: { fontSize: 9 }, columnStyles: { 1: { halign: 'right' } }, body: roll.summary.slice(1).map(([l, v]) => [l, pdfMoney(v)]) });
+        for (const x of roll.sections) pdfSectionPage(doc, autoTable, x, `${start} to ${end}`);
       }
       doc.save(`Inventory-Sold_${start}_to_${end}${search ? `_${search.replace(/[^A-Za-z0-9-]+/g, '-')}` : ''}.pdf`);
     } catch (err) { console.error('exportInventorySoldPDF', err); ui.alert('Could not make the report.'); }
