@@ -1871,6 +1871,20 @@ app.get('/api/reports/inventory-sold', verifyToken, ...canViewReports, requirePe
     // Stock sent to a branch on a "Stock Transfer" sale left the shelf but was
     // not sold: counted apart, under the sold stock.
     const moved = orders.filter(isTransferOrder), sold = orders.filter(o => !isTransferOrder(o));
+    // Stock sent to branches through the hub (HT-…) is never an order: each
+    // shipment reads as one, its lines taken off at the cost on the slip.
+    if (mongoose.modelNames().includes('CrossTransfer')) {
+      const hub = await mongoose.model('CrossTransfer').find({ businessType: BUSINESS_TYPE, direction: 'outbound', status: { $in: ['Pending', 'Accepted', 'Released', 'Received'] }, createdAt: { $gte: dayStart(start), $lte: dayEnd(end) } },
+        { shipmentRef: 1, reference: 1, partnerName: 1, partnerSlug: 1, billedTo: 1, itemId: 1, qtyBase: 1, unitCost: 1 }).limit(5000).lean();
+      const byShip = new Map();
+      for (const t of hub) {
+        if (!t.itemId || !(Number(t.qtyBase) > 0)) continue;
+        const k = t.shipmentRef || String(t.reference || '').replace(/-L\d+$/, '') || String(t._id);
+        if (!byShip.has(k)) byShip.set(k, { orderNumber: k, customerName: String(t.billedTo || t.partnerName || t.partnerSlug || ''), items: [], stockMoves: [] });
+        byShip.get(k).stockMoves.push({ invId: t.itemId, qty: Number(t.qtyBase), unitCost: Number(t.unitCost) || 0 });
+      }
+      moved.push(...byShip.values());
+    }
     const transfers = moved.length ? inventorySold({ orders: moved, products, inventory, unitsPerSale: baseUnitsPerSale, search: req.query.q }) : null;
     res.json({ success: true, orders: sold.length, ...inventorySold({ orders: sold, products, inventory, unitsPerSale: baseUnitsPerSale, search: req.query.q }),
       transfers: transfers ? { orders: moved.length, ...transfers } : null });
