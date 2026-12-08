@@ -114,3 +114,21 @@ describe('a sale paid by Stock Transfer, in the books', () => {
     expect(gone.by['160200'] || 0).toBe(0);
   });
 });
+
+describe('sales by market segment', () => {
+  it('counts each sale under its client price tier, walk-ins apart', async () => {
+    const M = (n) => mongoose.model(n);
+    await M('PriceTier').create({ name: 'Wholesale', businessType: 'log', isActive: true, pricingMode: 'percent' });
+    const w = await M('ClientAccount').create({ clientCode: 'CUS-1000-SG1', username: 'seg1', password: 'x', name: 'SEG ONE', segments: ['vip', 'Wholesale'] });
+    const at = new Date('2026-12-10T10:00:00+08:00');
+    await sale('SG-1', 700, { paymentMethod: 'Cash', createdAt: at, completedAt: at, clientAccountId: String(w._id), customerName: 'SEG ONE' });
+    await sale('SG-2', 300, { paymentMethod: 'Cash', createdAt: at, completedAt: at, customerName: 'Somebody' });
+    const r = await request(app).get('/api/reports/sales-summary?start=2026-12-10&end=2026-12-10').set('Authorization', `Bearer ${tok}`);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.rows.find((x) => x.orderNumber === 'SG-1').segment).toBe('Wholesale');
+    expect(r.body.bySegment).toEqual([
+      { segment: 'Wholesale', count: 1, total: 700, refunded: 0, share: 70 },
+      { segment: 'Walk-in', count: 1, total: 300, refunded: 0, share: 30 },
+    ]);
+  });
+});

@@ -266,6 +266,31 @@ export default function SalesByOrderTab({
             )}
           </section>
         )}
+        {/* Sales by market segment: the client's price tier; no account = walk-in. */}
+        {salesSummary?.bySegment?.length > 0 && (
+          <section className="mt-6" aria-label="Sales by market segment">
+            <h4 className="text-sm font-black text-fg">Sales by market segment</h4>
+            <p className="text-[11px] text-fg/65 mb-2">Each sale is counted under its client's price tier. Sales with no client account are Walk-in.</p>
+            <div className="rounded-xl border border-white/10 overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead><tr className="text-left text-[10px] uppercase tracking-wider text-fg/60">
+                  <th className="py-1.5 px-3">Segment</th><th className="py-1.5 px-3 text-right">Sales</th><th className="py-1.5 px-3 text-right">Total</th><th className="py-1.5 px-3 text-right">Share</th><th className="py-1.5 px-3 w-1/3"></th>
+                </tr></thead>
+                <tbody>
+                  {salesSummary.bySegment.map((g) => (
+                    <tr key={g.segment} className="border-t border-white/5">
+                      <td className="py-1.5 px-3 font-bold">{g.segment}</td>
+                      <td className="py-1.5 px-3 text-right tabular-nums">{g.count}</td>
+                      <td className="py-1.5 px-3 text-right font-mono font-bold whitespace-nowrap">{money2(g.total)}</td>
+                      <td className="py-1.5 px-3 text-right tabular-nums">{g.share}%</td>
+                      <td className="py-1.5 px-3"><div className="h-2 rounded bg-white/10"><div className="h-2 rounded bg-brand" style={{ width: `${Math.min(100, g.share)}%` }} /></div></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
         {/* Paid by Stock Transfer: stock sent to a branch. Not a sale, so it is
             kept out of the sales and totals above and listed here. */}
         {salesSummary?.transfers?.length > 0 && (

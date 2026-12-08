@@ -6079,6 +6079,19 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
         didParseCell: (d) => { if (d.row.index === summary.length - 1) d.cell.styles.lineWidth = { top: 0.3 }; },
       });
     }
+    // Sales by market segment (the client's price tier).
+    const segs = salesSummary.bySegment || [];
+    if (segs.length) {
+      let sy = (doc.lastAutoTable?.finalY || 24) + 10;
+      if (sy > doc.internal.pageSize.getHeight() - 30) { doc.addPage(); sy = 20; }
+      doc.setFontSize(12); doc.setFont(undefined, 'bold'); doc.text('Sales by market segment', 14, sy); doc.setFont(undefined, 'normal');
+      autoTable(doc, {
+        startY: sy + 4, head: [['Segment', 'Sales', 'Total', 'Share']],
+        body: segs.map(g => [g.segment, g.count, pdfMoney(g.total), `${g.share}%`]),
+        styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [30, 30, 30] },
+        columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right', fontStyle: 'bold' }, 3: { halign: 'right' } },
+      });
+    }
     // Stock sent to branches (paid by Stock Transfer): not sales, so listed apart.
     const tr = salesSummary.transfers || [];
     if (tr.length) {

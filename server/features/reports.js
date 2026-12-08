@@ -1673,10 +1673,13 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
     // No linked ClientAccount = a genuine walk-in - gets the reserved walk-in code,
     // never a blank ID.
     const clientRefIds = [...new Set(orders.map(o => o.clientId || o.clientAccountId).filter(Boolean))];
-    const clientCodeById = clientRefIds.length
-      ? Object.fromEntries((await ClientAccount.find({ _id: { $in: clientRefIds } }, { clientCode: 1 }).lean())
-          .map(c => [String(c._id), c.clientCode]))
-      : {};
+    const clientDocs = clientRefIds.length ? await ClientAccount.find({ _id: { $in: clientRefIds } }, { clientCode: 1, segments: 1 }).lean() : [];
+    const clientCodeById = Object.fromEntries(clientDocs.map(c => [String(c._id), c.clientCode]));
+    // Market segment: the client's price tier (the segment their prices come
+    // from), else their first segment tag. No account = walk-in.
+    const tierNames = new Set((mongoose.modelNames().includes('PriceTier') ? await mongoose.model('PriceTier').find({}, { name: 1 }).lean() : []).map(t => t.name));
+    const segmentById = Object.fromEntries(clientDocs.map(c => [String(c._id), (c.segments || []).find(x => tierNames.has(x)) || (c.segments || [])[0] || 'No segment']));
+    const segmentOf = (o) => { const id = String(o.clientId || o.clientAccountId || ''); return id && segmentById[id] ? segmentById[id] : 'Walk-in'; };
 
     const CREDIT_METHODS = ['On Account', 'Credit', 'Charge', 'A/R'];
     // Paid by "Stock Transfer": stock sent to a branch, not a sale. Kept out of
@@ -1712,6 +1715,7 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
         date: o.completedAt || o.createdAt, orderNumber: o.orderNumber,
         customerId: (clientCodeById[String(refId)] || WALK_IN_CUSTOMER_CODE).toUpperCase(),
         customerName: (o.customerName || 'WALK-IN').toUpperCase(),
+        segment: segmentOf(o),
         // Subtotal is the sale before discount and delivery fee; Total is what
         // was charged. Both are shown, side by side.
         ...ch, methods, subtotal: Number(o.subtotal) || 0, total: Number(o.total) || 0,
@@ -1826,7 +1830,16 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
       return t;
     }, { total: 0, count: 0, undeposited: 0, methods: {}, customers: {} });
 
-    res.json({ success: true, rows, totals, collections, collectionTotals, transfers, transferTotals });
+    // Sales by market segment, largest first.
+    const segMap = new Map();
+    for (const r of rows) {
+      const g = segMap.get(r.segment) || { segment: r.segment, count: 0, total: 0, refunded: 0 };
+      g.count += 1; g.total = roundMoney(g.total + (Number(r.total) || 0)); g.refunded = roundMoney(g.refunded + (Number(r.refunded) || 0));
+      segMap.set(r.segment, g);
+    }
+    const grand = [...segMap.values()].reduce((t, g) => t + g.total, 0) || 1;
+    const bySegment = [...segMap.values()].map(g => ({ ...g, share: Math.round((g.total / grand) * 1000) / 10 })).sort((a, b) => b.total - a.total);
+    res.json({ success: true, rows, totals, collections, collectionTotals, transfers, transferTotals, bySegment });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 

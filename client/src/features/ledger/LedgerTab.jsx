@@ -454,6 +454,11 @@ export default function LedgerTab({ ctx }) {
       ...col.map(c => [dateStr(c.date), c.orderNumber, dateStr(c.saleDate), c.customerName, c.method, c.reference || '', c.amount]),
       [], ['TOTAL COLLECTED', '', '', '', '', '', salesSummary.collectionTotals?.total || 0],
     ]), 'AR collected');
+    // Sales by market segment (the client's price tier).
+    if ((salesSummary.bySegment || []).length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['Market segment', 'Sales', 'Total', 'Share %'],
+      ...salesSummary.bySegment.map(g => [g.segment, g.count, g.total, g.share]),
+    ]), 'By market segment');
     // Stock sent to branches (paid by Stock Transfer): not sales.
     const tr = salesSummary.transfers || [];
     if (tr.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
