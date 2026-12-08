@@ -79,3 +79,10 @@ it('expenses can be read for a whole range', async () => {
   const r = (await call('get', '/api/expenses?start=2026-05-01&end=2026-05-31&limit=5000')).body;
   expect([r.expenses.length, r.total]).toEqual([230, 230]);
 });
+it('books gap: splits A/R and A/P by sale, bill and kind of entry', async () => {
+  const { body } = await call('get', '/api/reports/books-gap');
+  expect(body.success).toBe(true);
+  expect(Array.isArray(body.ar.sales) && Array.isArray(body.ar.bySource) && Array.isArray(body.ar.other)).toBe(true);
+  expect(body.ap.byKind.map((k) => k.kind)).toContain('PO-RCV');
+  expect(body.ap.notPosted.map((b) => b.billNumber).sort()).toEqual(['B-OPEN', 'B-PART']);
+});
