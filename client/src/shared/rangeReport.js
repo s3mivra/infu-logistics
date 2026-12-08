@@ -75,6 +75,15 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
       rows: [['Accounts Receivable (120)', ar.books.opening, ar.books.added, ar.books.reduced, ar.books.closing], ['Accounts Payable (220)', ap.books.opening, ap.books.added, ap.books.reduced, ap.books.closing]],
       notes: ['The ledger at the end of the range. The A/R and A/P lists are as of today, so they match it only when the range ends today and nothing is posted outside the orders and bills.'] },
   ];
+  // Stock transfers: moved to a branch, not sold - kept out of sales and
+  // profit above and shown last, on their own.
+  const trf = sales.transfers || []; const trfT = sales.transferTotals || {};
+  const trfInv = inventoryTransferredSection(sold, inventory, soldOpts);
+  if (trf.length) sections.push({ key: 'transfers', title: 'Stock transfers (not sales)', sheet: 'Stock Transfers', columns: [T('Date'), T('Order'), T('Branch / customer'), T('Type'), M('At SRP'), M('At cost')],
+    rows: trf.map((x) => [date(x.date), x.orderNumber || '', x.customerName || '', x.method || 'Stock Transfer', x.srp == null ? null : r2(x.srp), x.cost == null ? null : r2(x.cost)]),
+    total: [`TOTAL (${trf.length})`, '', '', '', r2(trfT.srp), r2(trfT.cost)],
+    notes: ['Owed back by the branch at cost (Due from Affiliates / Branches). Not in sales, cost of sales or profit.'] });
+  if (trfInv) sections.push(trfInv);
   const costed = r2(inv.t.cost);
   const summary = [
     ['Sales', null],
@@ -84,6 +93,9 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
     ['Inventory', null],
     ['Inventory sold in the range, at cost', costed], ['Inventory sold in the range, at SRP', r2(inv.t.srp)],
     ['Inventory on hand today, at cost', hand.cost], ['Inventory on hand today, at SRP', hand.srp],
+    ...(trf.length || trfInv ? [['Stock transfers (not sales)', null],
+      ['Transfers in the range, at SRP', r2(trfT.srp)], ['Transfers in the range, at cost', r2(trfT.cost)],
+      ...(trfInv ? [['Inventory transferred out, at cost', r2(trfInv.t?.cost)], ['Inventory transferred out, at SRP', r2(trfInv.t?.srp)]] : [])] : []),
     ['Cash and credit', null],
     ['Sold on credit in the range', r2(tot.credit)], ['Collected on account in the range', sum(collections, 'amount')], ['Purchases in the range', bought],
     ['Owed, as of today', null],
