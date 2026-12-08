@@ -1369,13 +1369,13 @@ const runStartupTasks = async () => {
     // Hub Transfer Clearing, their sales revenue and cost of sales undone.
     // Safe to run again: an order already booked is left as it is.
     try {
-      const done = await Settings.findOne({ key: 'transferBookingV1' }).lean();
+      const done = await Settings.findOne({ key: 'transferBookingV2' }).lean();
       if (!done) {
         const { syncTransferBooking, transferOrderFilter } = await import('./lib/stockTransfer.js');
         const past = await Order.find({ status: 'Completed', isComplimentary: { $ne: true }, ...transferOrderFilter() }, { orderNumber: 1, status: 1, paymentMethod: 1, payments: 1 }).lean();
         let booked = 0;
         for (const o of past) if (await syncTransferBooking(o)) booked += 1;
-        await Settings.findOneAndUpdate({ key: 'transferBookingV1' }, { key: 'transferBookingV1', value: { booked, at: new Date() } }, { upsert: true });
+        await Settings.findOneAndUpdate({ key: 'transferBookingV2' }, { key: 'transferBookingV2', value: { booked, at: new Date() } }, { upsert: true });
         log.info({ booked, checked: past.length }, '✅ Past stock transfers booked apart from sales');
       }
     } catch (err) {

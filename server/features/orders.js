@@ -3984,7 +3984,9 @@ app.post('/api/orders/:id/settle-ar', verifyToken, requireStaff, requirePermissi
     // or the other.
     const lines = [
       { accountCode: debitAcct.code, accountName: debitAcct.name, debit: amt, credit: 0 },
-      { accountCode: '120000', accountName: 'Accounts Receivable', debit: 0, credit: applied },
+      order.arAccount === '170300'
+        ? { accountCode: '170300', accountName: 'Due from Affiliates / Branches', debit: 0, credit: applied }
+        : { accountCode: '120000', accountName: 'Accounts Receivable', debit: 0, credit: applied },
     ];
     if (overpay > 0) {
       lines.push({ accountCode: '260100', accountName: 'Client Credit Balance (Overpayments)', debit: 0, credit: overpay });
@@ -4085,7 +4087,9 @@ app.post('/api/client-accounts/:id/credit/apply', verifyToken, requireStaff, req
     const reference = await mkSeqRef('CLT-CR-APPLY');
     const lines = [
       { accountCode: '260100', accountName: 'Client Credit Balance (Overpayments)', debit: requested, credit: 0 },
-      { accountCode: '120000', accountName: 'Accounts Receivable', debit: 0, credit: requested },
+      order.arAccount === '170300'
+        ? { accountCode: '170300', accountName: 'Due from Affiliates / Branches', debit: 0, credit: requested }
+        : { accountCode: '120000', accountName: 'Accounts Receivable', debit: 0, credit: requested },
     ];
     assertBalanced(lines, reference);
     await JournalEntry.create({

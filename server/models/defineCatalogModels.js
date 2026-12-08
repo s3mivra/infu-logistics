@@ -454,6 +454,10 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
     editedByClientAt: { type: Date },
     editedByClientName: { type: String, default: '' },
     cancelledAt: { type: Date },
+    // Paid by Stock Transfer: owed back by the branch / affiliate at cost, on
+    // Due from Affiliates (170300) instead of trade A/R (lib/stockTransfer.js).
+    arAccount: { type: String, default: '' },
+    transferCost: { type: Number, default: null },
     // Audit trail of partial refunds (see POST /api/orders/:id/partial-refund) -
     // not everything has to be refunded at once, and it can happen more than once
     // over time as long as no line is ever refunded past what was ordered. Whole-

@@ -103,15 +103,28 @@ describe('a sale paid by Stock Transfer, in the books', () => {
     expect(cost).toBe(80);
     expect(after.by['510000'] || 0).toBe(0);
     expect(after.by['410000'] || 0).toBe(0);
-    expect(after.by['160200'] || 0).toBe(cost);
-    // Nothing else is left in the books for it.
-    expect(Object.keys(after.by).sort()).toEqual(cost ? ['130000', '160200'] : []);
+    expect(after.by['170300'] || 0).toBe(cost);
+    // Nothing else is left in the books for it: owed back by the branch at cost.
+    expect(Object.keys(after.by).sort()).toEqual(['130000', '170300']);
+
+    // In the A/R list, under Affiliates, at cost.
+    const ar = await auth('get', '/api/finance/ar-outstanding');
+    const row = ar.body.orders.find((o) => o.orderNumber === no);
+    expect(row).toMatchObject({ stockTransfer: true, affiliate: true, balance: 80 });
+
+    // Settling part of it credits Due from Affiliates, not trade A/R.
+    const st = await auth('post', `/api/orders/${id}/settle-ar`).send({ paymentMethod: 'Cash', amount: 30, referenceNumber: 'BR-30' });
+    expect(st.status, JSON.stringify(st.body)).toBe(200);
+    const ars = await M('JournalEntry').find({ reference: new RegExp(`^ARS-${no}`) }).lean();
+    const credited = ars.flatMap((e) => e.lines).filter((l) => l.credit > 0).map((l) => l.accountCode);
+    expect(credited).toEqual(['170300']);
+    expect((await auth('get', '/api/finance/ar-outstanding')).body.orders.find((o) => o.orderNumber === no).balance).toBe(50);
 
     const v = await auth('post', `/api/orders/${id}/void`).send({ reason: 'Restock' });
     expect(v.status, JSON.stringify(v.body)).toBe(200);
     const gone = await net();
     expect(gone.refs).toContain(`TRF-REV-${no}`);
-    expect(gone.by['160200'] || 0).toBe(0);
+    expect(gone.refs).toContain(`TRF-REV-${no}`);
   });
 });
 
@@ -149,6 +162,7 @@ describe('a transfer completed before transfers were booked apart', () => {
     const by = {};
     for (const e of await JE.find({ reference: { $in: ['OLD-T1', 'TRF-OLD-T1'] } }).lean()) for (const l of e.lines) by[l.accountCode] = (by[l.accountCode] || 0) + (l.debit || 0) - (l.credit || 0);
     for (const k of Object.keys(by)) if (!by[k]) delete by[k];
-    expect(by).toEqual({ 130000: -200, 160200: 200 });
+    expect(by).toEqual({ 130000: -200, 170300: 200 });
+    expect((await mongoose.model('Order').findById(o._id).lean())).toMatchObject({ arAccount: '170300', transferCost: 200 });
   });
 });

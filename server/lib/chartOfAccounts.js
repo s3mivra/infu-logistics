@@ -78,6 +78,9 @@ export const ACCOUNTS = {
   // Paid to a supplier BEFORE a bill exists (a deposit on an order). Distinct
   // from 160100, which is what is left over after OVERpaying a bill that did.
   '170200': { name: 'Advances to Suppliers',      type: 'asset', parent: '170000' },
+  // Stock sent to a branch / affiliate on a "Stock Transfer" sale: owed back
+  // at cost. Not a sale, so never in trade A/R (120000).
+  '170300': { name: 'Due from Affiliates / Branches', type: 'asset', parent: '170000' },
   // VAT paid on purchases from VAT-registered suppliers, creditable against the
   // output VAT above. An asset until it is offset on the return.
   '170300': { name: 'Input VAT (Creditable)',     type: 'asset', parent: '170000' },
