@@ -1665,7 +1665,23 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
     const orders = await Order.find(match, {
       orderNumber: 1, total: 1, subtotal: 1, paymentMethod: 1, payments: 1, createdAt: 1, completedAt: 1,
       customerName: 1, clientId: 1, clientAccountId: 1, 'items.name': 1, refundedAmount: 1,
+      isBackdated: 1, 'items.productId': 1, 'items.quantity': 1, 'items.price': 1, 'items.sizeName': 1,
     }).sort({ createdAt: 1 }).lean();
+    // A backdated sale was keyed at what the client paid, so its gross is today's
+    // SRP of what it sold: where the items went for less, that is its discount.
+    const bdIds = [...new Set(orders.filter(o => o.isBackdated).flatMap(o => (o.items || []).map(i => String(i.productId || ''))))].filter(id => mongoose.Types.ObjectId.isValid(id));
+    const bdNames = [...new Set(orders.filter(o => o.isBackdated).flatMap(o => (o.items || []).filter(i => !i.productId).map(i => String(i.name || '').replace(/\s*\([^)]*\)\s*$/, ''))))];
+    const srpProducts = (bdIds.length || bdNames.length) ? await Product.find({ businessType: BUSINESS_TYPE, $or: [{ _id: { $in: bdIds } }, { name: { $in: bdNames } }] }, { name: 1, basePrice: 1, sizes: 1 }).lean() : [];
+    const srpById = new Map(srpProducts.map(p => [String(p._id), p])), srpByName = new Map(srpProducts.map(p => [String(p.name).trim().toUpperCase(), p]));
+    const srpGross = (o) => roundMoney((o.items || []).reduce((t, it) => {
+      const qty = Number(it.quantity) || 0;
+      const p = srpById.get(String(it.productId || '')) || srpByName.get(String(it.name || '').replace(/\s*\([^)]*\)\s*$/, '').trim().toUpperCase());
+      const size = it.sizeName || (String(it.name || '').match(/\(([^)]+)\)$/) || [])[1];
+      const sized = size && (p?.sizes || []).find(z => String(z.name || '').toUpperCase() === String(size).toUpperCase());
+      const srp = Number(sized?.price) || Number(p?.basePrice) || 0;
+      return t + qty * Math.max(srp, Number(it.price) || 0);
+    }, 0));
+    for (const o of orders) if (o.isBackdated) { const g = srpGross(o); if (g > (Number(o.subtotal) || 0)) o.subtotal = g; }
     // By the day of the sale, as each row is dated - not the day it was ordered.
     orders.sort((a, b) => new Date(a.completedAt || a.createdAt) - new Date(b.completedAt || b.createdAt));
 
