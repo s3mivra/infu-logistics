@@ -1368,6 +1368,22 @@ const runStartupTasks = async () => {
     // the same transfer booking now (lib/stockTransfer.js) - stock at cost to
     // Hub Transfer Clearing, their sales revenue and cost of sales undone.
     // Safe to run again: an order already booked is left as it is.
+    // Once: Due from Affiliates first shared 170300 with Input VAT. Its lines
+    // carry their own name, so they move to 170400 without touching the VAT.
+    try {
+      const done = await Settings.findOne({ key: 'dueFromCodeV1' }).lean();
+      if (!done) {
+        const JE = mongoose.model('JournalEntry');
+        const r1 = await JE.updateMany({ lines: { $elemMatch: { accountCode: '170300', accountName: 'Due from Affiliates / Branches' } } },
+          { $set: { 'lines.$[l].accountCode': '170400' } }, { arrayFilters: [{ 'l.accountCode': '170300', 'l.accountName': 'Due from Affiliates / Branches' }] });
+        const r2 = await Order.updateMany({ arAccount: '170300' }, { $set: { arAccount: '170400' } });
+        await Settings.findOneAndUpdate({ key: 'dueFromCodeV1' }, { key: 'dueFromCodeV1', value: { entries: r1.modifiedCount, orders: r2.modifiedCount, at: new Date() } }, { upsert: true });
+        log.info({ entries: r1.modifiedCount, orders: r2.modifiedCount }, '✅ Due from Affiliates moved off Input VAT to 170400');
+      }
+    } catch (err) {
+      log.error({ err }, 'Moving Due from Affiliates to 170400 failed - will retry next start');
+    }
+
     try {
       const done = await Settings.findOne({ key: 'transferBookingV2' }).lean();
       if (!done) {

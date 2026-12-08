@@ -92,7 +92,7 @@ export function arBalance(order = {}) {
   // A backdated sale paid when it was sold never was a receivable.
   if (order.paidAtSale) return 0;
   // A stock transfer is owed at what the stock cost, not at its price.
-  if (order.arAccount === '170300' && order.transferCost != null) {
+  if (order.arAccount === '170400' && order.transferCost != null) {
     return Math.max(0, Math.round(((Number(order.transferCost) || 0) - (Number(order.arPaidAmount) || 0)) * 100) / 100);
   }
   const total = Number(order.total) || 0;

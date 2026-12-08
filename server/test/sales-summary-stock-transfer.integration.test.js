@@ -111,9 +111,9 @@ describe('a sale paid by Stock Transfer, in the books', () => {
     expect(cost).toBe(80);
     expect(after.by['510000'] || 0).toBe(0);
     expect(after.by['410000'] || 0).toBe(0);
-    expect(after.by['170300'] || 0).toBe(cost);
+    expect(after.by['170400'] || 0).toBe(cost);
     // Nothing else is left in the books for it: owed back by the branch at cost.
-    expect(Object.keys(after.by).sort()).toEqual(['130000', '170300']);
+    expect(Object.keys(after.by).sort()).toEqual(['130000', '170400']);
 
     // In the A/R list, under Affiliates, at cost.
     const ar = await auth('get', '/api/finance/ar-outstanding');
@@ -125,7 +125,7 @@ describe('a sale paid by Stock Transfer, in the books', () => {
     expect(st.status, JSON.stringify(st.body)).toBe(200);
     const ars = await M('JournalEntry').find({ reference: new RegExp(`^ARS-${no}`) }).lean();
     const credited = ars.flatMap((e) => e.lines).filter((l) => l.credit > 0).map((l) => l.accountCode);
-    expect(credited).toEqual(['170300']);
+    expect(credited).toEqual(['170400']);
     expect((await auth('get', '/api/finance/ar-outstanding')).body.orders.find((o) => o.orderNumber === no).balance).toBe(50);
 
     const v = await auth('post', `/api/orders/${id}/void`).send({ reason: 'Restock' });
@@ -170,7 +170,7 @@ describe('a transfer completed before transfers were booked apart', () => {
     const by = {};
     for (const e of await JE.find({ reference: { $in: ['OLD-T1', 'TRF-OLD-T1'] } }).lean()) for (const l of e.lines) by[l.accountCode] = (by[l.accountCode] || 0) + (l.debit || 0) - (l.credit || 0);
     for (const k of Object.keys(by)) if (!by[k]) delete by[k];
-    expect(by).toEqual({ 130000: -200, 170300: 200 });
-    expect((await mongoose.model('Order').findById(o._id).lean())).toMatchObject({ arAccount: '170300', transferCost: 200 });
+    expect(by).toEqual({ 130000: -200, 170400: 200 });
+    expect((await mongoose.model('Order').findById(o._id).lean())).toMatchObject({ arAccount: '170400', transferCost: 200 });
   });
 });

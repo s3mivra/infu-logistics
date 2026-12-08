@@ -455,7 +455,7 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
     editedByClientName: { type: String, default: '' },
     cancelledAt: { type: Date },
     // Paid by Stock Transfer: owed back by the branch / affiliate at cost, on
-    // Due from Affiliates (170300) instead of trade A/R (lib/stockTransfer.js).
+    // Due from Affiliates (170400) instead of trade A/R (lib/stockTransfer.js).
     arAccount: { type: String, default: '' },
     transferCost: { type: Number, default: null },
     // Audit trail of partial refunds (see POST /api/orders/:id/partial-refund) -

@@ -80,7 +80,7 @@ export const ACCOUNTS = {
   '170200': { name: 'Advances to Suppliers',      type: 'asset', parent: '170000' },
   // Stock sent to a branch / affiliate on a "Stock Transfer" sale: owed back
   // at cost. Not a sale, so never in trade A/R (120000).
-  '170300': { name: 'Due from Affiliates / Branches', type: 'asset', parent: '170000' },
+  '170400': { name: 'Due from Affiliates / Branches', type: 'asset', parent: '170000' },
   // VAT paid on purchases from VAT-registered suppliers, creditable against the
   // output VAT above. An asset until it is offset on the return.
   '170300': { name: 'Input VAT (Creditable)',     type: 'asset', parent: '170000' },

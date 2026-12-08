@@ -396,10 +396,10 @@ export default function registerClients(ctx) {
           kind: 'charge',
           reference: o.billingNumber && o.billingNumber !== o.orderNumber ? `${o.billingNumber} / ${o.orderNumber}` : (o.orderNumber || ''),
           orNumber: o.orNumber || '',
-          description: o.arAccount === '170300' ? `Stock transfer ${o.orderNumber || ''} (at cost)`.trim() : `Order ${o.orderNumber || ''}`.trim(),
+          description: o.arAccount === '170400' ? `Stock transfer ${o.orderNumber || ''} (at cost)`.trim() : `Order ${o.orderNumber || ''}`.trim(),
           dueDate: o.dueDate || null,
           // A stock transfer is owed at cost, not at its price.
-          charge: Math.round((Number(o.arAccount === '170300' ? o.transferCost : o.total) || 0) * 100) / 100,
+          charge: Math.round((Number(o.arAccount === '170400' ? o.transferCost : o.total) || 0) * 100) / 100,
           payment: 0,
         });
         if ((Number(o.refundedAmount) || 0) > 0) {
@@ -461,7 +461,7 @@ export default function registerClients(ctx) {
       // see which of it is overdue rather than just the total.
       const openCharges = orders
         .filter(o => isCharge(o) && isReceivableStatus(o.status) && o.arSettled !== true)
-        .map(o => ({ createdAt: o.createdAt, total: o.arAccount === '170300' ? r2((Number(o.transferCost) || 0) - (Number(o.arPaidAmount) || 0)) : r2((Number(o.total) || 0) - (Number(o.refundedAmount) || 0) - (Number(o.arPaidAmount) || 0)) }))
+        .map(o => ({ createdAt: o.createdAt, total: o.arAccount === '170400' ? r2((Number(o.transferCost) || 0) - (Number(o.arPaidAmount) || 0)) : r2((Number(o.total) || 0) - (Number(o.refundedAmount) || 0) - (Number(o.arPaidAmount) || 0)) }))
         .filter(o => o.total > 0.005);
       const aged = ageingBuckets(openCharges, end);
 

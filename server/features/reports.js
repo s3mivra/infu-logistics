@@ -2375,7 +2375,7 @@ app.get('/api/reports/books-health', verifyToken, ...canViewReports, async (req,
 
     // A/R: what completed, unsettled, non-cash sales still owe.
     const arDocs = r2(orders
-      .filter(o => isReceivableStatus(o.status) && o.paymentMethod !== 'Cash' && !o.isComplimentary && o.arSettled !== true && !o.paidAtSale && o.isParked !== true && o.arAccount !== '170300')
+      .filter(o => isReceivableStatus(o.status) && o.paymentMethod !== 'Cash' && !o.isComplimentary && o.arSettled !== true && !o.paidAtSale && o.isParked !== true && o.arAccount !== '170400')
       // Netting the refund is what keeps this agreeing with the ledger: a
       // partial refund credits 120000 there, so a subledger still counting the
       // face value reports a divergence that does not exist.

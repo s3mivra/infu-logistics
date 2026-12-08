@@ -955,12 +955,12 @@ app.get('/api/finance/ar-outstanding', verifyToken, ...canViewAcct, async (req, 
         paymentCount: (r.arPayments || []).length, arPayments: undefined,
         clientCredit: creditByClient.get(String(r.clientId)) || 0,
         account: accountOf.get(String(r.clientAccountId || '')) || accountOf.get(String(r.clientId || '')) || null,
-        source: r.arAccount === '170300' ? 'Stock transfer (owed at cost)' : r.status !== 'Completed' ? 'Opening balance' : r.importRef ? 'Imported' : r.isBackdated ? 'Backdated by hand' : 'Till / portal',
+        source: r.arAccount === '170400' ? 'Stock transfer (owed at cost)' : r.status !== 'Completed' ? 'Opening balance' : r.importRef ? 'Imported' : r.isBackdated ? 'Backdated by hand' : 'Till / portal',
         // Stock sent on a transfer is owed by a branch / affiliate, at cost.
         paymentLabel: paymentLabel(r), payments: undefined,
-        stockTransfer: r.arAccount === '170300',
-        ...(r.arAccount === '170300' ? { total: Number(r.transferCost) || 0 } : {}),
-        affiliate: r.arAccount === '170300' || affiliateIds.has(String(r.clientAccountId || '')) || affiliateIds.has(String(r.clientId || '')),
+        stockTransfer: r.arAccount === '170400',
+        ...(r.arAccount === '170400' ? { total: Number(r.transferCost) || 0 } : {}),
+        affiliate: r.arAccount === '170400' || affiliateIds.has(String(r.clientAccountId || '')) || affiliateIds.has(String(r.clientId || '')),
       };
     });
     const totalOutstanding = orders.reduce((s, r) => s + (r.balance || 0), 0);

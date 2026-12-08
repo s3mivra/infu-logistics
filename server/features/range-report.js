@@ -24,11 +24,11 @@ export default function registerRangeReport(ctx) {
       const base = { ...scope, status: { $in: RECEIVABLE_STATUSES }, paymentMethod: AR_PAYMENT_METHOD_FILTER, isComplimentary: { $ne: true }, paidAtSale: { $ne: true } };
       const listed = await M('Order').find({ ...base, $or: [{ createdAt: { $gte: from, $lte: to } }, { createdAt: { $lt: from }, arSettled: { $ne: true } }] }, proj).sort({ createdAt: 1 }).lean();
       const arRow = (o) => {
-        const invoiced = o.arAccount === '170300' && o.transferCost != null ? r2(o.transferCost) : r2((o.total || 0) - (o.refundedAmount || 0));
+        const invoiced = o.arAccount === '170400' && o.transferCost != null ? r2(o.transferCost) : r2((o.total || 0) - (o.refundedAmount || 0));
         const balance = o.arSettled ? 0 : o.balance;
         const paid = r2(Math.max(0, invoiced - balance));
         return { orderNumber: o.orderNumber, customer: o.customerName || 'WALK-IN', date: o.createdAt, due: o.arDueDate || null, method: paymentLabel(o), total: invoiced, paid, balance,
-          affiliate: o.arAccount === '170300', status: balance <= 0.004 ? 'Settled' : paid > 0.004 ? 'Partly paid' : 'Outstanding' };
+          affiliate: o.arAccount === '170400', status: balance <= 0.004 ? 'Settled' : paid > 0.004 ? 'Partly paid' : 'Outstanding' };
       };
       const all = listed.map((o) => ({ ...o, balance: arBalance(o) }))
         .filter((o) => (o.createdAt >= from && o.createdAt <= to) || (o.createdAt < from && !o.arSettled && o.balance > 0.004))
@@ -73,7 +73,7 @@ export default function registerRangeReport(ctx) {
         ...recs.filter((x) => !x.affectsStock).map((x) => ({ date: x.date, reference: x.reference || x.journalRef || '', supplier: x.supplier || '', invId: String(x.inventoryId || ''), itemCode: x.itemCode || '', itemName: x.itemName, unit: '', qty: Number(x.qtyBase) || 0, amount: r2(x.amountPaid), kind: 'Recorded only' })),
       ].sort((a, b) => new Date(a.date) - new Date(b.date));
 
-      const [arBooks, apBooks, dueBooks] = await Promise.all([control('120', 'debit'), control('220', 'credit'), control('170300', 'debit')]);
+      const [arBooks, apBooks, dueBooks] = await Promise.all([control('120', 'debit'), control('220', 'credit'), control('170400', 'debit')]);
       res.json({ success: true, asOf: new Date(), ar: { owed, all, alreadyPaid, books: arBooks }, ap: { bills, books: apBooks }, dueFrom: { books: dueBooks }, purchases });
     } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
   });

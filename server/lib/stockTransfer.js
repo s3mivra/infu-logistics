@@ -33,13 +33,13 @@ export async function labelTransferCards(Order, cards, scope = {}) {
 // (every void, refund and re-open path knows how to undo that one), and a
 // second entry, TRF-<order>, undoes its sales side (revenue, VAT, the trade
 // receivable) and moves the cost from Cost of Goods Sold to Due from
-// Affiliates / Branches (170300). Net, a completed transfer reads only:
+// Affiliates / Branches (170400). Net, a completed transfer reads only:
 //   DR Due from Affiliates / Branches   (cost)
 //   CR Inventory                        (cost)
-// The order carries arAccount '170300' and transferCost, so the A/R list shows
-// it under Affiliates at cost and settling it credits 170300. Voiding the sale
+// The order carries arAccount '170400' and transferCost, so the A/R list shows
+// it under Affiliates at cost and settling it credits 170400. Voiding the sale
 // reverses TRF (TRF-REV-<order>); bringing it back posts it again.
-export const DUE_FROM = { code: '170300', name: 'Due from Affiliates / Branches' };
+export const DUE_FROM = { code: '170400', name: 'Due from Affiliates / Branches' };
 const OLD_CLEARING = '160200';
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const costIn = (lines, code) => r2((lines || []).filter((l) => String(l.accountCode) === code).reduce((t, l) => t + (Number(l.debit) || 0) - (Number(l.credit) || 0), 0));

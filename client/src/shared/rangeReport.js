@@ -76,7 +76,7 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
       notes: ['Stock received in the range at cost, less returns to suppliers. "Recorded only" was entered without adding stock.'] },
     { key: 'books', title: 'What the books say', sheet: 'Books', columns: [T('Account'), M('Start of range'), M('Added'), M('Reduced'), M('End of range')],
       rows: [['Accounts Receivable (120)', ar.books.opening, ar.books.added, ar.books.reduced, ar.books.closing], ['Accounts Payable (220)', ap.books.opening, ap.books.added, ap.books.reduced, ap.books.closing],
-        ...(due ? [['Due from Affiliates / Branches (170300)', due.opening, due.added, due.reduced, due.closing]] : [])],
+        ...(due ? [['Due from Affiliates / Branches (170400)', due.opening, due.added, due.reduced, due.closing]] : [])],
       notes: ['The ledger at the end of the range. The A/R and A/P lists are the range plus what is still unpaid from before it, as of today.'] },
   ];
   // Stock transfers: moved to a branch, not sold - kept out of sales and
