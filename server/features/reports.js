@@ -1698,6 +1698,25 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
     const segmentById = Object.fromEntries(clientDocs.map(c => [String(c._id), (c.segments || []).find(x => tierNames.has(x)) || (c.segments || [])[0] || 'No segment']));
     const segmentOf = (o) => { const id = String(o.clientId || o.clientAccountId || ''); return id && segmentById[id] ? segmentById[id] : 'Walk-in'; };
 
+    // A "Split" sale saved without its parts: read them back from the sale's
+    // own entry, account by account, so no report ever says just "Split".
+    const bareSplits = orders.filter(o => o.paymentMethod === 'Split' && !(o.payments || []).some(p => p.method && p.method !== 'Split' && Number(p.amount) > 0));
+    if (bareSplits.length) {
+      const METHOD_OF = { '111000': 'Cash', '112000': 'Bank Transfer', '113000': 'E-Wallet', '115000': 'Check', '120000': 'On Account', '260100': 'Client Credit', '260200': 'Deposit' };
+      const ents = await JournalEntry.find({ reference: { $in: bareSplits.map(o => String(o.orderNumber)) }, description: /^Sales & COGS/ }, { reference: 1, lines: 1 }).sort({ _id: 1 }).lean();
+      const partsOf = new Map();
+      for (const e of ents) {
+        const parts = new Map();
+        for (const l of e.lines || []) {
+          const code = String(l.accountCode), d = Number(l.debit) || 0;
+          if (!(d > 0) || /^5/.test(code) || code === '130000') continue;
+          const m = METHOD_OF[code] || (/^11/.test(code) ? l.accountName : null);
+          if (m) parts.set(m, roundMoney((parts.get(m) || 0) + d));
+        }
+        if (parts.size) partsOf.set(String(e.reference), [...parts].map(([method, amount]) => ({ method, amount })));
+      }
+      for (const o of bareSplits) { const p = partsOf.get(String(o.orderNumber)); if (p) o.payments = p; }
+    }
     const CREDIT_METHODS = ['On Account', 'Credit', 'Charge', 'A/R'];
     // Paid by "Stock Transfer": stock sent to a branch, not a sale. Kept out of
     // the sales and totals, and listed on its own under the A/R collected.
