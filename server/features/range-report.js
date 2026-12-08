@@ -63,8 +63,8 @@ export default function registerRangeReport(ctx) {
         ...recs.filter((x) => !x.affectsStock).map((x) => ({ date: x.date, reference: x.reference || x.journalRef || '', supplier: x.supplier || '', invId: String(x.inventoryId || ''), itemCode: x.itemCode || '', itemName: x.itemName, unit: '', qty: Number(x.qtyBase) || 0, amount: r2(x.amountPaid), kind: 'Recorded only' })),
       ].sort((a, b) => new Date(a.date) - new Date(b.date));
 
-      const [arBooks, apBooks] = await Promise.all([control('120', 'debit'), control('220', 'credit')]);
-      res.json({ success: true, asOf: new Date(), ar: { owed, alreadyPaid, books: arBooks }, ap: { bills, books: apBooks }, purchases });
+      const [arBooks, apBooks, dueBooks] = await Promise.all([control('120', 'debit'), control('220', 'credit'), control('170300', 'debit')]);
+      res.json({ success: true, asOf: new Date(), ar: { owed, alreadyPaid, books: arBooks }, ap: { bills, books: apBooks }, dueFrom: { books: dueBooks }, purchases });
     } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
   });
 }

@@ -38,6 +38,7 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
   const methods = Object.entries(tot.methods || {}).map(([method, amount]) => ({ method, amount: r2(amount) })).sort((a, b) => b.amount - a.amount);
   const inv = inventorySoldSection(sold, inventory, soldOpts);
   const { ar, ap, purchases } = money;
+  const due = money.dueFrom?.books && (money.dueFrom.books.opening || money.dueFrom.books.added || money.dueFrom.books.reduced || money.dueFrom.books.closing) ? money.dueFrom.books : null;
   const hand = inventoryOnHand(inventory, soldOpts);
   const collections = sales.collections || [];
   const owed = sum(ar.owed, 'balance'); const owing = sum(ap.bills, 'balance');
@@ -72,7 +73,8 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
       rows: purchases.map((p) => { const u = unitOf(p); return [date(p.date), p.reference, p.supplier, p.itemCode, p.itemName, u.unit, Math.round((p.qty / u.mult) * 1000) / 1000, p.kind, p.amount]; }), total: [`TOTAL (${purchases.length})`, '', '', '', '', '', null, '', bought],
       notes: ['Stock received in the range at cost, less returns to suppliers. "Recorded only" was entered without adding stock.'] },
     { key: 'books', title: 'What the books say', sheet: 'Books', columns: [T('Account'), M('Start of range'), M('Added'), M('Reduced'), M('End of range')],
-      rows: [['Accounts Receivable (120)', ar.books.opening, ar.books.added, ar.books.reduced, ar.books.closing], ['Accounts Payable (220)', ap.books.opening, ap.books.added, ap.books.reduced, ap.books.closing]],
+      rows: [['Accounts Receivable (120)', ar.books.opening, ar.books.added, ar.books.reduced, ar.books.closing], ['Accounts Payable (220)', ap.books.opening, ap.books.added, ap.books.reduced, ap.books.closing],
+        ...(due ? [['Due from Affiliates / Branches (170300)', due.opening, due.added, due.reduced, due.closing]] : [])],
       notes: ['The ledger at the end of the range. The A/R and A/P lists are as of today, so they match it only when the range ends today and nothing is posted outside the orders and bills.'] },
   ];
   // Stock transfers: moved to a branch, not sold - kept out of sales and
@@ -93,15 +95,16 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
     ['Inventory', null],
     ['Inventory sold in the range, at cost', costed], ['Inventory sold in the range, at SRP', r2(inv.t.srp)],
     ['Inventory on hand today, at cost', hand.cost], ['Inventory on hand today, at SRP', hand.srp],
-    ...(trf.length || trfInv ? [['Stock transfers (not sales)', null],
+    ...(trf.length || trfInv || due ? [['Stock transfers (not sales)', null],
       ['Transfers in the range, at SRP', r2(trfT.srp)], ['Transfers in the range, at cost', r2(trfT.cost)],
+      ...(due ? [['Due from affiliates, brought forward', due.opening], ['Add: transferred in the range, at cost', due.added], ['Less: settled in the range', -due.reduced], ['Due from affiliates, end of range', due.closing]] : []),
       ...(trfInv ? [['Inventory transferred out, at cost', r2(trfInv.t?.cost)], ['Inventory transferred out, at SRP', r2(trfInv.t?.srp)]] : [])] : []),
     ['Cash and credit', null],
     ['Sold on credit in the range', r2(tot.credit)], ['Collected on account in the range', sum(collections, 'amount')], ['Purchases in the range', bought],
     ['Owed, as of today', null],
     ['Accounts receivable', owed], ['Accounts payable (bills)', owing],
     ['Books at the end of the range', null],
-    ['Accounts receivable', ar.books.closing], ['Accounts payable', ap.books.closing],
+    ['Accounts receivable', ar.books.closing], ['Accounts payable', ap.books.closing], ...(due ? [['Due from affiliates / branches', due.closing]] : []),
   ];
   const notes = ['Profit here is an estimate for the range: see the P&L for the books.',
     ...((sold.unmatched || []).length ? ['Some sales have no stock item behind them, so their cost is missing and profit is overstated.'] : []),
