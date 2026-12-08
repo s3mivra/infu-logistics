@@ -21,6 +21,7 @@ import { applyPendingTierPrices } from '../lib/tierPriceImport.js';
 import { requirePermission as permit, requireAnyPermission as permitAny } from '../lib/authz.js';
 
 import { atomic } from '../lib/atomicRoute.js';
+import { labelTransferCards } from '../lib/stockTransfer.js';
 export default function registerInventory(ctx) {
   const {
     app,
@@ -424,8 +425,8 @@ app.get('/api/inventory/history/:id', verifyToken, requireStaff, permit('invento
     // the whole lifetime of one ingredient to show a history panel is what
     // eventually takes the process down.
     const limit = Math.min(1000, Math.max(1, parseInt(req.query.limit) || 200));
-    const history = await StockCard.find({ inventoryId: req.params.id })
-      .sort({ date: -1 }).limit(limit).lean();
+    const history = await labelTransferCards(Order, await StockCard.find({ inventoryId: req.params.id })
+      .sort({ date: -1 }).limit(limit).lean());
     res.json({ success: true, history, limit, truncated: history.length === limit });
   } catch (err) {
     (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }));
@@ -452,7 +453,7 @@ app.get('/api/inventory/history', verifyToken, requireStaff, permit('inventory.v
       if (req.query.end) q.date.$lte = dayEnd(req.query.end);
     }
     const limit = Math.min(5000, Math.max(1, parseInt(req.query.limit) || 2000));
-    const history = await StockCard.find(q).sort({ date: -1 }).limit(limit).lean();
+    const history = await labelTransferCards(Order, await StockCard.find(q).sort({ date: -1 }).limit(limit).lean());
     // Told plainly, so a report built on a clipped set is never mistaken for a
     // complete one.
     res.json({ success: true, history, limit, truncated: history.length === limit });

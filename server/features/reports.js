@@ -1689,7 +1689,7 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
       if (moved > 0) {
         const refId = o.clientId || o.clientAccountId || '';
         transfers.push({ date: o.completedAt || o.createdAt, orderNumber: o.orderNumber, customerId: (clientCodeById[String(refId)] || WALK_IN_CUSTOMER_CODE).toUpperCase(),
-          customerName: (o.customerName || 'WALK-IN').toUpperCase(), method: all.find(p => IS_TRANSFER(p.method))?.method || 'Stock Transfer', amount: moved,
+          customerName: (o.customerName || 'WALK-IN').toUpperCase(), method: all.find(p => IS_TRANSFER(p.method))?.method || 'Stock Transfer', amount: moved, srp: moved, cost: null, share: moved / (Number(o.total) || moved || 1),
           items: [...new Set((o.items || []).map(i => i.name).filter(Boolean))] });
         if (moved >= (Number(o.total) || 0) - 0.005) return null;
         const keep = ((Number(o.total) || 0) - moved) / (Number(o.total) || 1);
@@ -1731,15 +1731,34 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
       const byShip = new Map();
       for (const t of hub) {
         const key = t.shipmentRef || String(t.reference || '').replace(/-L\d+$/, '') || String(t._id);
-        if (!byShip.has(key)) byShip.set(key, { date: t.createdAt, orderNumber: key, customerId: '', customerName: String(t.billedTo || t.partnerName || t.partnerSlug || '').toUpperCase(), method: 'Hub transfer (at cost)', amount: 0, items: [] });
+        if (!byShip.has(key)) byShip.set(key, { date: t.createdAt, orderNumber: key, customerId: '', customerName: String(t.billedTo || t.partnerName || t.partnerSlug || '').toUpperCase(), method: 'Hub transfer (at cost)', amount: 0, srp: null, cost: 0, items: [] });
         const sh = byShip.get(key);
         sh.amount = roundMoney(sh.amount + roundMoney((Number(t.qtyBase) || 0) * (Number(t.unitCost) || 0)));
+        sh.cost = sh.amount;
         if (t.itemName && !sh.items.includes(t.itemName)) sh.items.push(t.itemName);
       }
       transfers.push(...byShip.values());
       transfers.sort((x, y) => new Date(x.date) - new Date(y.date));
     }
-    const transferTotals = { total: roundMoney(transfers.reduce((t, x) => t + x.amount, 0)), count: transfers.length };
+    // What the transferred stock cost: from the stock card each sale wrote
+    // (quantity out x the cost on the card), in proportion when only part of
+    // the sale was paid by transfer.
+    const saleRefs = transfers.filter(x => x.cost === null).map(x => String(x.orderNumber));
+    if (saleRefs.length) {
+      const costs = await StockCard.aggregate([
+        { $match: { reference: { $in: saleRefs }, type: 'Sale', qtyChange: { $lt: 0 } } },
+        { $group: { _id: '$reference', cost: { $sum: { $multiply: [{ $abs: '$qtyChange' }, { $ifNull: ['$unitCost', 0] }] } } } },
+      ]);
+      const costOf = new Map(costs.map(c => [String(c._id), c.cost]));
+      for (const x of transfers) if (x.cost === null) x.cost = roundMoney((costOf.get(String(x.orderNumber)) || 0) * Math.min(1, x.share || 1));
+    }
+    for (const x of transfers) delete x.share;
+    const transferTotals = {
+      total: roundMoney(transfers.reduce((t, x) => t + x.amount, 0)), count: transfers.length,
+      // At SRP: the transfer sales as priced. At cost: those plus the hub shipments.
+      srp: roundMoney(transfers.reduce((t, x) => t + (Number(x.srp) || 0), 0)),
+      cost: roundMoney(transfers.reduce((t, x) => t + (Number(x.cost) || 0), 0)),
+    };
 
     const totals = rows.reduce((t, r) => {
       t.cash += r.cash; t.ewallet += r.ewallet; t.bank += r.bank; t.delivery += r.delivery; t.credit += r.credit; t.total += r.total; t.subtotal += r.subtotal; t.refunded += r.refunded;

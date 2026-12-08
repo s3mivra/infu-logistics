@@ -275,7 +275,7 @@ export default function SalesByOrderTab({
             <div className="rounded-xl border border-white/10 overflow-x-auto">
               <table className="w-full text-xs">
                 <thead><tr className="text-left text-[10px] uppercase tracking-wider text-fg/60">
-                  <th className="py-1.5 px-3">Date</th><th className="py-1.5 px-3">Order / transfer</th><th className="py-1.5 px-3">Branch / customer</th><th className="py-1.5 px-3">Paid by</th><th className="py-1.5 px-3 text-right">Amount</th>
+                  <th className="py-1.5 px-3">Date</th><th className="py-1.5 px-3">Order / transfer</th><th className="py-1.5 px-3">Branch / customer</th><th className="py-1.5 px-3">Paid by</th><th className="py-1.5 px-3 text-right">At SRP</th><th className="py-1.5 px-3 text-right">At cost</th>
                 </tr></thead>
                 <tbody>
                   {salesSummary.transfers.map((t, i) => (
@@ -284,14 +284,15 @@ export default function SalesByOrderTab({
                       <td className="py-1.5 px-3 font-mono whitespace-nowrap">{t.orderNumber}</td>
                       <td className="py-1.5 px-3">{t.customerName}</td>
                       <td className="py-1.5 px-3 whitespace-nowrap">{t.method}</td>
-                      <td className="py-1.5 px-3 text-right font-mono font-bold whitespace-nowrap">{money2(t.amount)}</td>
+                      <td className="py-1.5 px-3 text-right font-mono font-bold whitespace-nowrap">{t.srp == null ? '-' : money2(t.srp)}</td>
+                      <td className="py-1.5 px-3 text-right font-mono whitespace-nowrap">{t.cost == null ? '-' : money2(t.cost)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-white/[0.04] font-black text-sm">
                 <span>Total stock transfers</span>
-                <span className="font-mono tabular-nums">{money2(salesSummary.transferTotals?.total || 0)}</span>
+                <span className="font-mono tabular-nums text-right">At SRP {money2(salesSummary.transferTotals?.srp ?? salesSummary.transferTotals?.total ?? 0)} · At cost {money2(salesSummary.transferTotals?.cost || 0)}</span>
               </div>
             </div>
           </section>

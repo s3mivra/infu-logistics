@@ -99,8 +99,8 @@ export default function StockMovement({ apiFetch, can }) {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
       [`Stock movement ${data.start} to ${data.end}`], [],
-      ['Item', 'Code', 'Category', 'Supplier', 'Lead time (days)', 'In stock', 'Free', 'Unit', 'On order', 'Sold', 'Orders', 'Days sold', 'Per day', 'Days left', 'Runs out', 'Last sold', 'Days since last sale', 'Days out of stock', 'Class', 'Buy'],
-      ...rows.map(r => [r.itemName, r.itemCode, r.category, r.supplierName || '', `${r.leadTimeDays}${r.leadFromSupplier ? '' : ' (default)'}`, r.stock, r.available, r.unit, r.onOrder, r.soldQty, r.transactions, r.soldDays, r.adu,
+      ['Item', 'Code', 'Category', 'Supplier', 'Lead time (days)', 'In stock', 'Free', 'Unit', 'On order', 'Sold', 'Transferred out', 'Orders', 'Days sold', 'Per day', 'Days left', 'Runs out', 'Last sold', 'Days since last sale', 'Days out of stock', 'Class', 'Buy'],
+      ...rows.map(r => [r.itemName, r.itemCode, r.category, r.supplierName || '', `${r.leadTimeDays}${r.leadFromSupplier ? '' : ' (default)'}`, r.stock, r.available, r.unit, r.onOrder, r.soldQty, r.transferredQty || 0, r.transactions, r.soldDays, r.adu,
         r.daysOfStock ?? 'N/A', r.runOut ? RUN_OUT[r.runOut].label : '', r.lastSold ? dateStr(r.lastSold) : 'never', r.daysSinceSale ?? 'N/A', r.outDays, CLASSES[r.class].label, r.recommend || 0]),
       [], [`Per day: ${data.basis?.perDay || ''}`], [`Buy: ${data.basis?.buy || ''}`], [data.basis?.reserved || ''],
     ]), 'Stock movement');
@@ -192,7 +192,7 @@ export default function StockMovement({ apiFetch, can }) {
           <div className="overflow-x-auto border border-white/5 rounded-lg">
             <table className="w-full text-left min-w-[980px]">
               <thead><tr>
-                <th className={th}>Item</th><th className={`${th} text-right`}>In stock</th><th className={`${th} text-right`}>Sold</th>
+                <th className={th}>Item</th><th className={`${th} text-right`}>In stock</th><th className={`${th} text-right`}>Sold</th><th className={`${th} text-right`} title="Sent to branches on Stock Transfer sales: not counted as sold">Transferred</th>
                 <th className={`${th} text-right`}>Orders</th><th className={`${th} text-right`}>Per day</th>
                 <th className={`${th} text-right`} title="Free stock ÷ per day. N/A when it has not sold.">Days left</th>
                 <th className={th}>Last sold</th><th className={`${th} text-right`} title="Whole days, by the business's calendar">Since sale</th>
@@ -206,6 +206,7 @@ export default function StockMovement({ apiFetch, can }) {
                       {r.reserved > 0 && <span className="block text-[10px] text-fg/65">{qty(r.reserved)} held</span>}
                       {r.onOrder > 0 && <span className="block text-[10px] text-fg/65">+{qty(r.onOrder)} on order</span>}</td>
                     <td className={`${td} text-right tabular-nums text-fg`}>{qty(r.soldQty)}</td>
+                    <td className={`${td} text-right tabular-nums text-fg/70`}>{r.transferredQty ? qty(r.transferredQty) : '-'}</td>
                     <td className={`${td} text-right tabular-nums text-fg/80`}>{r.transactions}<span className="block text-[10px] text-fg/65">{r.soldDays} day(s)</span></td>
                     <td className={`${td} text-right tabular-nums text-fg/80`}>{r.adu > 0 ? qty(r.adu) : 'N/A'}</td>
                     <td className={`${td} text-right tabular-nums ${r.runOut ? RUN_OUT[r.runOut].tone : 'text-fg/80'}`} title={r.runOut ? RUN_OUT[r.runOut].hint : undefined}>
@@ -221,7 +222,7 @@ export default function StockMovement({ apiFetch, can }) {
                       {r.spikeCapped && r.recommend > 0 && <span className="block text-[10px] font-normal text-fg/65" title="One or more unusually large days were held down to a typical day when working this out.">spike-adjusted</span>}</td>
                   </tr>
                 )} />
-                {rows.length === 0 && <tr><td colSpan={10} className="p-6 text-center text-fg/65 text-sm font-bold">No items here.</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={11} className="p-6 text-center text-fg/65 text-sm font-bold">No items here.</td></tr>}
               </tbody>
             </table>
           </div>

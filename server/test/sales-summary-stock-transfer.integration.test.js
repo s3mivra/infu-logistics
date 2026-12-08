@@ -33,7 +33,10 @@ describe('stock transfers in the sales summary', () => {
     expect(r.body.rows.map((x) => x.orderNumber).sort()).toEqual(['ST-1', 'ST-3']);
     expect(r.body.totals.total).toBe(1100);
     expect(r.body.transfers.map((x) => [x.orderNumber, x.amount])).toEqual([['HT-ONE', 250], ['ST-2', 500], ['ST-3', 200]]);
-    expect(r.body.transferTotals).toEqual({ total: 950, count: 3 });
+    expect(r.body.transferTotals).toMatchObject({ total: 950, count: 3, srp: 700 });
+    // Hub shipments are at cost and have no SRP; sales paid by transfer have both.
+    const hub = r.body.transfers.find((x) => x.orderNumber === 'HT-ONE');
+    expect(hub).toMatchObject({ srp: null, cost: 250 });
   });
 
   it('keeps them out of the Owner Overview sales', async () => {
@@ -45,5 +48,31 @@ describe('stock transfers in the sales summary', () => {
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     expect(r.body.sales.today).toBe(500);
     expect(r.body.sales.todayCount).toBe(2);
+  });
+});
+
+describe('stock that left on a transfer', () => {
+  it('is valued at cost from its stock card, reads Transfer Out, and is not counted as sold', async () => {
+    const inv = await mongoose.model('Inventory').create({ businessType: 'log', itemName: 'MILK', stockQty: 100, unitCost: 60, unit: 'pcs' });
+    const at = new Date('2026-12-05T10:00:00+08:00');
+    await sale('TC-1', 800, { paymentMethod: 'Stock Transfer', createdAt: at, completedAt: at, items: [{ name: 'MILK', price: 100, quantity: 8 }] });
+    await sale('TC-2', 300, { paymentMethod: 'Cash', createdAt: at, completedAt: at, items: [{ name: 'MILK', price: 100, quantity: 3 }] });
+    await mongoose.model('StockCard').create([
+      { inventoryId: inv._id, itemName: 'MILK', type: 'Sale', reference: 'TC-1', qtyChange: -8, balanceAfter: 92, unitCost: 60, date: at },
+      { inventoryId: inv._id, itemName: 'MILK', type: 'Sale', reference: 'TC-2', qtyChange: -3, balanceAfter: 89, unitCost: 60, date: at },
+    ]);
+    const auth = (p) => request(app).get(p).set('Authorization', `Bearer ${tok}`);
+
+    const r = await auth('/api/reports/sales-summary?start=2026-12-05&end=2026-12-05');
+    expect(r.body.transfers.find((x) => x.orderNumber === 'TC-1')).toMatchObject({ srp: 800, cost: 480 });
+
+    const h = await auth(`/api/inventory/history/${inv._id}`);
+    const byRef = Object.fromEntries(h.body.history.map((c) => [c.reference, c.type]));
+    expect(byRef).toMatchObject({ 'TC-1': 'Transfer Out', 'TC-2': 'Sale' });
+
+    const m = await auth('/api/analytics/stock-movement?start=2026-12-05&end=2026-12-05');
+    expect(m.status, JSON.stringify(m.body)).toBe(200);
+    const row = (m.body.rows || m.body.items || []).find((x) => x.itemName === 'MILK');
+    expect(row).toMatchObject({ soldQty: 3, transferredQty: 8 });
   });
 });

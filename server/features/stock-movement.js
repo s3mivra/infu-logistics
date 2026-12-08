@@ -36,6 +36,7 @@ import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
 import { basePerPack } from '../lib/units.js';
 import { itemSuppliers } from '../lib/itemSuppliers.js';
+import { isTransferOrder, transferOrderFilter } from '../lib/stockTransfer.js';
 
 const SETTINGS_KEY = 'movementSettings';
 export const MOVEMENT_DEFAULTS = {
@@ -239,7 +240,11 @@ export default function registerStockMovement(ctx) {
 
       // ── What sold in the window ──
       const sold = new Map();   // invId -> { qty, orders:Set, days:Set, byDay: Map(date -> qty) }
+      // Stock sent to a branch on a "Stock Transfer" sale is not demand: kept
+      // apart, so it neither counts as sold nor drives a purchase.
+      const transferred = new Map();   // invId -> qty
       const bump = (invId, qty, order) => {
+        if (order.isTransfer) { transferred.set(invId, (transferred.get(invId) || 0) + qty); return; }
         const s = sold.get(invId) || { qty: 0, orders: new Set(), days: new Set(), byDay: new Map() };
         const day = businessDateStr(new Date(order.createdAt));
         s.qty += qty; s.orders.add(String(order._id)); s.days.add(day);
@@ -249,8 +254,9 @@ export default function registerStockMovement(ctx) {
       const matchLine = (it) => (it.productCode && byCode.get(String(it.productCode).trim().toLowerCase()))
         || byName.get(String(it.name || '').trim().toLowerCase()) || null;
       const windowOrders = await Order.find({ ...scope, status: 'Completed', createdAt: { $gte: from, $lte: to } },
-        IS_LOG ? { items: 1, createdAt: 1 } : { stockMoves: 1, createdAt: 1 }).lean();
+        IS_LOG ? { items: 1, createdAt: 1, paymentMethod: 1, payments: 1 } : { stockMoves: 1, createdAt: 1, paymentMethod: 1, payments: 1 }).lean();
       for (const o of windowOrders) {
+        o.isTransfer = isTransferOrder(o);
         if (IS_LOG) {
           for (const it of o.items || []) {
             const inv = matchLine(it);
@@ -266,7 +272,7 @@ export default function registerStockMovement(ctx) {
       const lastSold = new Map();
       if (IS_LOG) {
         const rows = await Order.aggregate([
-          { $match: { ...scope, status: 'Completed' } }, { $unwind: '$items' },
+          { $match: { ...scope, status: 'Completed', $nor: [transferOrderFilter()] } }, { $unwind: '$items' },
           { $group: { _id: { code: { $toLower: { $ifNull: ['$items.productCode', ''] } }, name: { $toLower: { $ifNull: ['$items.name', ''] } } }, at: { $max: '$createdAt' } } },
         ]);
         for (const r of rows) {
@@ -275,7 +281,7 @@ export default function registerStockMovement(ctx) {
         }
       } else {
         const rows = await Order.aggregate([
-          { $match: { ...scope, status: 'Completed', 'stockMoves.0': { $exists: true } } }, { $unwind: '$stockMoves' },
+          { $match: { ...scope, status: 'Completed', 'stockMoves.0': { $exists: true }, $nor: [transferOrderFilter()] } }, { $unwind: '$stockMoves' },
           { $group: { _id: '$stockMoves.invId', at: { $max: '$createdAt' } } },
         ]);
         for (const r of rows) lastSold.set(String(r._id), r.at);
@@ -328,7 +334,7 @@ export default function registerStockMovement(ctx) {
           _id: k, itemName: i.itemName, itemCode: i.itemCode || '', category: i.stockCategory || '',
           unit, whole: IS_LOG || /^(pcs?|pieces?|units?|packs?)$/i.test(unit),
           stock: r3(stockOf(i)), available: r3(freeOf(i)), reserved: r3(Math.max(0, num(i.reservedQty)) / perUnit(i)), onOrder: r3(onOrder.get(k) || 0),
-          soldQty: r3(soldQty), transactions: s ? s.orders.size : 0, soldDays: s ? s.days.size : 0,
+          soldQty: r3(soldQty), transferredQty: r3(transferred.get(k) || 0), transactions: s ? s.orders.size : 0, soldDays: s ? s.days.size : 0,
           // The rate is over the days it was in stock - never only the days it
           // happened to sell (1,678 sold on 13 of 30 days is ~56 a day, not 129).
           adu: soldQty / inStockDays, inStockDays: r2(inStockDays), outDays: r2(outDays),
