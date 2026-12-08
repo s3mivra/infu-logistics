@@ -1,5 +1,5 @@
 import { inventorySoldTable } from '../../shared/inventorySoldTable.js';
-import { inventorySoldSection, rangeReport } from '../../shared/rangeReport.js';
+import { inventorySoldSection, inventoryTransferredSection, rangeReport } from '../../shared/rangeReport.js';
 import { loadXlsx } from '../../shared/xlsx';
 import { dateStr } from '../../shared/businessDay.js';
 import { formatDate, formatDateTime } from '../../shared/dates.js';
@@ -74,6 +74,8 @@ export default function makePdfExports(deps) {
       const d = await (await apiFetch(`/api/reports/inventory-sold?${soldQuery(range)}`)).json();
       if (!d.success) throw new Error(d.error);
       appendSheet(XLSX, wb, inventorySoldSection(d, inventory, soldOpts()));
+      const tr = inventoryTransferredSection(d, inventory, soldOpts());
+      if (tr) appendSheet(XLSX, wb, tr);
     } catch (err) { XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Inventory Sold could not be loaded', err?.message || 'Network error']]), 'Inventory Sold'); }
   };
 
@@ -151,7 +153,7 @@ export default function makePdfExports(deps) {
       const qs = soldQuery({ start, end, source, search });
       const d = await (await apiFetch(`/api/reports/inventory-sold?${qs}`)).json();
       if (!d.success) return ui.alert(d.error || 'Could not load the report.');
-      if (!d.rows.length && !d.unmatched.length) return ui.alert(search ? `No sales match "${search}" in this range.` : 'Nothing was sold in this range.');
+      if (!d.rows.length && !d.unmatched.length && !d.transfers?.rows?.length) return ui.alert(search ? `No sales match "${search}" in this range.` : 'Nothing was sold in this range.');
       const { jsPDF, autoTable } = await loadPdfLibs(); const doc = new jsPDF('landscape');
       await addLogoToPDF(doc);
       doc.setFontSize(16); doc.text(`${BIZ_NAME} - Inventory Sold`, 14, 14);
@@ -183,6 +185,22 @@ export default function makePdfExports(deps) {
         doc.setFontSize(11); doc.text('Sold with no stock item behind it (not counted above)', 14, y);
         autoTable(doc, { startY: y + 3, theme: 'grid', headStyles, styles: { fontSize: 7.5 }, tableWidth: 150,
           head: [['Product', 'Qty', 'Amount']], body: d.unmatched.map(u => [u.name, u.qty.toLocaleString(), pdfMoney(u.amount)]), columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } } });
+      }
+      // Stock sent to branches on Stock Transfer sales: apart, never in what was sold.
+      if (d.transfers?.rows?.length) {
+        const x = inventorySoldTable(d.transfers.rows, inventory, { products, isLog: BUSINESS_TYPE === 'log', itemDisplay, effectiveDisplay, money: pdfMoney });
+        doc.addPage();
+        doc.setFontSize(13); doc.text('Stock transferred out (not sold)', 14, 16);
+        doc.setFontSize(8.5); doc.setTextColor(90);
+        doc.text(`${d.transfers.orders} transfer order(s) paid by Stock Transfer. Owed back at cost by the branch (Due from Affiliates); not in the inventory sold above.`, 14, 21); doc.setTextColor(0);
+        const right2 = Object.fromEntries([3, 4, 5, 6, 7, 8, 9].map(i => [i, { halign: 'right', cellWidth: i < 5 ? 22 : 25 }]));
+        autoTable(doc, {
+          startY: 25, head: [x.head[0].map((h, i) => (i === 3 ? 'Transferred' : h))], body: x.body, theme: 'grid', headStyles: { fillColor: [40, 70, 110], textColor: 255 }, styles: { fontSize: 7.5, cellPadding: 1.4 }, rowPageBreak: 'avoid',
+          columnStyles: { 0: { cellWidth: 22 }, 2: { cellWidth: 14 }, ...right2 },
+          foot: [[{ content: `TOTAL TRANSFERRED (${x.body.length} items)`, colSpan: 7 }, ...[x.cost, x.srp, x.margin].map(v => ({ content: pdfMoney(v), styles: { halign: 'right' } }))]],
+          footStyles: { fillColor: [70, 70, 70], textColor: 255, fontStyle: 'bold' }, showFoot: 'lastPage',
+          didParseCell: (c) => { if (c.section === 'head' && c.column.index >= 3) c.cell.styles.halign = 'right'; },
+        });
       }
       doc.save(`Inventory-Sold_${start}_to_${end}${search ? `_${search.replace(/[^A-Za-z0-9-]+/g, '-')}` : ''}.pdf`);
     } catch (err) { console.error('exportInventorySoldPDF', err); ui.alert('Could not make the report.'); }

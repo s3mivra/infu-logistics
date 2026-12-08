@@ -22,6 +22,16 @@ export function inventorySoldSection(sold, inventory, opts) {
   };
 }
 
+// Stock sent to branches on "Stock Transfer" sales: left the shelf, not sold.
+export function inventoryTransferredSection(sold, inventory, opts) {
+  if (!sold?.transfers?.rows?.length) return null;
+  const s = inventorySoldSection(sold.transfers, inventory, opts);
+  return { ...s, key: 'transferred', title: 'Stock transferred out (not sold)', sheet: 'Stock Transferred',
+    columns: s.columns.map((c, i) => (i === 3 ? { ...c, label: 'Transferred' } : c)),
+    total: [`TOTAL TRANSFERRED (${s.t.body.length} items)`, ...s.total.slice(1)],
+    notes: ['Stock sent to branches on sales paid by Stock Transfer. Owed back at cost (Due from Affiliates); not counted in the inventory sold.'] };
+}
+
 export function rangeReport({ sales, sold, expenses, money, inventory, date, unitOf, soldOpts }) {
   const tot = sales.totals || {}; const rows = sales.rows || [];
   const refunded = r2(tot.refunded); const net = r2((tot.total || 0) - refunded);

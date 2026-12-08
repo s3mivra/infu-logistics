@@ -74,6 +74,14 @@ describe('stock that left on a transfer', () => {
     expect(m.status, JSON.stringify(m.body)).toBe(200);
     const row = (m.body.rows || m.body.items || []).find((x) => x.itemName === 'MILK');
     expect(row).toMatchObject({ soldQty: 3, transferredQty: 8 });
+
+    // Inventory Sold: the transfer is apart, never in what was sold.
+    const inv2 = await auth('/api/reports/inventory-sold?start=2026-12-05&end=2026-12-05');
+    expect(inv2.status, JSON.stringify(inv2.body)).toBe(200);
+    const qtyIn = (rows) => (rows || []).filter((x) => /milk/i.test(x.itemName || x.name || '')).reduce((t, x) => t + (Number(x.qty ?? x.sold ?? x.quantity) || 0), 0);
+    expect(inv2.body.orders).toBe(1);
+    expect(inv2.body.transfers.orders).toBe(1);
+    expect(qtyIn(inv2.body.transfers.rows)).toBeGreaterThan(0);
   });
 });
 

@@ -1,6 +1,7 @@
 // reports routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
+import { isTransferOrder } from '../lib/stockTransfer.js';
 import { atomic } from '../lib/atomicRoute.js';
 import { sameName, nameKeyOf } from '../lib/caps.js';
 import { roundMoney } from '../lib/money.js';
@@ -1854,7 +1855,7 @@ app.get('/api/reports/inventory-sold', verifyToken, ...canViewReports, requirePe
     const match = { ...scope, status: 'Completed', isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
     addSaleRange(match, dayStart(start), dayEnd(end));
     const [orders, products, inventory] = await Promise.all([
-      Order.find(match, { orderNumber: 1, customerName: 1, clientId: 1, clientAccountId: 1, billingNumber: 1, orNumber: 1, drNumber: 1, stockMoves: 1,
+      Order.find(match, { orderNumber: 1, customerName: 1, clientId: 1, clientAccountId: 1, billingNumber: 1, orNumber: 1, drNumber: 1, stockMoves: 1, paymentMethod: 1, payments: 1,
         'items.name': 1, 'items.productId': 1, 'items.productCode': 1, 'items.price': 1, 'items.quantity': 1, 'items.refundedQty': 1, 'items.isCombo': 1, 'items.comboItems': 1 }).lean(),
       Product.find(scope, { name: 1, productCode: 1, baseSize: 1, baseRecipe: 1, sizes: 1 }).lean(),
       Inventory.find(scope, { itemName: 1, itemCode: 1, unit: 1, unitCost: 1, stockQty: 1, packSize: 1, unitMultiplier: 1 }).lean(),
@@ -1867,7 +1868,12 @@ app.get('/api/reports/inventory-sold', verifyToken, ...canViewReports, requirePe
       o.customerCode = c?.clientCode || WALK_IN_CUSTOMER_CODE;
       o.customerName = `${o.customerName || 'WALK-IN'} ${c?.name || ''}`;
     }
-    res.json({ success: true, orders: orders.length, ...inventorySold({ orders, products, inventory, unitsPerSale: baseUnitsPerSale, search: req.query.q }) });
+    // Stock sent to a branch on a "Stock Transfer" sale left the shelf but was
+    // not sold: counted apart, under the sold stock.
+    const moved = orders.filter(isTransferOrder), sold = orders.filter(o => !isTransferOrder(o));
+    const transfers = moved.length ? inventorySold({ orders: moved, products, inventory, unitsPerSale: baseUnitsPerSale, search: req.query.q }) : null;
+    res.json({ success: true, orders: sold.length, ...inventorySold({ orders: sold, products, inventory, unitsPerSale: baseUnitsPerSale, search: req.query.q }),
+      transfers: transfers ? { orders: moved.length, ...transfers } : null });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 
