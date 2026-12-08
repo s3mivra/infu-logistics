@@ -57,14 +57,14 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
       notes: ['The stock there is now, not at the end of the range. Items at zero are left out.'] },
     { key: 'collections', title: 'Collected on account in the range', sheet: 'Collections', columns: [T('Collected'), T('Customer'), T('Order'), T('Sale date'), T('Paid by'), T('Reference'), T('Status'), M('Amount')],
       rows: collections.map((c) => [date(c.date), c.customerName, c.orderNumber, date(c.saleDate), c.method, c.reference || '', c.status || '', r2(c.amount)]), total: [`TOTAL (${collections.length})`, '', '', '', '', '', '', sum(collections, 'amount')] },
-    { key: 'ar', title: 'Accounts receivable - credit sales of the range, and older ones still owed', sheet: 'AR', columns: [T('Date'), T('Customer'), T('Order'), T('Type'), T('Due date'), M('Invoiced'), M('Paid'), M('Outstanding'), T('Status')],
+    { key: 'ar', title: 'Accounts receivable - credit sales in the range', sheet: 'AR', columns: [T('Date'), T('Customer'), T('Order'), T('Type'), T('Due date'), M('Invoiced'), M('Paid'), M('Outstanding'), T('Status')],
       rows: (ar.all || ar.owed).map((o) => [date(o.date), o.customer + (o.affiliate ? ' (affiliate)' : ''), o.orderNumber, o.method || '', o.due ? date(o.due) : '', o.total, o.paid ?? r2((o.total || 0) - (o.balance || 0)), o.balance, o.status || (o.balance > 0.004 ? 'Outstanding' : 'Settled')]),
       total: [`TOTAL (${(ar.all || ar.owed).length})`, '', '', '', '', sum((ar.all || ar.owed), 'total'), sum((ar.all || ar.owed), 'paid'), sum((ar.all || ar.owed), 'balance'), ''],
-      notes: ['Due date is when payment is expected. Paid and Outstanding are as of today: Settled means nothing is left to collect. Stock transfers are at cost (affiliate).'] },
+      notes: ['Due date is when payment is expected. Only sales dated in the range. Paid and Outstanding are as of today: Settled means nothing is left to collect. Stock transfers are at cost (affiliate).'] },
     ...(ar.alreadyPaid.length ? [{ key: 'arpaid', title: 'Backdated sales in the range, already paid when sold', sheet: 'Backdated paid', columns: [T('Date'), T('Customer'), T('Order'), T('Paid by'), M('Amount')],
       rows: ar.alreadyPaid.map((o) => [date(o.date), o.customer, o.orderNumber, o.method || '', o.balance]), total: [`TOTAL (${ar.alreadyPaid.length})`, '', '', '', sum(ar.alreadyPaid, 'balance')],
       notes: ['Their money went straight to the bank, a wallet or checks. Nothing is owed on them, so they are not in the receivables above.'] }] : []),
-    { key: 'ap', title: 'Accounts payable - bills we owe today', sheet: 'AP', columns: [T('Date'), T('Supplier'), T('Bill'), T('Reference'), T('Due'), M('Amount'), M('Balance')],
+    { key: 'ap', title: 'Accounts payable - bills in the range still unpaid', sheet: 'AP', columns: [T('Date'), T('Supplier'), T('Bill'), T('Reference'), T('Due'), M('Amount'), M('Balance')],
       rows: ap.bills.map((b) => [date(b.date), b.supplier, b.billNumber || '', b.reference, b.due ? date(b.due) : '', b.amount, b.balance]), total: [`TOTAL (${ap.bills.length})`, '', '', '', '', sum(ap.bills, 'amount'), owing] },
     { key: 'expcat', title: 'Expenses by category', sheet: 'Expenses by category', columns: [T('Code'), T('Category'), N('Entries'), M('Amount')],
       rows: expenses.byCategory.map((c) => [c.code, c.name || '', c.count, c.total]), total: ['TOTAL', '', null, r2(expenses.total)] },
@@ -77,7 +77,7 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
     { key: 'books', title: 'What the books say', sheet: 'Books', columns: [T('Account'), M('Start of range'), M('Added'), M('Reduced'), M('End of range')],
       rows: [['Accounts Receivable (120)', ar.books.opening, ar.books.added, ar.books.reduced, ar.books.closing], ['Accounts Payable (220)', ap.books.opening, ap.books.added, ap.books.reduced, ap.books.closing],
         ...(due ? [['Due from Affiliates / Branches (170300)', due.opening, due.added, due.reduced, due.closing]] : [])],
-      notes: ['The ledger at the end of the range. The A/R and A/P lists are as of today, so they match it only when the range ends today and nothing is posted outside the orders and bills.'] },
+      notes: ['The ledger at the end of the range. The A/R and A/P lists hold only the range's own sales and bills, so the books also carry what was owed from before the range.'] },
   ];
   // Stock transfers: moved to a branch, not sold - kept out of sales and
   // profit above and shown last, on their own.
@@ -103,14 +103,12 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
       ...(trfInv ? [['Inventory transferred out, at cost', r2(trfInv.t?.cost)], ['Inventory transferred out, at SRP', r2(trfInv.t?.srp)]] : [])] : []),
     ['Cash and credit', null],
     ['Sold on credit in the range', r2(tot.credit)], ['Collected on account in the range', sum(collections, 'amount')], ['Purchases in the range', bought],
-    ['Owed, as of today', null],
+    ['Owed on the range's sales and bills', null],
     ['Accounts receivable', owed], ['Accounts payable (bills)', owing],
     ['Books at the end of the range', null],
     ['Accounts receivable', ar.books.closing], ['Accounts payable', ap.books.closing], ...(due ? [['Due from affiliates / branches', due.closing]] : []),
   ];
   const notes = ['Profit here is an estimate for the range: see the P&L for the books.',
-    ...((sold.unmatched || []).length ? ['Some sales have no stock item behind them, so their cost is missing and profit is overstated.'] : []),
-    ...(Math.abs(diff(ar.books.closing, owed)) > 0.01 ? [`A/R differs from the books by ${diff(ar.books.closing, owed).toFixed(2)}.`] : []),
-    ...(Math.abs(diff(ap.books.closing, owing)) > 0.01 ? [`A/P differs from the books by ${diff(ap.books.closing, owing).toFixed(2)}.`] : [])];
+    ...((sold.unmatched || []).length ? ['Some sales have no stock item behind them, so their cost is missing and profit is overstated.'] : [])];
   return { summary, notes, sections };
 }
