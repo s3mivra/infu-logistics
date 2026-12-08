@@ -58,8 +58,8 @@ it('receivables: only what is still owed; a backdated sale paid when sold is apa
 });
 it('payables: approved bills, less what was paid', async () => {
   expect((await get('start=2026-03-01&end=2099-12-31')).body.ap.bills.map((b) => [b.billNumber, b.balance]).sort()).toEqual([['B-OPEN', 500], ['B-PART', 200]]);
-it('payables: a bill dated after the range is left out', async () => { expect((await get()).body.ap.bills).toEqual([]); });
 });
+it('payables: a bill dated after the range is left out', async () => { expect((await get()).body.ap.bills).toEqual([]); });
 it('the books: before, in and at the end of the range, both ends included', async () => {
   const { ar, ap } = (await get()).body;
   expect(ar.books).toEqual({ opening: 100, added: 40, reduced: 15, closing: 125 });
