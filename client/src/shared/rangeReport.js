@@ -92,8 +92,8 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
   const summary = [
     ['Sales', null],
     ['Gross sales', r2(tot.subtotal)], ['Sales after discount', r2(tot.total)], ['Less refunded', -refunded], ['Net sales', net],
-    ['Profit (estimate)', null],
-    ['Net sales', net], ['Less cost of inventory sold', -costed], ['Gross profit', r2(net - costed)], ['Less expenses', -r2(expenses.total)], ['After expenses', r2(net - costed - r2(expenses.total))],
+    ['Gross and net profit', null],
+    ['Net sales', net], ['Less cost of inventory sold', -costed], ['Gross profit', r2(net - costed)], ['Less expenses', -r2(expenses.total)], ['Net profit (after expenses)', r2(net - costed - r2(expenses.total))],
     ['Inventory', null],
     ['Inventory sold in the range, at cost', costed], ['Inventory sold in the range, at SRP', r2(inv.t.srp)],
     ['Inventory on hand today, at cost', hand.cost], ['Inventory on hand today, at SRP', hand.srp],
@@ -108,7 +108,7 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
     ['Books at the end of the range', null],
     ['Accounts receivable', ar.books.closing], ['Accounts payable', ap.books.closing], ...(due ? [['Due from affiliates / branches', due.closing]] : []),
   ];
-  const notes = ['Profit here is an estimate for the range: see the P&L for the books.',
+  const notes = ['Gross profit is net sales less the cost of the inventory sold; net profit is that less the expenses of the range.',
     ...((sold.unmatched || []).length ? ['Some sales have no stock item behind them, so their cost is missing and profit is overstated.'] : [])];
   return { summary, notes, sections };
 }

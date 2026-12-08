@@ -116,7 +116,7 @@ export default function SalesByOrderTab({
           {openDuplicates && <button onClick={openDuplicates} title="Sales that may be entered twice in this range" className={btn}>Check duplicates</button>}
           {exportRange && ['pdf', 'excel'].map(kind => (
             <button key={kind} onClick={() => exportRange(kind)} title="Sales, inventory sold, collections, A/R, A/P, expenses and purchases for this range, in one file. All sales - the search does not apply."
-              className="inline-flex items-center gap-1.5 bg-brand/10 text-brand-text hover:bg-brand/20 px-3 py-2 rounded-xl font-bold text-xs transition"><Download size={12} /> All-in-one {kind === 'pdf' ? 'PDF' : 'Excel'}</button>
+              className="inline-flex items-center gap-1.5 bg-brand/10 text-brand-text hover:bg-brand/20 px-3 py-2 rounded-xl font-bold text-xs transition"><Download size={12} /> Gross Sales Profit Summary {kind === 'pdf' ? 'PDF' : 'Excel'}</button>
           ))}
         </div>
 

@@ -97,10 +97,10 @@ export default function makePdfExports(deps) {
       const byId = new Map(inventory.map(i => [String(i._id), i]));
       const unitOf = (p) => { const i = byId.get(p.invId); return !i ? { mult: 1, unit: p.unit } : BUSINESS_TYPE === 'log' ? { mult: itemDisplay(i).packBase || 1, unit: 'pcs' } : effectiveDisplay(i); };
       const r = rangeReport({ sales, sold, expenses, money, inventory, date: kind === 'excel' ? (d) => dateStr(new Date(d)) : formatDate, unitOf, soldOpts: soldOpts() });
-      const name = `All-in-One-Report_${start}_to_${end}`;
+      const name = `Gross-Sales-Profit-Summary_${start}_to_${end}`;
       if (kind === 'excel') {
         const XLSX = await loadXlsx(); const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`${BIZ_NAME} - All-in-One Report`], [`${start} to ${end}`], [], ...r.summary.map(([l, v]) => (v === null ? [l.toUpperCase()] : [l, v])), [], ...r.notes.map(n => [n])]), 'Summary');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`${BIZ_NAME} - Gross Sales Profit Summary`], [`${start} to ${end}`], [], ...r.summary.map(([l, v]) => (v === null ? [l.toUpperCase()] : [l, v])), [], ...r.notes.map(n => [n])]), 'Summary');
         for (const s of r.sections) appendSheet(XLSX, wb, s);
         XLSX.writeFile(wb, `${name}.xlsx`);
         return;
@@ -109,7 +109,7 @@ export default function makePdfExports(deps) {
       await addLogoToPDF(doc);
       const headStyles = { fillColor: [30, 30, 30], textColor: 255 }; const footStyles = { fillColor: [70, 70, 70], textColor: 255, fontStyle: 'bold' };
       const width = doc.internal.pageSize.getWidth() - 28; const height = doc.internal.pageSize.getHeight();
-      doc.setFontSize(16); doc.text(`${BIZ_NAME} - All-in-One Report`, 14, 14);
+      doc.setFontSize(16); doc.text(`${BIZ_NAME} - Gross Sales Profit Summary`, 14, 14);
       doc.setFontSize(9); doc.text(`${start} to ${end}`, 14, 20);
       autoTable(doc, {
         startY: 25, theme: 'plain', tableWidth: 150, styles: { fontSize: 9, cellPadding: 1 }, columnStyles: { 1: { halign: 'right' } },
