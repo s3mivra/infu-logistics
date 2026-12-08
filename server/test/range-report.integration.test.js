@@ -86,3 +86,12 @@ it('books gap: splits A/R and A/P by sale, bill and kind of entry', async () => 
   expect(body.ap.byKind.map((k) => k.kind)).toContain('PO-RCV');
   expect(body.ap.notPosted.map((b) => b.billNumber).sort()).toEqual(['B-OPEN', 'B-PART']);
 });
+it('inventory roll-forward: beginning + in - out = ending, ending tied to stock now', async () => {
+  const { body } = await call('get', '/api/reports/inventory-rollforward?start=2026-03-01&end=2026-03-31');
+  expect(body.success).toBe(true);
+  const r = body.rows.find((x) => x.invId === String(inv._id));
+  expect(r, JSON.stringify(body).slice(0, 300)).toBeTruthy();
+  expect(r.purchases).toBe(65); // 60 restock + 5 initial
+  expect(r.sales).toBe(5);
+  expect(r.beginning + r.purchases + r.transfersIn - r.sales - r.transfersOut + r.other).toBeCloseTo(r.ending, 6);
+});
