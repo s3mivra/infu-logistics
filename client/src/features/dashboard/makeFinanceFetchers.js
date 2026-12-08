@@ -38,14 +38,16 @@ export default function makeFinanceFetchers(deps) {
     const SECTIONS = [['revenue','REVENUE'],['contra','LESS: DISCOUNTS/RETURNS'],['cogs','COST OF SALES'],['opex','OPERATING EXPENSES'],['otherincome','OTHER INCOME'],['otherexpense','OTHER EXPENSES']];
     const nr = m.grandTotals.netRevenue || 0;
     if (pnlmView === 'matrix') {
-      const head = ['Account', ...m.months, 'Total'];
-      const body = [];
-      for (const [sec, label] of SECTIONS) {
-        body.push([{ content: label, colSpan: head.length, styles: { fontStyle: 'bold', fillColor: [235,235,235] } }]);
-        m.accounts.filter(a => a.section === sec).forEach(a => body.push([`  ${a.code} ${a.name}`, ...m.months.map(mm => pdfMoney(a.byMonth[mm] || 0)), pdfMoney(a.total)]));
-      }
-      body.push(['NET INCOME', ...m.months.map(mm => pdfMoney(m.monthTotals.netIncome[mm] || 0)), pdfMoney(m.grandTotals.netIncome)]);
-      autoTable(doc, { startY: 24, head: [head], body, styles: { fontSize: 6 }, headStyles: { fillColor: [30,30,30] } });
+      // One row per month, one column per account (under its section), Net Income last.
+      const cols = SECTIONS.flatMap(([sec, label]) => m.accounts.filter(a => a.section === sec).map(a => ({ a, label })));
+      const groups = SECTIONS.map(([sec, label]) => [label, m.accounts.filter(a => a.section === sec).length]).filter(([, n]) => n);
+      const head = [
+        [{ content: 'Month', rowSpan: 2 }, ...groups.map(([label, n]) => ({ content: label, colSpan: n, styles: { halign: 'center' } })), { content: 'NET INCOME', rowSpan: 2 }],
+        cols.map(({ a }) => `${a.code} ${a.name}`),
+      ];
+      const body = m.months.map(mm => [mm, ...cols.map(({ a }) => (a.byMonth[mm] ? pdfMoney(a.byMonth[mm]) : '-')), pdfMoney(m.monthTotals.netIncome[mm] || 0)]);
+      body.push([{ content: 'TOTAL', styles: { fontStyle: 'bold' } }, ...cols.map(({ a }) => ({ content: pdfMoney(a.total), styles: { fontStyle: 'bold' } })), { content: pdfMoney(m.grandTotals.netIncome), styles: { fontStyle: 'bold' } }]);
+      autoTable(doc, { startY: 24, head, body, styles: { fontSize: cols.length > 14 ? 5 : 6.5, halign: 'right' }, headStyles: { fillColor: [30,30,30], halign: 'center', fontSize: 5.5 }, columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } } });
     } else {
       const head = ['Account', 'Amount', '% Rev', '% Parent'];
       const parentTotals = {};

@@ -2004,7 +2004,46 @@ It posts only what is not already accrued for that month.`)) return;
                 {m && <button onClick={exportPnlMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"><Download size={13}/> PDF</button>}
               </div>
 
-              {!m ? <p className="text-fg/65 text-sm text-center p-6 font-bold">Pick a range and click Load.</p> : (
+              {m && pnlmView === 'matrix' && (() => {
+                // Monthly: one row per month, one column per account under its section.
+                const cols = SECTIONS.flatMap(([sec]) => m.accounts.filter(a => a.section === sec));
+                const groups = SECTIONS.map(([sec, label]) => [sec, label, m.accounts.filter(a => a.section === sec).length]).filter(([, , n]) => n);
+                return (
+                <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs whitespace-nowrap">
+                      <thead className="text-white bg-accent text-[10px] font-black uppercase tracking-wider border-b border-white/5">
+                        <tr>
+                          <th rowSpan={2} className="px-3 py-2.5 sticky left-0 bg-accent z-10">Month</th>
+                          {groups.map(([sec, label, n]) => <th key={sec} colSpan={n} className="px-3 py-1.5 text-center border-l border-white/10">{label}</th>)}
+                          <th rowSpan={2} className="px-3 py-2.5 text-right border-l border-white/10">Net Income</th>
+                        </tr>
+                        <tr>
+                          {cols.map(a => <th key={a.code} className="px-3 py-1.5 text-right font-bold normal-case tracking-normal" title={`${a.code} · ${a.name}`}>{a.code}<span className="block text-[9px] font-medium opacity-80 max-w-[9rem] truncate">{a.name}</span></th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {m.months.map(mm => (
+                          <tr key={mm} className="border-b border-white/5 hover:bg-white/[0.02]">
+                            <td className="px-3 py-2 font-bold text-fg sticky left-0 bg-surface">{mm}</td>
+                            {cols.map(a => <td key={a.code} className="px-3 py-2 text-right tabular-nums text-fg/75">{a.byMonth[mm] ? peso(a.byMonth[mm]) : '-'}</td>)}
+                            <td className="px-3 py-2 text-right tabular-nums font-black text-fg border-l border-white/10">{peso(m.monthTotals.netIncome[mm])}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr className="border-t-2 border-white/10 bg-accent font-black text-on-brand">
+                          <td className="px-3 py-3 uppercase text-[10px] tracking-wider sticky left-0 bg-accent">Total</td>
+                          {cols.map(a => <td key={a.code} className="px-3 py-3 text-right tabular-nums">{peso(a.total)}</td>)}
+                          <td className="px-3 py-3 text-right tabular-nums text-white border-l border-white/10">{peso(m.grandTotals.netIncome)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+                );
+              })()}
+              {!m ? <p className="text-fg/65 text-sm text-center p-6 font-bold">Pick a range and click Load.</p> : pnlmView === 'matrix' ? null : (
                 <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs whitespace-nowrap">
