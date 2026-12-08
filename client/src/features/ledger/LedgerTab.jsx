@@ -61,6 +61,7 @@ import DailySalesImport from './DailySalesImport';
 import { readDailySales } from '../../shared/dailySales';
 import { startTask, updateTask, endTask } from '../../shared/progress';
 import { loadXlsx } from '../../shared/xlsx';
+import { pnlStatementRows, statementNumber, monthLabel } from './pnlRows';
 // ── LedgerTab - extracted from AdminDashboard.jsx ──
 // All state and handlers come in via the `ctx` prop.
 // The P&L and the Balance Sheet each used to be two pages, one per period
@@ -2005,39 +2006,35 @@ It posts only what is not already accrued for that month.`)) return;
               </div>
 
               {m && pnlmView === 'matrix' && (() => {
-                // Monthly: one row per month, one column per account under its section.
-                const cols = SECTIONS.flatMap(([sec]) => m.accounts.filter(a => a.section === sec));
-                const groups = SECTIONS.map(([sec, label]) => [sec, label, m.accounts.filter(a => a.section === sec).length]).filter(([, , n]) => n);
+                // Monthly: the statement as a P&L reads - accounts down, months across, subtotals between.
+                const rows = pnlStatementRows(m);
+                const cols = m.months.length + 2;
+                const cls = { header: 'font-black text-fg pt-3', account: 'text-fg/80 pl-6', subtotal: 'font-black text-fg', total: 'font-black text-on-brand' };
                 return (
                 <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs whitespace-nowrap">
                       <thead className="text-white bg-accent text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                         <tr>
-                          <th rowSpan={2} className="px-3 py-2.5 sticky left-0 bg-accent z-10">Month</th>
-                          {groups.map(([sec, label, n]) => <th key={sec} colSpan={n} className="px-3 py-1.5 text-center border-l border-white/10">{label}</th>)}
-                          <th rowSpan={2} className="px-3 py-2.5 text-right border-l border-white/10">Net Income</th>
-                        </tr>
-                        <tr>
-                          {cols.map(a => <th key={a.code} className="px-3 py-1.5 text-right font-bold normal-case tracking-normal" title={`${a.code} · ${a.name}`}>{a.code}<span className="block text-[9px] font-medium opacity-80 max-w-[9rem] truncate">{a.name}</span></th>)}
+                          <th className="px-3 py-2.5 sticky left-0 bg-accent z-10">Profit and Loss</th>
+                          {m.months.map(mm => <th key={mm} className="px-3 py-2.5 text-right">{monthLabel(mm, m.months)}</th>)}
+                          <th className="px-3 py-2.5 text-right border-l border-white/20">Full period</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {m.months.map(mm => (
-                          <tr key={mm} className="border-b border-white/5 hover:bg-white/[0.02]">
-                            <td className="px-3 py-2 font-bold text-fg sticky left-0 bg-surface">{mm}</td>
-                            {cols.map(a => <td key={a.code} className="px-3 py-2 text-right tabular-nums text-fg/75">{a.byMonth[mm] ? peso(a.byMonth[mm]) : '-'}</td>)}
-                            <td className="px-3 py-2 text-right tabular-nums font-black text-fg border-l border-white/10">{peso(m.monthTotals.netIncome[mm])}</td>
-                          </tr>
-                        ))}
+                        {rows.map((r, i) => {
+                          if (r.kind === 'gap') return <tr key={i}><td colSpan={cols} className="h-3" /></tr>;
+                          if (r.kind === 'header') return <tr key={i}><td colSpan={cols} className={`px-3 py-1.5 ${cls.header}`}>{r.label}</td></tr>;
+                          const sub = r.kind !== 'account';
+                          return (
+                            <tr key={i} className={r.kind === 'total' ? 'bg-accent' : sub ? 'border-t border-white/30 border-b-2' : 'hover:bg-white/[0.02]'}>
+                              <td className={`px-3 py-1.5 sticky left-0 ${r.kind === 'total' ? 'bg-accent' : 'bg-surface'} ${cls[r.kind]}`}>{r.label}</td>
+                              {m.months.map(mm => <td key={mm} className={`px-3 py-1.5 text-right tabular-nums ${sub ? cls[r.kind] : (r.values[mm] < 0 ? 'text-danger/90' : 'text-info')}`}>{statementNumber(r.values[mm])}</td>)}
+                              <td className={`px-3 py-1.5 text-right tabular-nums font-bold border-l border-white/10 ${sub ? cls[r.kind] : 'text-fg'}`}>{statementNumber(r.total)}</td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
-                      <tfoot>
-                        <tr className="border-t-2 border-white/10 bg-accent font-black text-on-brand">
-                          <td className="px-3 py-3 uppercase text-[10px] tracking-wider sticky left-0 bg-accent">Total</td>
-                          {cols.map(a => <td key={a.code} className="px-3 py-3 text-right tabular-nums">{peso(a.total)}</td>)}
-                          <td className="px-3 py-3 text-right tabular-nums text-white border-l border-white/10">{peso(m.grandTotals.netIncome)}</td>
-                        </tr>
-                      </tfoot>
                     </table>
                   </div>
                 </div>

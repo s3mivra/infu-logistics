@@ -1,4 +1,5 @@
 import * as ui from '../../shared/ui';
+import { pnlStatementRows, statementNumber, monthLabel } from '../ledger/pnlRows';
 
 // Loading the finance screens.
 // Moved out of AdminDashboard.jsx as it was. The dashboard calls this once per
@@ -38,16 +39,18 @@ export default function makeFinanceFetchers(deps) {
     const SECTIONS = [['revenue','REVENUE'],['contra','LESS: DISCOUNTS/RETURNS'],['cogs','COST OF SALES'],['opex','OPERATING EXPENSES'],['otherincome','OTHER INCOME'],['otherexpense','OTHER EXPENSES']];
     const nr = m.grandTotals.netRevenue || 0;
     if (pnlmView === 'matrix') {
-      // One row per month, one column per account (under its section), Net Income last.
-      const cols = SECTIONS.flatMap(([sec, label]) => m.accounts.filter(a => a.section === sec).map(a => ({ a, label })));
-      const groups = SECTIONS.map(([sec, label]) => [label, m.accounts.filter(a => a.section === sec).length]).filter(([, n]) => n);
-      const head = [
-        [{ content: 'Month', rowSpan: 2 }, ...groups.map(([label, n]) => ({ content: label, colSpan: n, styles: { halign: 'center' } })), { content: 'NET INCOME', rowSpan: 2 }],
-        cols.map(({ a }) => `${a.code} ${a.name}`),
-      ];
-      const body = m.months.map(mm => [mm, ...cols.map(({ a }) => (a.byMonth[mm] ? pdfMoney(a.byMonth[mm]) : '-')), pdfMoney(m.monthTotals.netIncome[mm] || 0)]);
-      body.push([{ content: 'TOTAL', styles: { fontStyle: 'bold' } }, ...cols.map(({ a }) => ({ content: pdfMoney(a.total), styles: { fontStyle: 'bold' } })), { content: pdfMoney(m.grandTotals.netIncome), styles: { fontStyle: 'bold' } }]);
-      autoTable(doc, { startY: 24, head, body, styles: { fontSize: cols.length > 14 ? 5 : 6.5, halign: 'right' }, headStyles: { fillColor: [30,30,30], halign: 'center', fontSize: 5.5 }, columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } } });
+      // The statement: accounts down, months across, subtotal lines between.
+      const head = [['', ...m.months.map(mm => monthLabel(mm, m.months)), 'Full period']];
+      const body = [];
+      for (const r of pnlStatementRows(m)) {
+        if (r.kind === 'gap') { body.push([{ content: '', colSpan: head[0].length, styles: { minCellHeight: 2, cellPadding: 0.5 } }]); continue; }
+        if (r.kind === 'header') { body.push([{ content: r.label, colSpan: head[0].length, styles: { fontStyle: 'bold', fillColor: [255, 255, 255] } }]); continue; }
+        const sub = r.kind !== 'account';
+        const st = r.kind === 'total' ? { fontStyle: 'bold', fillColor: [30, 30, 30], textColor: 255 } : sub ? { fontStyle: 'bold', fillColor: [235, 235, 235] } : { textColor: [40, 70, 170] };
+        body.push([{ content: sub ? r.label : `   ${r.label}`, styles: { ...st, halign: 'left', textColor: r.kind === 'total' ? 255 : 20 } },
+          ...m.months.map(mm => ({ content: statementNumber(r.values[mm]), styles: st })), { content: statementNumber(r.total), styles: { ...st, fontStyle: 'bold' } }]);
+      }
+      autoTable(doc, { startY: 24, head, body, styles: { fontSize: m.months.length > 9 ? 6 : 7, halign: 'right', cellPadding: 1.2 }, headStyles: { fillColor: [20, 40, 90], halign: 'right' }, columnStyles: { 0: { halign: 'left', cellWidth: 55 } } });
     } else {
       const head = ['Account', 'Amount', '% Rev', '% Parent'];
       const parentTotals = {};
