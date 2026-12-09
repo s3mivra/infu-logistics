@@ -174,3 +174,18 @@ describe('a transfer completed before transfers were booked apart', () => {
     expect((await mongoose.model('Order').findById(o._id).lean())).toMatchObject({ arAccount: '170400', transferCost: 200 });
   });
 });
+
+describe('a Split sale saved without its parts', () => {
+  it('shows the payments from its ledger entry - till and backdated alike', async () => {
+    const day = new Date('2026-12-05T10:00:00+08:00');
+    const mk = (no, extra) => mongoose.model('Order').create({ orderNumber: no, businessType: 'log', status: 'Completed', total: 150, subtotal: 150, discount: 0, createdAt: day, completedAt: day, customerName: 'Split Co', paymentMethod: 'Split', items: [{ name: 'MILK', price: 150, quantity: 1 }], ...extra });
+    await mk('SPL-TILL'); await mk('SPL-BD', { isBackdated: true });
+    const JE = mongoose.model('JournalEntry');
+    const lines = [{ accountCode: '111000', accountName: 'Cash on Hand', debit: 100, credit: 0 }, { accountCode: '120000', accountName: 'Accounts Receivable', debit: 50, credit: 0 }, { accountCode: '410000', accountName: 'Sales', debit: 0, credit: 150 }];
+    await JE.create({ date: day, reference: 'SPL-TILL', description: 'Sales & COGS SPL-TILL', lines, totalDebit: 150, totalCredit: 150 });
+    await JE.create({ date: day, reference: 'BD-SPL', description: 'Backdated sale: SPL-BD (sheet)', lines, totalDebit: 150, totalCredit: 150 });
+    const r = await request(app).get('/api/reports/sales-summary?start=2026-12-05&end=2026-12-05').set('Authorization', `Bearer ${tok}`);
+    for (const no of ['SPL-TILL', 'SPL-BD']) expect(r.body.rows.find((x) => x.orderNumber === no).methods).toEqual({ Cash: 100, 'On Account': 50 });
+    expect(r.body.totals.methods.Split).toBeUndefined();
+  });
+});
