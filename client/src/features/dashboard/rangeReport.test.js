@@ -15,6 +15,7 @@ const data = () => ({
     collections: [{ date: '2026-11-05', customerName: 'DATS', orderNumber: 'ORD-0', saleDate: '2026-10-01', method: 'Cash', amount: 70 }] },
   'inventory-sold': { success: true, rows: [{ invId: 'm', itemCode: 'P1', itemName: 'MILK', unit: 'g', qty: 3770, cost: 300, estimatedQty: 0, stockQty: 377 }], unmatched: [{ name: 'Historical Sale', qty: 1, amount: 50 }] },
   expenses: { success: true, total: 120, byCategory: [{ code: '630000', name: 'Rent', total: 120, count: 2 }], expenses: [{ date: '2026-11-09', reference: 'E2', categoryName: 'Rent', description: 'b', amount: 20 }, { date: '2026-11-03', reference: 'E1', categoryName: 'Rent', description: 'a', amount: 100 }] },
+  'inventory-rollforward': { success: true, rows: [] },
   'range-money': { success: true, ar: { owed: [{ orderNumber: 'ORD-1', customer: 'KYND', date: '2026-11-02', method: 'On Account', total: 400, balance: 400 }], alreadyPaid: [{ orderNumber: 'ORD-9', customer: 'MEMENTO', date: '2026-11-04', method: 'Bank Transfer', total: 17300, balance: 17300 }], books: { opening: 70, added: 400, reduced: 70, closing: 400 } },
     ap: { bills: [{ supplier: 'ANKANA', billNumber: 'B1', reference: 'INV', date: '2026-11-01', due: null, amount: 900, balance: 500 }], books: { opening: 0, added: 900, reduced: 400, closing: 550 } },
     purchases: [{ date: '2026-11-06', reference: 'PO-RCV-1', supplier: 'ANKANA', invId: 'm', itemCode: 'P1', itemName: 'MILK', unit: 'g', qty: 754, amount: 132, kind: 'Received' }, { date: '2026-11-07', reference: 'PO-RET-1', supplier: '', invId: 'm', itemCode: 'P1', itemName: 'MILK', unit: 'g', qty: -377, amount: -66, kind: 'Returned' }] },
@@ -34,7 +35,7 @@ const sheet = (n) => XLSXLib.utils.sheet_to_json(book.wb.Sheets[n], { header: 1 
 it('Excel: every section, with numbers that tie', async () => {
   await build().exportRangeReport('excel', range);
   expect(alerts).toEqual([]);
-  expect(book.name).toBe('All-in-One-Report_2026-11-01_to_2026-11-30.xlsx');
+  expect(book.name).toBe('Gross-Sales-Profit-Summary_2026-11-01_to_2026-11-30.xlsx');
   expect(book.wb.SheetNames).toEqual(['Summary', 'Sales', 'Sales by payment', 'Inventory Sold', 'Inventory On Hand', 'Collections', 'AR', 'Backdated paid', 'AP', 'Expenses by category', 'Expenses', 'Purchases', 'Books']);
   const flat = sheet('Summary').filter((r) => typeof r[1] === 'number');
   expect(flat).toEqual([['Gross sales', 1100], ['Sales after discount', 1000], ['Less refunded', -200], ['Net sales', 800],
@@ -57,7 +58,7 @@ it('Excel: every section, with numbers that tie', async () => {
 it('PDF: a summary page, then a page per section', async () => {
   await build().exportRangeReport('pdf', range);
   expect(alerts).toEqual([]);
-  expect(saved.name).toBe('All-in-One-Report_2026-11-01_to_2026-11-30.pdf');
+  expect(saved.name).toBe('Gross-Sales-Profit-Summary_2026-11-01_to_2026-11-30.pdf');
   expect(saved.pages).toBe(13);
   for (const t of ['Gross profit', 'Accounts receivable - owed to us today', 'already paid when sold', 'Expenses by category', 'PO-RCV-1', 'What the books say']) expect(saved.raw).toContain(t.replace(/[()]/g, '\\$&'));
 });

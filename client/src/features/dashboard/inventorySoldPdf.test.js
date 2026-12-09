@@ -13,7 +13,7 @@ it('makes the PDF for the range, source and search on screen', async () => {
   const { exportInventorySoldPDF } = makePdfExports({
     onceAtATime: (f) => f, systemSettings: { printLogoEnabled: false }, inventory, products: [], BIZ_NAME: 'SHOP',
     loadPdfLibs: async () => ({ jsPDF: Doc, autoTable: (doc, o) => { tables.push(o); autoTable(doc, o); } }),
-    apiFetch: async (u) => { url = u; return { json: async () => ({ success: true, rows, unmatched: [{ name: 'Historical Sale', qty: 1, amount: 7800 }] }) }; },
+    apiFetch: async (u) => { if (u.includes('inventory-rollforward')) return { json: async () => ({ success: true, rows: [] }) }; url = u; return { json: async () => ({ success: true, rows, unmatched: [{ name: 'Historical Sale', qty: 1, amount: 7800 }] }) }; },
     itemDisplay: () => ({ packBase: 377 }), effectiveDisplay: () => ({ mult: 1000, unit: 'kg' }),
     pdfMoney: (n) => Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   });
