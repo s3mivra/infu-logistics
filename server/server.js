@@ -6,7 +6,7 @@ import { uppercasePartyNames } from './lib/partyNames.js';
 import { releaseCancelledOrderNumbers } from './lib/orderNumbers.js';
 import { repairBackdatedSalesOnPayables } from './lib/saleAccounts.js';
 import { markPaidAtSale } from './lib/backdatedReturn.js';
-import { closeDayOrders, AUTO_CLOSE_NAME } from './lib/dayClose.js';
+import { closeDayOrders, putAwayFinished, AUTO_CLOSE_NAME } from './lib/dayClose.js';
 import { LEDGER_WRITE_OPS, inLedgerMaintenance, refuseLedgerRewrite, withLedgerMaintenance } from './lib/ledgerGuard.js';
 import express from 'express';
 import { businessDayStart, businessDateStr, businessClosingDateStr, setBusinessTimeZone, DEFAULT_BUSINESS_TZ } from './lib/businessTime.js';
@@ -3235,6 +3235,17 @@ const validateOrderMath = (order) => {
 };
 // Start the timer when the server boots up
 scheduleMidnightArchive();
+// And catch up on a midnight the server missed: on start, then every hour.
+async function catchUpDayClose() {
+  try {
+    const ac = await Settings.findOne({ key: 'autoCloseEnabled' }).lean();
+    if (ac && ac.value === false) return;
+    const put = await putAwayFinished(Order, { before: businessDayStart(businessDateStr(new Date())) });
+    if (put) { log.info({ put }, 'Finished orders from earlier days put away (missed midnight close)'); emitToAll('ordersArchived'); }
+  } catch (err) { log.error({ err }, 'Day-close catch-up failed'); }
+}
+setTimeout(catchUpDayClose, 30 * 1000).unref?.();
+setInterval(catchUpDayClose, 60 * 60 * 1000).unref?.();
 
 // --- SHIFT MANAGEMENT ROUTES ---
 

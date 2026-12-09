@@ -30,3 +30,13 @@ export async function closeDayOrders(Order, { by, onError = () => {}, keepPendin
   await Order.updateMany({ isArchived: false, status: { $nin: CARRIES_OVER }, _id: { $nin: kept } }, { $set: { isArchived: true, isParked: false } });
   return ids.length;
 }
+
+// Catch-up: the midnight close runs off a timer, so a server asleep or
+// restarting at midnight never closed that day. Finished orders (completed,
+// cancelled, voided, refunded) from before today are put away here, the same
+// as midnight would have. Nothing is cancelled; open and sent orders stay.
+export async function putAwayFinished(Order, { before }) {
+  const r = await Order.updateMany({ isArchived: false, status: { $nin: [...CARRIES_OVER, ...CLOSES] },
+    $or: [{ completedAt: { $lt: before } }, { completedAt: null, updatedAt: { $lt: before } }] }, { $set: { isArchived: true, isParked: false } });
+  return r.modifiedCount || 0;
+}
