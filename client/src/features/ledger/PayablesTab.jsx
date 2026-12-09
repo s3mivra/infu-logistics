@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import LoadingRows from '../../shared/LoadingRows';
 import { useSessionState } from '../../shared/useSessionState';
 import { usePagination } from '../../shared/usePagination';
@@ -14,10 +14,13 @@ import { apSheets } from './apExcel.js';
 import { arWorkbook } from './arExcel.js';
 // Accounts payable: what is owed to suppliers.
 // Moved out of LedgerTab.jsx as it was; it reads everything it needs from its props.
+import BulkSettle from './BulkSettle.jsx';
+
 export default function PayablesTab({
   apiFetch, ledgerSubTab, apData, exportApPDF, setApPayModal, apPayModal, apPayForm, setApPayForm, cashAndBankAccounts,
-  suppliers, submitApPayment, apPaySubmitting, apCreditEntries, agingBuckets,
+  suppliers, submitApPayment, apPaySubmitting, apCreditEntries, agingBuckets, fetchApData,
 }) {
+  const [sheetOpen, setSheetOpen] = useState(false);
   // Find a supplier: what is still owed to them, and their entries below.
   const [apQuery, setApQuery] = useSessionState('ap.query', '');
   const [apUnpaidOnly, setApUnpaidOnly] = useSessionState('ap.unpaidOnly', true);
@@ -223,6 +226,9 @@ export default function PayablesTab({
               <Truck size={14} className="text-fg/75"/>
               <h3 className="text-sm font-black text-fg uppercase tracking-wider">Payables by Supplier</h3>
               <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-0.5 rounded-full font-bold">{suppliersShown.length} of {apData.bySupplier.length}</span>
+              <button type="button" onClick={() => setSheetOpen(true)} title="Export what each supplier is owed, fill in the payments, import and post them"
+                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-black text-[11px] uppercase tracking-wider">Export / Import payments</button>
+              {sheetOpen && <BulkSettle mode="supplier" rows={(apData.bySupplier || []).filter(s => s.supplierId && s.balance > 0.004)} apiFetch={apiFetch} onClose={() => setSheetOpen(false)} onDone={() => fetchApData?.()} />}
             </div>
             <div className="px-5 py-3 border-b border-white/10 flex flex-wrap items-center gap-2">
               <input type="search" value={apQuery} onChange={e => setApQuery(e.target.value)} data-testid="ap-search"

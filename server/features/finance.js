@@ -1206,7 +1206,10 @@ app.get('/api/finance/vendor-statement/:supplierId', verifyToken, ...canViewAcct
 // POST /api/finance/ap-payment - record a supplier payment (DR 2000 AP / CR cash account)
 app.post('/api/finance/ap-payment', verifyToken, ...canPostAcct, atomic(mongoose, async (req, res) => {
   try {
-    const { amount, payFromAccount, description, vendorName, supplierId, referenceNumber } = req.body;
+    const { amount, payFromAccount, description, vendorName, supplierId, referenceNumber, paymentDate } = req.body;
+    // Paid on another day (from a sheet): booked on that day, never in the future.
+    const paidOnRaw = /^\d{4}-\d{2}-\d{2}$/.test(String(paymentDate || '')) ? new Date(`${paymentDate}T12:00:00+08:00`) : null;
+    const paidOn = paidOnRaw && paidOnRaw <= new Date() ? paidOnRaw : new Date();
     const amt = positiveMoney(amount);
     if (Number.isNaN(amt)) return res.status(400).json({ success: false, error: 'Enter a positive amount up to ₱999,999,999.99.' });
 
@@ -1235,7 +1238,7 @@ app.post('/api/finance/ap-payment', verifyToken, ...canPostAcct, atomic(mongoose
     ];
     assertBalanced(lines, reference);
     const je = await JournalEntry.create({
-      date: new Date(), reference, description: desc, lines,
+      date: paidOn, reference, description: desc, lines,
       totalDebit: amt, totalCredit: amt,
       supplierId: supplier ? String(supplier._id) : null,
       supplierName: payeeName,

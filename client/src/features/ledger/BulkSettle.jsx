@@ -23,10 +23,16 @@ const day = (d) => (d ? ymd(new Date(d)) : '');
 const today = () => ymd(new Date());
 
 const AR_HEAD = ['Order', 'Billing no.', 'Customer', 'Sale date', 'Invoiced', 'Outstanding', 'Amount paid', 'Method', 'Reference', 'Collection date', 'Deposit date', 'Check no.', 'Check bank'];
+const SUP_HEAD = ['Supplier', 'Purchased', 'Paid', 'Balance', 'Amount paid', 'Pay from', 'Reference', 'Payment date'];
 const AP_HEAD = ['Bill', 'Supplier', 'Bill date', 'Amount', 'Outstanding', 'Amount paid', 'Pay from', 'Reference', 'Payment date'];
 
 export default function BulkSettle({ mode, rows: open, apiFetch, onClose, onDone }) {
-  const isAr = mode === 'ar';
+  const isAr = mode === 'ar'; const isSup = mode === 'supplier';
+  // Per mode: the column that names a row, its key, and what is still owed.
+  const keyCol = isAr ? 'Order' : isSup ? 'Supplier' : 'Bill';
+  const keyOf = (x) => String(isAr ? x.orderNumber : isSup ? x.supplier : x.billNumber).trim().toUpperCase();
+  const owedOf = (x) => r2(isAr ? (x.balance ?? x.total) : isSup ? x.balance : (x.amount || 0) - (x.paidAmount || 0));
+  const nameOf = (x) => (isAr ? x.customerName : isSup ? x.supplier : x.supplierName);
   const [review, setReview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -35,19 +41,20 @@ export default function BulkSettle({ mode, rows: open, apiFetch, onClose, onDone
     const XLSX = await loadXlsx(); const wb = XLSX.utils.book_new();
     const body = isAr
       ? open.map((o) => [o.orderNumber, o.billingNumber || '', o.customerName || 'Walk-in', day(o.createdAt), r2(o.total), r2(o.balance ?? o.total), '', '', '', '', '', '', ''])
+      : isSup ? open.map((x) => [x.supplier, r2(x.incurred), r2(x.paid), r2(x.balance), '', '', '', ''])
       : open.map((b) => [b.billNumber, b.supplierName || '', day(b.createdAt), r2(b.amount), r2((b.amount || 0) - (b.paidAmount || 0)), '', '', '', '']);
-    const ws = XLSX.utils.aoa_to_sheet([isAr ? AR_HEAD : AP_HEAD, ...body]);
-    XLSX.utils.book_append_sheet(wb, ws, isAr ? 'Unpaid sales' : 'Unpaid bills');
+    const ws = XLSX.utils.aoa_to_sheet([isAr ? AR_HEAD : isSup ? SUP_HEAD : AP_HEAD, ...body]);
+    XLSX.utils.book_append_sheet(wb, ws, isAr ? 'Unpaid sales' : isSup ? 'Owed by supplier' : 'Unpaid bills');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
       ['How to fill it in'],
       ['Fill only the rows that were paid. Leave the others blank - they are skipped.'],
-      ['Do not change the first column (' + (isAr ? 'Order' : 'Bill') + ') - it is how each row is matched.'],
+      ['Do not change the first column (' + keyCol + ') - it is how each row is matched.'],
       isAr ? ['Method: one of ' + AR_METHODS.join(', ')] : ['Pay from: one of ' + Object.keys(AP_FROM).join(', ')],
       ['Reference: the bank, wallet or receipt reference. A check needs its check number instead.'],
       ['Dates as YYYY-MM-DD. Blank = today.'],
       ['Paid in two ways? Copy the row and put each payment on its own row.'],
     ]), 'Instructions');
-    XLSX.writeFile(wb, `${isAr ? 'AR' : 'AP'}-to-settle_${today()}.xlsx`);
+    XLSX.writeFile(wb, `${isAr ? 'AR' : isSup ? 'AP-by-supplier' : 'AP'}-to-settle_${today()}.xlsx`);
   };
 
   const importSheet = async (file) => {
@@ -58,17 +65,17 @@ export default function BulkSettle({ mode, rows: open, apiFetch, onClose, onDone
       const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
       const head = (raw[0] || []).map((h) => String(h).trim().toLowerCase());
       const col = (name) => head.indexOf(name.toLowerCase());
-      const byKey = new Map(open.map((x) => [String(isAr ? x.orderNumber : x.billNumber).trim().toUpperCase(), x]));
-      const left = new Map(open.map((x) => [String(isAr ? x.orderNumber : x.billNumber).trim().toUpperCase(), r2(isAr ? (x.balance ?? x.total) : (x.amount || 0) - (x.paidAmount || 0))]));
+      const byKey = new Map(open.map((x) => [keyOf(x), x]));
+      const left = new Map(open.map((x) => [keyOf(x), owedOf(x)]));
       const out = [];
       for (const r of raw.slice(1)) {
         const get = (n) => (col(n) >= 0 ? r[col(n)] : '');
         const amt = r2(parseFloat(String(get('Amount paid')).replace(/[₱,\s]/g, '')));
         if (!(amt > 0)) continue;
-        const key = String(get(isAr ? 'Order' : 'Bill')).trim().toUpperCase();
+        const key = String(get(keyCol)).trim().toUpperCase();
         const doc = byKey.get(key);
         const problems = [];
-        if (!doc) problems.push(`${isAr ? 'Order' : 'Bill'} ${key || '(blank)'} is not unpaid any more, or does not exist`);
+        if (!doc) problems.push(`${keyCol} ${key || '(blank)'} is not owed any more, or does not exist`);
         const how = String(get(isAr ? 'Method' : 'Pay from')).trim();
         const method = isAr ? AR_METHODS.find((m) => m.toLowerCase() === how.toLowerCase()) : Object.keys(AP_FROM).find((m) => m.toLowerCase() === how.toLowerCase());
         if (!method) problems.push(`${isAr ? 'Method' : 'Pay from'} "${how || 'blank'}" is not one of the choices`);
@@ -103,6 +110,7 @@ export default function BulkSettle({ mode, rows: open, apiFetch, onClose, onDone
           ? await apiFetch(`/api/orders/${x.doc._id}/settle-ar`, { method: 'POST', body: JSON.stringify({
             amount: x.amt, paymentMethod: x.method, referenceNumber: x.reference, note: 'Bulk settlement (sheet)',
             collectionDate: d1 || today(), ...(x.method === 'Check' ? { checkNumber: x.checkNumber, checkBank: x.checkBank } : { depositDate: d2 || d1 || today() }) }) })
+          : isSup ? await apiFetch('/api/finance/ap-payment', { method: 'POST', body: JSON.stringify({ amount: x.amt, payFromAccount: AP_FROM[x.method], supplierId: x.doc.supplierId, referenceNumber: x.reference, paymentDate: d1 || today(), description: `AP payment to ${x.doc.supplier} (sheet)` }) })
           : await apiFetch(`/api/bills/${x.doc._id}/pay`, { method: 'POST', body: JSON.stringify({ amount: x.amt, payFromAccount: AP_FROM[x.method], referenceNumber: x.reference, paymentDate: d1 || today() }) });
         const data = await res.json().catch(() => ({}));
         next[i] = { ...x, status: data.success ? 'posted' : 'failed', result: data.success ? '' : (data.error || `Failed (${res.status})`) };
@@ -119,12 +127,12 @@ export default function BulkSettle({ mode, rows: open, apiFetch, onClose, onDone
     <div className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Settle from a sheet" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col">
         <div className="flex items-center gap-3 p-4 border-b border-white/10">
-          <h3 className="flex-1 text-lg font-black text-fg">Settle {isAr ? 'receivables' : 'bills'} from a sheet</h3>
+          <h3 className="flex-1 text-lg font-black text-fg">Settle {isAr ? 'receivables' : isSup ? 'payables by supplier' : 'bills'} from a sheet</h3>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
         </div>
         <div className="flex-1 overflow-auto p-4 space-y-4 text-xs text-fg/85">
           <ol className="list-decimal pl-5 space-y-1">
-            <li>Export the {open.length} unpaid {isAr ? 'sale(s)' : 'bill(s)'}. The payment columns are blank.</li>
+            <li>Export the {open.length} unpaid {isAr ? 'sale(s)' : isSup ? 'supplier(s)' : 'bill(s)'}. The payment columns are blank.</li>
             <li>Fill in the ones that were paid: amount, {isAr ? 'method' : 'pay from'}, reference, date. Leave the rest blank.</li>
             <li>Import it, check the review below, then post.</li>
           </ol>
@@ -141,14 +149,14 @@ export default function BulkSettle({ mode, rows: open, apiFetch, onClose, onDone
               <p className="font-bold">{review.length} payment(s) read · {ready.length} ready ({formatPeso(r2(ready.reduce((t, x) => t + x.amt, 0)))}) · {review.filter((x) => x.status === 'error').length} with problems (skipped) · {review.filter((x) => x.status === 'posted').length} posted</p>
               <table className="w-full">
                 <thead><tr className="text-[10px] uppercase tracking-wider text-fg/60">
-                  <th className="text-left py-1 pr-2">{isAr ? 'Order' : 'Bill'}</th><th className="text-left py-1 pr-2">{isAr ? 'Customer' : 'Supplier'}</th><th className="text-right py-1 pr-2">Owed</th><th className="text-right py-1 pr-2">Paying</th>
+                  <th className="text-left py-1 pr-2">{keyCol}</th><th className="text-left py-1 pr-2">{isAr ? 'Customer' : 'Supplier'}</th><th className="text-right py-1 pr-2">Owed</th><th className="text-right py-1 pr-2">Paying</th>
                   <th className="text-left py-1 pr-2">How</th><th className="text-left py-1 pr-2">Reference</th><th className="text-left py-1 pr-2">Date</th><th className="text-left py-1">Status</th>
                 </tr></thead>
                 <tbody>{review.map((x, i) => (
                   <tr key={i} className="border-t border-white/5 align-top">
                     <td className="py-1 pr-2 font-bold">{x.key}</td>
-                    <td className="py-1 pr-2">{x.doc ? (isAr ? x.doc.customerName : x.doc.supplierName) : '-'}</td>
-                    <td className="py-1 pr-2 text-right tabular-nums">{x.doc ? formatPeso(isAr ? (x.doc.balance ?? x.doc.total) : (x.doc.amount || 0) - (x.doc.paidAmount || 0)) : '-'}</td>
+                    <td className="py-1 pr-2">{x.doc ? nameOf(x.doc) : '-'}</td>
+                    <td className="py-1 pr-2 text-right tabular-nums">{x.doc ? formatPeso(owedOf(x.doc)) : '-'}</td>
                     <td className="py-1 pr-2 text-right tabular-nums font-bold">{formatPeso(x.amt)}</td>
                     <td className="py-1 pr-2">{x.method || '-'}</td>
                     <td className="py-1 pr-2">{x.method === 'Check' ? `Check ${x.checkNumber}` : x.reference}</td>

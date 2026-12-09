@@ -2243,7 +2243,7 @@ It posts only what is not already accrued for that month.`)) return;
           <PayablesTab apiFetch={apiFetch}
             ledgerSubTab={ledgerSubTab} apData={apData} exportApPDF={exportApPDF} setApPayModal={setApPayModal} apPayModal={apPayModal} apPayForm={apPayForm}
             setApPayForm={setApPayForm} cashAndBankAccounts={cashAndBankAccounts} suppliers={suppliers} submitApPayment={submitApPayment} apPaySubmitting={apPaySubmitting} apCreditEntries={apCreditEntries}
-            agingBuckets={agingBuckets} />
+            agingBuckets={agingBuckets} fetchApData={fetchApData} />
 
           {/* ===== SALES BY PAYMENT METHOD ===== */}
           {ledgerSubTab === 'payments' && (
