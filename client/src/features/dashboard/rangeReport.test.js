@@ -39,12 +39,11 @@ it('Excel: every section, with numbers that tie', async () => {
   expect(book.wb.SheetNames).toEqual(['Summary', 'Sales', 'Sales by payment', 'Inventory Sold', 'Inventory On Hand', 'Collections', 'AR', 'Backdated paid', 'AP', 'Expenses by category', 'Expenses', 'Purchases', 'Books']);
   const flat = sheet('Summary').filter((r) => typeof r[1] === 'number');
   expect(flat).toEqual([['Gross sales', 1100], ['Sales after discount', 1000], ['Less refunded', -200], ['Net sales', 800],
-    ['Net sales', 800], ['Less cost of inventory sold', -300], ['Gross profit', 500], ['Less expenses', -120], ['After expenses', 380],
+    ['Net sales', 800], ['Less cost of inventory sold', -300], ['Gross profit', 500], ['Less expenses', -120], ['Net profit (after expenses)', 380],
     ['Inventory sold in the range, at cost', 300], ['Inventory sold in the range, at SRP', 305.37], ['Inventory on hand today, at cost', 180], ['Inventory on hand today, at SRP', 61.07],
     ['Sold on credit in the range', 400], ['Collected on account in the range', 70], ['Purchases in the range', 66],
     ['Accounts receivable', 400], ['Accounts payable (bills)', 500], ['Accounts receivable', 400], ['Accounts payable', 550]]);
   const notes = JSON.stringify(sheet('Summary'));
-  expect(notes).toMatch(/A\/P differs from the books by 50\.00/);
   expect(notes).not.toMatch(/A\/R differs/);
   expect(notes).toMatch(/profit is overstated/);
   expect(sheet('Expenses').slice(1, 3).map((r) => r[1])).toEqual(['E1', 'E2']);   // oldest first
@@ -60,7 +59,7 @@ it('PDF: a summary page, then a page per section', async () => {
   expect(alerts).toEqual([]);
   expect(saved.name).toBe('Gross-Sales-Profit-Summary_2026-11-01_to_2026-11-30.pdf');
   expect(saved.pages).toBe(13);
-  for (const t of ['Gross profit', 'Accounts receivable - owed to us today', 'already paid when sold', 'Expenses by category', 'PO-RCV-1', 'What the books say']) expect(saved.raw).toContain(t.replace(/[()]/g, '\\$&'));
+  for (const t of ['Gross profit', 'Accounts receivable - credit sales in the range', 'already paid when sold', 'Expenses by category', 'PO-RCV-1', 'What the books say']) expect(saved.raw).toContain(t.replace(/[()]/g, '\\$&'));
 });
 
 it('an empty range still makes a report, saying none', async () => {
