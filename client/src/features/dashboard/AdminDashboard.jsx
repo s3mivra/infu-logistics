@@ -3794,67 +3794,63 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
 
   const submitArSettlement = async () => {
     if (settleSubmitting || !settleModal?.order) return;
-    const amt = parseFloat(settleForm.amount);
-    if (!amt || amt <= 0) return ui.alert('Enter a valid amount.');
-    // The remaining balance, not the invoice face value - a second collection
-    // on a partly paid invoice may only take what is left. An amount ABOVE
-    // that is allowed when a real client account can hold the excess as
-    // credit (see SettleArModal's own overpaying/blockedOverpay handling) -
-    // only reject it here when there's genuinely nowhere for it to go.
+    // One collection may come in several ways (part cash, part bank, a
+    // check...): each part is recorded as its own collection, in order, so
+    // each keeps its own account, reference and check details.
+    const common = { note: settleForm.note, collectionDate: settleForm.collectionDate, collectedBy: settleForm.collectedBy };
+    const parts = [
+      { paymentMethod: settleForm.paymentMethod, amount: settleForm.amount, referenceNumber: settleForm.referenceNumber, depositDate: settleForm.depositDate,
+        checkNumber: settleForm.checkNumber, checkDate: settleForm.checkDate, checkBank: settleForm.checkBank, checkDrawer: settleForm.checkDrawer },
+      ...(settleForm.splits || []).map((x) => ({ depositDate: settleForm.depositDate, ...x })),
+    ].map((x) => ({ ...x, amt: parseFloat(x.amount) }));
+    if (parts.some((x) => !x.amt || x.amt <= 0)) return ui.alert('Enter a valid amount for every payment.');
+    const total = parts.reduce((t, x) => t + x.amt, 0);
     const outstanding = settleModal.order.balance ?? settleModal.order.total;
-    if (amt > outstanding + 0.01 && !settleModal.order.clientId) {
-      return ui.alert(`Amount exceeds the ₱${outstanding.toFixed(2)} still outstanding on this invoice, and this order has no client account to credit the excess to.`);
+    if (total > outstanding + 0.01 && !settleModal.order.clientId) {
+      return ui.alert(`The payments add up to more than the ₱${outstanding.toFixed(2)} still outstanding, and this order has no client account to credit the excess to.`);
     }
-    // A check has no deposit date at collection time - it is booked to Checks
-    // on Hand and only reaches an account when it clears, which the check
-    // register drives. So the deposit-date rule only applies to real deposits.
-    const isCheck = settleForm.paymentMethod === 'Check';
-    if (isCheck && !String(settleForm.checkNumber || '').trim())
-      return ui.alert('Enter the check number.');
-    // Every other tender needs a reference tying it to a real transaction -
-    // a check's own check number already serves that role for Check.
-    if (!isCheck && !String(settleForm.referenceNumber || '').trim())
-      return ui.alert('Enter a reference number (bank transaction ID, GCash ref, etc.).');
-    if (!isCheck && settleForm.depositDate && settleForm.collectionDate && settleForm.depositDate < settleForm.collectionDate)
-      return ui.alert('Deposit date cannot be earlier than the collection date.');
+    for (const x of parts) {
+      const isCheck = x.paymentMethod === 'Check';
+      if (isCheck && !String(x.checkNumber || '').trim()) return ui.alert('Enter the check number for each check.');
+      if (!isCheck && !String(x.referenceNumber || '').trim()) return ui.alert(`Enter a reference number for the ${x.paymentMethod} payment.`);
+      if (!isCheck && x.depositDate && settleForm.collectionDate && x.depositDate < settleForm.collectionDate) return ui.alert('Deposit date cannot be earlier than the collection date.');
+    }
     setSettleSubmitting(true);
+    let last = null; let done = 0;
     try {
-      const res = await apiFetch(`/api/orders/${settleModal.order._id}/settle-ar`, {
-        method: 'POST',
-        body: JSON.stringify({
-          amount: amt, paymentMethod: settleForm.paymentMethod, note: settleForm.note,
-          referenceNumber: settleForm.referenceNumber,
-          collectionDate: settleForm.collectionDate,
-          depositDate: isCheck ? undefined : settleForm.depositDate,
-          collectedBy: settleForm.collectedBy,
-          ...(isCheck ? {
-            checkNumber: settleForm.checkNumber,
-            checkDate: settleForm.checkDate || undefined,
-            checkBank: settleForm.checkBank,
-            checkDrawer: settleForm.checkDrawer,
-          } : {}),
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
+      for (const x of parts) {
+        const isCheck = x.paymentMethod === 'Check';
+        const res = await apiFetch(`/api/orders/${settleModal.order._id}/settle-ar`, {
+          method: 'POST',
+          body: JSON.stringify({
+            ...common, amount: x.amt, paymentMethod: x.paymentMethod, referenceNumber: x.referenceNumber,
+            depositDate: isCheck ? undefined : x.depositDate,
+            ...(isCheck ? { checkNumber: x.checkNumber, checkDate: x.checkDate || undefined, checkBank: x.checkBank, checkDrawer: x.checkDrawer } : {}),
+          }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          ui.alert(`${done ? `${done} of ${parts.length} payment(s) were recorded. ` : ''}The ${x.paymentMethod} payment of ₱${x.amt.toFixed(2)} failed: ${data.error || 'could not record it.'}`);
+          break;
+        }
+        last = data; done++;
+      }
+      if (done) { fetchArOutstanding(); fetchArAgeing(); }
+      if (done === parts.length) {
         setSettleModal(null);
         setSettleForm(SETTLE_FORM_BLANK);
-        fetchArOutstanding();
-        fetchArAgeing();
-        // Say plainly whether the invoice closed or is still carrying a
-        // balance - the whole point of partial collections.
-        // A check settles the invoice on paper, but the money is not real until
-        // it clears - say so rather than letting it read like cash in hand.
-        const tail = isCheck ? ' The check is On Hand until it clears - track it in Collections.' : '';
-        const overpayTail = data.overpay > 0 ? ` ₱${data.overpay.toFixed(2)} overpaid - credited to the client's balance (now ₱${(data.clientCreditBalance ?? 0).toFixed(2)}).` : '';
-        ui.alert((data.fullySettled
-          ? 'Collection recorded. Invoice fully settled.'
-          : `Collection recorded. ₱${(data.balance ?? 0).toFixed(2)} still outstanding on this invoice.`) + tail + overpayTail);
-      } else {
-        ui.alert(data.error || 'Failed to record the collection.');
+        const anyCheck = parts.some((x) => x.paymentMethod === 'Check');
+        const tail = anyCheck ? ' The check is On Hand until it clears - track it in Collections.' : '';
+        const overpayTail = last.overpay > 0 ? ` ₱${last.overpay.toFixed(2)} overpaid - credited to the client's balance (now ₱${(last.clientCreditBalance ?? 0).toFixed(2)}).` : '';
+        const how = parts.length > 1 ? ` (${parts.map((x) => `${x.paymentMethod} ₱${x.amt.toFixed(2)}`).join(' + ')})` : '';
+        ui.alert((last.fullySettled
+          ? `Collection recorded${how}. Invoice fully settled.`
+          : `Collection recorded${how}. ₱${(last.balance ?? 0).toFixed(2)} still outstanding on this invoice.`) + tail + overpayTail);
+      } else if (done) {
+        setSettleModal(null); setSettleForm(SETTLE_FORM_BLANK);
       }
     } catch {
-      ui.alert('Network error.');
+      ui.alert(`${done ? `${done} of ${parts.length} payment(s) were recorded before the ` : ''}Network error.`);
     } finally {
       setSettleSubmitting(false);
     }

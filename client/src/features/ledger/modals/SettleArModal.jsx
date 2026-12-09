@@ -20,7 +20,11 @@ export default function SettleArModal() {
   // Older rows (and any caller that hasn't been updated) carry no `balance` -
   // fall back to the face value, which is correct when nothing is paid yet.
   const outstanding = Number(order.balance ?? face) || 0;
-  const entered = parseFloat(settleForm.amount);
+  const splits = settleForm.splits || [];
+  const setSplit = (i, patch) => setSettleForm({ ...settleForm, splits: splits.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+  const splitsTotal = splits.reduce((t, x) => t + (parseFloat(x.amount) || 0), 0);
+  const first = parseFloat(settleForm.amount);
+  const entered = splits.length ? (Number.isFinite(first) ? first : 0) + splitsTotal : first;
   const remainingAfter = Number.isFinite(entered) ? Math.max(0, +(outstanding - entered).toFixed(2)) : outstanding;
   const isPartial = Number.isFinite(entered) && entered > 0 && entered < outstanding - 0.01;
   const overpaying = Number.isFinite(entered) && entered > outstanding + 0.01;
@@ -39,6 +43,7 @@ export default function SettleArModal() {
   // reconciled - a check's own check number already serves that role for
   // Check, so only every other method needs the generic reference field.
   const missingReference = !isCheck && !String(settleForm.referenceNumber || '').trim();
+  const splitIncomplete = splits.some((x) => !(parseFloat(x.amount) > 0) || (x.paymentMethod === 'Check' ? !String(x.checkNumber || '').trim() : !String(x.referenceNumber || '').trim()));
 
   const peso = formatPeso;
   return (
@@ -71,7 +76,7 @@ export default function SettleArModal() {
               )}
             </div>
             <div>
-              <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Amount Received *</label>
+              <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">{splits.length ? 'First payment *' : 'Amount Received *'}</label>
               <input type="number" min="0" step="0.01" value={settleForm.amount} onChange={e => setSettleForm({...settleForm, amount: e.target.value})}
                 className={`w-full bg-page-bg border rounded-xl px-3 py-3 text-fg text-xl font-black tabular-nums outline-none focus:border-brand/60 ${blockedOverpay ? 'border-red-500/60' : overpaying ? 'border-amber-500/60' : 'border-white/10'}`} />
               <div className="flex items-center justify-between mt-1.5 gap-2">
@@ -89,7 +94,7 @@ export default function SettleArModal() {
                 ) : (
                   <p className="text-[10px] text-fg/65">Enter less than the full amount to record a partial collection.</p>
                 )}
-                <button type="button" onClick={() => setSettleForm({ ...settleForm, amount: outstanding.toFixed(2) })}
+                <button type="button" onClick={() => setSettleForm({ ...settleForm, amount: Math.max(0, outstanding - splitsTotal).toFixed(2) })}
                   className="shrink-0 text-[10px] font-black uppercase tracking-wider bg-white/5 hover:bg-white/10 text-fg/65 px-2 py-1 rounded-lg transition">
                   Full
                 </button>
@@ -166,6 +171,36 @@ export default function SettleArModal() {
                 </p>
               </div>
             )}
+            {/* Split payment: the rest of the same collection, paid another way. */}
+            {splits.map((x, i) => (
+              <div key={i} className="rounded-xl border border-info/30 bg-info/5 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-info">Payment {i + 2}</p>
+                  <button type="button" onClick={() => setSettleForm({ ...settleForm, splits: splits.filter((_, k) => k !== i) })} className="text-[10px] font-black text-danger hover:underline">Remove</button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <select value={x.paymentMethod} onChange={e => setSplit(i, { paymentMethod: e.target.value })} aria-label={`Payment ${i + 2} method`} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60">
+                    {['Cash on Hand', 'Bank Transfer', 'Check', 'QR', 'GCash', 'Maya', 'Maribank'].map(m => <option key={m}>{m}</option>)}
+                  </select>
+                  <input type="number" min="0" step="0.01" placeholder="Amount" value={x.amount} onChange={e => setSplit(i, { amount: e.target.value })} aria-label={`Payment ${i + 2} amount`} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60 tabular-nums" />
+                </div>
+                {x.paymentMethod === 'Check' ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="text" placeholder="Check number *" value={x.checkNumber || ''} onChange={e => setSplit(i, { checkNumber: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                    <input type="text" placeholder="Bank" value={x.checkBank || ''} onChange={e => setSplit(i, { checkBank: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                    <input type="text" placeholder="Drawer" value={x.checkDrawer || ''} onChange={e => setSplit(i, { checkDrawer: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                    <input type="date" value={x.checkDate || ''} onChange={e => setSplit(i, { checkDate: e.target.value })} aria-label="Check date" className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                  </div>
+                ) : (
+                  <input type="text" placeholder="Reference No. *" value={x.referenceNumber || ''} onChange={e => setSplit(i, { referenceNumber: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                )}
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" onClick={() => setSettleForm({ ...settleForm, splits: [...splits, { paymentMethod: settleForm.paymentMethod === 'Bank Transfer' ? 'Cash on Hand' : 'Bank Transfer', amount: Math.max(0, outstanding - (Number.isFinite(entered) ? entered : 0)).toFixed(2), referenceNumber: '' }] })}
+                className="text-[11px] font-black uppercase tracking-wider bg-info/15 text-info hover:bg-info/25 px-3 py-2 rounded-lg transition">+ Split payment</button>
+              {splits.length > 0 && <p className="text-[11px] font-black text-fg tabular-nums">Total {peso(Number.isFinite(entered) ? entered : 0)}</p>}
+            </div>
             <div>
               <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Collected By (optional)</label>
               <input type="text" placeholder="Rider / collector name..." value={settleForm.collectedBy || ''} onChange={e => setSettleForm({...settleForm, collectedBy: e.target.value})}
@@ -187,7 +222,7 @@ export default function SettleArModal() {
             </div>
           </div>
           <div className="px-5 pb-5 pt-3 border-t border-white/10">
-            <button onClick={submitArSettlement} disabled={settleSubmitting || blockedOverpay || datesOutOfOrder || missingCheckNo || missingReference}
+            <button onClick={submitArSettlement} disabled={settleSubmitting || blockedOverpay || datesOutOfOrder || missingCheckNo || missingReference || splitIncomplete}
               className="w-full py-4 bg-brand text-on-brand font-black rounded-xl uppercase tracking-widest text-sm hover:bg-brand/90 active-press transition shadow-elev-2 disabled:opacity-50 min-h-[56px] flex items-center justify-center gap-2">
               <Check size={18}/> {settleSubmitting ? 'Recording…' : overpaying ? 'Record & Credit Overpayment' : isPartial ? 'Record Partial Payment' : 'Record Collection'}
             </button>
