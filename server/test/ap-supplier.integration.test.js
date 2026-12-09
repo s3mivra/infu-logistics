@@ -99,6 +99,13 @@ describe('paying a supplier draws down their balance', () => {
     expect(pay).toBeTruthy();
   });
 
+  it('books a payment from a sheet on its own date', async () => {
+    const res = await request(app).post('/api/finance/ap-payment').set(auth(superToken))
+      .send({ amount: 2, payFromAccount: '112000', supplierId: supplierBId, referenceNumber: 'BDO-77', paymentDate: '2026-11-20' });
+    expect(res.status).toBe(200);
+    expect(new Date(res.body.journalEntry.date).toISOString().slice(0, 10)).toBe('2026-11-20');
+  });
+
   it('rejects a payment against a supplier that does not exist', async () => {
     const res = await request(app).post('/api/finance/ap-payment').set(auth(superToken))
       .send({ amount: 50, payFromAccount: '111000', supplierId: new mongoose.Types.ObjectId().toString() });
