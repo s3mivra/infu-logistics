@@ -47,7 +47,7 @@ it('Excel: every section, with numbers that tie', async () => {
   expect(notes).not.toMatch(/A\/R differs/);
   expect(notes).toMatch(/profit is overstated/);
   expect(sheet('Expenses').slice(1, 3).map((r) => r[1])).toEqual(['E1', 'E2']);   // oldest first
-  expect(sheet('AR').at(-1).at(-1)).toBe(400);   // the bank-paid one is not owed
+  expect(sheet('AR').find((r) => String(r[0]).startsWith('TOTAL'))[7]).toBe(400);   // the bank-paid one is not owed
   expect(sheet('Purchases')[1].slice(5)).toEqual(['kg', 0.754, 'Received', 132]);
   expect(sheet('Inventory Sold')[1].slice(2, 5)).toEqual(['kg', 3.77, 0.377]);
   expect(sheet('Inventory On Hand').slice(1).filter((r) => r.length > 3)).toEqual([[undefined, 'MILK', 'kg', 0.754, 238.73, 81, 180, 61.07].map((v) => v ?? ''), expect.arrayContaining([180, 61.07])]);
