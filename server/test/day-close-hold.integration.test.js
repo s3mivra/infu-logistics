@@ -3,7 +3,7 @@ import { it, expect, beforeAll, afterAll, describe } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
-import { closeDayOrders, AUTO_CLOSE_NAME } from '../lib/dayClose.js';
+import { closeDayOrders, putAwayFinished, AUTO_CLOSE_NAME } from '../lib/dayClose.js';
 import { paidInFull, paidSome, holdsStock } from '../lib/orderHold.js';
 
 let app, stop, tok, inv, prod; const M = (x) => mongoose.model(x);
@@ -155,5 +155,19 @@ describe('the hold', () => {
     await M('Order').updateOne({ _id: o._id }, { $set: { status: 'Cancelled' } });
     expect((await call('get', '/api/reservations')).status).toBe(200);
     await settles(0);
+  });
+});
+
+describe('catching up a missed midnight', () => {
+  it('puts away finished orders from before today, leaves today\'s and open ones', async () => {
+    const yesterday = new Date(Date.now() - 36 * 3600 * 1000);
+    const old = await place(1); await M('Order').updateOne({ _id: old._id }, { $set: { status: 'Completed', completedAt: yesterday, isArchived: false } });
+    const fresh = await place(1); await M('Order').updateOne({ _id: fresh._id }, { $set: { status: 'Completed', completedAt: new Date(), isArchived: false } });
+    const open = await place(1); await M('Order').updateOne({ _id: open._id }, { $set: { status: 'Preparing', isArchived: false }, $currentDate: {} });
+    await putAwayFinished(M('Order'), { before: new Date(Date.now() - 12 * 3600 * 1000) });
+    const by = async (o) => (await M('Order').findById(o._id).lean()).isArchived;
+    expect(await by(old)).toBe(true);
+    expect(await by(fresh)).toBe(false);
+    expect(await by(open)).toBe(false);
   });
 });
