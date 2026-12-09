@@ -1485,7 +1485,10 @@ export default function ProcurementTab({ ctx }) {
                               <p className="text-fg/80 text-xs">
                                 Ordered: {l.orderedQty} {l.unit} @ {money(l.unitCost)}
                                 {alreadyIn > 0 && <span className="text-success"> · Received so far: {alreadyIn}</span>}
-                                <span className="text-warning"> · Missing: {rem} {l.unit}</span>
+                                {/* What will still be missing after this receipt, not before it. */}
+                                {recv >= rem - 1e-9
+                                  ? <span className="text-success"> · {recv > rem + 1e-9 ? `All here (+${+(recv - rem).toFixed(3)} over)` : 'All here'}</span>
+                                  : <span className="text-warning"> · Missing: {+(rem - recv).toFixed(3)} {l.unit}{recv > 0 ? ` of ${rem}` : ''}</span>}
                               </p>
                             </div>
                             {more.length > 0 && (
