@@ -91,7 +91,9 @@ export async function syncTransferBooking(order, { session = null } = {}) {
     return 'reversed';
   }
   // The sale's own entry: everything in it except the stock leaving is undone.
-  const sale = await JE.findOne({ reference: String(order.orderNumber), description: /^Sales & COGS/ }, { lines: 1 }, opt).sort({ _id: -1 }).lean();
+  // A till sale's entry carries the order number; a backdated one names it.
+  const num = String(order.orderNumber).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const sale = await JE.findOne({ $or: [{ reference: String(order.orderNumber), description: /^Sales & COGS/ }, { description: new RegExp(`^Backdated sale: ${num}(\\s|$|\\()`) }] }, { lines: 1 }, opt).sort({ _id: -1 }).lean();
   if (!sale) return null;
   const lines = [];
   let cogs = 0;

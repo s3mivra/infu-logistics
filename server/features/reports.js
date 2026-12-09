@@ -1703,7 +1703,12 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
     const bareSplits = orders.filter(o => o.paymentMethod === 'Split' && !(o.payments || []).some(p => p.method && p.method !== 'Split' && Number(p.amount) > 0));
     if (bareSplits.length) {
       const METHOD_OF = { '111000': 'Cash', '112000': 'Bank Transfer', '113000': 'E-Wallet', '115000': 'Check', '120000': 'On Account', '260100': 'Client Credit', '260200': 'Deposit' };
-      const ents = await JournalEntry.find({ reference: { $in: bareSplits.map(o => String(o.orderNumber)) }, description: /^Sales & COGS/ }, { reference: 1, lines: 1 }).sort({ _id: 1 }).lean();
+      // A till sale's entry carries the order number as its reference; a
+      // backdated one names it in its description ("Backdated sale: ORD-...").
+      const nums = bareSplits.map(o => String(o.orderNumber));
+      const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const ents = (await JournalEntry.find({ $or: [{ reference: { $in: nums }, description: /^Sales & COGS/ }, { description: new RegExp(`^Backdated sale: (${nums.map(esc).join('|')})(\\s|$|\\()`) }] }, { reference: 1, description: 1, lines: 1 }).sort({ _id: 1 }).lean())
+        .map(e => ({ ...e, reference: /^Backdated sale: /.test(e.description || '') ? String(e.description).slice(16).split(/[\s(]/)[0] : e.reference }));
       const partsOf = new Map();
       for (const e of ents) {
         const parts = new Map();
