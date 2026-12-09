@@ -592,7 +592,10 @@ export default function registerBills(ctx) {
       const outstanding = money(bill.amount - (bill.paidAmount || 0));
       if (outstanding <= 0) return res.status(409).json({ success: false, error: 'This bill is already fully paid.' });
 
-      const { amount, payFromAccount, referenceNumber } = req.body || {};
+      const { amount, payFromAccount, referenceNumber, paymentDate } = req.body || {};
+      // Paid on another day (a bulk settlement from a sheet): booked on that day, never in the future.
+      const paidOnRaw = /^\d{4}-\d{2}-\d{2}$/.test(String(paymentDate || '')) ? new Date(`${paymentDate}T12:00:00+08:00`) : null;
+      const paidOn = paidOnRaw && paidOnRaw <= new Date() ? paidOnRaw : new Date();
       const paidAmt = money(amount !== undefined && amount !== null && amount !== '' ? amount : outstanding);
       if (!paidAmt || paidAmt <= 0) return res.status(400).json({ success: false, error: 'Amount must be positive.' });
 
@@ -613,7 +616,7 @@ export default function registerBills(ctx) {
       lines.push({ accountCode: srcCode, accountName: srcName, debit: 0, credit: paidAmt });
       assertBalanced(lines, reference);
       await JournalEntry.create({
-        date: new Date(), reference,
+        date: paidOn, reference,
         description: `Payment for bill ${bill.billNumber} (${bill.description || bill.poNumber || bill.supplierName})${overpay > 0 ? ` - includes ₱${overpay.toFixed(2)} overpayment (credited to supplier)` : ''}${referenceNumber ? ` [ref: ${referenceNumber}]` : ''}`,
         lines, totalDebit: paidAmt, totalCredit: paidAmt,
         supplierId: String(bill.supplierId), supplierName: bill.supplierName,
@@ -627,7 +630,7 @@ export default function registerBills(ctx) {
 
       bill.paidAmount = money((bill.paidAmount || 0) + applied);
       bill.status = bill.paidAmount >= bill.amount - 0.01 ? 'Paid' : 'Partially Paid';
-      bill.paidAt = new Date();
+      bill.paidAt = paidOn;
       bill.journalEntryRef = reference;
       bill.paymentReference = referenceNumber || '';
       bill.payments.push({

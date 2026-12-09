@@ -1,3 +1,4 @@
+import BulkSettle from './BulkSettle.jsx';
 import { formatDate } from '../../shared/dates.js';
 import { Download } from 'lucide-react';
 import { formatPeso } from '../../shared/money.js';
@@ -28,6 +29,7 @@ export default function ReceivablesTab({
   const [voidedQ, setVoidedQ] = useState('');   // the search the Voided list is showing
   const [openRows, setOpenRows] = useState(() => new Set());
   const showVoided = isSuperAdmin && voidedTab;
+  const [bulkOpen, setBulkOpen] = useState(false);
   // The voided list, as searched: the same rows as its Excel, on A4 landscape.
   const exportVoidedPdf = async () => {
     try {
@@ -137,6 +139,8 @@ export default function ReceivablesTab({
               )}
             </div>
             {(showVoided || arOutstanding.orders.length > 0) && <button onClick={() => exportArPDF(showVoided ? { voided: true, q: voidedQ } : { orders: arShown, filters: arFilters })} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition shrink-0"><Download size={12} /> PDF</button>}
+            {isSuperAdmin && !showVoided && arOutstanding.orders.length > 0 && <button type="button" onClick={() => setBulkOpen(true)} title="Export the unpaid sales, fill in the payments, import and post them" className="flex items-center gap-2 bg-info/20 hover:bg-info/30 text-info px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition shrink-0">Settle from sheet</button>}
+            {bulkOpen && <BulkSettle mode="ar" rows={arOutstanding.orders.filter(o => !o.stockTransfer)} apiFetch={apiFetch} onClose={() => setBulkOpen(false)} onDone={() => fetchArOutstanding()} />}
             {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArExcel} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition shrink-0 shadow"><Download size={14} /> Export Excel</button>}
             {(showVoided || arOutstanding.orders.length > 0) && <button type="button" onClick={exportArPdf} className="flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl font-black text-xs uppercase tracking-wider transition shrink-0 shadow"><Download size={14} /> Export PDF</button>}
           </div>

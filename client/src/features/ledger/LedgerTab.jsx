@@ -63,6 +63,7 @@ import { startTask, updateTask, endTask } from '../../shared/progress';
 import { loadXlsx } from '../../shared/xlsx';
 import { pnlStatementRows, statementNumber, monthLabel } from './pnlRows';
 import BooksGap from './BooksGap.jsx';
+import BulkSettle from './BulkSettle.jsx';
 // ── LedgerTab - extracted from AdminDashboard.jsx ──
 // All state and handlers come in via the `ctx` prop.
 // The P&L and the Balance Sheet each used to be two pages, one per period
@@ -1044,6 +1045,7 @@ Cost of goods sold booked for ${costed} order(s) - ${php(costSum)}.` : '')
   const [bookshealth, setBooksHealth] = useState(null);
   const [bookshealthLoading, setBooksHealthLoading] = useState(false);
   const [gapOpen, setGapOpen] = useState(null);
+  const [billBulkOpen, setBillBulkOpen] = useState(false);
   const loadBooksHealth = async () => {
     setBooksHealthLoading(true);
     try {
@@ -2559,6 +2561,8 @@ It posts only what is not already accrued for that month.`)) return;
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => setBillCreate(c => ({ ...c, open: !c.open }))} className="flex items-center gap-2 px-4 py-2 bg-white/5 text-fg/70 rounded-xl font-bold text-sm hover:bg-white/10 transition"><Plus size={14}/> Manual bill</button>
+                  {isSuperAdmin && <button type="button" onClick={() => setBillBulkOpen(true)} title="Export the unpaid bills, fill in the payments, import and post them" className="flex items-center gap-2 px-4 py-2 bg-info/20 hover:bg-info/30 text-info rounded-xl font-black text-sm transition">Settle from sheet</button>}
+                  {billBulkOpen && <BulkSettle mode="ap" rows={(bills || []).filter(b => ['Approved', 'Partially Paid'].includes(b.status))} apiFetch={apiFetch} onClose={() => setBillBulkOpen(false)} onDone={() => fetchBills()} />}
                   {bills && bills.length > 0 && <button onClick={exportBillsPDF} className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> PDF</button>}
                   <button onClick={() => fetchBills()} className="flex items-center gap-2 px-4 py-2 bg-brand text-on-brand rounded-xl font-bold text-sm hover:bg-brand/90 transition"><RefreshCw size={14}/> Refresh</button>
                 </div>
