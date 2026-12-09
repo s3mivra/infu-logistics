@@ -69,7 +69,9 @@ export async function syncTransferBooking(order, { session = null } = {}) {
         await JE.create([{ reference: moveRef, description: `Stock transfer ${order.orderNumber}: owed back by the branch at cost`, totalDebit: old, totalCredit: old,
           lines: [{ accountCode: DUE_FROM.code, accountName: DUE_FROM.name, debit: old, credit: 0 }, { accountCode: OLD_CLEARING, accountName: 'Hub Transfer Clearing (Inter-branch)', debit: 0, credit: old }] }], opt);
       }
-      const cost = old > 0 ? old : costIn(last.lines, DUE_FROM.code);
+      // Entries from before 170400 carried the cost on 170300 under this name.
+      const named = r2((last.lines || []).filter((l) => String(l.accountCode) === '170300' && l.accountName === DUE_FROM.name).reduce((t, l) => t + (Number(l.debit) || 0) - (Number(l.credit) || 0), 0));
+      const cost = old > 0 ? old : (costIn(last.lines, DUE_FROM.code) || named);
       if (order.transferCost == null || order.arAccount !== DUE_FROM.code) await mark(cost);
       return old > 0 ? 'moved' : null;
     }

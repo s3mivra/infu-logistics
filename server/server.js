@@ -1373,12 +1373,22 @@ const runStartupTasks = async () => {
     try {
       const done = await Settings.findOne({ key: 'dueFromCodeV1' }).lean();
       if (!done) {
+        // The ledger is append-only: one entry moves what transfers booked to
+        // 170300 (lines named Due from Affiliates) over to 170400.
         const JE = mongoose.model('JournalEntry');
-        const r1 = await JE.updateMany({ lines: { $elemMatch: { accountCode: '170300', accountName: 'Due from Affiliates / Branches' } } },
-          { $set: { 'lines.$[l].accountCode': '170400' } }, { arrayFilters: [{ 'l.accountCode': '170300', 'l.accountName': 'Due from Affiliates / Branches' }] });
+        const [agg] = await JE.aggregate([{ $unwind: '$lines' }, { $match: { 'lines.accountCode': '170300', 'lines.accountName': 'Due from Affiliates / Branches' } },
+          { $group: { _id: null, d: { $sum: { $ifNull: ['$lines.debit', 0] } }, c: { $sum: { $ifNull: ['$lines.credit', 0] } }, n: { $sum: 1 } } }]);
+        const net = Math.round(((agg?.d || 0) - (agg?.c || 0)) * 100) / 100;
+        if (Math.abs(net) > 0.004) {
+          const due = { accountCode: '170400', accountName: 'Due from Affiliates / Branches' }, vat = { accountCode: '170300', accountName: 'Input VAT (Creditable)' };
+          const amt = Math.abs(net);
+          await JE.create({ date: new Date(), reference: 'DUEFROM-RECLASS-170400', totalDebit: amt, totalCredit: amt,
+            description: 'Stock transfers owed by branches: moved from 170300 (shared with Input VAT) to Due from Affiliates / Branches 170400',
+            lines: net > 0 ? [{ ...due, debit: amt, credit: 0 }, { ...vat, debit: 0, credit: amt }] : [{ ...vat, debit: amt, credit: 0 }, { ...due, debit: 0, credit: amt }] });
+        }
         const r2 = await Order.updateMany({ arAccount: '170300' }, { $set: { arAccount: '170400' } });
-        await Settings.findOneAndUpdate({ key: 'dueFromCodeV1' }, { key: 'dueFromCodeV1', value: { entries: r1.modifiedCount, orders: r2.modifiedCount, at: new Date() } }, { upsert: true });
-        log.info({ entries: r1.modifiedCount, orders: r2.modifiedCount }, '✅ Due from Affiliates moved off Input VAT to 170400');
+        await Settings.findOneAndUpdate({ key: 'dueFromCodeV1' }, { key: 'dueFromCodeV1', value: { moved: net, lines: agg?.n || 0, orders: r2.modifiedCount, at: new Date() } }, { upsert: true });
+        log.info({ moved: net, orders: r2.modifiedCount }, '✅ Due from Affiliates moved off Input VAT to 170400');
       }
     } catch (err) {
       log.error({ err }, 'Moving Due from Affiliates to 170400 failed - will retry next start');

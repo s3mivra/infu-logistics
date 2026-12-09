@@ -112,6 +112,19 @@ describe('paying a bill with an external reference number', () => {
   });
 });
 
+describe('paying a bill on an earlier day (settled from a sheet)', () => {
+  it('books the payment on that day; a future date falls back to today', async () => {
+    let n = 0; const mk = async () => { n += 1; const c = await auth('post', '/api/bills', tok).send({ supplierId, description: `Sheet pay ${n}`, amount: 140 + n, expenseAccountCode: '520000' }); expect(c.status, JSON.stringify(c.body)).toBe(200); await auth('post', `/api/bills/${c.body.bill._id}/approve`, tok); return c.body.bill._id; };
+    const a = await auth('post', `/api/bills/${await mk()}/pay`, tok).send({ payFromAccount: '112000', referenceNumber: 'BDO-1', paymentDate: '2026-11-15' });
+    expect(a.status).toBe(200);
+    const je = await mongoose.model('JournalEntry').findOne({ reference: a.body.bill.journalEntryRef }).lean();
+    expect(new Date(je.date).toISOString().slice(0, 10)).toBe('2026-11-15');
+    const b = await auth('post', `/api/bills/${await mk()}/pay`, tok).send({ payFromAccount: '111000', referenceNumber: 'X', paymentDate: '2999-01-01' });
+    const je2 = await mongoose.model('JournalEntry').findOne({ reference: b.body.bill.journalEntryRef }).lean();
+    expect(Math.abs(new Date(je2.date) - Date.now())).toBeLessThan(60000);
+  });
+});
+
 describe('manual bill rejection', () => {
   it('rejecting requires a reason and never posts a journal entry', async () => {
     const JournalEntry = mongoose.model('JournalEntry');

@@ -32,7 +32,7 @@ describe('stock transfers in the sales summary', () => {
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     expect(r.body.rows.map((x) => x.orderNumber).sort()).toEqual(['ST-1', 'ST-3']);
     expect(r.body.totals.total).toBe(1100);
-    expect(r.body.transfers.map((x) => [x.orderNumber, x.amount])).toEqual([['HT-ONE', 250], ['ST-2', 500], ['ST-3', 200]]);
+    expect(r.body.transfers.map((x) => [x.orderNumber, x.amount]).sort((a, b) => a[0].localeCompare(b[0]))).toEqual([['HT-ONE', 250], ['ST-2', 500], ['ST-3', 200]]);
     expect(r.body.transferTotals).toMatchObject({ total: 950, count: 3, srp: 700 });
     // Hub shipments are at cost and have no SRP; sales paid by transfer have both.
     const hub = r.body.transfers.find((x) => x.orderNumber === 'HT-ONE');
