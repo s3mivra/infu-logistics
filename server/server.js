@@ -1401,7 +1401,7 @@ const runStartupTasks = async () => {
         const past = await Order.find({ status: 'Completed', isComplimentary: { $ne: true }, ...transferOrderFilter() }, { orderNumber: 1, status: 1, paymentMethod: 1, payments: 1 }).lean();
         let booked = 0;
         for (const o of past) if (await syncTransferBooking(o)) booked += 1;
-        await Settings.findOneAndUpdate({ key: 'transferBookingV3' }, { key: 'transferBookingV2', value: { booked, at: new Date() } }, { upsert: true });
+        await Settings.findOneAndUpdate({ key: 'transferBookingV3' }, { key: 'transferBookingV3', value: { booked, at: new Date() } }, { upsert: true });
         log.info({ booked, checked: past.length }, '✅ Past stock transfers booked apart from sales');
       }
     } catch (err) {
