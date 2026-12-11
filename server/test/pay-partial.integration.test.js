@@ -112,3 +112,25 @@ describe('orders finished before this', () => {
     expect((await call('post', `/api/finance/batch-receivables/${ok._id}`, {}, admin)).status).toBe(403);
   });
 });
+
+describe('Give partial on an order being prepared', () => {
+  const cashIn = async (o) => { let t = 0; for (const e of await M('JournalEntry').find({ reference: (await read(o)).orderNumber }).lean()) for (const l of e.lines) if (l.accountCode === '111000') t += (l.debit || 0) - (l.credit || 0); return Math.round(t * 100) / 100; };
+  it('paid in cash: 4 now, 6 later - 1,000 cash once, nothing owed', async () => {
+    const o = await place(10);
+    await call('put', `/api/orders/${o._id}`, { status: 'Preparing', paymentMethod: 'Cash' });
+    expect((await batch(o, 4, { paymentMode: 'partial', paymentMethod: 'Cash' })).status).toBe('Partially Fulfilled');
+    expect((await batch(o, 6, { paymentMode: 'partial', paymentMethod: 'Cash' })).status).toBe('Completed');
+    expect(await cashIn(o)).toBe(1000);
+    await ties(o, 0);
+  });
+  it('split cash and credit, as the button sends it', async () => {
+    const o = await place(10);
+    await call('put', `/api/orders/${o._id}`, { status: 'Preparing', paymentMethod: 'Split', payments: [{ method: 'Cash', amount: 600 }, { method: 'Credit', amount: 400 }] });
+    const r = await call('post', `/api/orders/${o._id}/partial-fulfill`, { fulfill: [{ index: 0, qty: 4 }], paymentMode: 'partial', paymentMethod: 'Split' });
+    expect(r.status).toBe(200);
+    const r2 = await call('post', `/api/orders/${o._id}/partial-fulfill`, { fulfill: [{ index: 0, qty: 6 }], paymentMode: 'partial', paymentMethod: 'Split' });
+    expect(r2.body.order.status).toBe('Completed');
+    expect(await cashIn(o)).toBe(600);
+    await ties(o, 400);
+  });
+});

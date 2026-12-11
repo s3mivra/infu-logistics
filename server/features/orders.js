@@ -4447,6 +4447,18 @@ const partialFulfillOnce = async (req, res, mayRetry) => {
     // 2) Collect cash for the rest. In 'full' mode, take the entire remaining
     //    unpaid goods value now and park the not-yet-earned part as a deposit.
     const needRevenue = +(deltaValue - fromDeposit).toFixed(2);
+    // A Split order handed over in parts: each part is paid the way the whole
+    // order was - e.g. 60% Cash, 40% Credit - not booked to one account as "Split".
+    const parts = (order.payments || []).filter((p) => p && p.method && p.method !== 'Split' && Number(p.amount) > 0);
+    if (!tenders && mode === 'partial' && needRevenue > 0.005 && parts.length && (paymentMethod === 'Split' || order.paymentMethod === 'Split')) {
+      const sum = parts.reduce((t, p) => t + Number(p.amount), 0);
+      let left = needRevenue;
+      tenders = parts.map((p, i) => {
+        const amount = i === parts.length - 1 ? +left.toFixed(2) : +(needRevenue * Number(p.amount) / sum).toFixed(2);
+        left -= amount;
+        return { method: p.method, amount, reference: p.reference || '' };
+      }).filter((t) => t.amount > 0);
+    }
     if (tenders) {
       const remainingUnpaid = +(goodsTotal - (order.amountPaid || 0)).toFixed(2);
       const collectNow = +tenders.reduce((t, x) => t + x.amount, 0).toFixed(2);
