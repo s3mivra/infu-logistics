@@ -2682,6 +2682,14 @@ export default function OrdersTab({ ctx }) {
                                       In preparation…
                                     </div>
                                   )}
+                                  {/* Hand over part of it now - some lines, or fewer units of a
+                                      line - and keep the rest open (Partially Fulfilled). */}
+                                  {BUSINESS_TYPE === 'log' && departmentFilter === 'All' && !allDelivered && (order.items?.length > 0) && (
+                                    <button onClick={() => openPartial(order)} title="Give some of the units now; the rest stays open on this order"
+                                      className="w-full border border-amber-500/40 text-warning py-2.5 rounded-lg hover:bg-amber-500/10 font-black text-xs uppercase tracking-widest transition flex items-center justify-center gap-2">
+                                      <Package size={13} /> Give partial
+                                    </button>
+                                  )}
                                   {departmentFilter === 'All' && !allDelivered && (
                                     <button onClick={() => deleteOrder(order)} className="w-full border border-red-500/30 text-danger py-2 rounded-lg hover:bg-red-500/10 font-bold text-[11px] transition">Drop order</button>
                                   )}
