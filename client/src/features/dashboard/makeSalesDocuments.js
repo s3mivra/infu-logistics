@@ -8,6 +8,12 @@ import { } from '../../shared/businessDay.js';
 // Moved out of AdminDashboard.jsx as it was. The dashboard calls this once per
 // render and hands in what these functions read, so each one still sees
 // that render's values exactly as it did inline.
+// The date a document is billed on - not the day the order was keyed in. An
+// order taken on the 10th and billed on the 11th prints the 11th: the day it
+// was completed, or today while it is still open. A backdated sale keeps the
+// date it was entered for.
+export const billDate = (order) => new Date(order.isBackdated ? (order.createdAt || Date.now()) : (order.completedAt || Date.now()));
+
 export default function makeSalesDocuments(deps) {
   const {
     clientAccounts, systemSettings, BIZ_NAME,
@@ -20,9 +26,7 @@ export default function makeSalesDocuments(deps) {
   // After a return, what the customer kept and owes (shared/afterRefund.js).
   const printBillingStatement = (sold) => {
     const order = afterRefund(sold);
-    const dateStr = new Date(order.createdAt || Date.now()).toLocaleDateString('en-PH', {
-      year: 'numeric', month: 'long', day: 'numeric'
-    });
+    const dateStr = billDate(order).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
     const transactionNo = order.billingNumber || order.orderNumber || '-';
     const isDelivery = ['Manual Delivery', 'Lalamove'].includes(order.table);
 
@@ -137,7 +141,7 @@ export default function makeSalesDocuments(deps) {
     const BILL_PHONE = import.meta.env.VITE_BILLING_PHONE    || '';
 
     const drNo = order.billingNumber || order.orderNumber || '';
-    const dateStr = new Date(order.createdAt || Date.now()).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+    const dateStr = billDate(order).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
 
     // The customer's ORIGINAL shows a line's print name when the till gave one;
     // the office DUPLICATE always shows the real product name.
