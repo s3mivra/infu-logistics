@@ -1668,11 +1668,19 @@ export default function OrdersTab({ ctx }) {
                                 <CheckCircle size={10}/> All done
                               </span>
                             )}
-                            <span className="text-fg/65 text-[10px] ml-auto tabular-nums">{
-                              // A backdated sale has a day, not a time; a past order needs its day.
-                              order.isBackdated ? new Date(order.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
-                                : new Date(order.createdAt).toDateString() === new Date().toDateString() ? new Date(order.createdAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
-                                : new Date(order.createdAt).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                            <span className="ml-auto flex flex-col items-end leading-tight">
+                              <span className="text-fg/65 text-[10px] tabular-nums" title="Entered">{
+                                // A backdated sale has a day, not a time; a past order needs its day.
+                                order.isBackdated ? new Date(order.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+                                  : new Date(order.createdAt).toDateString() === new Date().toDateString() ? new Date(order.createdAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+                                  : new Date(order.createdAt).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                              {/* The day it was billed - what the billing statement and DR print. */}
+                              {order.completedAt && !order.isBackdated && (
+                                <span className="text-success text-[10px] font-bold tabular-nums" title="Billed (completed) - the date on the billing statement">
+                                  Billed {new Date(order.completedAt).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                              )}
+                            </span>
                           </div>
                           {order.orderNotes && (
                             <p className="text-[11px] text-fg/85 bg-yellow-500/10 border-l-2 border-yellow-500/60 rounded-r px-2 py-1 italic">
