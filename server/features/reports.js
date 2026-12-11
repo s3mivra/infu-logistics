@@ -1749,7 +1749,9 @@ app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePer
         const amt = Number(p.amount) || 0;
         const m = p.method || 'Cash';
         ch[CREDIT_METHODS.includes(m) ? 'credit' : paymentChannel(m)] += amt;
-        methods[m] = (methods[m] || 0) + amt;
+        // On Account, Credit, Charge, A/R: all the same - sold on credit, owed.
+        const label = CREDIT_METHODS.includes(m) ? 'On Account / Credit (A/R)' : m;
+        methods[label] = (methods[label] || 0) + amt;
       }
       const refId = o.clientId || o.clientAccountId || '';
       return {

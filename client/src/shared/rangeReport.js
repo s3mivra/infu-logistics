@@ -85,7 +85,7 @@ export function rangeReport({ sales, sold, expenses, money, inventory, date, uni
       rows: rows.map((r) => [date(r.date), r.customerId || '', r.customerName || '', r.orderNumber, Object.keys(r.methods || {}).join(' + '), r2(r.subtotal), r2(r.total), r2(r.refunded), r2((r.total || 0) - (r.refunded || 0))]),
       total: [`TOTAL (${rows.length} orders)`, '', '', '', '', r2(tot.subtotal), r2(tot.total), refunded, net] },
     { key: 'methods', title: 'Sales by payment type', sheet: 'Sales by payment', columns: [T('Payment type'), M('Amount')], rows: methods.map((m) => [m.method, m.amount]), total: ['TOTAL', sum(methods, 'amount')],
-      notes: ['As charged at the sale, before refunds. Credit and On Account are owed, not received.'] },
+      notes: ['As charged at the sale, before refunds. On Account / Credit (A/R) is owed, not received - what came in on it is under Collected on account.'] },
     inv,
     { key: 'hand', title: 'Inventory on hand today', sheet: 'Inventory On Hand', columns: [T('Code'), T('Item'), T('Unit'), N('On hand'), M('Unit cost'), M('SRP'), M('Cost total'), M('SRP total')],
       rows: hand.rows, total: [`TOTAL (${hand.rows.length} items)`, '', '', null, null, null, hand.cost, hand.srp],
