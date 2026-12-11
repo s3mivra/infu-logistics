@@ -185,7 +185,7 @@ describe('a Split sale saved without its parts', () => {
     await JE.create({ date: day, reference: 'SPL-TILL', description: 'Sales & COGS SPL-TILL', lines, totalDebit: 150, totalCredit: 150 });
     await JE.create({ date: day, reference: 'BD-SPL', description: 'Backdated sale: SPL-BD (sheet)', lines, totalDebit: 150, totalCredit: 150 });
     const r = await request(app).get('/api/reports/sales-summary?start=2026-12-05&end=2026-12-05').set('Authorization', `Bearer ${tok}`);
-    for (const no of ['SPL-TILL', 'SPL-BD']) expect(r.body.rows.find((x) => x.orderNumber === no).methods).toEqual({ Cash: 100, 'On Account': 50 });
+    for (const no of ['SPL-TILL', 'SPL-BD']) expect(r.body.rows.find((x) => x.orderNumber === no).methods).toEqual({ Cash: 100, 'On Account / Credit (A/R)': 50 });
     expect(r.body.totals.methods.Split).toBeUndefined();
   });
 });
