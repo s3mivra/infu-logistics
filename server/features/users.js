@@ -887,8 +887,13 @@ app.post('/api/auth/forgot-password', loginLimiter, async (req, res) => {
     await User.updateOne({ _id: u._id }, { $set: { resetTokenHash: sha(token), resetTokenExpires: new Date(Date.now() + RESET_MINUTES * 60000) } });
     const origin = String(req.get('origin') || ENV_ORIGINS?.[0] || '').replace(/\/$/, '');
     const link = `${origin}/?reset=${token}`;
-    await sendMail({ to: u.email, subject: 'Reset your password', text: `Hi ${u.name},\n\nSomeone asked to reset the password for your account. To choose a new one, open this link within ${RESET_MINUTES} minutes:\n\n${link}\n\nIf it was not you, ignore this email - your password stays the same.` })
-      .catch((err) => captureError(req, err));
+    const sent = await sendMail({ to: u.email, subject: 'Reset your password', text: `Hi ${u.name},\n\nSomeone asked to reset the password for your account. To choose a new one, open this link within ${RESET_MINUTES} minutes:\n\n${link}\n\nIf it was not you, ignore this email - your password stays the same.` })
+      .catch((err) => ({ ok: false, error: String(err?.message || err) }));
+    // sendMail reports failure instead of throwing: say so, rather than "we sent it".
+    if (!sent.ok) {
+      captureError(req, new Error(`Password reset email failed: ${sent.error}`));
+      return res.status(502).json({ success: false, error: 'We could not send the reset email right now. Try again later, or ask the owner to reset your password.' });
+    }
     await AuditLog.create({ userId: u.name, action: 'PASSWORD_RESET_REQUESTED', targetReference: String(req.ip || '').slice(0, 60) || 'unknown' }).catch(() => {});
     res.json({ success: true, sentTo: maskEmail(u.email), message: `We sent a reset link to ${maskEmail(u.email)}. Check your inbox (and spam).` });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
