@@ -41,7 +41,7 @@ export default function HelpHistory({ apiFetch, onClose }) {
             <div key={r._id} className={`rounded-xl border p-3 space-y-1 ${r.status === 'Open' ? 'border-red-500/60' : 'border-white/10'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="flex-1 text-sm font-black text-fg">{r.clientName}{r.clientCode ? ` · ${r.clientCode}` : ''}</p>
-                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${r.status === 'Open' ? 'bg-red-600 text-white' : 'bg-white/10 text-fg/75'}`}>{r.status}</span>
+                <span className={`text-[10px] font-black uppercase px-2 py-1 rounded ${r.status === 'Open' ? 'bg-red-600 text-white' : 'bg-white/10 text-fg/75'}`}>{r.status}</span>
               </div>
               <p className="text-[11px] text-fg/65">Asked {formatDateTime(r.createdAt)}{r.status === 'Handled' ? ` · handled by ${r.handledBy || 'staff'} ${formatDateTime(r.handledAt)}` : ''}</p>
               {r.message && <p className="text-xs text-fg/85 whitespace-pre-line">{r.message}</p>}

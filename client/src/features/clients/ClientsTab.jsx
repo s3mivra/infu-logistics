@@ -545,45 +545,45 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
             )}
           </p>
         </div>
-        {HAS_CLIENT_LOGIN && <button type="button" onClick={() => setHelpOpen(true)} className="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-fg/85 text-xs font-bold hover:bg-white/10">Help requests</button>}
+        {HAS_CLIENT_LOGIN && <button type="button" onClick={() => setHelpOpen(true)} className="px-3 py-3 rounded-xl bg-white/5 border border-white/10 text-fg/85 text-xs font-bold hover:bg-white/10">Help requests</button>}
         {helpOpen && <HelpHistory apiFetch={apiFetch} onClose={() => setHelpOpen(false)} />}
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
           <input
             value={q} onChange={e => setQ(e.target.value)}
             placeholder="Search clients…"
-            className="bg-surface border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60 transition w-full sm:w-64"
+            className="bg-surface border border-white/10 rounded-xl pl-9 pr-3 py-3 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60 transition w-full sm:w-64"
           />
         </div>
         {can('clients.create') && (
           <button onClick={() => { setShowAdd(v => !v); setAddedLink(''); }} aria-expanded={showAdd}
-            className={`flex items-center gap-1.5 text-[10px] px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition ${showAdd ? 'bg-brand text-on-brand' : 'bg-brand/10 hover:bg-brand/20 text-brand-text'}`}>
+            className={`flex items-center gap-2 text-[10px] px-3 py-3 rounded-xl font-bold uppercase tracking-wider transition ${showAdd ? 'bg-brand text-on-brand' : 'bg-brand/10 hover:bg-brand/20 text-brand-text'}`}>
             <UserPlus size={14} /> Add client
           </button>
         )}
         {canInvite && (
           <button onClick={() => { setShowInvite(v => !v); setInviteLink(''); }} aria-expanded={showInvite}
-            className={`flex items-center gap-1.5 text-[10px] px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition ${showInvite ? 'bg-brand text-on-brand' : 'bg-brand/10 hover:bg-brand/20 text-brand-text'}`}>
+            className={`flex items-center gap-2 text-[10px] px-3 py-3 rounded-xl font-bold uppercase tracking-wider transition ${showInvite ? 'bg-brand text-on-brand' : 'bg-brand/10 hover:bg-brand/20 text-brand-text'}`}>
             <Link2 size={14} /> New client link
           </button>
         )}
         <button onClick={() => downloadDataset?.('clients')}
-          className="flex items-center gap-1.5 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-3 rounded-xl font-bold uppercase tracking-wider transition">
           <Download size={14} /> Export
         </button>
         <button onClick={() => downloadDataset?.('clients', { template: true })}
           title="Blank workbook with the same columns"
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-3 rounded-xl font-bold uppercase tracking-wider transition">
           <FileText size={14} /> Template
         </button>
-        <label className={`flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition ${importing ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
+        <label className={`flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-3 rounded-xl font-bold uppercase tracking-wider transition ${importing ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
           <Upload size={14} /> {importing ? 'Reading…' : 'Import'}
           <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
             onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; importClients(f); }} />
         </label>
         {isSuperAdmin && <button onClick={mergeWalkInCopies} disabled={mergingCopies}
           title="Find Walk-in records that copy a client's name and merge each into that client"
-          className="flex items-center gap-1.5 text-[10px] border border-amber-400/40 text-warning hover:bg-amber-400/10 px-3 py-2.5 rounded-xl font-black uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] border border-amber-400/40 text-warning hover:bg-amber-400/10 px-3 py-3 rounded-xl font-black uppercase tracking-wider transition disabled:opacity-40">
           <Link2 size={14} /> {mergingCopies ? 'Merging…' : 'Merge Walk-in copies'}
         </button>}
         <button onClick={load} disabled={loading}
@@ -599,10 +599,10 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
             {HAS_CLIENT_LOGIN ? 'New client. They get a setup link to choose their own username and password.' : 'New customer to bill.'}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-            <input required value={addForm.name} onChange={e => setAddForm({ ...addForm, name: e.target.value })} placeholder="Client name *" aria-label="Client name" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
-            <input value={addForm.phone} onChange={e => setAddForm({ ...addForm, phone: e.target.value })} placeholder="Phone" aria-label="Phone" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
-            <input type="email" value={addForm.email} onChange={e => setAddForm({ ...addForm, email: e.target.value })} placeholder="Email" aria-label="Email" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
-            <select value={addForm.paymentMethod} onChange={e => setAddForm({ ...addForm, paymentMethod: e.target.value })} aria-label="Payment method" className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60">
+            <input required value={addForm.name} onChange={e => setAddForm({ ...addForm, name: e.target.value })} placeholder="Client name *" aria-label="Client name" className="bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
+            <input value={addForm.phone} onChange={e => setAddForm({ ...addForm, phone: e.target.value })} placeholder="Phone" aria-label="Phone" className="bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
+            <input type="email" value={addForm.email} onChange={e => setAddForm({ ...addForm, email: e.target.value })} placeholder="Email" aria-label="Email" className="bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
+            <select value={addForm.paymentMethod} onChange={e => setAddForm({ ...addForm, paymentMethod: e.target.value })} aria-label="Payment method" className="bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60">
               {[['Cash', 'Cash on Delivery'], ['E-Wallet', 'E-Wallet'], ['Bank Transfer', 'Bank Transfer'], ['Credit Card', 'Credit Card']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </div>
@@ -616,11 +616,11 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
               </select>
             </label>
           )}
-          <input value={addForm.contactNotes} onChange={e => setAddForm({ ...addForm, contactNotes: e.target.value })} placeholder="Notes (address, contact person...)" aria-label="Notes" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
+          <input value={addForm.contactNotes} onChange={e => setAddForm({ ...addForm, contactNotes: e.target.value })} placeholder="Notes (address, contact person...)" aria-label="Notes" className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
           <DraftNote draft={clientDraft} />
           <div className="flex flex-wrap gap-2 items-center">
             <button type="submit" disabled={adding || !addForm.name.trim()}
-              className="bg-brand text-on-brand font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50">
+              className="bg-brand text-on-brand font-bold px-4 py-3 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50">
               {adding ? 'Adding…' : 'Add & copy link'}
             </button>
             {addedLink && (<>
@@ -641,9 +641,9 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
           <div className="flex flex-wrap gap-2">
             <input value={inviteName} onChange={e => setInviteName(e.target.value)} autoFocus
               placeholder="Client name (optional)" aria-label="Client name (optional)"
-              className="flex-1 min-w-[180px] bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
+              className="flex-1 min-w-[180px] bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-fg text-sm placeholder-fg/70 outline-none focus:border-brand/60" />
             <button type="submit" disabled={inviting}
-              className="bg-brand text-on-brand font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50">
+              className="bg-brand text-on-brand font-bold px-4 py-3 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50">
               {inviting ? 'Creating…' : inviteName.trim() ? 'Create & copy link' : 'Create link with no name'}
             </button>
           </div>
@@ -699,12 +699,12 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                     <span className="inline-flex items-center gap-2">
                       {expanded === c._id ? <ChevronDown size={14} className="text-fg/65" /> : <ChevronRight size={14} className="text-fg/65" />}
                       {c.name}
-                      {!c.isActive && <span className="text-[10px] font-black bg-white/10 text-fg/65 px-1.5 py-0.5 rounded uppercase">Inactive</span>}
-                      {c.overLimit && <span className="text-[10px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase">Over</span>}
-                      {c.source === 'pos' && <span className="text-[10px] font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded uppercase" title="Auto-promoted repeat walk-in">Walk-in</span>}
+                      {!c.isActive && <span className="text-[10px] font-black bg-white/10 text-fg/65 px-2 py-1 rounded uppercase">Inactive</span>}
+                      {c.overLimit && <span className="text-[10px] font-black bg-red-700 text-white px-2 py-1 rounded uppercase">Over</span>}
+                      {c.source === 'pos' && <span className="text-[10px] font-black bg-white/10 text-fg/70 px-2 py-1 rounded uppercase" title="Auto-promoted repeat walk-in">Walk-in</span>}
                       {data.vat?.enabled && (c.vatExempt
-                        ? <span className="text-[10px] font-black bg-warning/15 text-warning px-1.5 py-0.5 rounded uppercase" title="Not VATable: their sales carry no VAT">No VAT</span>
-                        : <span className="text-[10px] font-black bg-brand/10 text-brand-text px-1.5 py-0.5 rounded uppercase" title="VATable: follows the VAT rate in Settings">VAT {Math.round((Number(data.vat.rate) || 0) * 10000) / 100}%</span>)}
+                        ? <span className="text-[10px] font-black bg-warning/15 text-warning px-2 py-1 rounded uppercase" title="Not VATable: their sales carry no VAT">No VAT</span>
+                        : <span className="text-[10px] font-black bg-brand/10 text-brand-text px-2 py-1 rounded uppercase" title="VATable: follows the VAT rate in Settings">VAT {Math.round((Number(data.vat.rate) || 0) * 10000) / 100}%</span>)}
                     </span>
                   </td>
                   <td className="py-3 px-4 font-mono text-fg/70 text-[11px] tracking-wide whitespace-nowrap">{c.clientCode}</td>
@@ -732,19 +732,19 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                       {!isSuperAdmin && can('accounting.manage') && (
                         <div className="flex justify-end mb-2">
                           <button onClick={(e) => { e.stopPropagation(); requestCreditChange(c); }}
-                            className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white/5 text-fg/80 hover:bg-white/10">Request credit change</button>
+                            className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/80 hover:bg-white/10">Request credit change</button>
                         </div>
                       )}
                       {data.showMoney && c.aged && (
                         <div className="flex flex-wrap gap-2 mb-3">
                           {[['Current', c.aged.current], ['31-60', c.aged.d31_60], ['61-90', c.aged.d61_90], ['91+', c.aged.d90_plus]].map(([lbl, amt]) => (
-                            <span key={lbl} className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs">
+                            <span key={lbl} className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs">
                               <span className="text-fg/70 font-bold">{lbl}</span>
                               <span className={`font-black tabular-nums ml-2 ${amt > 0 ? 'text-fg' : 'text-fg/65'}`}>{peso(amt)}</span>
                             </span>
                           ))}
                           {typeof c.lifetimeValue === 'number' && (
-                            <span className="bg-brand/10 border border-brand/25 rounded-lg px-3 py-1.5 text-xs">
+                            <span className="bg-brand/10 border border-brand/25 rounded-lg px-3 py-2 text-xs">
                               <span className="text-brand-text font-bold">Lifetime</span>
                               <span className="text-brand-text font-black tabular-nums ml-2">{peso(c.lifetimeValue)}</span>
                             </span>
@@ -756,7 +756,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                         const setupUrl = link?.onboardingPath ? `${window.location.origin}${link.onboardingPath}` : '';
                         const signInUrl = link?.hasLogin ? `${window.location.origin}${links.signInPath}` : '';
                         const tier = tierOf(c);
-                        const chip = 'flex items-center gap-1.5 text-[10px] px-3 py-2 rounded-xl font-bold uppercase tracking-wider transition';
+                        const chip = 'flex items-center gap-2 text-[10px] px-3 py-2 rounded-xl font-bold uppercase tracking-wider transition';
                         return (
                           <div className="flex flex-wrap items-center gap-2 mb-3">
                             {/* Price tier */}
@@ -764,7 +764,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                               <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-fg/70">
                                 Price tier
                                 <select value={tier} onChange={e => setClientTier(c, e.target.value)} aria-label={`Price tier for ${c.name}`}
-                                  className="bg-white/5 border border-white/10 rounded-xl px-2 py-1.5 text-fg text-xs font-bold normal-case tracking-normal outline-none focus:border-brand/60">
+                                  className="bg-white/5 border border-white/10 rounded-xl px-2 py-2 text-fg text-xs font-bold normal-case tracking-normal outline-none focus:border-brand/60">
                                   <option value="">List price</option>
                                   {tiers.map(t => <option key={t} value={t}>{t}</option>)}
                                 </select>
@@ -780,7 +780,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                                 <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-fg/70" title="A VATable client follows the VAT rate in Settings. Not VATable: their sales carry no VAT.">
                                   VAT
                                   <select value={c.vatExempt ? 'no' : 'yes'} onChange={e => setClientVat(c, e.target.value === 'yes')} aria-label={`VAT for ${c.name}`}
-                                    className="bg-white/5 border border-white/10 rounded-xl px-2 py-1.5 text-fg text-xs font-bold normal-case tracking-normal outline-none focus:border-brand/60">
+                                    className="bg-white/5 border border-white/10 rounded-xl px-2 py-2 text-fg text-xs font-bold normal-case tracking-normal outline-none focus:border-brand/60">
                                     <option value="yes">VATable{data.vat?.enabled ? ` - ${pct}` : ''}</option>
                                     <option value="no">Not VATable</option>
                                   </select>
@@ -883,31 +883,31 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                         <table className="w-full text-xs">
                           <thead>
                             <tr className="text-fg/100 text-[10px] uppercase tracking-wider border-b border-white/5">
-                              <th className="text-left py-1.5">Order</th>
-                              <th className="text-left py-1.5">Date</th>
-                              <th className="text-left py-1.5">Status</th>
-                              <th className="text-left py-1.5">Payment</th>
-                              <th className="text-right py-1.5">Items</th>
-                              <th className="text-right py-1.5">Total</th>
+                              <th className="text-left py-2">Order</th>
+                              <th className="text-left py-2">Date</th>
+                              <th className="text-left py-2">Status</th>
+                              <th className="text-left py-2">Payment</th>
+                              <th className="text-right py-2">Items</th>
+                              <th className="text-right py-2">Total</th>
                             </tr>
                           </thead>
                           <tbody>
                             {orders[c._id].map(o => (
                               <tr key={o._id} className="border-b border-white/5">
-                                <td className="py-1.5 font-mono text-fg/65">{o.billingNumber || o.orderNumber}</td>
-                                <td className="py-1.5 text-fg/80">{new Date(o.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}</td>
-                                <td className="py-1.5 text-fg/80">{o.status}</td>
-                                <td className="py-1.5 text-fg/80">
+                                <td className="py-2 font-mono text-fg/65">{o.billingNumber || o.orderNumber}</td>
+                                <td className="py-2 text-fg/80">{new Date(o.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}</td>
+                                <td className="py-2 text-fg/80">{o.status}</td>
+                                <td className="py-2 text-fg/80">
                                   {o.paymentMethod}
                                   {o.paymentMethod !== 'Cash' && !o.arSettled && !o.paidAtSale && ['Completed', 'Opening Balance'].includes(o.status) && (
-                                    <span className="ml-1.5 text-[10px] font-black bg-yellow-500/20 text-warning px-1 py-0.5 rounded uppercase">Unsettled</span>
+                                    <span className="ml-2 text-[10px] font-black bg-yellow-500/20 text-warning px-1 py-1 rounded uppercase">Unsettled</span>
                                   )}
                                   {o.status === 'Opening Balance' && o.arSettled && (
-                                    <span title={[o.arSettledReference, o.arSettledNote].filter(Boolean).join(' - ')} className="ml-1.5 text-[10px] font-bold text-success">Collected{o.arSettledMethod ? `: ${o.arSettledMethod}` : ''}{o.arSettledAt ? `, ${new Date(o.arSettledAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}` : ''}</span>
+                                    <span title={[o.arSettledReference, o.arSettledNote].filter(Boolean).join(' - ')} className="ml-2 text-[10px] font-bold text-success">Collected{o.arSettledMethod ? `: ${o.arSettledMethod}` : ''}{o.arSettledAt ? `, ${new Date(o.arSettledAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}` : ''}</span>
                                   )}
                                 </td>
-                                <td className="py-1.5 text-right tabular-nums text-fg/80">{o.itemCount}</td>
-                                <td className="py-1.5 text-right tabular-nums font-bold text-fg">
+                                <td className="py-2 text-right tabular-nums text-fg/80">{o.itemCount}</td>
+                                <td className="py-2 text-right tabular-nums font-bold text-fg">
                                   {peso(o.total)}
                                   {/* Otherwise this row and the statement disagree, and
                                       nobody can tell which one to believe. */}
@@ -941,11 +941,11 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                 <RangePresets value={soaRange} onChange={r => { setSoaRange(r); loadStatement(soaFor, r); }} />
                 <input type="date" value={soaRange.start}
                   onChange={e => { const r = { ...soaRange, start: e.target.value }; setSoaRange(r); loadStatement(soaFor, r); }}
-                  className="bg-white/5 border border-white/10 focus:border-brand rounded-lg px-2 py-1.5 text-xs text-fg outline-none" />
+                  className="bg-white/5 border border-white/10 focus:border-brand rounded-lg px-2 py-2 text-xs text-fg outline-none" />
                 <span className="text-fg/65 text-xs">to</span>
                 <input type="date" value={soaRange.end}
                   onChange={e => { const r = { ...soaRange, end: e.target.value }; setSoaRange(r); loadStatement(soaFor, r); }}
-                  className="bg-white/5 border border-white/10 focus:border-brand rounded-lg px-2 py-1.5 text-xs text-fg outline-none" />
+                  className="bg-white/5 border border-white/10 focus:border-brand rounded-lg px-2 py-2 text-xs text-fg outline-none" />
               </div>
             </div>
 
@@ -963,30 +963,30 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="text-fg/70 text-[10px] uppercase tracking-widest border-b border-white/10">
-                        <th className="text-left py-1.5">Date</th>
-                        <th className="text-left py-1.5">Reference</th>
-                        <th className="text-left py-1.5">Particulars</th>
-                        <th className="text-right py-1.5">Charges</th>
-                        <th className="text-right py-1.5">Payments / credits</th>
-                        <th className="text-right py-1.5">Balance</th>
+                        <th className="text-left py-2">Date</th>
+                        <th className="text-left py-2">Reference</th>
+                        <th className="text-left py-2">Particulars</th>
+                        <th className="text-right py-2">Charges</th>
+                        <th className="text-right py-2">Payments / credits</th>
+                        <th className="text-right py-2">Balance</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr className="border-b border-white/5">
-                        <td className="py-1.5 text-fg/80">{fmtDay(soa.period.start)}</td>
+                        <td className="py-2 text-fg/80">{fmtDay(soa.period.start)}</td>
                         <td />
-                        <td className="py-1.5 text-fg/70 italic">Balance brought forward</td>
+                        <td className="py-2 text-fg/70 italic">Balance brought forward</td>
                         <td /><td />
-                        <td className="py-1.5 text-right tabular-nums font-bold text-fg">{peso(soa.openingBalance)}</td>
+                        <td className="py-2 text-right tabular-nums font-bold text-fg">{peso(soa.openingBalance)}</td>
                       </tr>
                       {soa.rows.map((r, i) => (
                         <tr key={`${r.reference}-${i}`} className="border-b border-white/5">
-                          <td className="py-1.5 text-fg/80 whitespace-nowrap">{fmtDay(r.at)}</td>
-                          <td className="py-1.5 font-mono text-fg/65">{r.reference}</td>
-                          <td className="py-1.5 text-fg/80">{r.description}</td>
-                          <td className="py-1.5 text-right tabular-nums text-fg/80">{r.charge ? peso(r.charge) : ''}</td>
-                          <td className="py-1.5 text-right tabular-nums text-success">{r.payment ? peso(r.payment) : ''}</td>
-                          <td className="py-1.5 text-right tabular-nums font-bold text-fg">{peso(r.balance)}</td>
+                          <td className="py-2 text-fg/80 whitespace-nowrap">{fmtDay(r.at)}</td>
+                          <td className="py-2 font-mono text-fg/65">{r.reference}</td>
+                          <td className="py-2 text-fg/80">{r.description}</td>
+                          <td className="py-2 text-right tabular-nums text-fg/80">{r.charge ? peso(r.charge) : ''}</td>
+                          <td className="py-2 text-right tabular-nums text-success">{r.payment ? peso(r.payment) : ''}</td>
+                          <td className="py-2 text-right tabular-nums font-bold text-fg">{peso(r.balance)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -994,7 +994,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
 
                   <div className="flex flex-wrap gap-2 mt-4">
                     {[['Current', soa.aged.current], ['31-60', soa.aged.d31_60], ['61-90', soa.aged.d61_90], ['91+', soa.aged.d90_plus]].map(([lbl, amt]) => (
-                      <span key={lbl} className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs">
+                      <span key={lbl} className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs">
                         <span className="text-fg/70 font-bold">{lbl}</span>
                         <span className={`font-black tabular-nums ml-2 ${amt > 0 ? 'text-fg' : 'text-fg/65'}`}>{peso(amt)}</span>
                       </span>
