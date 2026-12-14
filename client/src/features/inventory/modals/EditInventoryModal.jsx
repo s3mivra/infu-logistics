@@ -31,7 +31,7 @@ export default function EditInventoryModal() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
           <div>
             <h2 className="text-fg font-black text-lg">Edit Inventory Item</h2>
-            <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-0.5">{editInvModal.item.itemCode}</p>
+            <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-1">{editInvModal.item.itemCode}</p>
           </div>
           <button onClick={() => setEditInvModal(null)} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-fg/75 flex items-center justify-center transition" aria-label="Close"><X size={16}/></button>
         </div>
@@ -47,19 +47,19 @@ export default function EditInventoryModal() {
           <div>
             <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Item Code *</label>
             <input type="text" value={editInvForm.itemCode ?? ''} onChange={e => set({ itemCode: e.target.value.toUpperCase() })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold font-mono outline-none focus:border-brand/60 transition" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold font-mono outline-none focus:border-brand/60 transition" />
             <p className="text-[10px] text-warning mt-1">⚠ Changing this also updates the linked product code. Must stay unique.</p>
           </div>
           <div>
             <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Item Name *</label>
             <input type="text" value={editInvForm.itemName} onChange={e => set({ itemName: e.target.value.toUpperCase() })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold uppercase outline-none focus:border-brand/60 transition" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold uppercase outline-none focus:border-brand/60 transition" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Display Unit *</label>
               <select value={editInvForm.displayUnit} onChange={e => set({ displayUnit: e.target.value, unit: resolveUnitFE(e.target.value).base })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60">
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60">
                 <option value="">- Pick -</option>
                 <option value="L">L (Liters)</option>
                 <option value="kg">kg (Kilograms)</option>
@@ -70,34 +70,34 @@ export default function EditInventoryModal() {
             <div>
               <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Unit Cost (₱/{costUnit})</label>
               <input type="number" min="0" step="0.01" value={editInvForm.unitCost} onChange={e => set({ unitCost: e.target.value })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
               <p className="text-[10px] text-warning mt-1">⚠ Past sales keep the cost they had - only new sales use this one.</p>
             </div>
           </div>
           <div>
             <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Per-Qty Size ({editInvForm.displayUnit || editInvForm.unit || 'unit'} per pack, optional)</label>
             <input type="number" min="0" step="any" placeholder="e.g. 1 for a 1L pack" value={editInvForm.packSize} onChange={e => set({ packSize: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
             <p className="text-[10px] text-fg/65 mt-1">How much one purchased pack/unit holds, e.g. "Milk 1L" → 1. Leave blank if not tracked.</p>
           </div>
           <div>
             <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">SRP <span className="text-fg/70 font-normal normal-case">(suggested retail price, optional)</span></label>
             <input type="number" min="0" step="0.01" placeholder="0" value={editInvForm.srp} onChange={e => set({ srp: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold tabular-nums outline-none focus:border-brand/60 transition" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold tabular-nums outline-none focus:border-brand/60 transition" />
             <p className="text-[10px] text-fg/65 mt-1">No SRP = treated as a raw material, kept out of the shop/POS.</p>
           </div>
           <div>
             <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Low Stock Threshold ({thresholdUnit})</label>
             <input type="number" min="0" value={editInvForm.lowStockThreshold} onChange={e => set({ lowStockThreshold: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
             <p className="text-[10px] text-fg/65 mt-1">Alert when stock drops to or below. 0 = disable.</p>
           </div>
           {/* Cafe: a cup, lid, straw or bag only leaves the shelf when the drink
               leaves the shop. A dine-in order served in the bar's own cups
               skips these, and takes them only if it is made take-out after. */}
           {BUSINESS_TYPE === 'fb' && (
-            <label className="flex items-start gap-3 bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
-              <input type="checkbox" className="mt-0.5 w-4 h-4 accent-brand" checked={editInvForm.takeoutPackaging === true}
+            <label className="flex items-start gap-3 bg-page-bg border border-white/10 rounded-xl px-3 py-3 cursor-pointer">
+              <input type="checkbox" className="mt-1 w-4 h-4 accent-brand" checked={editInvForm.takeoutPackaging === true}
                 onChange={e => set({ takeoutPackaging: e.target.checked })} />
               <span>
                 <span className="text-sm font-bold text-fg block">Take-out packaging</span>
@@ -109,7 +109,7 @@ export default function EditInventoryModal() {
             <div>
               <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Storage Location</label>
               <select value={editInvForm.stockLocation || ''} onChange={e => set({ stockLocation: e.target.value })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60">
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60">
                 <option value="">- None -</option>
                 {(stockLocations || []).filter(l => l.isActive !== false).map(l => <option key={l._id} value={l.name}>{l.name}</option>)}
               </select>
@@ -117,7 +117,7 @@ export default function EditInventoryModal() {
             <div>
               <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Stock Category</label>
               <select value={editInvForm.stockCategory || ''} onChange={e => set({ stockCategory: e.target.value })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60">
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60">
                 <option value="">- None -</option>
                 {(stockCategories || []).filter(c => c.isActive !== false).map(c => <option key={c._id} value={c.name}>{c.name}{c.prefix ? ` (${c.prefix})` : ''}</option>)}
               </select>
@@ -127,7 +127,7 @@ export default function EditInventoryModal() {
             <div>
               <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Expiry Date</label>
               <input type="date" value={editInvForm.expiryDate} onChange={e => set({ expiryDate: e.target.value })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60" />
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60" />
               {editInvForm.expiryDate && (
                 <button type="button" onClick={() => set({ expiryDate: '' })} className="text-[10px] text-danger mt-1 font-bold uppercase">Clear expiry</button>
               )}
@@ -135,7 +135,7 @@ export default function EditInventoryModal() {
             <div>
               <label className="text-[10px] text-fg/65 font-bold uppercase block mb-1">Warn (days before)</label>
               <input type="number" min="1" max="365" value={editInvForm.expiryWarnDays} onChange={e => set({ expiryWarnDays: e.target.value })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
             </div>
           </div>
         </div>

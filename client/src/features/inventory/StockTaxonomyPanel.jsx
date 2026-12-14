@@ -51,7 +51,7 @@ export default function StockTaxonomyPanel({
 
   const card = 'bg-surface border border-white/10 rounded-xl p-4';
   const input = 'w-full bg-page-bg border border-white/10 rounded p-2 text-fg text-sm outline-none focus:border-accent';
-  const rowBtn = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded transition min-h-[32px]';
+  const rowBtn = 'text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded transition min-h-[32px]';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -69,21 +69,21 @@ export default function StockTaxonomyPanel({
           <ul className="divide-y divide-white/5">
             {stockLocations.map(l => (
               editLoc?.id === l._id ? (
-                <li key={l._id} className="py-2.5 flex flex-col sm:flex-row gap-2">
+                <li key={l._id} className="py-3 flex flex-col sm:flex-row gap-2">
                   <input autoFocus value={editLoc.name} onChange={e => setEditLoc(s => ({ ...s, name: e.target.value }))} placeholder="Location name" className={input} />
                   <input value={editLoc.note} onChange={e => setEditLoc(s => ({ ...s, note: e.target.value }))} placeholder="Note (optional)" className={input} />
-                  <div className="flex gap-1.5 shrink-0">
+                  <div className="flex gap-2 shrink-0">
                     <button onClick={saveEditLoc} disabled={busy || !editLoc.name.trim()} className={`${rowBtn} bg-accent text-on-brand disabled:opacity-40`}>Save</button>
                     <button onClick={() => setEditLoc(null)} className={`${rowBtn} bg-white/5 text-white/70 hover:bg-white/10`}>Cancel</button>
                   </div>
                 </li>
               ) : (
-                <li key={l._id} className="flex items-center justify-between py-2.5 gap-2">
+                <li key={l._id} className="flex items-center justify-between py-3 gap-2">
                   <div className="min-w-0">
                     <p className="text-white font-bold text-sm truncate">{l.name}{l.isActive === false && <span className="ml-2 text-[10px] text-danger uppercase">inactive</span>}</p>
                     {l.note && <p className="text-white/50 text-[11px] truncate">{l.note}</p>}
                   </div>
-                  <div className="flex gap-1.5 shrink-0">
+                  <div className="flex gap-2 shrink-0">
                     <button onClick={() => setEditLoc({ id: l._id, name: l.name, note: l.note || '' })} className={`${rowBtn} bg-white/5 text-white/70 hover:bg-white/10`}>Edit</button>
                     <button onClick={() => saveStockLocation({ isActive: l.isActive === false }, l._id)} className={`${rowBtn} bg-white/5 text-white/70 hover:bg-white/10`}>{l.isActive === false ? 'Enable' : 'Disable'}</button>
                     <button onClick={() => deleteStockLocation(l._id)} className={`${rowBtn} bg-red-500/10 text-danger hover:bg-red-500/20`}>Del</button>
@@ -104,7 +104,7 @@ export default function StockTaxonomyPanel({
               onClick={async () => { setBackfilling(true); try { await backfillStockCategoryPrefixes(); } finally { setBackfilling(false); } }}
               disabled={backfilling}
               title="Fill in the prefix for any category left blank - derives it from that category's own existing item codes. Never touches an already-set prefix."
-              className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded bg-accent/20 text-brand-text hover:bg-accent/30 transition disabled:opacity-50 shrink-0"
+              className="text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded bg-accent/20 text-brand-text hover:bg-accent/30 transition disabled:opacity-50 shrink-0"
             >
               {backfilling ? 'Filling…' : 'Fill In Prefixes'}
             </button>
@@ -124,25 +124,25 @@ export default function StockTaxonomyPanel({
           <ul className="divide-y divide-white/5">
             {stockCategories.map(c => (
               editCat?.id === c._id ? (
-                <li key={c._id} className="py-2.5 flex flex-col sm:flex-row gap-2">
+                <li key={c._id} className="py-3 flex flex-col sm:flex-row gap-2">
                   <input autoFocus value={editCat.name} onChange={e => setEditCat(s => ({ ...s, name: e.target.value }))} placeholder="Category name" className={input} />
                   <input value={editCat.prefix} onChange={e => setEditCat(s => ({ ...s, prefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) }))} placeholder="Prefix" className={`${input} sm:max-w-[110px] uppercase font-mono`} maxLength={4} />
-                  <div className="flex gap-1.5 shrink-0">
+                  <div className="flex gap-2 shrink-0">
                     <button onClick={saveEditCat} disabled={busy || !editCat.name.trim()} className={`${rowBtn} bg-accent text-on-brand disabled:opacity-40`}>Save</button>
                     <button onClick={() => setEditCat(null)} className={`${rowBtn} bg-white/5 text-white/70 hover:bg-white/10`}>Cancel</button>
                   </div>
                 </li>
               ) : (
-                <li key={c._id} className="flex items-center justify-between py-2.5 gap-2">
+                <li key={c._id} className="flex items-center justify-between py-3 gap-2">
                   <div className="min-w-0">
                     <p className="text-white font-bold text-sm truncate">
                       {c.name}
-                      {c.prefix && <span className="ml-2 text-[10px] font-mono bg-brand/20 text-brand-text px-1.5 py-0.5 rounded">{c.prefix}</span>}
+                      {c.prefix && <span className="ml-2 text-[10px] font-mono bg-brand/20 text-brand-text px-2 py-1 rounded">{c.prefix}</span>}
                       {c.isActive === false && <span className="ml-2 text-[10px] text-danger uppercase">inactive</span>}
                     </p>
                     {c.note && <p className="text-white/50 text-[11px] truncate">{c.note}</p>}
                   </div>
-                  <div className="flex gap-1.5 shrink-0">
+                  <div className="flex gap-2 shrink-0">
                     <button onClick={() => setEditCat({ id: c._id, name: c.name, prefix: c.prefix || '' })} className={`${rowBtn} bg-white/5 text-white/70 hover:bg-white/10`}>Edit</button>
                     {renumberStockCategory && (
                       <button

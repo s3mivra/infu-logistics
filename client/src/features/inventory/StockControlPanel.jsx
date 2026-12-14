@@ -54,7 +54,7 @@ export default function StockControlPanel({ apiFetch, inventory = [], itemDispla
       <div className="flex gap-1 flex-wrap" role="tablist">
         {SECTIONS.filter(([k]) => k !== 'settings' || can?.('inventory.setup')).filter(([k]) => k !== 'count' || can?.('inventory.count')).map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={section === k} onClick={() => setSection(k)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold ${section === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/80 hover:text-brand-text'}`}>{label}</button>
+            className={`px-3 py-2 rounded-lg text-xs font-bold ${section === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/80 hover:text-brand-text'}`}>{label}</button>
         ))}
       </div>
       {section === 'count' && <CountList apiFetch={apiFetch} countUnit={countUnit} qty={qty} onCounted={onCounted} />}
@@ -100,7 +100,7 @@ function CountList({ apiFetch, countUnit, qty, onCounted }) {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h3 className="text-brand-text text-sm font-bold uppercase tracking-wider">Today&apos;s count</h3>
-          <p className="text-[11px] text-fg/70 mt-0.5 max-w-3xl">
+          <p className="text-[11px] text-fg/70 mt-1 max-w-3xl">
             A few items a day instead of everything at once. Fast-moving items come up every {data?.cycle?.fastDays ?? 7} days,
             slow-moving every {data?.cycle?.slowDays ?? 30}, dead stock every {data?.cycle?.deadDays ?? 90}; anything below zero is always on the list.
             Saving adjusts the stock and books any difference, like the end-of-day count, but does not close the day.
@@ -204,7 +204,7 @@ function VarianceReport({ apiFetch, countUnit, qty }) {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h3 className="text-brand-text text-sm font-bold uppercase tracking-wider">Count variance</h3>
-          <p className="text-[11px] text-fg/70 mt-0.5 max-w-3xl">Every count - rolling and end of day - with what the books expected, what was found, and the difference in units and at cost. Short and over are kept apart so they do not cancel out.</p>
+          <p className="text-[11px] text-fg/70 mt-1 max-w-3xl">Every count - rolling and end of day - with what the books expected, what was found, and the difference in units and at cost. Short and over are kept apart so they do not cancel out.</p>
         </div>
         <div className="flex items-end gap-2 flex-wrap">
           <input type="date" value={range.start} max={range.end} onChange={e => setRange(r => ({ ...r, start: e.target.value }))} aria-label="From" className={input} />
@@ -283,7 +283,7 @@ function BelowZero({ apiFetch, countUnit, qty, onCount }) {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h3 className="text-brand-text text-sm font-bold uppercase tracking-wider">Below zero</h3>
-          <p className="text-[11px] text-fg/70 mt-0.5 max-w-3xl">Items sold with no stock on the books - a delivery not yet received, or a count that was off. The last movements show where it went wrong; a count puts it right. Each one is on today&apos;s count list.</p>
+          <p className="text-[11px] text-fg/70 mt-1 max-w-3xl">Items sold with no stock on the books - a delivery not yet received, or a count that was off. The last movements show where it went wrong; a count puts it right. Each one is on today&apos;s count list.</p>
         </div>
         <button type="button" onClick={load} className={`${btn} bg-white/5 text-fg/80`}><RefreshCw size={14} /> Refresh</button>
       </div>
@@ -353,12 +353,12 @@ function ControlSettings({ apiFetch }) {
     <form onSubmit={save} className="bg-surface border border-white/10 rounded-xl p-4 space-y-4">
       <div>
         <h3 className="text-brand-text text-sm font-bold uppercase tracking-wider">Selling below zero</h3>
-        <p className="text-[11px] text-fg/70 mt-0.5 max-w-3xl">When a sale needs more than the books say is on the shelf. Stock held for a client&apos;s order is never sold either way.</p>
+        <p className="text-[11px] text-fg/70 mt-1 max-w-3xl">When a sale needs more than the books say is on the shelf. Stock held for a client&apos;s order is never sold either way.</p>
         <div className="mt-2 space-y-1">
           {[['warn', 'Allow it and warn', 'The sale goes through; the item is flagged, managers are told, and it goes on the count list.'],
             ['block', 'Block it', 'The sale is refused until the stock is received or counted.']].map(([v, l, hint]) => (
             <label key={v} className="flex items-start gap-2 text-xs text-fg">
-              <input type="radio" name="negativeStockMode" value={v} checked={form.negativeStockMode === v} onChange={() => setForm(f => ({ ...f, negativeStockMode: v }))} className="mt-0.5" />
+              <input type="radio" name="negativeStockMode" value={v} checked={form.negativeStockMode === v} onChange={() => setForm(f => ({ ...f, negativeStockMode: v }))} className="mt-1" />
               <span><span className="font-bold">{l}</span> <span className="text-fg/70">- {hint}</span></span>
             </label>
           ))}

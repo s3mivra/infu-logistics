@@ -128,7 +128,7 @@ export default function StockTransferPanel({
                 return { value: i._id, label: label(i), hint: onHand };
               })} />
             {fromBatches.length > 0 && (
-              <div className="mt-1.5">
+              <div className="mt-2">
                 <label className="text-[10px] text-white uppercase font-bold block mb-1">Batch / Expiry</label>
                 <select value={expiryChoice} onChange={e => setExpiryChoice(e.target.value)} className={input}>
                   <option value="">FEFO/FPFO - oldest first (recommended)</option>
@@ -180,7 +180,7 @@ export default function StockTransferPanel({
             <input value={note} onChange={e => setNote(e.target.value)} placeholder="Reason / reference" className={input} />
           </div>
         </div>
-        <button onClick={submit} disabled={busy || !fromItemId || !toValue || !(qtyInBase > 0) || overAvailable} className="bg-accent text-on-brand px-5 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider disabled:opacity-40 min-h-[44px]">
+        <button onClick={submit} disabled={busy || !fromItemId || !toValue || !(qtyInBase > 0) || overAvailable} className="bg-accent text-on-brand px-5 py-3 rounded-lg font-bold text-xs uppercase tracking-wider disabled:opacity-40 min-h-[44px]">
           Request Transfer
         </button>
       </div>
@@ -190,7 +190,7 @@ export default function StockTransferPanel({
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-white font-black uppercase tracking-wider text-sm">Transfers</h3>
           {exportStockTransfersPDF && stockTransfers.length > 0 && (
-            <button onClick={exportStockTransfersPDF} className="text-[10px] bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded font-bold uppercase tracking-wider transition">Export PDF</button>
+            <button onClick={exportStockTransfersPDF} className="text-[10px] bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded font-bold uppercase tracking-wider transition">Export PDF</button>
           )}
         </div>
         {stockTransfers.length === 0 ? (
@@ -222,15 +222,15 @@ export default function StockTransferPanel({
                     </td>
                     <td className="py-2 pl-3"><span className={`text-[10px] font-black px-2 py-1 rounded ${statusColor[t.status] || 'bg-white/10 text-white/50'}`}>{t.status}</span></td>
                     <td className="py-2 text-right">
-                      <div className="flex gap-1.5 justify-end">
+                      <div className="flex gap-2 justify-end">
                         {t.status === 'Requested' && (canApprove ?? isSuperAdmin) && (
-                          <button onClick={() => actOnStockTransfer(t._id, 'approve')} className="text-[10px] font-bold uppercase px-2.5 py-1.5 rounded bg-blue-500/15 text-info hover:bg-blue-500/25 min-h-[32px]">Approve</button>
+                          <button onClick={() => actOnStockTransfer(t._id, 'approve')} className="text-[10px] font-bold uppercase px-3 py-2 rounded bg-blue-500/15 text-info hover:bg-blue-500/25 min-h-[32px]">Approve</button>
                         )}
                         {t.status === 'Approved' && (
-                          <button onClick={() => actOnStockTransfer(t._id, 'release')} className="text-[10px] font-bold uppercase px-2.5 py-1.5 rounded bg-green-500/15 text-success hover:bg-green-500/25 min-h-[32px]">Release</button>
+                          <button onClick={() => actOnStockTransfer(t._id, 'release')} className="text-[10px] font-bold uppercase px-3 py-2 rounded bg-green-500/15 text-success hover:bg-green-500/25 min-h-[32px]">Release</button>
                         )}
                         {['Requested', 'Approved'].includes(t.status) && (
-                          <button onClick={() => actOnStockTransfer(t._id, 'reject')} className="text-[10px] font-bold uppercase px-2.5 py-1.5 rounded bg-red-500/10 text-danger hover:bg-red-500/20 min-h-[32px]">{isSuperAdmin ? 'Reject' : 'Cancel'}</button>
+                          <button onClick={() => actOnStockTransfer(t._id, 'reject')} className="text-[10px] font-bold uppercase px-3 py-2 rounded bg-red-500/10 text-danger hover:bg-red-500/20 min-h-[32px]">{isSuperAdmin ? 'Reject' : 'Cancel'}</button>
                         )}
                       </div>
                     </td>

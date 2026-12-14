@@ -91,7 +91,7 @@ export default function ReservationsPanel({ apiFetch, inventory = [], clientAcco
       <div className="flex items-start justify-between gap-3 flex-wrap mb-1">
         <div>
           <h3 className="text-fg font-black text-lg flex items-center gap-2"><Lock size={16} className="text-brand-text" /> Reserved Stock</h3>
-          <p className="text-fg/65 text-xs mt-0.5 max-w-prose">
+          <p className="text-fg/65 text-xs mt-1 max-w-prose">
             Stock held for one client. It stays on the shelf, but nobody else&apos;s order can take it. Their own order releases the hold as it completes, and an uncollected hold expires on its own after {defaultDays} days.
           </p>
         </div>
@@ -101,7 +101,7 @@ export default function ReservationsPanel({ apiFetch, inventory = [], clientAcco
           </button>
           {mayManage && (
             <button onClick={() => setForm(f => ({ ...f, open: !f.open }))}
-              className="flex items-center gap-1.5 bg-brand text-on-brand px-3 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider hover:bg-brand/90 transition">
+              className="flex items-center gap-2 bg-brand text-on-brand px-3 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider hover:bg-brand/90 transition">
               <Plus size={14} /> Hold stock
             </button>
           )}
@@ -174,34 +174,34 @@ export default function ReservationsPanel({ apiFetch, inventory = [], clientAcco
             <tbody>
               <PagedRows items={rows} label="reservations" render={r => (
                 <tr key={r._id} className="border-b border-white/5">
-                  <td className="py-2.5 pr-3">
+                  <td className="py-3 pr-3">
                     <span className="text-fg font-bold tabular-nums">{r.reservationNumber}</span>
                     {r.orderNumber && <span className="block text-[10px] text-fg/65">for {r.orderNumber}</span>}
                   </td>
-                  <td className="py-2.5 pr-3 text-fg/85">{r.clientName}</td>
-                  <td className="py-2.5 pr-3 text-fg/75">
+                  <td className="py-3 pr-3 text-fg/85">{r.clientName}</td>
+                  <td className="py-3 pr-3 text-fg/75">
                     {(r.items || []).map((i, k) => (
                       <span key={k} className="block text-[12px]">{i.itemName} · {qtyLabel(i.invId, i.qty)}</span>
                     ))}
-                    {r.note && <span className="block text-[10px] text-fg/65 italic mt-0.5">{r.note}</span>}
+                    {r.note && <span className="block text-[10px] text-fg/65 italic mt-1">{r.note}</span>}
                   </td>
-                  <td className="py-2.5 pr-3 text-fg/70 text-[12px] whitespace-nowrap">
+                  <td className="py-3 pr-3 text-fg/70 text-[12px] whitespace-nowrap">
                     {r.expiresAt ? formatDate(r.expiresAt) : '-'}
                   </td>
-                  <td className="py-2.5 pr-3">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${tone[r.status] || 'bg-white/10 text-fg/65'}`}>{r.status}</span>
+                  <td className="py-3 pr-3">
+                    <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${tone[r.status] || 'bg-white/10 text-fg/65'}`}>{r.status}</span>
                   </td>
-                  <td className="py-2.5 text-right whitespace-nowrap">
+                  <td className="py-3 text-right whitespace-nowrap">
                     {r.status === 'Open' && mayManage && (
                       <span className="inline-flex gap-1">
                         <button onClick={() => close(r, 'release')} disabled={busy}
                           title="Release the hold - the stock goes back on sale"
-                          className="p-1.5 rounded-md text-fg/65 hover:text-success hover:bg-green-500/10 transition">
+                          className="p-2 rounded-md text-fg/65 hover:text-success hover:bg-green-500/10 transition">
                           <Unlock size={14} />
                         </button>
                         <button onClick={() => setCancelling({ row: r, reason: '' })} disabled={busy}
                           title="Cancel the hold (a reason is required)"
-                          className="p-1.5 rounded-md text-fg/65 hover:text-danger hover:bg-red-500/10 transition">
+                          className="p-2 rounded-md text-fg/65 hover:text-danger hover:bg-red-500/10 transition">
                           <X size={14} />
                         </button>
                       </span>
@@ -229,9 +229,9 @@ export default function ReservationsPanel({ apiFetch, inventory = [], clientAcco
               className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-fg outline-none focus:border-brand mb-3" />
             <div className="flex gap-2">
               <button onClick={() => setCancelling(null)} disabled={busy}
-                className="flex-1 border border-white/10 text-fg/80 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-white/5">Keep it</button>
+                className="flex-1 border border-white/10 text-fg/80 py-3 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-white/5">Keep it</button>
               <button onClick={() => close(cancelling.row, 'cancel', cancelling.reason.trim())} disabled={busy || !cancelling.reason.trim()}
-                className="flex-1 bg-red-500/90 text-white py-2.5 rounded-lg text-xs font-black uppercase tracking-widest hover:bg-red-500 disabled:opacity-50">
+                className="flex-1 bg-red-500/90 text-white py-3 rounded-lg text-xs font-black uppercase tracking-widest hover:bg-red-500 disabled:opacity-50">
                 {busy ? 'Cancelling…' : 'Cancel hold'}
               </button>
             </div>

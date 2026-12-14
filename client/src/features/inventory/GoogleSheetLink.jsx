@@ -163,7 +163,7 @@ export default function GoogleSheetModal({
   };
 
   const tone = { ok: 'text-success', warn: 'text-warning', err: 'text-danger' };
-  const input = 'w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-2.5 rounded-xl outline-none transition text-sm';
+  const input = 'w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-3 rounded-xl outline-none transition text-sm';
   const linked = !!sheet?.url;
 
   return (
@@ -173,7 +173,7 @@ export default function GoogleSheetModal({
         <div className="flex items-center gap-2 px-5 py-4 border-b border-white/10">
           <Link2 size={16} className="text-brand-text" />
           <h2 id="gsheet-title" className="flex-1 text-fg font-black text-sm uppercase tracking-widest">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-fg/70 hover:text-fg hover:bg-white/10"><X size={16} /></button>
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg text-fg/70 hover:text-fg hover:bg-white/10"><X size={16} /></button>
         </div>
 
         <div className="p-5 space-y-4">
@@ -182,13 +182,13 @@ export default function GoogleSheetModal({
           </p>
 
           <div>
-            <label htmlFor="gsheet-url" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Sheet link</label>
+            <label htmlFor="gsheet-url" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Sheet link</label>
             <input id="gsheet-url" className={input} value={url} onChange={(e) => setUrl(e.target.value)}
               placeholder="https://docs.google.com/spreadsheets/d/…" inputMode="url" autoComplete="off" />
           </div>
 
           <fieldset>
-            <legend className="text-[10px] font-bold text-fg/70 uppercase tracking-widest mb-1.5">Tabs to read</legend>
+            <legend className="text-[10px] font-bold text-fg/70 uppercase tracking-widest mb-2">Tabs to read</legend>
             <div className="flex flex-wrap gap-2 mb-2">
               {[{ v: 'all', label: 'All tabs' }, { v: 'some', label: 'Only the tabs I choose' }].map(o => {
                 const on = o.v === 'all' ? tabs === 'all' : Array.isArray(tabs);
@@ -198,7 +198,7 @@ export default function GoogleSheetModal({
                       setTabs(o.v === 'all' ? 'all' : (Array.isArray(tabs) ? tabs : []));
                       if (o.v === 'some' && !available.length && url.trim()) loadTabs();
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${on ? 'bg-brand text-on-brand border-brand' : 'bg-white/5 text-fg/80 border-white/10 hover:text-fg'}`}>
+                    className={`px-3 py-2 rounded-lg text-xs font-bold border transition ${on ? 'bg-brand text-on-brand border-brand' : 'bg-white/5 text-fg/80 border-white/10 hover:text-fg'}`}>
                     {o.label}
                   </button>
                 );
@@ -238,7 +238,7 @@ export default function GoogleSheetModal({
 
           {isStockSheet && (
             <fieldset data-testid="sheet-stock-mode">
-              <legend className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">When pulled, the sheet's quantities</legend>
+              <legend className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">When pulled, the sheet's quantities</legend>
               <div className="flex flex-wrap gap-2">
                 {[['follow', 'Replace stock (follow the sheet)', 'Each item becomes the count in the sheet - for a stock count.'],
                   ['add', 'Add to stock (increase)', 'The sheet\'s quantities are added to what is already in stock - for deliveries or stock coming in.'],
@@ -258,7 +258,7 @@ export default function GoogleSheetModal({
           )}
 
           <div>
-            <label htmlFor="gsheet-time" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Check for changes every day at</label>
+            <label htmlFor="gsheet-time" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Check for changes every day at</label>
             <div className="flex items-center gap-2">
               <input id="gsheet-time" type="time" className={`${input} max-w-[10rem]`} value={checkTime} onChange={(e) => setCheckTime(e.target.value)} />
               {checkTime && <button onClick={() => setCheckTime('')} className="text-xs text-fg/70 underline hover:text-fg">No daily check</button>}
@@ -270,7 +270,7 @@ export default function GoogleSheetModal({
 
           <div className="flex justify-end">
             <button onClick={save} disabled={!dirty || saving || noneTicked}
-              className="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-brand text-on-brand hover:bg-brand-dark transition disabled:opacity-50">
+              className="px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider bg-brand text-on-brand hover:bg-brand-dark transition disabled:opacity-50">
               {saving ? 'Reading sheet…' : url.trim() || !linked ? 'Save link' : 'Unlink sheet'}
             </button>
           </div>
@@ -290,11 +290,11 @@ export default function GoogleSheetModal({
               </dl>
               <div className="flex flex-wrap gap-2">
                 <button onClick={onPull} disabled={pulling || dirty}
-                  className="flex-1 min-w-[10rem] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-brand text-on-brand hover:bg-brand-dark transition disabled:opacity-50">
+                  className="flex-1 min-w-[10rem] flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider bg-brand text-on-brand hover:bg-brand-dark transition disabled:opacity-50">
                   <Download size={14} className="rotate-180" /> {pulling ? 'Pulling…' : pullLabel}
                 </button>
                 <button onClick={check} disabled={checking || dirty}
-                  className="flex-1 min-w-[10rem] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-white/5 border border-white/10 text-fg/85 hover:text-fg hover:border-white/30 transition disabled:opacity-50">
+                  className="flex-1 min-w-[10rem] flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider bg-white/5 border border-white/10 text-fg/85 hover:text-fg hover:border-white/30 transition disabled:opacity-50">
                   <RefreshCw size={14} className={checking ? 'animate-spin' : ''} /> {checking ? 'Checking…' : 'Check now'}
                 </button>
               </div>

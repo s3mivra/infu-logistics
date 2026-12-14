@@ -67,7 +67,7 @@ export default function SpoilageModal() {
         <div className="flex justify-between items-center">
           <div>
             <h2 className="text-lg font-black text-fg uppercase tracking-wider">Log Waste / Spoilage</h2>
-            <p className="text-warning text-xs font-bold mt-0.5">{item.itemName}</p>
+            <p className="text-warning text-xs font-bold mt-1">{item.itemName}</p>
           </div>
           <button onClick={() => setSpoilageModal(null)} className="text-fg/70 hover:text-fg text-xl font-bold">✕</button>
         </div>
@@ -79,13 +79,13 @@ export default function SpoilageModal() {
           <label className="text-xs font-bold text-fg/70 uppercase tracking-wider block mb-1">Quantity to Discard ({unitLabel})</label>
           <input type="number" min="0.001" step="any" placeholder="0.00" value={spoilageForm.qty}
             onChange={e => setSpoilageForm(f => ({ ...f, qty: e.target.value }))}
-            className="w-full bg-surface-2 border border-orange-500/40 focus:border-orange-400 text-fg py-2.5 px-3 rounded-xl outline-none font-black text-lg text-center"
+            className="w-full bg-surface-2 border border-orange-500/40 focus:border-orange-400 text-fg py-3 px-3 rounded-xl outline-none font-black text-lg text-center"
           />
         </div>
         <div>
           <label className="text-xs font-bold text-fg/70 uppercase tracking-wider block mb-1">Reason *</label>
           <select value={spoilageForm.reason} onChange={e => setSpoilageForm(f => ({ ...f, reason: e.target.value }))}
-            className="w-full bg-surface-2 border border-gray-600 focus:border-orange-400 text-fg py-2.5 px-3 rounded-xl outline-none text-sm font-bold"
+            className="w-full bg-surface-2 border border-gray-600 focus:border-orange-400 text-fg py-3 px-3 rounded-xl outline-none text-sm font-bold"
           >
             <option value="">- Select Reason -</option>
             {REASONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -95,7 +95,7 @@ export default function SpoilageModal() {
           <label className="text-xs font-bold text-fg/70 uppercase tracking-wider block mb-1">Notes (optional)</label>
           <input type="text" placeholder="Additional details..." value={spoilageForm.note}
             onChange={e => setSpoilageForm(f => ({ ...f, note: e.target.value }))}
-            className="w-full bg-surface-2 border border-gray-700 focus:border-orange-400 text-fg py-2.5 px-3 rounded-xl outline-none text-sm"
+            className="w-full bg-surface-2 border border-gray-700 focus:border-orange-400 text-fg py-3 px-3 rounded-xl outline-none text-sm"
           />
         </div>
         <div className="flex gap-3 mt-2">

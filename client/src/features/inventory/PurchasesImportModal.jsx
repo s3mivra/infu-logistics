@@ -145,8 +145,8 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
   };
 
   const Toggle = ({ on, set, label, hint, disabled }) => (
-    <label className={`flex items-start gap-2 p-2.5 rounded-lg border ${on ? 'border-brand/40 bg-brand/10' : 'border-white/10 bg-white/5'} ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
-      <input type="checkbox" checked={on} disabled={disabled} onChange={(e) => set(e.target.checked)} className="mt-0.5 accent-current" />
+    <label className={`flex items-start gap-2 p-3 rounded-lg border ${on ? 'border-brand/40 bg-brand/10' : 'border-white/10 bg-white/5'} ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
+      <input type="checkbox" checked={on} disabled={disabled} onChange={(e) => set(e.target.checked)} className="mt-1 accent-current" />
       <span><span className="block text-xs font-black text-fg">{label}</span><span className="block text-[10px] text-fg/70">{hint}</span></span>
     </label>
   );
@@ -156,28 +156,28 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
       <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-white/10">
           <h2 className="text-fg font-black text-lg flex items-center gap-2"><FileSpreadsheet size={18} /> Purchases</h2>
-          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10 text-fg/70"><X size={18} /></button>
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/70"><X size={18} /></button>
         </div>
         <div className="flex gap-1 px-5 pt-3">
           {[['import', 'Import'], ['list', 'Recorded purchases']].map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-black ${tab === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/70 hover:text-fg'}`}>{l}</button>
+              className={`px-3 py-2 rounded-lg text-xs font-black ${tab === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/70 hover:text-fg'}`}>{l}</button>
           ))}
         </div>
 
         {tab === 'import' ? (
           <div className="p-5 overflow-y-auto space-y-4">
             <div className="flex flex-wrap gap-2">
-              <button onClick={downloadTemplate} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50"><Download size={14} /> Template</button>
-              <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50 cursor-pointer">
+              <button onClick={downloadTemplate} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50"><Download size={14} /> Template</button>
+              <label className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50 cursor-pointer">
                 <Upload size={14} /> Upload Excel
                 <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ''; }} />
               </label>
-              <button onClick={() => setSheetOpen(true)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50">
+              <button onClick={() => setSheetOpen(true)} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50">
                 <Link2 size={14} /> Google Sheet{sheet?.url ? (sheet.changedAt ? ' · changed' : ' · linked') : ''}
               </button>
               {sheet?.url && (
-                <button onClick={pull} disabled={busy === 'pull'} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50 disabled:opacity-50">
+                <button onClick={pull} disabled={busy === 'pull'} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50 disabled:opacity-50">
                   <RefreshCw size={14} className={busy === 'pull' ? 'animate-spin' : ''} /> Pull the sheet
                 </button>
               )}
@@ -188,7 +188,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
               <Toggle on={affectStock} set={setAffectStock} label="Add to stock" hint="Adds the quantity at the price paid (average cost), dated on the purchase." />
               <Toggle on={affectMoney} set={setAffectMoney} disabled={!canPostMoney} label="Post to the books"
                 hint={canPostMoney ? 'Inventory asset up, cash / bank / payable down, on the purchase date.' : 'Needs accounting or fund-spending rights.'} />
-              <label className="p-2.5 rounded-lg border border-white/10 bg-white/5 text-xs font-black text-fg">
+              <label className="p-3 rounded-lg border border-white/10 bg-white/5 text-xs font-black text-fg">
                 Paid from (when the sheet does not say)
                 <select value={paidFrom} onChange={(e) => setPaidFrom(e.target.value)} disabled={!affectMoney}
                   className="mt-1 w-full bg-page-bg border border-white/10 rounded px-2 py-1 text-xs disabled:opacity-50">
@@ -197,7 +197,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
               </label>
             </div>
             {(!affectStock || !affectMoney) && (
-              <p className="text-[11px] text-warning flex gap-1.5"><AlertTriangle size={14} className="shrink-0 mt-0.5" />
+              <p className="text-[11px] text-warning flex gap-2"><AlertTriangle size={14} className="shrink-0 mt-1" />
                 {!affectStock && !affectMoney ? 'Only recorded: stock and the books stay as they are. Use this for purchases already counted and already in the opening balances.'
                   : !affectStock ? 'The books will show the purchase but stock will not go up - use this when the stock was already counted in.'
                     : 'Stock goes up but nothing is posted - use this when the payment is already in the books (for example the opening balance). Stock value and the books will differ by this amount.'}
@@ -205,9 +205,9 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
             )}
 
             {rows && (
-              <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between gap-2 p-3 rounded-lg bg-white/5 border border-white/10">
                 <span className="text-xs text-fg/80"><b>{rows.length}</b> row(s) read from {source}</span>
-                <button onClick={() => send(true)} disabled={busy === 'preview'} className="px-3 py-1.5 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-50">
+                <button onClick={() => send(true)} disabled={busy === 'preview'} className="px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-50">
                   {busy === 'preview' ? 'Checking…' : 'Preview'}
                 </button>
               </div>
@@ -224,7 +224,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
                 <div className="max-h-72 overflow-auto rounded-lg border border-white/10">
                   <table className="w-full text-[11px]">
                     <thead className="bg-white/5 text-fg/70 sticky top-0">
-                      <tr>{['Row', 'Date', 'Reference', 'Code', 'Product', 'Qty', 'Amount', 'Status'].map((h) => <th key={h} className="text-left px-2 py-1.5 font-black">{h}</th>)}</tr>
+                      <tr>{['Row', 'Date', 'Reference', 'Code', 'Product', 'Qty', 'Amount', 'Status'].map((h) => <th key={h} className="text-left px-2 py-2 font-black">{h}</th>)}</tr>
                     </thead>
                     <tbody>
                       {preview.lines.map((l) => (
@@ -255,7 +255,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
 
             {result && (
               <div className="p-3 rounded-lg border border-success/30 bg-success/10 text-xs text-fg">
-                <p className="font-black flex items-center gap-1.5"><CheckCircle size={14} className="text-success" /> {result.imported} purchase(s) imported.</p>
+                <p className="font-black flex items-center gap-2"><CheckCircle size={14} className="text-success" /> {result.imported} purchase(s) imported.</p>
                 {result.failed?.length > 0 && <p className="text-danger mt-1">{result.failed.length} could not be imported: {result.failed.map((f) => `row ${f.row} (${f.error})`).join('; ')}</p>}
               </div>
             )}
@@ -265,8 +265,8 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
             <div className="flex flex-wrap items-end gap-2">
               <label className="text-[10px] font-black text-fg/70">From<input type="date" value={range.start} onChange={(e) => setRange((r) => ({ ...r, start: e.target.value }))} className="block bg-page-bg border border-white/10 rounded px-2 py-1 text-xs text-fg" /></label>
               <label className="text-[10px] font-black text-fg/70">To<input type="date" value={range.end} onChange={(e) => setRange((r) => ({ ...r, end: e.target.value }))} className="block bg-page-bg border border-white/10 rounded px-2 py-1 text-xs text-fg" /></label>
-              <button onClick={loadList} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg">Show</button>
-              {canExport && <button onClick={exportList} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-on-brand text-xs font-black"><Download size={14} /> Export Excel</button>}
+              <button onClick={loadList} className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg">Show</button>
+              {canExport && <button onClick={exportList} className="ml-auto flex items-center gap-2 px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black"><Download size={14} /> Export Excel</button>}
             </div>
             {!canExport && <p className="text-[10px] text-fg/60">Exporting needs the Export All permission.</p>}
             {list && (
@@ -275,7 +275,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
                 <div className="max-h-96 overflow-auto rounded-lg border border-white/10">
                   <table className="w-full text-[11px]">
                     <thead className="bg-white/5 text-fg/70 sticky top-0">
-                      <tr>{['Date', 'Reference', 'Code', 'Product', 'Qty', 'Paid', 'Supplier', 'Stock', 'Books'].map((h) => <th key={h} className="text-left px-2 py-1.5 font-black">{h}</th>)}</tr>
+                      <tr>{['Date', 'Reference', 'Code', 'Product', 'Qty', 'Paid', 'Supplier', 'Stock', 'Books'].map((h) => <th key={h} className="text-left px-2 py-2 font-black">{h}</th>)}</tr>
                     </thead>
                     <tbody>
                       {list.purchases.map((p) => (
