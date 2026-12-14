@@ -71,11 +71,11 @@ export default function BankReconciliationTab() {
           <Landmark size={18} /> Bank Reconciliation
         </h1>
         <button onClick={load} disabled={loading}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
         <button onClick={() => setStartOpen(true)}
-          className="flex items-center gap-1.5 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
           <Plus size={12} /> New Statement
         </button>
       </div>
@@ -91,13 +91,13 @@ export default function BankReconciliationTab() {
           <table className="w-full text-xs min-w-[720px]">
             <thead>
               <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
-                <th className="text-left px-3 py-2.5">Reference</th>
-                <th className="text-left px-3 py-2.5">Account</th>
-                <th className="text-left px-3 py-2.5">Statement date</th>
-                <th className="text-right px-3 py-2.5">Per bank</th>
-                <th className="text-right px-3 py-2.5">Per books</th>
-                <th className="text-left px-3 py-2.5">Status</th>
-                <th className="text-right px-3 py-2.5" />
+                <th className="text-left px-3 py-3">Reference</th>
+                <th className="text-left px-3 py-3">Account</th>
+                <th className="text-left px-3 py-3">Statement date</th>
+                <th className="text-right px-3 py-3">Per bank</th>
+                <th className="text-right px-3 py-3">Per books</th>
+                <th className="text-left px-3 py-3">Status</th>
+                <th className="text-right px-3 py-3" />
               </tr>
             </thead>
             <tbody>
@@ -108,21 +108,21 @@ export default function BankReconciliationTab() {
               )}
               {list.map(r => (
                 <tr key={r._id} className="border-b border-white/5 hover:bg-white/[0.02]">
-                  <td className="px-3 py-2.5 font-bold text-fg">{r.reference}</td>
-                  <td className="px-3 py-2.5 text-fg/65">{r.accountName}</td>
-                  <td className="px-3 py-2.5 text-fg/65">{shortDate(r.statementDate)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg">{peso(r.statementBalance)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/70">{peso(r.ledgerBalance)}</td>
-                  <td className="px-3 py-2.5">
+                  <td className="px-3 py-3 font-bold text-fg">{r.reference}</td>
+                  <td className="px-3 py-3 text-fg/65">{r.accountName}</td>
+                  <td className="px-3 py-3 text-fg/65">{shortDate(r.statementDate)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg">{peso(r.statementBalance)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/70">{peso(r.ledgerBalance)}</td>
+                  <td className="px-3 py-3">
                     <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${
                       r.status === 'Reconciled' ? 'text-success bg-green-400/10' : 'text-warning bg-amber-400/10'
                     }`}>
                       {r.status === 'Reconciled' ? <Lock size={10} /> : <Unlock size={10} />}{r.status}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="px-3 py-3 text-right">
                     <button onClick={() => setOpenId(r._id)}
-                      className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2.5 py-1 rounded font-bold uppercase tracking-wider transition">
+                      className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-1 rounded font-bold uppercase tracking-wider transition">
                       {r.status === 'Reconciled' ? 'View' : 'Reconcile'}
                     </button>
                   </td>
@@ -293,14 +293,14 @@ function Worksheet({ id, onBack, apiFetch }) {
             </button>
             <button onClick={finish} disabled={busy || !live.reconciles}
               title={live.reconciles ? '' : 'Every difference has to be accounted for first'}
-              className="flex items-center gap-1.5 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-30">
+              className="flex items-center gap-2 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-30">
               <Check size={12} /> Mark reconciled
             </button>
           </>
         )}
         {closed && (
           <button onClick={reopen}
-            className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
+            className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
             <Unlock size={12} /> Reopen
           </button>
         )}
@@ -313,17 +313,17 @@ function Worksheet({ id, onBack, apiFetch }) {
 
       {/* The reconciliation itself, laid out as the arithmetic it is. */}
       <div className="bg-sidebar-bg border border-white/10 rounded-xl p-4">
-        <div className="space-y-1.5 text-sm max-w-md">
+        <div className="space-y-2 text-sm max-w-md">
           <Row label="Closing balance per bank" value={rec.statementBalance} />
           <Row label="+ Deposits in transit" value={live.depositsInTransit}
             hint="Recorded by us, not yet at the bank" />
           <Row label="− Outstanding payments" value={-live.outstandingPayments}
             hint="Recorded by us, not yet cleared" />
-          <div className="border-t border-white/10 pt-1.5">
+          <div className="border-t border-white/10 pt-2">
             <Row label="Adjusted bank balance" value={live.adjusted} bold />
           </div>
           <Row label="Balance per books" value={rec.ledgerBalance} />
-          <div className={`border-t pt-1.5 ${live.reconciles ? 'border-green-400/30' : 'border-red-400/30'}`}>
+          <div className={`border-t pt-2 ${live.reconciles ? 'border-green-400/30' : 'border-red-400/30'}`}>
             <Row label={live.reconciles ? 'Difference - accounted for' : 'Unexplained difference'}
               value={live.difference} bold
               tone={live.reconciles ? 'text-success' : 'text-danger'} />
@@ -332,7 +332,7 @@ function Worksheet({ id, onBack, apiFetch }) {
 
         {!live.reconciles && !closed && (
           <p className="flex items-start gap-2 text-[11px] text-warning mt-3 max-w-2xl">
-            <AlertCircle size={14} className="shrink-0 mt-0.5" />
+            <AlertCircle size={14} className="shrink-0 mt-1" />
             <span>
               Still out by {peso(Math.abs(live.difference))}. Tick the items the statement shows. If something
               on the statement is not in the ledger at all - a bank charge, interest - book it as its own

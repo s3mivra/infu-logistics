@@ -23,7 +23,7 @@ import PagedRows from '../../shared/PagedRows';
 const peso = formatPeso;
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '-');
 const inputCls = 'w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm text-fg focus:border-brand/50 focus:outline-none';
-const numCls = 'w-full bg-page-bg border border-white/10 rounded px-2 py-1.5 text-xs text-right tabular-nums text-fg focus:border-brand/50 focus:outline-none';
+const numCls = 'w-full bg-page-bg border border-white/10 rounded px-2 py-2 text-xs text-right tabular-nums text-fg focus:border-brand/50 focus:outline-none';
 
 // Shared colours (shared/statusTone.js): same meaning, same colour, on every screen.
 const STATUS_TONE = new Proxy({}, { get: (_, k) => statusTone(k) });
@@ -133,23 +133,23 @@ export default function PayrollTab() {
           <Users size={18} /> Payroll
         </h1>
         <button onClick={load} disabled={loading}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
         <button onClick={() => setRulesOpen(true)}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
           Tax &amp; contribution rules
         </button>
         <button onClick={() => setReportOpen(true)}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
           Payroll report
         </button>
         <button onClick={() => setRemitOpen(true)}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
           <FileText size={12} /> Remittance
         </button>
         <button onClick={() => setDraftOpen(true)}
-          className="flex items-center gap-1.5 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
           <Plus size={12} /> New Run
         </button>
       </div>
@@ -190,14 +190,14 @@ export default function PayrollTab() {
           <table className="w-full text-xs min-w-[820px]">
             <thead>
               <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
-                <th className="text-left px-3 py-2.5">Reference</th>
-                <th className="text-left px-3 py-2.5">Period</th>
-                <th className="text-right px-3 py-2.5">Staff</th>
-                <th className="text-right px-3 py-2.5">Gross</th>
-                <th className="text-right px-3 py-2.5">Deductions</th>
-                <th className="text-right px-3 py-2.5">Net</th>
-                <th className="text-left px-3 py-2.5">Status</th>
-                <th className="text-right px-3 py-2.5">Actions</th>
+                <th className="text-left px-3 py-3">Reference</th>
+                <th className="text-left px-3 py-3">Period</th>
+                <th className="text-right px-3 py-3">Staff</th>
+                <th className="text-right px-3 py-3">Gross</th>
+                <th className="text-right px-3 py-3">Deductions</th>
+                <th className="text-right px-3 py-3">Net</th>
+                <th className="text-left px-3 py-3">Status</th>
+                <th className="text-right px-3 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -210,19 +210,19 @@ export default function PayrollTab() {
                 const deductions = (r.totals?.gross || 0) - (r.totals?.net || 0);
                 return (
                   <tr key={r._id} className="border-b border-white/5 hover:bg-white/[0.02]">
-                    <td className="px-3 py-2.5 font-bold text-fg">{r.reference}</td>
-                    <td className="px-3 py-2.5 text-fg/65">{shortDate(r.periodStart)} - {shortDate(r.periodEnd)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-fg/65">{r.lines?.length || 0}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-fg">{peso(r.totals?.gross)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-warning">{peso(deductions)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums font-bold text-fg">{peso(r.totals?.net)}</td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3 font-bold text-fg">{r.reference}</td>
+                    <td className="px-3 py-3 text-fg/65">{shortDate(r.periodStart)} - {shortDate(r.periodEnd)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-fg/65">{r.lines?.length || 0}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-fg">{peso(r.totals?.gross)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-warning">{peso(deductions)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums font-bold text-fg">{peso(r.totals?.net)}</td>
+                    <td className="px-3 py-3">
                       <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${STATUS_TONE[r.status]}`}>
                         {r.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="px-3 py-3">
+                      <div className="flex items-center justify-end gap-2">
                         <button onClick={() => setOpenRun(r)}
                           className="text-[10px] border border-white/15 text-fg/75 hover:text-fg hover:bg-white/5 px-2 py-1 rounded font-bold uppercase tracking-wider transition">
                           Payslips
@@ -529,25 +529,25 @@ function DraftModal({ apiFetch, onClose, onDone }) {
                 const net = netOf(l);
                 return (
                   <tr key={i} className="border-b border-white/5">
-                    <td className="px-2 py-1.5 text-center">
+                    <td className="px-2 py-2 text-center">
                       <input type="checkbox" aria-label={`Tick ${l.employeeName || 'this line'}`} checked={!!l.sel} onChange={e => setLine(i, 'sel', e.target.checked)} />
                     </td>
-                    <td className="px-2 py-1.5">
+                    <td className="px-2 py-2">
                       <input className={numCls.replace('text-right tabular-nums', 'text-left')} value={l.employeeName} list="payroll-employees"
                         onChange={e => pickName(i, e.target.value)} placeholder="Name" aria-label="Employee" />
                     </td>
                     {COLS.map(([k]) => (
-                      <td key={k} className="px-2 py-1.5">
+                      <td key={k} className="px-2 py-2">
                         <input type="number" min="0" step="0.01" className={numCls} value={l[k]}
                           onChange={e => setLine(i, k, e.target.value)} placeholder="0" />
                       </td>
                     ))}
-                    <td className={`px-2 py-1.5 text-right tabular-nums font-bold ${net < 0 ? 'text-danger' : 'text-fg'}`}
+                    <td className={`px-2 py-2 text-right tabular-nums font-bold ${net < 0 ? 'text-danger' : 'text-fg'}`}
                       title={l.computed ? `Taxable income ${peso(l.computed.taxableIncome)} · non-taxable ${peso(l.computed.nonTaxablePay)} · absences ${peso(l.computed.absenceDeduction)}` : 'Not computed yet'}>
                       {peso(net)}
                       {l.computed && <span className="block text-[10px] font-normal text-fg/60">taxable {peso(l.computed.taxableIncome)}</span>}
                     </td>
-                    <td className="px-2 py-1.5">
+                    <td className="px-2 py-2">
                       {lines.length > 1 && (
                         <button onClick={() => setLines(prev => prev.filter((_, j) => j !== i))}
                           className="text-fg/65 hover:text-danger transition"><Trash2 size={12} /></button>
@@ -563,26 +563,26 @@ function DraftModal({ apiFetch, onClose, onDone }) {
         <div className="flex items-center justify-between gap-4 mt-3">
           <div className="flex gap-2 flex-wrap">
           <button onClick={() => setLines(prev => [...prev, blankLine()])}
-            className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">
+            className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
             <Plus size={12} /> Add employee
           </button>
           <button onClick={addAllEmployees}
-            className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">
+            className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
             <Plus size={12} /> Add all employees{employees.length ? ` (${employees.length})` : ''}
           </button>
           <datalist id="payroll-employees">
             {employees.map(e => <option key={e._id} value={e.name}>{e.employeeNumber || ''}</option>)}
           </datalist>
           <button onClick={fillFromTimesheet} disabled={filling}
-            className="flex items-center gap-1.5 text-[10px] border border-brand/40 text-brand hover:bg-brand/10 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-50">
+            className="flex items-center gap-2 text-[10px] border border-brand/40 text-brand hover:bg-brand/10 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-50">
             {filling ? 'Reading…' : 'Fill from timesheet'}
           </button>
           <button onClick={addCommissions} disabled={filling}
-            className="flex items-center gap-1.5 text-[10px] border border-brand/40 text-brand hover:bg-brand/10 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-50">
+            className="flex items-center gap-2 text-[10px] border border-brand/40 text-brand hover:bg-brand/10 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-50">
             Add commissions
           </button>
           <button onClick={() => computeLines()} disabled={computing}
-            className="flex items-center gap-1.5 text-[10px] bg-brand text-on-brand hover:bg-brand/90 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-50">
+            className="flex items-center gap-2 text-[10px] bg-brand text-on-brand hover:bg-brand/90 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-50">
             {computing ? 'Computing…' : 'Compute SSS, PhilHealth, Pag-IBIG & tax'}
           </button>
           </div>
@@ -792,21 +792,21 @@ function RunDetail({ run, apiFetch, systemSettings = {}, onBack }) {
           <table className="w-full text-xs min-w-[760px]">
             <thead>
               <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
-                <th className="text-left px-3 py-2.5">Employee</th>
-                <th className="text-right px-3 py-2.5">Gross</th>
-                <th className="text-right px-3 py-2.5">SSS</th>
-                <th className="text-right px-3 py-2.5">PhilHealth</th>
-                <th className="text-right px-3 py-2.5">Pag-IBIG</th>
-                <th className="text-right px-3 py-2.5">Tax</th>
-                <th className="text-right px-3 py-2.5">Other</th>
-                <th className="text-right px-3 py-2.5">Take-home</th>
-                <th className="px-3 py-2.5" />
+                <th className="text-left px-3 py-3">Employee</th>
+                <th className="text-right px-3 py-3">Gross</th>
+                <th className="text-right px-3 py-3">SSS</th>
+                <th className="text-right px-3 py-3">PhilHealth</th>
+                <th className="text-right px-3 py-3">Pag-IBIG</th>
+                <th className="text-right px-3 py-3">Tax</th>
+                <th className="text-right px-3 py-3">Other</th>
+                <th className="text-right px-3 py-3">Take-home</th>
+                <th className="px-3 py-3" />
               </tr>
             </thead>
             <tbody>
               {(fresh.lines || []).map((l, i) => (
                 <tr key={i} className="border-b border-white/5">
-                  <td className="px-3 py-2.5 font-bold text-fg">
+                  <td className="px-3 py-3 font-bold text-fg">
                     {l.employeeName}
                     {l.employeeId && <span className="block text-[10px] text-fg/70">{l.employeeId}</span>}
                     {/* The numbers each deduction is remitted under, as they
@@ -819,30 +819,30 @@ function RunDetail({ run, apiFetch, systemSettings = {}, onBack }) {
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg">{peso(l.grossPay)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/75">{peso(l.sss)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/75">{peso(l.philhealth)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/75">{peso(l.pagibig)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/75">{peso(l.withholdingTax)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/75">{peso(l.otherDeductions)}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums font-black text-fg">{peso(l.netPay)}</td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="px-3 py-3 text-right tabular-nums text-fg">{peso(l.grossPay)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/75">{peso(l.sss)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/75">{peso(l.philhealth)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/75">{peso(l.pagibig)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/75">{peso(l.withholdingTax)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/75">{peso(l.otherDeductions)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums font-black text-fg">{peso(l.netPay)}</td>
+                  <td className="px-3 py-3 text-right">
                     <button onClick={() => printPayslip(fresh, l, systemSettings)} title="Print this payslip"
-                      className="p-1.5 rounded-lg text-fg/65 hover:bg-white/10 hover:text-fg transition"><Printer size={14} /></button>
+                      className="p-2 rounded-lg text-fg/65 hover:bg-white/10 hover:text-fg transition"><Printer size={14} /></button>
                   </td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr className="border-t border-white/10 text-fg font-black">
-                <td className="px-3 py-2.5">Total</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{peso(fresh.totals?.gross)}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-fg/65">{peso(fresh.totals?.sss)}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-fg/65">{peso(fresh.totals?.philhealth)}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-fg/65">{peso(fresh.totals?.pagibig)}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-fg/65">{peso(fresh.totals?.withholdingTax)}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-fg/65">{peso(fresh.totals?.otherDeductions)}</td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{peso(fresh.totals?.net)}</td>
+                <td className="px-3 py-3">Total</td>
+                <td className="px-3 py-3 text-right tabular-nums">{peso(fresh.totals?.gross)}</td>
+                <td className="px-3 py-3 text-right tabular-nums text-fg/65">{peso(fresh.totals?.sss)}</td>
+                <td className="px-3 py-3 text-right tabular-nums text-fg/65">{peso(fresh.totals?.philhealth)}</td>
+                <td className="px-3 py-3 text-right tabular-nums text-fg/65">{peso(fresh.totals?.pagibig)}</td>
+                <td className="px-3 py-3 text-right tabular-nums text-fg/65">{peso(fresh.totals?.withholdingTax)}</td>
+                <td className="px-3 py-3 text-right tabular-nums text-fg/65">{peso(fresh.totals?.otherDeductions)}</td>
+                <td className="px-3 py-3 text-right tabular-nums">{peso(fresh.totals?.net)}</td>
                 <td />
               </tr>
             </tfoot>

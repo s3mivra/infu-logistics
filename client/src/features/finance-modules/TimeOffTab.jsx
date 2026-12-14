@@ -95,9 +95,9 @@ export default function TimeOffTab() {
         <p className="text-xs text-fg/70">File your own leave and overtime. {data.canDecide ? 'You approve other people\'s here; your own goes to another roster manager.' : 'A roster manager approves it.'} Approved days and hours are counted when payroll is prepared.</p>
       </div>
 
-      <div className="flex gap-1.5">
+      <div className="flex gap-2">
         {[['leave', 'Leave', CalendarDays], ['overtime', 'Overtime', Clock]].map(([k, l, Icon]) => (
-          <button key={k} type="button" onClick={() => setKind(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${kind === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}><Icon size={14} /> {l}</button>
+          <button key={k} type="button" onClick={() => setKind(k)} className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold transition ${kind === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}><Icon size={14} /> {l}</button>
         ))}
       </div>
 
@@ -134,12 +134,12 @@ export default function TimeOffTab() {
       </form>
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex gap-1.5 flex-wrap">
+        <div className="flex gap-2 flex-wrap">
           {['Pending', 'Approved', 'Rejected', 'All'].map(s => (
-            <button key={s} type="button" onClick={() => setFilter(s)} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${filter === s ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}>{s}</button>
+            <button key={s} type="button" onClick={() => setFilter(s)} className={`px-3 py-2 rounded-lg text-xs font-bold transition ${filter === s ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}>{s}</button>
           ))}
         </div>
-        <button type="button" onClick={load} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white/5 text-fg/75 hover:text-fg"><RefreshCw size={12} /> Refresh</button>
+        <button type="button" onClick={load} className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold bg-white/5 text-fg/75 hover:text-fg"><RefreshCw size={12} /> Refresh</button>
       </div>
 
       {!rows ? <LoadingRows /> : rows.length === 0 ? (
@@ -160,20 +160,20 @@ export default function TimeOffTab() {
             <tbody>
               <PagedRows items={rows} label="requests" render={r => (
                 <tr key={r._id} className="border-b border-white/5">
-                  <td className="px-4 py-2.5 font-bold text-fg">{r.userName}</td>
-                  <td className="px-4 py-2.5 text-fg/80">{kind === 'leave' ? `${r.type} · ${r.from}${r.to !== r.from ? ` to ${r.to}` : ''}` : r.date}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{kind === 'leave' ? r.days : r.hours}</td>
-                  <td className="px-4 py-2.5 text-fg/75 max-w-[240px] truncate" title={r.reason}>{r.reason || '-'}</td>
-                  <td className="px-4 py-2.5">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${TONE[r.status] || ''}`}>{r.status}</span>
-                    {r.decidedBy && <span className="block text-[10px] text-fg/65 mt-0.5" title={r.decisionNote}>by {r.decidedBy}{r.decisionNote ? ` - ${r.decisionNote}` : ''}</span>}
+                  <td className="px-4 py-3 font-bold text-fg">{r.userName}</td>
+                  <td className="px-4 py-3 text-fg/80">{kind === 'leave' ? `${r.type} · ${r.from}${r.to !== r.from ? ` to ${r.to}` : ''}` : r.date}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{kind === 'leave' ? r.days : r.hours}</td>
+                  <td className="px-4 py-3 text-fg/75 max-w-[240px] truncate" title={r.reason}>{r.reason || '-'}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-1 rounded-full text-[10px] font-black ${TONE[r.status] || ''}`}>{r.status}</span>
+                    {r.decidedBy && <span className="block text-[10px] text-fg/65 mt-1" title={r.decisionNote}>by {r.decidedBy}{r.decisionNote ? ` - ${r.decisionNote}` : ''}</span>}
                   </td>
                   {data.canDecide && (
-                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
                       {r.status === 'Pending' && (
-                        <span className="inline-flex gap-1.5">
-                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'approve')} className="px-2.5 py-1 rounded-lg bg-green-500/15 text-success text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><CheckCircle size={12} /> Approve</button>
-                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'reject')} className="px-2.5 py-1 rounded-lg bg-red-500/15 text-danger text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><XCircle size={12} /> Reject</button>
+                        <span className="inline-flex gap-2">
+                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'approve')} className="px-3 py-1 rounded-lg bg-green-500/15 text-success text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><CheckCircle size={12} /> Approve</button>
+                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'reject')} className="px-3 py-1 rounded-lg bg-red-500/15 text-danger text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><XCircle size={12} /> Reject</button>
                         </span>
                       )}
                     </td>

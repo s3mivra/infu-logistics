@@ -9,7 +9,7 @@ import { formatPeso as peso } from '../../shared/money.js';
 // are taxable, and the SSS, PhilHealth and Pag-IBIG rates. Filled with the
 // current government figures; change them here when the government does.
 const FREQS = [['semiMonthly', 'Twice a month'], ['monthly', 'Monthly'], ['weekly', 'Weekly']];
-const cell = 'w-full bg-page-bg border border-white/10 rounded px-2 py-1.5 text-xs text-right tabular-nums text-fg focus:border-brand/50 focus:outline-none';
+const cell = 'w-full bg-page-bg border border-white/10 rounded px-2 py-2 text-xs text-right tabular-nums text-fg focus:border-brand/50 focus:outline-none';
 const pct = (r) => String(Math.round(Number(r) * 10000) / 100);
 
 export default function PayrollRules({ apiFetch, onClose }) {
@@ -69,7 +69,7 @@ export default function PayrollRules({ apiFetch, onClose }) {
             <div role="tablist" className="flex gap-1">
               {FREQS.map(([k, label]) => (
                 <button key={k} role="tab" aria-selected={freq === k} onClick={() => setFreq(k)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${freq === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/70'}`}>{label}</button>
+                  className={`px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider ${freq === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/70'}`}>{label}</button>
               ))}
             </div>
           </div>
@@ -84,10 +84,10 @@ export default function PayrollRules({ apiFetch, onClose }) {
                   const next = table[i + 1];
                   return (
                     <tr key={i} className="border-b border-white/5">
-                      <td className="px-3 py-1.5"><input type="number" min="0" step="any" aria-label={`Bracket ${i + 1} over`} className={cell} value={r.over} onChange={e => setRow(i, 'over', e.target.value)} /></td>
-                      <td className="px-3 py-1.5"><input type="number" min="0" step="any" aria-label={`Bracket ${i + 1} fixed tax`} className={cell} value={r.base} onChange={e => setRow(i, 'base', e.target.value)} /></td>
-                      <td className="px-3 py-1.5"><input type="number" min="0" max="100" step="any" aria-label={`Bracket ${i + 1} rate`} className={cell} value={pct(r.rate)} onChange={e => setRow(i, 'rate', Number(e.target.value) / 100)} /></td>
-                      <td className="px-3 py-1.5 text-[10px] text-fg/65">
+                      <td className="px-3 py-2"><input type="number" min="0" step="any" aria-label={`Bracket ${i + 1} over`} className={cell} value={r.over} onChange={e => setRow(i, 'over', e.target.value)} /></td>
+                      <td className="px-3 py-2"><input type="number" min="0" step="any" aria-label={`Bracket ${i + 1} fixed tax`} className={cell} value={r.base} onChange={e => setRow(i, 'base', e.target.value)} /></td>
+                      <td className="px-3 py-2"><input type="number" min="0" max="100" step="any" aria-label={`Bracket ${i + 1} rate`} className={cell} value={pct(r.rate)} onChange={e => setRow(i, 'rate', Number(e.target.value) / 100)} /></td>
+                      <td className="px-3 py-2 text-[10px] text-fg/65">
                         {Number(r.rate) === 0 && Number(r.base) === 0 ? `Up to ${next ? peso(next.over) : 'any amount'}: no tax`
                           : `${peso(r.over)}${next ? ` to ${peso(next.over)}` : ' and up'}: ${peso(r.base)} + ${pct(r.rate)}% over ${peso(r.over)}`}
                       </td>
@@ -109,9 +109,9 @@ export default function PayrollRules({ apiFetch, onClose }) {
             {rules.payTypes.map((t, i) => (
               <div key={t.key} className="flex items-center gap-3 px-3 py-2 flex-wrap">
                 <input value={t.label} aria-label="Kind of pay" onChange={e => setType(i, { label: e.target.value })}
-                  className="flex-1 min-w-[12rem] bg-page-bg border border-white/10 rounded px-2 py-1.5 text-xs text-fg" />
-                <label className="flex items-center gap-1.5 text-xs text-fg"><input type="checkbox" checked={!!t.taxable} onChange={e => setType(i, { taxable: e.target.checked })} /> Taxable</label>
-                <label className="flex items-center gap-1.5 text-xs text-fg/80"><input type="checkbox" checked={!!t.regular} onChange={e => setType(i, { regular: e.target.checked })} /> Regular pay</label>
+                  className="flex-1 min-w-[12rem] bg-page-bg border border-white/10 rounded px-2 py-2 text-xs text-fg" />
+                <label className="flex items-center gap-2 text-xs text-fg"><input type="checkbox" checked={!!t.taxable} onChange={e => setType(i, { taxable: e.target.checked })} /> Taxable</label>
+                <label className="flex items-center gap-2 text-xs text-fg/80"><input type="checkbox" checked={!!t.regular} onChange={e => setType(i, { regular: e.target.checked })} /> Regular pay</label>
               </div>
             ))}
           </div>

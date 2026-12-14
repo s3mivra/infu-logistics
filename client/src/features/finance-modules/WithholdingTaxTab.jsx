@@ -59,7 +59,7 @@ export default function WithholdingTaxTab() {
         <input type="date" value={range.end} onChange={e => setRange(r => ({ ...r, end: e.target.value }))}
           className="bg-sidebar-bg border border-white/10 rounded-lg px-3 py-2 text-xs text-fg focus:border-brand/50 focus:outline-none" />
         <button onClick={load} disabled={loading}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
       </div>
@@ -85,7 +85,7 @@ export default function WithholdingTaxTab() {
 
       {t.outstanding > 0 && (
         <p className="flex items-start gap-2 text-[11px] text-warning bg-amber-400/5 border border-amber-400/20 rounded-xl px-4 py-3">
-          <AlertCircle size={14} className="shrink-0 mt-0.5" />
+          <AlertCircle size={14} className="shrink-0 mt-1" />
           <span>
             {peso(t.outstanding)} is being held on the BIR's behalf. Record the remittance as a journal
             entry debiting the withholding account and crediting cash - this screen will then show it as

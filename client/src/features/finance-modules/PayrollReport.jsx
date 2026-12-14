@@ -75,8 +75,8 @@ export default function PayrollReport({ apiFetch, onClose }) {
           <label className="text-[10px] font-bold uppercase tracking-wider text-fg/70">To<input type="date" value={end} onChange={e => setEnd(e.target.value)} className={`${input} block mt-1`} /></label>
           <button onClick={load} disabled={busy} className="px-4 py-2 rounded-lg bg-brand text-on-brand text-xs font-bold uppercase tracking-wider disabled:opacity-50">{busy ? 'Loading…' : 'Show'}</button>
           {data?.rows?.length > 0 && (<>
-            <button onClick={print} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 text-xs font-bold text-fg/80"><Printer size={14} /> Print</button>
-            <button onClick={download} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 text-xs font-bold text-fg/80"><Download size={14} /> Excel (CSV)</button>
+            <button onClick={print} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 text-xs font-bold text-fg/80"><Printer size={14} /> Print</button>
+            <button onClick={download} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 text-xs font-bold text-fg/80"><Download size={14} /> Excel (CSV)</button>
           </>)}
         </div>
         {data && (data.rows.length === 0 ? (
