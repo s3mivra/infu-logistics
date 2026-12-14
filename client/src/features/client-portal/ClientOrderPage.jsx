@@ -1230,10 +1230,10 @@ export default function ClientOrderPage() {
                   recorded on the order itself, so the slip can state what was
                   charged. The footer still notes the team confirms the final total. */}
               <div className="px-5 py-4">
-                <div className="grid gap-2 pb-2 mb-2 border-b border-neutral-300 text-[10px] font-black uppercase tracking-[0.12em] text-brand-text grid-cols-[1rem_1fr_2.75rem_4.25rem_1.75rem_4.5rem]">
-                  <span>#</span>
+                <div className="grid gap-2 pb-2 mb-2 border-b border-neutral-300 text-[10px] font-black uppercase tracking-[0.12em] text-brand-text grid-cols-[1fr_4.25rem_1.75rem_4.5rem] sm:grid-cols-[1rem_1fr_2.75rem_4.25rem_1.75rem_4.5rem]">
+                  <span className="hidden sm:block">#</span>
                   <span>Item</span>
-                  <span className="text-right">Unit</span>
+                  <span className="text-right hidden sm:block">Unit</span>
                   <span className="text-right">SRP</span>
                   <span className="text-right">Qty</span>
                   <span className="text-right">Amount</span>
@@ -1252,11 +1252,12 @@ export default function ClientOrderPage() {
                   const prod = products.find(p => (item.productCode && p.productCode === item.productCode) || (item.productId && String(p._id) === String(item.productId)));
                   const sizeLabel = (prod?.unitLabel || prod?.baseSize || '').trim();
                   return (
-                    <div key={i} className="grid gap-2 py-2 border-b border-neutral-100 text-[12px] items-start grid-cols-[1rem_1fr_2.75rem_4.25rem_1.75rem_4.5rem]">
-                      <span className="text-brand-text tabular-nums">{i + 1}</span>
+                    <div key={i} className="grid gap-2 py-2 border-b border-neutral-100 text-[12px] items-start grid-cols-[1fr_4.25rem_1.75rem_4.5rem] sm:grid-cols-[1rem_1fr_2.75rem_4.25rem_1.75rem_4.5rem]">
+                      <span className="text-brand-text tabular-nums hidden sm:block">{i + 1}</span>
                       <span className="min-w-0">
                         <span className="font-semibold block leading-snug break-words">{item.name}</span>
                         {item.productCode && <span className="text-[10px] text-brand-text font-mono">{item.productCode}</span>}
+                        {sizeLabel && <span className="text-[10px] text-brand-text block sm:hidden">{sizeLabel}</span>}
                         {pct > 0 && (
                           <span className="text-[10px] text-brand-text block">
                             <span className="line-through">{peso(gross)}</span> <span className="font-bold">-{pct}%</span>
@@ -1273,7 +1274,7 @@ export default function ClientOrderPage() {
                           <span className="text-[10px] font-black block mt-1 text-emerald-600">✓ Fulfilled: {item.quantity}</span>
                         )}
                       </span>
-                      <span className="text-right tabular-nums text-brand-text">{sizeLabel || '-'}</span>
+                      <span className="text-right tabular-nums text-brand-text hidden sm:block">{sizeLabel || '-'}</span>
                       <span className="text-right tabular-nums">{peso(unit)}</span>
                       <span className="text-right tabular-nums font-semibold">{item.quantity}</span>
                       <span className="text-right tabular-nums font-semibold">{peso(unit * Number(item.quantity || 0))}</span>
@@ -1853,18 +1854,18 @@ export default function ClientOrderPage() {
                   <UserCircle size={12} /> Account
                 </p>
                 <div className="bg-page-bg border border-white/10 rounded-xl p-4 space-y-3">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-fg/70">Business</span>
-                    <span className="text-fg font-bold">{clientInfo?.name}</span>
+                  <div className="flex justify-between items-start gap-3 text-xs">
+                    <span className="text-fg/70 shrink-0">Business</span>
+                    <span className="text-fg font-bold text-right min-w-0 break-words">{clientInfo?.name}</span>
                   </div>
                   {clientInfo?.clientCode && (
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between gap-3 text-xs">
                       <span className="text-fg/70">Client code</span>
                       <span className="text-fg font-mono">{clientInfo.clientCode}</span>
                     </div>
                   )}
                   {myDeposits?.balance > 0 && (
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between gap-3 text-xs">
                       <span className="text-fg/70">Deposit on file</span>
                       <span className="text-success font-bold tabular-nums">{peso(myDeposits.balance)}</span>
                     </div>
@@ -2106,7 +2107,7 @@ export default function ClientOrderPage() {
                   {item.productCode && (
                     <p className="text-fg/65 text-[10px] font-mono uppercase tracking-widest truncate">{item.productCode}</p>
                   )}
-                  <p className="font-bold text-fg text-sm truncate" title={String((item.name) ?? '')}>{item.name}</p>
+                  <p className="font-bold text-fg text-sm leading-snug line-clamp-2 break-words" title={String((item.name) ?? '')}>{item.name}</p>
                   {showPrices
                     ? <p className="text-fg/75 text-[11px] tabular-nums">{peso(netPrice(item))} each</p>
                     : <p className="text-fg/65 text-[10px] italic">Price confirmed by our team</p>}
