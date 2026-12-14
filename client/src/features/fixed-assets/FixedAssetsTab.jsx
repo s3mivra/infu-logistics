@@ -176,21 +176,21 @@ export default function FixedAssetsTab() {
         </h1>
 
         <button onClick={() => downloadDataset?.('fixedAssets')} disabled={busyExport}
-          className="flex items-center gap-1.5 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
           <Download size={12} /> {busyExport ? 'Working…' : 'Export'}
         </button>
         <button onClick={() => downloadDataset?.('fixedAssets', { template: true })} disabled={busyExport}
           title="Blank workbook with the same columns, plus a sheet of the accepted values for each one"
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
           <FileText size={12} /> Template
         </button>
-        <label className={`flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${busy === 'import' ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
+        <label className={`flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${busy === 'import' ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
           <Upload size={12} /> {busy === 'import' ? 'Reading…' : 'Import'}
           <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
             onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; importFile(f); }} />
         </label>
         <button onClick={() => setAcquireOpen(true)}
-          className="flex items-center gap-1.5 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
           <Plus size={12} /> Add Asset
         </button>
       </div>
@@ -220,7 +220,7 @@ export default function FixedAssetsTab() {
             {peso(totals.dueNow)} of depreciation is owed. It is charged in whole months, so a part-month waits.
           </p>
           <button onClick={runMonthEnd} disabled={busy === 'run'}
-            className="flex items-center gap-1.5 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+            className="flex items-center gap-2 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
             <TrendingDown size={12} /> {busy === 'run' ? 'Posting…' : 'Run month-end'}
           </button>
         </div>
@@ -243,7 +243,7 @@ export default function FixedAssetsTab() {
           {classes.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
         </select>
         <button onClick={load} disabled={loading}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
       </div>
@@ -254,16 +254,16 @@ export default function FixedAssetsTab() {
           <table className="w-full text-xs min-w-[900px]">
             <thead>
               <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
-                <th className="text-left px-3 py-2.5 w-6" />
-                <th className="text-left px-3 py-2.5">Asset</th>
-                <th className="text-left px-3 py-2.5">Class</th>
-                <th className="text-left px-3 py-2.5">Acquired</th>
-                <th className="text-right px-3 py-2.5">Cost</th>
-                <th className="text-right px-3 py-2.5">Depreciated</th>
-                <th className="text-right px-3 py-2.5">Net book value</th>
-                <th className="text-right px-3 py-2.5">Due</th>
-                <th className="text-left px-3 py-2.5">Status</th>
-                <th className="text-right px-3 py-2.5">Actions</th>
+                <th className="text-left px-3 py-3 w-6" />
+                <th className="text-left px-3 py-3">Asset</th>
+                <th className="text-left px-3 py-3">Class</th>
+                <th className="text-left px-3 py-3">Acquired</th>
+                <th className="text-right px-3 py-3">Cost</th>
+                <th className="text-right px-3 py-3">Depreciated</th>
+                <th className="text-right px-3 py-3">Net book value</th>
+                <th className="text-right px-3 py-3">Due</th>
+                <th className="text-left px-3 py-3">Status</th>
+                <th className="text-right px-3 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -302,34 +302,34 @@ function FragmentRow({ a, expanded, rows, busy, onToggle, onDepreciate, onDispos
   return (
     <>
       <tr className="border-b border-white/5 hover:bg-white/[0.02]">
-        <td className="px-3 py-2.5">
+        <td className="px-3 py-3">
           <button onClick={onToggle} className="text-fg/70 hover:text-fg transition" title="Depreciation schedule">
             {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           </button>
         </td>
-        <td className="px-3 py-2.5">
+        <td className="px-3 py-3">
           <p className="font-bold text-fg">{a.name}</p>
           <p className="text-[10px] text-fg/70">
             {a.assetCode}{a.serialNumber ? ` · ${a.serialNumber}` : ''}{a.location ? ` · ${a.location}` : ''}
           </p>
         </td>
-        <td className="px-3 py-2.5 text-fg/65">{a.className}</td>
-        <td className="px-3 py-2.5 text-fg/65">{shortDate(a.acquisitionDate)}</td>
-        <td className="px-3 py-2.5 text-right tabular-nums text-fg">{peso(a.acquisitionCost)}</td>
-        <td className="px-3 py-2.5 text-right tabular-nums text-warning">{peso(a.accumulatedDepreciation)}</td>
-        <td className="px-3 py-2.5 text-right tabular-nums font-bold text-fg">{peso(a.netBookValue)}</td>
-        <td className="px-3 py-2.5 text-right tabular-nums">
+        <td className="px-3 py-3 text-fg/65">{a.className}</td>
+        <td className="px-3 py-3 text-fg/65">{shortDate(a.acquisitionDate)}</td>
+        <td className="px-3 py-3 text-right tabular-nums text-fg">{peso(a.acquisitionCost)}</td>
+        <td className="px-3 py-3 text-right tabular-nums text-warning">{peso(a.accumulatedDepreciation)}</td>
+        <td className="px-3 py-3 text-right tabular-nums font-bold text-fg">{peso(a.netBookValue)}</td>
+        <td className="px-3 py-3 text-right tabular-nums">
           {a.due?.amount > 0
             ? <span className="text-brand-text font-bold">{peso(a.due.amount)}<span className="text-fg/70 font-normal"> · {a.due.months}mo</span></span>
             : <span className="text-fg/65">-</span>}
         </td>
-        <td className="px-3 py-2.5">
+        <td className="px-3 py-3">
           <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${STATUS_TONE[a.status] || 'text-fg/70 bg-white/5'}`}>
             {a.status}
           </span>
         </td>
-        <td className="px-3 py-2.5">
-          <div className="flex items-center justify-end gap-1.5">
+        <td className="px-3 py-3">
+          <div className="flex items-center justify-end gap-2">
             {!disposed && a.due?.amount > 0 && (
               <button onClick={onDepreciate} disabled={busy}
                 className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2 py-1 rounded font-bold uppercase tracking-wider transition disabled:opacity-40">
@@ -361,19 +361,19 @@ function FragmentRow({ a, expanded, rows, busy, onToggle, onDepreciate, onDispos
                 <table className="w-full text-[11px]">
                   <thead className="sticky top-0 bg-sidebar-bg">
                     <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70">
-                      <th className="text-left px-3 py-1.5">Month</th>
-                      <th className="text-right px-3 py-1.5">Charge</th>
-                      <th className="text-right px-3 py-1.5">Accumulated</th>
-                      <th className="text-right px-3 py-1.5">Net book value</th>
+                      <th className="text-left px-3 py-2">Month</th>
+                      <th className="text-right px-3 py-2">Charge</th>
+                      <th className="text-right px-3 py-2">Accumulated</th>
+                      <th className="text-right px-3 py-2">Net book value</th>
                     </tr>
                   </thead>
                   <tbody>
                     <PagedRows items={rows} label="assets" render={r => (
                       <tr key={r.period} className="border-t border-white/5">
-                        <td className="px-3 py-1.5 text-fg/75">+{r.period}</td>
-                        <td className="px-3 py-1.5 text-right tabular-nums text-fg/80">{peso(r.charge)}</td>
-                        <td className="px-3 py-1.5 text-right tabular-nums text-warning">{peso(r.accumulated)}</td>
-                        <td className="px-3 py-1.5 text-right tabular-nums text-fg">{peso(r.netBookValue)}</td>
+                        <td className="px-3 py-2 text-fg/75">+{r.period}</td>
+                        <td className="px-3 py-2 text-right tabular-nums text-fg/80">{peso(r.charge)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums text-warning">{peso(r.accumulated)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums text-fg">{peso(r.netBookValue)}</td>
                       </tr>
                     )} />
                   </tbody>
