@@ -23,7 +23,7 @@ export default function PriceLogTab({
                 <ShieldCheck size={18} className="text-warning" />
                 {changeRequests.length} Change{changeRequests.length === 1 ? '' : 's'} Awaiting Approval
               </h3>
-              <p className="text-fg/70 text-[11px] mt-0.5">
+              <p className="text-fg/70 text-[11px] mt-1">
                 {canApprovePricing
                   ? 'These are not in effect yet. Approving applies the new value immediately.'
                   : 'Your requests. Someone with approval rights has to sign these off.'}
@@ -34,9 +34,9 @@ export default function PriceLogTab({
                 <div key={r._id} className="bg-page-bg/50 border border-white/10 rounded-xl p-3">
                   <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div className="min-w-0">
-                      <p className="text-fg font-bold text-sm"><span className="text-[10px] text-fg/65 uppercase tracking-wider mr-1.5">{CR_ENTITY[r.entity] || r.entity}</span>{r.entityName || r.entityId}</p>
+                      <p className="text-fg font-bold text-sm"><span className="text-[10px] text-fg/65 uppercase tracking-wider mr-2">{CR_ENTITY[r.entity] || r.entity}</span>{r.entityName || r.entityId}</p>
                       {r.changes.map((c, i) => (
-                        <div key={i} className="flex items-center gap-2 font-mono text-xs mt-0.5 flex-wrap">
+                        <div key={i} className="flex items-center gap-2 font-mono text-xs mt-1 flex-wrap">
                           <span className="text-fg/75">{c.label}</span>
                           <span className="text-fg/70 line-through">{crValue(c.field, c.oldValue)}</span>
                           <span className="text-fg/65">→</span>
@@ -117,13 +117,13 @@ export default function PriceLogTab({
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Changes</p>
                   <p className="text-xl font-black tabular-nums text-fg">{priceChangeLog.summary.total}</p>
-                  <p className="text-[10px] text-fg/70 mt-0.5">{priceChangeLog.summary.priceChanges} price · {priceChangeLog.summary.costChanges} cost</p>
+                  <p className="text-[10px] text-fg/70 mt-1">{priceChangeLog.summary.priceChanges} price · {priceChangeLog.summary.costChanges} cost</p>
                 </div>
                 <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Increases</p>
                   <p className="text-xl font-black tabular-nums text-danger">{priceChangeLog.summary.increases}</p>
                   {priceChangeLog.summary.largestIncrease && (
-                    <p className="text-[10px] text-fg/70 mt-0.5 truncate">
+                    <p className="text-[10px] text-fg/70 mt-1 truncate">
                       max +{priceChangeLog.summary.largestIncrease.percent}% · {priceChangeLog.summary.largestIncrease.productName}
                     </p>
                   )}
@@ -132,7 +132,7 @@ export default function PriceLogTab({
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Decreases</p>
                   <p className="text-xl font-black tabular-nums text-success">{priceChangeLog.summary.decreases}</p>
                   {priceChangeLog.summary.largestDecrease && (
-                    <p className="text-[10px] text-fg/70 mt-0.5 truncate">
+                    <p className="text-[10px] text-fg/70 mt-1 truncate">
                       max {priceChangeLog.summary.largestDecrease.percent}% · {priceChangeLog.summary.largestDecrease.productName}
                     </p>
                   )}
@@ -142,7 +142,7 @@ export default function PriceLogTab({
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Reviewed</p>
                   <p className="text-xl font-black tabular-nums text-fg/70">{priceChangeLog.summary.viaApproval}</p>
-                  <p className="text-[10px] text-fg/70 mt-0.5">{priceChangeLog.summary.pendingCount} still pending</p>
+                  <p className="text-[10px] text-fg/70 mt-1">{priceChangeLog.summary.pendingCount} still pending</p>
                 </div>
               </div>
 
@@ -150,35 +150,35 @@ export default function PriceLogTab({
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                      <th className="text-left py-2.5">When</th>
-                      <th className="text-left py-2.5">Product</th>
-                      <th className="text-left py-2.5">Type</th>
-                      <th className="text-right py-2.5">From</th>
-                      <th className="text-right py-2.5">To</th>
-                      <th className="text-right py-2.5">Move</th>
-                      <th className="text-left py-2.5 pl-3">Who</th>
-                      <th className="text-left py-2.5">Reason</th>
+                      <th className="text-left py-3">When</th>
+                      <th className="text-left py-3">Product</th>
+                      <th className="text-left py-3">Type</th>
+                      <th className="text-right py-3">From</th>
+                      <th className="text-right py-3">To</th>
+                      <th className="text-right py-3">Move</th>
+                      <th className="text-left py-3 pl-3">Who</th>
+                      <th className="text-left py-3">Reason</th>
                     </tr>
                   </thead>
                   <tbody>
                     <PagedRows items={priceChangeLog.changes} label="changes" render={(c, i) => (
                       <tr key={i} className="border-b border-white/5 hover:bg-white/5 transition">
-                        <td className="py-2.5 text-fg/75 text-xs">{formatDate(c.date)}</td>
-                        <td className="py-2.5 text-fg font-bold text-xs">
+                        <td className="py-3 text-fg/75 text-xs">{formatDate(c.date)}</td>
+                        <td className="py-3 text-fg font-bold text-xs">
                           {c.productName}
                           {c.productCode && <span className="block text-[10px] text-fg/65">{c.productCode}</span>}
                         </td>
-                        <td className="py-2.5">
-                          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${c.type === 'price' ? 'bg-brand/20 text-brand-text' : 'bg-orange-500/20 text-warning'}`}>
+                        <td className="py-3">
+                          <span className={`text-[10px] font-black uppercase px-2 py-1 rounded ${c.type === 'price' ? 'bg-brand/20 text-brand-text' : 'bg-orange-500/20 text-warning'}`}>
                             {c.type === 'price' ? 'Price' : 'Cost'}
                           </span>
                         </td>
-                        <td className="py-2.5 text-right tabular-nums text-fg/70">₱{Number(c.oldValue || 0).toFixed(2)}</td>
-                        <td className="py-2.5 text-right tabular-nums font-black text-fg">₱{Number(c.newValue || 0).toFixed(2)}</td>
-                        <td className={`py-2.5 text-right tabular-nums font-bold ${c.delta > 0 ? 'text-danger' : c.delta < 0 ? 'text-success' : 'text-fg/65'}`}>
+                        <td className="py-3 text-right tabular-nums text-fg/70">₱{Number(c.oldValue || 0).toFixed(2)}</td>
+                        <td className="py-3 text-right tabular-nums font-black text-fg">₱{Number(c.newValue || 0).toFixed(2)}</td>
+                        <td className={`py-3 text-right tabular-nums font-bold ${c.delta > 0 ? 'text-danger' : c.delta < 0 ? 'text-success' : 'text-fg/65'}`}>
                           {c.percent === null ? '-' : `${c.percent > 0 ? '+' : ''}${c.percent}%`}
                         </td>
-                        <td className="py-2.5 pl-3 text-xs">
+                        <td className="py-3 pl-3 text-xs">
                           {c.viaApproval ? (
                             <>
                               <span className="text-fg/70">{c.requestedBy || '-'}</span>
@@ -188,7 +188,7 @@ export default function PriceLogTab({
                             <span className="text-fg/70">{c.changedBy || '-'}</span>
                           )}
                         </td>
-                        <td className="py-2.5 text-fg/70 text-xs italic max-w-[200px] truncate" title={c.reason}>{c.reason || '-'}</td>
+                        <td className="py-3 text-fg/70 text-xs italic max-w-[200px] truncate" title={c.reason}>{c.reason || '-'}</td>
                       </tr>
                     )} />
                   </tbody>

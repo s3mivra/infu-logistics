@@ -64,23 +64,23 @@ export default function ReceivablesReportTab({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                    <th className="text-left py-2.5 px-4">Client</th>
-                    <th className="text-right py-2.5">Current</th>
-                    <th className="text-right py-2.5">31-60</th>
-                    <th className="text-right py-2.5">61-90</th>
-                    <th className="text-right py-2.5">91+</th>
-                    <th className="text-right py-2.5 px-4">Total</th>
+                    <th className="text-left py-3 px-4">Client</th>
+                    <th className="text-right py-3">Current</th>
+                    <th className="text-right py-3">31-60</th>
+                    <th className="text-right py-3">61-90</th>
+                    <th className="text-right py-3">91+</th>
+                    <th className="text-right py-3 px-4">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   <PagedRows items={arReport.byClient} label="clients" render={c => (
                     <tr key={c.client} className="border-b border-white/5">
-                      <td className="py-2.5 px-4 font-bold text-fg"><RecordLink kind="client" value={c.client} />{c.clientCode && <span className="ml-2 text-[10px] text-fg/65">{c.clientCode}</span>}</td>
-                      <td className="py-2.5 text-right tabular-nums text-fg/70">{c.current ? `₱${c.current.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 text-right tabular-nums text-warning">{c.d31_60 ? `₱${c.d31_60.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 text-right tabular-nums text-caution">{c.d61_90 ? `₱${c.d61_90.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 text-right tabular-nums text-red-500/80">{c.d90_plus ? `₱${c.d90_plus.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 px-4 text-right tabular-nums font-black text-fg">₱{c.total.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 px-4 font-bold text-fg"><RecordLink kind="client" value={c.client} />{c.clientCode && <span className="ml-2 text-[10px] text-fg/65">{c.clientCode}</span>}</td>
+                      <td className="py-3 text-right tabular-nums text-fg/70">{c.current ? `₱${c.current.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 text-right tabular-nums text-warning">{c.d31_60 ? `₱${c.d31_60.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 text-right tabular-nums text-caution">{c.d61_90 ? `₱${c.d61_90.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 text-right tabular-nums text-red-500/80">{c.d90_plus ? `₱${c.d90_plus.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 px-4 text-right tabular-nums font-black text-fg">₱{c.total.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                     </tr>
                   )} />
                 </tbody>
@@ -92,27 +92,27 @@ export default function ReceivablesReportTab({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                    <th className="text-left py-2.5">Invoice</th>
-                    <th className="text-left py-2.5">Client</th>
-                    <th className="text-left py-2.5">Date</th>
-                    <th className="text-left py-2.5">Due</th>
-                    <th className="text-left py-2.5">Age</th>
-                    <th className="text-right py-2.5">Invoiced</th>
-                    <th className="text-right py-2.5">Collected</th>
-                    <th className="text-right py-2.5">Balance</th>
+                    <th className="text-left py-3">Invoice</th>
+                    <th className="text-left py-3">Client</th>
+                    <th className="text-left py-3">Date</th>
+                    <th className="text-left py-3">Due</th>
+                    <th className="text-left py-3">Age</th>
+                    <th className="text-right py-3">Invoiced</th>
+                    <th className="text-right py-3">Collected</th>
+                    <th className="text-right py-3">Balance</th>
                   </tr>
                 </thead>
                 <tbody>
                   <PagedRows items={arReport.invoices} label="invoices" render={i => (
                     <tr key={i._id} className={`border-b border-white/5 ${i.overdue ? 'bg-red-500/5' : ''}`}>
-                      <td className="py-2.5 font-bold text-fg"><RecordLink kind="order" value={i.orderNumber} /></td>
-                      <td className="py-2.5 text-fg/70"><RecordLink kind="client" value={i.client} /></td>
-                      <td className="py-2.5 text-fg/75 text-xs">{formatDate(i.invoiceDate)}</td>
-                      <td className="py-2.5 text-xs">{i.dueDate ? <span className={i.overdue ? 'text-danger font-bold' : 'text-fg/65'}>{formatDate(i.dueDate)}</span> : <span className="text-fg/65">-</span>}</td>
-                      <td className="py-2.5"><span className={`text-[10px] font-black px-2 py-1 rounded ${i.bucket === 'current' ? 'bg-green-400/15 text-success' : i.bucket === 'd31_60' ? 'bg-yellow-500/15 text-warning' : i.bucket === 'd61_90' ? 'bg-orange-500/15 text-warning' : 'bg-red-500/15 text-danger'}`}>{i.ageDays}d</span></td>
-                      <td className="py-2.5 text-right tabular-nums text-fg/75">₱{i.faceTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
-                      <td className="py-2.5 text-right tabular-nums text-success">{i.paid ? `₱${i.paid.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : <span className="text-fg/65">-</span>}</td>
-                      <td className="py-2.5 text-right tabular-nums font-black text-fg">₱{i.balance.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 font-bold text-fg"><RecordLink kind="order" value={i.orderNumber} /></td>
+                      <td className="py-3 text-fg/70"><RecordLink kind="client" value={i.client} /></td>
+                      <td className="py-3 text-fg/75 text-xs">{formatDate(i.invoiceDate)}</td>
+                      <td className="py-3 text-xs">{i.dueDate ? <span className={i.overdue ? 'text-danger font-bold' : 'text-fg/65'}>{formatDate(i.dueDate)}</span> : <span className="text-fg/65">-</span>}</td>
+                      <td className="py-3"><span className={`text-[10px] font-black px-2 py-1 rounded ${i.bucket === 'current' ? 'bg-green-400/15 text-success' : i.bucket === 'd31_60' ? 'bg-yellow-500/15 text-warning' : i.bucket === 'd61_90' ? 'bg-orange-500/15 text-warning' : 'bg-red-500/15 text-danger'}`}>{i.ageDays}d</span></td>
+                      <td className="py-3 text-right tabular-nums text-fg/75">₱{i.faceTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 text-right tabular-nums text-success">{i.paid ? `₱${i.paid.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : <span className="text-fg/65">-</span>}</td>
+                      <td className="py-3 text-right tabular-nums font-black text-fg">₱{i.balance.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                     </tr>
                   )} />
                 </tbody>

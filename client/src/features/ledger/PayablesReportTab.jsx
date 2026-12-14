@@ -54,21 +54,21 @@ export default function PayablesReportTab({
               <div className={`rounded-xl border px-4 py-3 ${apReport.overdueTotal > 0 ? 'border-red-500/25 bg-red-500/10' : 'border-white/10 bg-white/5'}`}>
                 <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Overdue</p>
                 <p className={`text-xl font-black tabular-nums ${apReport.overdueTotal > 0 ? 'text-danger' : 'text-fg/65'}`}>₱{apReport.overdueTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                <p className="text-[10px] text-fg/70 mt-0.5">{apReport.overdueCount} bill(s) past their date</p>
+                <p className="text-[10px] text-fg/70 mt-1">{apReport.overdueCount} bill(s) past their date</p>
               </div>
               {/* An aged bucket never answers "do we have the cash this
                   week" - this does. */}
               <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Due Within 7 Days</p>
                 <p className="text-xl font-black tabular-nums text-fg">₱{apReport.dueSoonTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                <p className="text-[10px] text-fg/70 mt-0.5">{apReport.dueSoonCount} bill(s) coming up</p>
+                <p className="text-[10px] text-fg/70 mt-1">{apReport.dueSoonCount} bill(s) coming up</p>
               </div>
               {/* Owed regardless, but can't be scheduled until someone
                   signs it off - an approval problem, not a cash one. */}
               <div className={`rounded-xl border px-4 py-3 ${apReport.awaitingApprovalTotal > 0 ? 'border-yellow-500/25 bg-yellow-500/10' : 'border-white/10 bg-white/5'}`}>
                 <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Awaiting Approval</p>
                 <p className={`text-xl font-black tabular-nums ${apReport.awaitingApprovalTotal > 0 ? 'text-warning' : 'text-fg/65'}`}>₱{apReport.awaitingApprovalTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                <p className="text-[10px] text-fg/70 mt-0.5">{apReport.awaitingApprovalCount} bill(s) not yet authorised</p>
+                <p className="text-[10px] text-fg/70 mt-1">{apReport.awaitingApprovalCount} bill(s) not yet authorised</p>
               </div>
             </div>
 
@@ -76,7 +76,7 @@ export default function PayablesReportTab({
               <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">No Due Date Set</p>
                 <p className="text-lg font-black tabular-nums text-fg/70">₱{apReport.totals.undated.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                <p className="text-[10px] text-fg/70 mt-0.5">Can't be aged - set terms on these bills so they stop hiding from the buckets.</p>
+                <p className="text-[10px] text-fg/70 mt-1">Can't be aged - set terms on these bills so they stop hiding from the buckets.</p>
               </div>
             )}
 
@@ -85,23 +85,23 @@ export default function PayablesReportTab({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                    <th className="text-left py-2.5 px-4">Supplier</th>
-                    <th className="text-right py-2.5">Not Due</th>
-                    <th className="text-right py-2.5">1-30</th>
-                    <th className="text-right py-2.5">31-60</th>
-                    <th className="text-right py-2.5">61+</th>
-                    <th className="text-right py-2.5 px-4">Total</th>
+                    <th className="text-left py-3 px-4">Supplier</th>
+                    <th className="text-right py-3">Not Due</th>
+                    <th className="text-right py-3">1-30</th>
+                    <th className="text-right py-3">31-60</th>
+                    <th className="text-right py-3">61+</th>
+                    <th className="text-right py-3 px-4">Total</th>
                   </tr>
                 </thead>
                 <tbody>
                   <PagedRows items={apReport.bySupplier} label="suppliers" render={g => (
                     <tr key={g.supplier} className="border-b border-white/5">
-                      <td className="py-2.5 px-4 font-bold text-fg">{g.supplier}</td>
-                      <td className="py-2.5 text-right tabular-nums text-fg/70">{g.current ? `₱${g.current.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 text-right tabular-nums text-warning">{g.d31_60 ? `₱${g.d31_60.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 text-right tabular-nums text-caution">{g.d61_90 ? `₱${g.d61_90.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 text-right tabular-nums text-red-500/80">{g.d90_plus ? `₱${g.d90_plus.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
-                      <td className="py-2.5 px-4 text-right tabular-nums font-black text-fg">₱{g.total.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 px-4 font-bold text-fg">{g.supplier}</td>
+                      <td className="py-3 text-right tabular-nums text-fg/70">{g.current ? `₱${g.current.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 text-right tabular-nums text-warning">{g.d31_60 ? `₱${g.d31_60.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 text-right tabular-nums text-caution">{g.d61_90 ? `₱${g.d61_90.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 text-right tabular-nums text-red-500/80">{g.d90_plus ? `₱${g.d90_plus.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
+                      <td className="py-3 px-4 text-right tabular-nums font-black text-fg">₱{g.total.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                     </tr>
                   )} />
                 </tbody>
@@ -113,36 +113,36 @@ export default function PayablesReportTab({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                    <th className="text-left py-2.5">Bill</th>
-                    <th className="text-left py-2.5">Supplier</th>
-                    <th className="text-left py-2.5">Description</th>
-                    <th className="text-left py-2.5">Due</th>
-                    <th className="text-left py-2.5">Status</th>
-                    <th className="text-right py-2.5">Amount</th>
+                    <th className="text-left py-3">Bill</th>
+                    <th className="text-left py-3">Supplier</th>
+                    <th className="text-left py-3">Description</th>
+                    <th className="text-left py-3">Due</th>
+                    <th className="text-left py-3">Status</th>
+                    <th className="text-right py-3">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   <PagedRows items={apReport.bills} label="bills" render={b => (
                     <tr key={b._id} className={`border-b border-white/5 ${b.overdue ? 'bg-red-500/5' : ''}`}>
-                      <td className="py-2.5 font-bold text-fg text-xs">
+                      <td className="py-3 font-bold text-fg text-xs">
                         {b.billNumber}
                         {b.poNumber && <span className="block text-[10px] text-fg/65">{b.poNumber}</span>}
                       </td>
-                      <td className="py-2.5 text-fg/70 text-xs">{b.supplier}</td>
-                      <td className="py-2.5 text-fg/75 text-xs max-w-[220px] truncate" title={b.description}>{b.description || '-'}</td>
-                      <td className="py-2.5 text-xs">
+                      <td className="py-3 text-fg/70 text-xs">{b.supplier}</td>
+                      <td className="py-3 text-fg/75 text-xs max-w-[220px] truncate" title={b.description}>{b.description || '-'}</td>
+                      <td className="py-3 text-xs">
                         {b.dueDate ? (
                           b.overdue
                             ? <span className="text-[10px] font-black px-2 py-1 rounded bg-red-500/15 text-danger">{b.daysPastDue}d LATE</span>
                             : <span className="text-fg/65">{formatDate(b.dueDate)}</span>
                         ) : <span className="text-[10px] font-black px-2 py-1 rounded bg-white/10 text-fg/70">NO DATE</span>}
                       </td>
-                      <td className="py-2.5">
+                      <td className="py-3">
                         <span className={`text-[10px] font-black uppercase px-2 py-1 rounded ${b.awaitingApproval ? 'bg-yellow-500/15 text-warning' : 'bg-white/10 text-fg/65'}`}>
                           {b.status}
                         </span>
                       </td>
-                      <td className="py-2.5 text-right tabular-nums font-black text-fg">₱{b.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 text-right tabular-nums font-black text-fg">₱{b.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                     </tr>
                   )} />
                 </tbody>

@@ -56,7 +56,7 @@ export default function SupplierPaymentsTab({
                 ['By Account Paid From', supplierPayments.byAccount, 'account'],
               ].map(([label, list, key]) => (
                 <div key={label} className="bg-page-bg/40 border border-white/10 rounded-xl overflow-hidden">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-fg/65 px-4 py-2.5 border-b border-white/10">{label}</p>
+                  <p className="text-[11px] font-black uppercase tracking-widest text-fg/65 px-4 py-3 border-b border-white/10">{label}</p>
                   <table className="w-full text-sm">
                     <tbody>
                       {list.slice(0, 10).map(r => (
@@ -76,24 +76,24 @@ export default function SupplierPaymentsTab({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                    <th className="text-left py-2.5">Date</th>
-                    <th className="text-left py-2.5">Supplier</th>
-                    <th className="text-left py-2.5">Reference</th>
-                    <th className="text-left py-2.5">Paid From</th>
-                    <th className="text-right py-2.5">Amount</th>
+                    <th className="text-left py-3">Date</th>
+                    <th className="text-left py-3">Supplier</th>
+                    <th className="text-left py-3">Reference</th>
+                    <th className="text-left py-3">Paid From</th>
+                    <th className="text-right py-3">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   <PagedRows items={supplierPayments.payments} label="payments" render={(p, i) => (
                     <tr key={`${p.reference}-${i}`} className="border-b border-white/5 hover:bg-white/5 transition">
-                      <td className="py-2.5 text-fg/75 text-xs">{formatDate(p.date)}</td>
-                      <td className="py-2.5 text-fg/70 text-xs">{p.supplier}</td>
-                      <td className="py-2.5 text-fg/75 text-xs">
+                      <td className="py-3 text-fg/75 text-xs">{formatDate(p.date)}</td>
+                      <td className="py-3 text-fg/70 text-xs">{p.supplier}</td>
+                      <td className="py-3 text-fg/75 text-xs">
                         {p.reference || '-'}
                         {p.description && <span className="block text-[10px] text-fg/65 italic max-w-[240px] truncate" title={p.description}>{p.description}</span>}
                       </td>
-                      <td className="py-2.5"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{p.paidFrom || '-'}</span></td>
-                      <td className="py-2.5 text-right tabular-nums font-black text-danger">₱{p.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{p.paidFrom || '-'}</span></td>
+                      <td className="py-3 text-right tabular-nums font-black text-danger">₱{p.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                     </tr>
                   )} />
                 </tbody>

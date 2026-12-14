@@ -68,11 +68,11 @@ export default function PayablesTab({
 
         {/* Pay AP button */}
         <div className="flex justify-end gap-2">
-          {apData && <button onClick={exportApPDF} className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> PDF</button>}
-          {apData && <button type="button" onClick={exportExcel} className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> Excel</button>}
+          {apData && <button onClick={exportApPDF} className="flex items-center gap-2 px-4 py-3 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> PDF</button>}
+          {apData && <button type="button" onClick={exportExcel} className="flex items-center gap-2 px-4 py-3 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> Excel</button>}
           {apData?.outstandingBalance > 0 && (
             <button onClick={() => setApPayModal(true)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-brand text-on-brand rounded-xl font-bold text-sm hover:bg-brand/90 transition shadow-elev-1">
+              className="flex items-center gap-2 px-5 py-3 bg-brand text-on-brand rounded-xl font-bold text-sm hover:bg-brand/90 transition shadow-elev-1">
               <CreditCard size={16}/> Record Supplier Payment
             </button>
           )}
@@ -172,7 +172,7 @@ export default function PayablesTab({
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2">
                 <AlertTriangle size={14} className="text-fg/75"/>
                 <h3 className="text-sm font-black text-fg uppercase tracking-wider">A/P Aging</h3>
-                <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-0.5 rounded-full font-bold">FIFO - oldest paid first</span>
+                <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-1 rounded-full font-bold">FIFO - oldest paid first</span>
               </div>
               <div className="p-4 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
                 {buckets.map(b => (
@@ -186,11 +186,11 @@ export default function PayablesTab({
                 <table className="w-full text-left text-xs min-w-[480px]">
                   <thead className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                     <tr>
-                      <th className="px-5 py-2.5">Date</th>
-                      <th className="px-5 py-2.5">Reference</th>
-                      <th className="px-5 py-2.5">Description</th>
-                      <th className="px-5 py-2.5 text-center">Age</th>
-                      <th className="px-5 py-2.5 text-right">Outstanding</th>
+                      <th className="px-5 py-3">Date</th>
+                      <th className="px-5 py-3">Reference</th>
+                      <th className="px-5 py-3">Description</th>
+                      <th className="px-5 py-3 text-center">Age</th>
+                      <th className="px-5 py-3 text-right">Outstanding</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -203,11 +203,11 @@ export default function PayablesTab({
                         : 'bg-red-500/15 text-danger';
                       return (
                         <tr key={e._id || i} className={`border-b border-white/5 hover:bg-white/3 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'}`}>
-                          <td className="px-5 py-2.5 text-fg/70 whitespace-nowrap">{new Date(e.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}</td>
-                          <td className="px-5 py-2.5 font-mono text-fg/65 whitespace-nowrap">{e.reference}</td>
-                          <td className="px-5 py-2.5 text-fg/70 truncate max-w-[200px]">{e.description}</td>
-                          <td className="px-5 py-2.5 text-center"><span className={`text-[10px] font-black px-2 py-0.5 rounded ${ageBadge}`}>{days}d</span></td>
-                          <td className="px-5 py-2.5 text-right text-danger font-mono tabular-nums font-bold">₱{e.outstandingAmt.toFixed(2)}</td>
+                          <td className="px-5 py-3 text-fg/70 whitespace-nowrap">{new Date(e.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}</td>
+                          <td className="px-5 py-3 font-mono text-fg/65 whitespace-nowrap">{e.reference}</td>
+                          <td className="px-5 py-3 text-fg/70 truncate max-w-[200px]">{e.description}</td>
+                          <td className="px-5 py-3 text-center"><span className={`text-[10px] font-black px-2 py-1 rounded ${ageBadge}`}>{days}d</span></td>
+                          <td className="px-5 py-3 text-right text-danger font-mono tabular-nums font-bold">₱{e.outstandingAmt.toFixed(2)}</td>
                         </tr>
                       );
                     }} />
@@ -225,16 +225,16 @@ export default function PayablesTab({
             <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2">
               <Truck size={14} className="text-fg/75"/>
               <h3 className="text-sm font-black text-fg uppercase tracking-wider">Payables by Supplier</h3>
-              <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-0.5 rounded-full font-bold">{suppliersShown.length} of {apData.bySupplier.length}</span>
+              <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-1 rounded-full font-bold">{suppliersShown.length} of {apData.bySupplier.length}</span>
               <button type="button" onClick={() => setSheetOpen(true)} title="Export what each supplier is owed, fill in the payments, import and post them"
-                className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-black text-[11px] uppercase tracking-wider">Export / Import payments</button>
+                className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-black text-[11px] uppercase tracking-wider">Export / Import payments</button>
               {sheetOpen && <BulkSettle mode="supplier" rows={(apData.bySupplier || []).filter(s => s.supplierId && s.balance > 0.004)} apiFetch={apiFetch} onClose={() => setSheetOpen(false)} onDone={() => fetchApData?.()} />}
             </div>
             <div className="px-5 py-3 border-b border-white/10 flex flex-wrap items-center gap-2">
               <input type="search" value={apQuery} onChange={e => setApQuery(e.target.value)} data-testid="ap-search"
                 placeholder="Search supplier, reference or description" aria-label="Search supplier"
                 className="flex-1 min-w-[180px] bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-xs text-fg outline-none focus:border-brand/60" />
-              <label className="flex items-center gap-1.5 text-xs text-fg/80 font-bold cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-xs text-fg/80 font-bold cursor-pointer select-none">
                 <input type="checkbox" checked={!!apUnpaidOnly} onChange={e => setApUnpaidOnly(e.target.checked)} data-testid="ap-unpaid-only" />
                 Unpaid only
               </label>
@@ -246,11 +246,11 @@ export default function PayablesTab({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-fg/70 text-[10px] uppercase tracking-widest border-b border-white/10">
-                  <th className="text-left py-2.5 px-4">Supplier</th>
-                  <th className="text-right py-2.5">Purchased</th>
-                  <th className="text-right py-2.5">Paid</th>
-                  <th className="text-right py-2.5">Balance</th>
-                  <th className="text-right py-2.5 px-4">Action</th>
+                  <th className="text-left py-3 px-4">Supplier</th>
+                  <th className="text-right py-3">Purchased</th>
+                  <th className="text-right py-3">Paid</th>
+                  <th className="text-right py-3">Balance</th>
+                  <th className="text-right py-3 px-4">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -259,22 +259,22 @@ export default function PayablesTab({
                 )}
                 <PagedRows items={suppliersShown} label="suppliers" render={s => (
                   <tr key={s.supplierId || 'unattributed'} className="border-b border-white/5">
-                    <td className="py-2.5 px-4 font-bold text-fg">
+                    <td className="py-3 px-4 font-bold text-fg">
                       {s.supplier}
                       {!s.supplierId && (
-                        <span className="ml-2 text-[10px] font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded uppercase" title="Entries recorded without a supplier record">No record</span>
+                        <span className="ml-2 text-[10px] font-black bg-white/10 text-fg/70 px-2 py-1 rounded uppercase" title="Entries recorded without a supplier record">No record</span>
                       )}
                     </td>
-                    <td className="py-2.5 text-right tabular-nums text-fg/65">₱{s.incurred.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
-                    <td className="py-2.5 text-right tabular-nums text-success">₱{s.paid.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
-                    <td className={`py-2.5 text-right tabular-nums font-black ${s.balance > 0 ? 'text-danger' : 'text-success'}`}>
+                    <td className="py-3 text-right tabular-nums text-fg/65">₱{s.incurred.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 text-right tabular-nums text-success">₱{s.paid.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                    <td className={`py-3 text-right tabular-nums font-black ${s.balance > 0 ? 'text-danger' : 'text-success'}`}>
                       ₱{s.balance.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="py-2.5 px-4 text-right">
+                    <td className="py-3 px-4 text-right">
                       {s.supplierId && s.balance > 0 && (
                         <button
                           onClick={() => { setApPayForm(p => ({ ...p, supplierId: s.supplierId, amount: String(s.balance) })); setApPayModal(true); }}
-                          className="text-[10px] font-black uppercase tracking-wider bg-brand/15 border border-brand/30 text-brand-text px-3 py-1.5 rounded-lg hover:bg-brand hover:text-on-brand transition">
+                          className="text-[10px] font-black uppercase tracking-wider bg-brand/15 border border-brand/30 text-brand-text px-3 py-2 rounded-lg hover:bg-brand hover:text-on-brand transition">
                           Pay
                         </button>
                       )}
@@ -291,7 +291,7 @@ export default function PayablesTab({
           <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2">
             <FileText size={14} className="text-fg/75"/>
             <h3 className="text-sm font-black text-fg uppercase tracking-wider">A/P Journal History</h3>
-            <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-0.5 rounded-full font-bold">{q ? `${historyShown.length} of ` : ''}{(apData?.recent || []).length} entries</span>
+            <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-1 rounded-full font-bold">{q ? `${historyShown.length} of ` : ''}{(apData?.recent || []).length} entries</span>
           </div>
           {!apData ? (
             <LoadingRows />
@@ -302,23 +302,23 @@ export default function PayablesTab({
               <table className="w-full text-left text-xs min-w-[480px]">
                 <thead className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                   <tr>
-                    <th className="px-5 py-2.5">Date</th>
-                    <th className="px-5 py-2.5">Reference</th>
-                    <th className="px-5 py-2.5">Supplier</th>
-                    <th className="px-5 py-2.5">Description</th>
-                    <th className="px-5 py-2.5 text-right">Incurred (CR)</th>
-                    <th className="px-5 py-2.5 text-right">Paid (DR)</th>
+                    <th className="px-5 py-3">Date</th>
+                    <th className="px-5 py-3">Reference</th>
+                    <th className="px-5 py-3">Supplier</th>
+                    <th className="px-5 py-3">Description</th>
+                    <th className="px-5 py-3 text-right">Incurred (CR)</th>
+                    <th className="px-5 py-3 text-right">Paid (DR)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {historyPage.pageItems.map((e, i) => (
                     <tr key={e._id || i} className={`border-b border-white/5 hover:bg-white/3 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'}`}>
-                      <td className="px-5 py-2.5 text-fg/70 whitespace-nowrap">{new Date(e.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}</td>
-                      <td className="px-5 py-2.5 font-mono text-fg/65 whitespace-nowrap">{e.reference}</td>
-                      <td className="px-5 py-2.5 text-fg/70 whitespace-nowrap">{e.supplierName || <span className="text-fg/65">-</span>}</td>
-                      <td className="px-5 py-2.5 text-fg/70 truncate max-w-[200px]">{e.description}</td>
-                      <td className="px-5 py-2.5 text-right text-danger font-mono tabular-nums font-bold">{e.credit > 0 ? `₱${e.credit.toFixed(2)}` : '-'}</td>
-                      <td className="px-5 py-2.5 text-right text-success font-mono tabular-nums font-bold">{e.debit > 0 ? `₱${e.debit.toFixed(2)}` : '-'}</td>
+                      <td className="px-5 py-3 text-fg/70 whitespace-nowrap">{new Date(e.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}</td>
+                      <td className="px-5 py-3 font-mono text-fg/65 whitespace-nowrap">{e.reference}</td>
+                      <td className="px-5 py-3 text-fg/70 whitespace-nowrap">{e.supplierName || <span className="text-fg/65">-</span>}</td>
+                      <td className="px-5 py-3 text-fg/70 truncate max-w-[200px]">{e.description}</td>
+                      <td className="px-5 py-3 text-right text-danger font-mono tabular-nums font-bold">{e.credit > 0 ? `₱${e.credit.toFixed(2)}` : '-'}</td>
+                      <td className="px-5 py-3 text-right text-success font-mono tabular-nums font-bold">{e.debit > 0 ? `₱${e.debit.toFixed(2)}` : '-'}</td>
                     </tr>
                   ))}
                 </tbody>

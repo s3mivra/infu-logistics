@@ -60,10 +60,10 @@ export default function ExportAllTab({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button onClick={downloadFullBackup} disabled={!!backupBusy}
-              className="flex items-center gap-2 bg-brand text-on-brand px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-brand/90 transition disabled:opacity-50">
+              className="flex items-center gap-2 bg-brand text-on-brand px-4 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-brand/90 transition disabled:opacity-50">
               <Download size={14} /> {backupBusy ? backupBusy : 'Download backup'}
             </button>
-            <label className={`flex items-center gap-2 border border-white/15 text-fg/80 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition ${backupBusy ? 'opacity-50' : 'cursor-pointer hover:bg-white/5 hover:text-fg'}`}>
+            <label className={`flex items-center gap-2 border border-white/15 text-fg/80 px-4 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition ${backupBusy ? 'opacity-50' : 'cursor-pointer hover:bg-white/5 hover:text-fg'}`}>
               <RefreshCw size={14} /> Restore backup
               <input type="file" accept=".xlsx" className="hidden" disabled={!!backupBusy}
                 onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; restoreFullBackup?.(f); }} />
@@ -72,7 +72,7 @@ export default function ExportAllTab({
         </div>
         {backupBusy && (
           <div className="mt-4" role="status" aria-live="polite">
-            <div className="flex items-center justify-between gap-3 text-[11px] font-bold text-fg/80 mb-1.5">
+            <div className="flex items-center justify-between gap-3 text-[11px] font-bold text-fg/80 mb-2">
               <span className="truncate">{backupBusy}</span>
               {backupProgress?.total > 0 && (
                 <span className="tabular-nums shrink-0 text-fg/65">

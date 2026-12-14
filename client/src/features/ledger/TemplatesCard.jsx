@@ -65,7 +65,7 @@ export default function TemplatesCard({ apiFetch, can, isSuperAdmin, businessTyp
     onImported?.();
   };
 
-  const btn = 'flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition disabled:opacity-50';
+  const btn = 'flex items-center gap-2 px-4 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition disabled:opacity-50';
   return (
     <div className="bg-surface border border-white/10 rounded-2xl p-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -115,7 +115,7 @@ export default function TemplatesCard({ apiFetch, can, isSuperAdmin, businessTyp
                   {(openRow || !pv.ready) && (
                     <div className="px-3 pb-3 space-y-2">
                       {pv.problems.length > 0 && (
-                        <ul className="text-xs text-danger space-y-0.5 list-disc pl-5">
+                        <ul className="text-xs text-danger space-y-1 list-disc pl-5">
                           {pv.problems.map((m) => <li key={m}>{m}</li>)}
                           {pv.moreProblems > 0 && <li>...and {pv.moreProblems} more row(s).</li>}
                         </ul>

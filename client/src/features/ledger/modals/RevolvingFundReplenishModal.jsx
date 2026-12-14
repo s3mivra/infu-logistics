@@ -14,7 +14,7 @@ export default function RevolvingFundReplenishModal() {
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
             <div>
               <h2 className="text-fg font-black text-lg">Replenish Fund</h2>
-              <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-0.5">
+              <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-1">
                 {rfActiveFund.name} · Shortfall: <span className="text-brand-text">₱{(rfActiveFund.initialAmount - rfActiveFund.currentBalance).toFixed(2)}</span>
               </p>
             </div>

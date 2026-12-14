@@ -166,7 +166,7 @@ export default function BulkSettle({ mode, rows: open, apiFetch, onClose, onDone
                 ))}</tbody>
               </table>
               <div className="flex justify-end">
-                <button type="button" disabled={busy || !ready.length} onClick={post} className="bg-brand text-on-brand px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider disabled:opacity-50">
+                <button type="button" disabled={busy || !ready.length} onClick={post} className="bg-brand text-on-brand px-5 py-3 rounded-xl font-black text-xs uppercase tracking-wider disabled:opacity-50">
                   {busy ? 'Posting…' : `Post ${ready.length} payment(s)`}
                 </button>
               </div>

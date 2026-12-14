@@ -115,21 +115,21 @@ export default function DailySalesImport({ apiFetch, data, onClose, onDone }) {
             <h2 className="text-fg font-black text-lg">Daily sales summary</h2>
             <p className="text-[11px] text-fg/70">{data.rows.length} day(s) read{data.source ? ` from ${data.source}` : ''}. Each day becomes its cash, {bankMethod} and Grab sales, posted on that day.</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10 text-fg/70"><X size={18} /></button>
+          <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/70"><X size={18} /></button>
         </div>
         <div className="p-5 overflow-y-auto space-y-4">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-black text-fg">
-            <label className="p-2.5 rounded-lg border border-white/10 bg-white/5">Bank sales are paid by
+            <label className="p-3 rounded-lg border border-white/10 bg-white/5">Bank sales are paid by
               <input value={bankMethod} onChange={(e) => setBankMethod(e.target.value)} className={sel} />
               <span className="block mt-1 text-[10px] font-normal text-fg/65">A payment method, or the name of a bank account you added (e.g. RCBC) - the sale posts there.</span>
             </label>
-            <label className="p-2.5 rounded-lg border border-white/10 bg-white/5">Grab pays into
+            <label className="p-3 rounded-lg border border-white/10 bg-white/5">Grab pays into
               <select value={payoutAccount} onChange={(e) => setPayoutAccount(e.target.value)} className={sel}>{options(banks, '112000')}</select>
             </label>
-            <label className="p-2.5 rounded-lg border border-white/10 bg-white/5">Grab commission is booked to
+            <label className="p-3 rounded-lg border border-white/10 bg-white/5">Grab commission is booked to
               <select value={commissionAccount} onChange={(e) => setCommissionAccount(e.target.value)} className={sel}>{options(expenses, '670000')}</select>
             </label>
-            <label className="p-2.5 rounded-lg border border-white/10 bg-white/5">
+            <label className="p-3 rounded-lg border border-white/10 bg-white/5">
               <span className="flex items-center gap-2"><input type="checkbox" checked={postDeposits} onChange={(e) => setPostDeposits(e.target.checked)} /> Post the cash deposits</span>
               <select value={depositAccount} onChange={(e) => setDepositAccount(e.target.value)} disabled={!postDeposits} className={`${sel} disabled:opacity-50`}>{options(banks, '112000')}</select>
               <span className="block mt-1 text-[10px] font-normal text-fg/65">Cash after discount, moved to the bank on DATE DEPOSITED with the slip number.</span>
@@ -155,7 +155,7 @@ export default function DailySalesImport({ apiFetch, data, onClose, onDone }) {
               <div className="max-h-80 overflow-auto rounded-lg border border-white/10">
                 <table className="w-full text-[11px]">
                   <thead className="bg-white/5 text-fg/70 sticky top-0">
-                    <tr>{['Date', 'Cash', 'Discount', bankMethod, 'Grab', 'Commission', 'Deposit', 'Status'].map((h) => <th key={h} className="text-left px-2 py-1.5 font-black">{h}</th>)}</tr>
+                    <tr>{['Date', 'Cash', 'Discount', bankMethod, 'Grab', 'Commission', 'Deposit', 'Status'].map((h) => <th key={h} className="text-left px-2 py-2 font-black">{h}</th>)}</tr>
                   </thead>
                   <tbody>
                     {preview.days.map((d) => {
@@ -177,7 +177,7 @@ export default function DailySalesImport({ apiFetch, data, onClose, onDone }) {
                           <td className="px-2 py-1">{d.parts?.deposit ? <>{d.parts.deposit.date}<span className="block text-[10px] text-fg/60">{d.depositSlip}</span></> : ''}</td>
                           <td className={`px-2 py-1 ${d.errors.length ? 'text-danger' : status === 'Ready' ? 'text-success' : 'text-fg/60'}`}>
                             {status}
-                            {warn.length > 0 && <span className="flex gap-1 text-warning text-[10px]"><AlertTriangle size={12} className="shrink-0 mt-0.5" />{warn.join('; ')}</span>}
+                            {warn.length > 0 && <span className="flex gap-1 text-warning text-[10px]"><AlertTriangle size={12} className="shrink-0 mt-1" />{warn.join('; ')}</span>}
                           </td>
                         </tr>
                       );
@@ -195,7 +195,7 @@ export default function DailySalesImport({ apiFetch, data, onClose, onDone }) {
 
           {result && (
             <div className="p-3 rounded-lg border border-success/30 bg-success/10 text-xs text-fg space-y-1">
-              <p className="font-black flex items-center gap-1.5"><CheckCircle size={14} className="text-success" /> {result.imported} day(s) imported.</p>
+              <p className="font-black flex items-center gap-2"><CheckCircle size={14} className="text-success" /> {result.imported} day(s) imported.</p>
               {result.results.filter((r) => r.failed.length).map((r) => <p key={r.row} className="text-danger">{r.date}: {r.failed.join('; ')}</p>)}
               <p className="text-fg/70">No stock was moved and no cost of sales was recorded: a daily summary does not say which items were sold. Your next stock count settles the stock, and its difference is booked then.</p>
             </div>

@@ -110,7 +110,7 @@ Only the account link changes. Each client is its own batch and can be undone.` 
                 </div>
                 {open === g.key && <div className="divide-y divide-white/5">
                   {g.sales.map((s) => (
-                    <label key={s._id} className="flex items-center gap-2 py-1.5 text-xs text-fg/85 cursor-pointer">
+                    <label key={s._id} className="flex items-center gap-2 py-2 text-xs text-fg/85 cursor-pointer">
                       <input type="checkbox" checked={ticked.has(s._id)} onChange={(e) => tick([s._id], e.target.checked)} />
                       <span className="flex-1">{s.orderNumber}{s.importRef ? ` · ref ${s.importRef}` : ''} · {formatDate(s.date)} · {s.paymentMethod}</span>
                       <span className="tabular-nums">{formatPeso(s.total)}{s.owed > 0 ? ` (${formatPeso(s.owed)} owed)` : ''}</span>

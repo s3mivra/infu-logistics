@@ -14,7 +14,7 @@ export default function RevolvingFundNewModal() {
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
             <div>
               <h2 className="text-fg font-black text-lg">New Revolving Fund</h2>
-              <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-0.5">
+              <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-1">
                 {isSuperAdmin ? 'Set up a petty cash pool' : 'Files a request - a superadmin approves it before the fund exists'}
               </p>
             </div>

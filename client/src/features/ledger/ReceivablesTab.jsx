@@ -133,7 +133,7 @@ export default function ReceivablesTab({
               <p className="text-2xl sm:text-3xl text-brand-text font-black tabular-nums whitespace-nowrap">₱{arOutstanding.totalOutstanding.toFixed(2)}</p>
               {/* Related businesses apart from outside customers, when there are any. */}
               {arOutstanding.affiliateOutstanding > 0 && (
-                <p className="text-[10px] text-fg/70 font-bold whitespace-nowrap mt-0.5">
+                <p className="text-[10px] text-fg/70 font-bold whitespace-nowrap mt-1">
                   Customers ₱{Number(arOutstanding.tradeOutstanding || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })} · Affiliates ₱{Number(arOutstanding.affiliateOutstanding).toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                 </p>
               )}
@@ -167,7 +167,7 @@ export default function ReceivablesTab({
               </div>
               <div className="divide-y divide-white/5">
                 {groups.map(g => (
-                  <div key={g.name} className="flex justify-between items-start gap-3 py-1.5 text-xs">
+                  <div key={g.name} className="flex justify-between items-start gap-3 py-2 text-xs">
                     <div className="min-w-0">
                       <p className="font-bold text-fg break-words"><RecordLink kind="client" value={g.name} /></p>
                       <p className="text-fg/60 break-words">{g.orders.length} order(s){g.transfers ? ` · ${g.transfers} stock transfer(s), at cost` : ''} · oldest {Math.floor((Date.now() - new Date(g.oldest).getTime()) / 86400000)}d · {g.orders.join(', ')}</p>
@@ -224,10 +224,10 @@ export default function ReceivablesTab({
                   // Only the ages that hold something, newest first.
                   const ages = [['Current', row.current, 'text-fg/70'], ['31-60 days', row.d31_60, 'text-warning'], ['61-90 days', row.d61_90, 'text-caution'], ['91+ days', row.d90_plus, 'text-red-500/80']].filter(([, v]) => v);
                   return (
-                  <tr key={row.client} className={`flex flex-wrap items-start gap-x-4 gap-y-1 px-4 py-2.5 border-b border-white/5 ${row.overLimit ? 'bg-red-500/5' : ''}`}>
+                  <tr key={row.client} className={`flex flex-wrap items-start gap-x-4 gap-y-1 px-4 py-3 border-b border-white/5 ${row.overLimit ? 'bg-red-500/5' : ''}`}>
                     <td className="block flex-1 basis-[9rem] min-w-0 font-bold text-fg break-words">
                       <RecordLink kind="client" value={row.client} />
-                      {row.overLimit && <span className="ml-2 text-[10px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase">Over</span>}
+                      {row.overLimit && <span className="ml-2 text-[10px] font-black bg-red-700 text-white px-2 py-1 rounded uppercase">Over</span>}
                     </td>
                     <td className="block ml-auto text-right tabular-nums text-xs">
                       {ages.length === 0 ? <span className="text-fg/65">-</span> : ages.map(([label, v, tone]) => (
@@ -335,14 +335,14 @@ export default function ReceivablesTab({
                       <td className="block flex-none w-[10.5rem] min-w-0">
                         <RecordLink kind="order" value={o.orderNumber} className="block text-fg font-bold whitespace-nowrap" />
                         {o.billingNumber && o.billingNumber !== o.orderNumber && <span className="block text-[11px] text-fg/70 tabular-nums whitespace-nowrap">{o.billingNumber}</span>}
-                        <span className="flex items-center gap-1.5 mt-1 text-xs text-fg/75 whitespace-nowrap">
+                        <span className="flex items-center gap-2 mt-1 text-xs text-fg/75 whitespace-nowrap">
                           {formatDate(o.createdAt)}
-                          <span className={`text-[10px] font-black px-1.5 py-0.5 rounded ${ageBadge}`}>{days}d</span>
+                          <span className={`text-[10px] font-black px-2 py-1 rounded ${ageBadge}`}>{days}d</span>
                         </span>
                       </td>
                       <td className="block flex-1 basis-[9rem] min-w-0">
-                        <span className="block text-fg/80 break-words"><RecordLink kind="client" value={o.customerName} />{o.affiliate && <span className="ml-1.5 text-[10px] font-black uppercase tracking-wider text-fg/70 bg-white/5 border border-white/10 rounded px-1 py-0.5 align-middle">Affiliate</span>}</span>
-                        <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-0.5 rounded ">{o.paymentLabel || o.paymentMethod}</span>
+                        <span className="block text-fg/80 break-words"><RecordLink kind="client" value={o.customerName} />{o.affiliate && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-fg/70 bg-white/5 border border-white/10 rounded px-1 py-1 align-middle">Affiliate</span>}</span>
+                        <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-1 rounded ">{o.paymentLabel || o.paymentMethod}</span>
                         {/* Amber when the sale is under another name than the account it is on. */}
                         {o.account?.name && (
                           <span className={`block mt-1 text-[11px] break-words ${clientKey(o.account.name) === clientKey(o.customerName) ? 'text-fg/70' : 'font-bold text-warning'}`}>
@@ -430,7 +430,7 @@ export default function ReceivablesTab({
                         </button>
                         {isSuperAdmin && !(o.paid > 0) && (
                           <button type="button" onClick={() => voidReceivable(o)} title="Remove it - a duplicate, or entered by mistake. You see what it will do first."
-                            className="ml-1 min-h-[36px] px-3 py-1.5 rounded-lg bg-red-500/10 text-danger hover:bg-red-500/20 text-[11px] font-black uppercase">Void</button>
+                            className="ml-1 min-h-[36px] px-3 py-2 rounded-lg bg-red-500/10 text-danger hover:bg-red-500/20 text-[11px] font-black uppercase">Void</button>
                         )}
                         {/* Stored credit from a past overpayment draws the
                             invoice down with no cash collected, so it is a
@@ -441,7 +441,7 @@ export default function ReceivablesTab({
                           <button
                             onClick={() => openClientCredit(o, Math.min(o.clientCredit, o.balance ?? o.total))}
                             title={`₱${o.clientCredit.toFixed(2)} credit available`}
-                            className="block w-full mt-1 border border-emerald-500/40 text-success px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-emerald-500/10 transition">
+                            className="block w-full mt-1 border border-emerald-500/40 text-success px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-emerald-500/10 transition">
                             Use ₱{Math.min(o.clientCredit, o.balance ?? o.total).toFixed(2)} Credit
                           </button>
                         )}
@@ -466,36 +466,36 @@ export default function ReceivablesTab({
                   <p className="text-xs text-fg/75 mb-4">
                     {clientCreditModal.order.orderNumber} · {clientCreditModal.order.customerName}
                   </p>
-                  <div className="text-[11px] text-success bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2.5 mb-4">
+                  <div className="text-[11px] text-success bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-3 mb-4">
                     {peso(clientCreditModal.order.clientCredit)} credit available ·
                     {' '}{peso(clientCreditModal.order.balance ?? clientCreditModal.order.total)} still due.
                     No cash is collected.
                   </div>
 
-                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Amount</label>
+                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Amount</label>
                   <input type="number" step="0.01" min="0" value={clientCreditModal.amount}
                     onChange={e => setClientCreditModal(m => ({ ...m, amount: e.target.value }))}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand" />
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand" />
 
-                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Reference No.</label>
+                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Reference No.</label>
                   <input type="text" value={clientCreditModal.referenceNumber}
                     onChange={e => setClientCreditModal(m => ({ ...m, referenceNumber: e.target.value }))}
                     placeholder="Credit memo no., OR no..."
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand" />
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand" />
 
-                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Remarks</label>
+                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Remarks</label>
                   <textarea value={clientCreditModal.note} rows={2}
                     onChange={e => setClientCreditModal(m => ({ ...m, note: e.target.value }))}
                     placeholder="Why this credit is being applied here"
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-5 outline-none focus:border-brand" />
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-5 outline-none focus:border-brand" />
 
                   <div className="flex gap-3">
                     <button onClick={() => setClientCreditModal(null)} disabled={clientCreditModal.busy}
-                      className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-2.5 rounded-xl transition text-sm">
+                      className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-3 rounded-xl transition text-sm">
                       Cancel
                     </button>
                     <button onClick={submitClientCredit} disabled={clientCreditModal.busy}
-                      className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-50">
+                      className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-3 rounded-xl transition text-sm disabled:opacity-50">
                       {clientCreditModal.busy ? 'Applying…' : 'Apply Credit'}
                     </button>
                   </div>

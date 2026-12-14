@@ -141,7 +141,7 @@ export default function DuplicateSales({ apiFetch, range: startRange, onClose, o
                       <p className="text-fg/75">{s.tookStock ? 'Took stock' : 'Took no stock'}{s.collected > 0 ? ` · ${formatPeso(s.collected)} collected` : ''}{s.refunded > 0 ? ` · ${formatPeso(s.refunded)} refunded` : ''}{s.owed > 0 ? ` · ${formatPeso(s.owed)} owed` : ''}</p>
                       <div className="flex items-center justify-between">
                         <span className="text-success font-bold">{s._id === g.keep ? 'Suggested to keep' : ''}</span>
-                        <button type="button" disabled={busy} onClick={() => voidOne(g, s)} className="px-3 py-1.5 rounded-lg bg-red-500/10 text-danger font-bold disabled:opacity-40">Void this one</button>
+                        <button type="button" disabled={busy} onClick={() => voidOne(g, s)} className="px-3 py-2 rounded-lg bg-red-500/10 text-danger font-bold disabled:opacity-40">Void this one</button>
                       </div>
                     </div>
                   ))}

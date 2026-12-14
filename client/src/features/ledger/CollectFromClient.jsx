@@ -131,7 +131,7 @@ export default function CollectFromClient({ apiFetch, orders = [], onDone }) {
           </div>
           {client && over > 0.004 && <p className="text-xs font-bold text-danger">That is {peso(over)} more than {client.name} owes. Enter {peso(client.owed)} or less.</p>}
           {client && amount > 0 && over <= 0.004 && (
-            <div className="text-xs text-fg/80 space-y-0.5">
+            <div className="text-xs text-fg/80 space-y-1">
               <p className="font-bold text-fg">It will settle:</p>
               {plan.slice(0, 8).map(p => (
                 <p key={p.order._id} className="flex justify-between gap-3 tabular-nums">

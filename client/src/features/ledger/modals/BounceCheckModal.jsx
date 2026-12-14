@@ -28,11 +28,11 @@ export default function BounceCheckModal() {
       onClick={e => { if (e.target === e.currentTarget) setBounceTarget(null); }} role="dialog" aria-modal="true" aria-label="Mark check bounced">
       <div className="bg-surface border border-red-500/25 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md shadow-elev-3 flex flex-col animate-scale-in mt-auto sm:my-auto">
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-red-500/15 text-danger flex items-center justify-center shrink-0"><AlertTriangle size={18}/></div>
             <div>
               <h2 className="text-fg font-black text-lg">Bounce Check</h2>
-              <p className="text-fg/70 text-xs mt-0.5">#{c.checkNumber}{c.checkBank ? ` · ${c.checkBank}` : ''}</p>
+              <p className="text-fg/70 text-xs mt-1">#{c.checkNumber}{c.checkBank ? ` · ${c.checkBank}` : ''}</p>
             </div>
           </div>
           <button onClick={() => setBounceTarget(null)} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-fg/75 flex items-center justify-center transition" aria-label="Close"><X size={16}/></button>
@@ -63,7 +63,7 @@ export default function BounceCheckModal() {
             <div>
               <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Describe</label>
               <input type="text" autoFocus value={bounceForm.otherReason || ''} onChange={e => setBounceForm({ ...bounceForm, otherReason: e.target.value })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-red-500/60"
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-red-500/60"
                 placeholder="What did the bank say?" />
             </div>
           )}
@@ -71,19 +71,19 @@ export default function BounceCheckModal() {
           <div>
             <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Date Returned</label>
             <input type="date" value={bounceForm.bouncedDate || ''} onChange={e => setBounceForm({ ...bounceForm, bouncedDate: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-red-500/60" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-red-500/60" />
             <p className="text-[10px] text-fg/65 mt-1">The reversing journal entry is booked on this date.</p>
           </div>
         </div>
 
         <div className="px-5 pb-5 pt-3 border-t border-white/10 flex gap-2">
           <button onClick={() => setBounceTarget(null)}
-            className="flex-1 py-3.5 bg-white/5 hover:bg-white/10 text-fg/70 font-black rounded-xl uppercase tracking-widest text-xs transition min-h-[52px]">
+            className="flex-1 py-4 bg-white/5 hover:bg-white/10 text-fg/70 font-black rounded-xl uppercase tracking-widest text-xs transition min-h-[52px]">
             Cancel
           </button>
           <button onClick={submitBounceCheck}
             disabled={bounceSubmitting || !bounceForm.reason || (bounceForm.reason === '__other' && !String(bounceForm.otherReason || '').trim())}
-            className="flex-1 py-3.5 bg-red-700 text-white font-black rounded-xl uppercase tracking-widest text-xs hover:bg-red-500/90 active-press transition shadow-elev-2 disabled:opacity-40 min-h-[52px]">
+            className="flex-1 py-4 bg-red-700 text-white font-black rounded-xl uppercase tracking-widest text-xs hover:bg-red-500/90 active-press transition shadow-elev-2 disabled:opacity-40 min-h-[52px]">
             {bounceSubmitting ? 'Reversing…' : 'Bounce & Reverse'}
           </button>
         </div>

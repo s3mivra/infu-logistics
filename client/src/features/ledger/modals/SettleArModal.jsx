@@ -52,7 +52,7 @@ export default function SettleArModal() {
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
             <div>
               <h2 className="text-fg font-black text-lg">Record Collection</h2>
-              <p className="text-fg/70 text-xs mt-0.5">{order.orderNumber} · {order.paymentMethod}</p>
+              <p className="text-fg/70 text-xs mt-1">{order.orderNumber} · {order.paymentMethod}</p>
             </div>
             <div className="flex items-center gap-2">
               {paid > 0 && (
@@ -79,7 +79,7 @@ export default function SettleArModal() {
               <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">{splits.length ? 'First payment *' : 'Amount Received *'}</label>
               <input type="number" min="0" step="0.01" value={settleForm.amount} onChange={e => setSettleForm({...settleForm, amount: e.target.value})}
                 className={`w-full bg-page-bg border rounded-xl px-3 py-3 text-fg text-xl font-black tabular-nums outline-none focus:border-brand/60 ${blockedOverpay ? 'border-red-500/60' : overpaying ? 'border-amber-500/60' : 'border-white/10'}`} />
-              <div className="flex items-center justify-between mt-1.5 gap-2">
+              <div className="flex items-center justify-between mt-2 gap-2">
                 {/* Partial payment is normal, not an error - say what will be
                     left rather than blocking the user. An overpayment is ALSO
                     fine, as long as there's a real client account to credit
@@ -108,21 +108,21 @@ export default function SettleArModal() {
               <div>
                 <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Collection Date *</label>
                 <input type="date" value={settleForm.collectionDate || ''} onChange={e => setSettleForm({...settleForm, collectionDate: e.target.value})}
-                  className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60" />
+                  className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60" />
                 <p className="text-[10px] text-fg/65 mt-1">When the client paid.</p>
               </div>
               {isCheck ? (
                 <div>
                   <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Check Date</label>
                   <input type="date" value={settleForm.checkDate || ''} onChange={e => setSettleForm({...settleForm, checkDate: e.target.value})}
-                    className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60" />
+                    className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60" />
                   <p className="text-[10px] text-fg/65 mt-1">Post-dated? It can't be banked before this.</p>
                 </div>
               ) : (
                 <div>
                   <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Deposit Date *</label>
                   <input type="date" value={settleForm.depositDate || ''} min={settleForm.collectionDate || undefined} onChange={e => setSettleForm({...settleForm, depositDate: e.target.value})}
-                    className={`w-full bg-page-bg border rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60 ${datesOutOfOrder ? 'border-red-500/60' : 'border-white/10'}`} />
+                    className={`w-full bg-page-bg border rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60 ${datesOutOfOrder ? 'border-red-500/60' : 'border-white/10'}`} />
                   <p className={`text-[10px] mt-1 ${datesOutOfOrder ? 'text-danger font-bold' : 'text-fg/65'}`}>
                     {datesOutOfOrder ? 'Cannot precede collection.' : 'When it hit the account.'}
                   </p>
@@ -147,23 +147,23 @@ export default function SettleArModal() {
                 tab; if it bounces, that tab reverses this collection and the
                 invoice reopens. */}
             {isCheck && (
-              <div className="rounded-xl border border-yellow-500/20 bg-yellow-500/[0.06] p-3 space-y-2.5">
+              <div className="rounded-xl border border-yellow-500/20 bg-yellow-500/[0.06] p-3 space-y-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-warning">Check Details</p>
                 <div>
                   <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Check Number *</label>
                   <input type="text" placeholder="e.g. 0012345" value={settleForm.checkNumber || ''} onChange={e => setSettleForm({...settleForm, checkNumber: e.target.value})}
-                    className={`w-full bg-page-bg border rounded-xl px-3 py-2.5 text-fg font-bold tabular-nums placeholder-fg/70 outline-none focus:border-brand/60 ${missingCheckNo ? 'border-red-500/60' : 'border-white/10'}`} />
+                    className={`w-full bg-page-bg border rounded-xl px-3 py-3 text-fg font-bold tabular-nums placeholder-fg/70 outline-none focus:border-brand/60 ${missingCheckNo ? 'border-red-500/60' : 'border-white/10'}`} />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Bank</label>
                     <input type="text" placeholder="BPI, BDO..." value={settleForm.checkBank || ''} onChange={e => setSettleForm({...settleForm, checkBank: e.target.value})}
-                      className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                      className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
                   </div>
                   <div>
                     <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Drawer</label>
                     <input type="text" placeholder="Whose account" value={settleForm.checkDrawer || ''} onChange={e => setSettleForm({...settleForm, checkDrawer: e.target.value})}
-                      className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                      className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
                   </div>
                 </div>
                 <p className="text-[10px] text-fg/70">
@@ -179,20 +179,20 @@ export default function SettleArModal() {
                   <button type="button" onClick={() => setSettleForm({ ...settleForm, splits: splits.filter((_, k) => k !== i) })} className="text-[10px] font-black text-danger hover:underline">Remove</button>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <select value={x.paymentMethod} onChange={e => setSplit(i, { paymentMethod: e.target.value })} aria-label={`Payment ${i + 2} method`} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60">
+                  <select value={x.paymentMethod} onChange={e => setSplit(i, { paymentMethod: e.target.value })} aria-label={`Payment ${i + 2} method`} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60">
                     {['Cash on Hand', 'Bank Transfer', 'Check', 'QR', 'GCash', 'Maya', 'Maribank'].map(m => <option key={m}>{m}</option>)}
                   </select>
-                  <input type="number" min="0" step="0.01" placeholder="Amount" value={x.amount} onChange={e => setSplit(i, { amount: e.target.value })} aria-label={`Payment ${i + 2} amount`} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60 tabular-nums" />
+                  <input type="number" min="0" step="0.01" placeholder="Amount" value={x.amount} onChange={e => setSplit(i, { amount: e.target.value })} aria-label={`Payment ${i + 2} amount`} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60 tabular-nums" />
                 </div>
                 {x.paymentMethod === 'Check' ? (
                   <div className="grid grid-cols-2 gap-2">
-                    <input type="text" placeholder="Check number *" value={x.checkNumber || ''} onChange={e => setSplit(i, { checkNumber: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
-                    <input type="text" placeholder="Bank" value={x.checkBank || ''} onChange={e => setSplit(i, { checkBank: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
-                    <input type="text" placeholder="Drawer" value={x.checkDrawer || ''} onChange={e => setSplit(i, { checkDrawer: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
-                    <input type="date" value={x.checkDate || ''} onChange={e => setSplit(i, { checkDate: e.target.value })} aria-label="Check date" className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                    <input type="text" placeholder="Check number *" value={x.checkNumber || ''} onChange={e => setSplit(i, { checkNumber: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                    <input type="text" placeholder="Bank" value={x.checkBank || ''} onChange={e => setSplit(i, { checkBank: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                    <input type="text" placeholder="Drawer" value={x.checkDrawer || ''} onChange={e => setSplit(i, { checkDrawer: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                    <input type="date" value={x.checkDate || ''} onChange={e => setSplit(i, { checkDate: e.target.value })} aria-label="Check date" className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
                   </div>
                 ) : (
-                  <input type="text" placeholder="Reference No. *" value={x.referenceNumber || ''} onChange={e => setSplit(i, { referenceNumber: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                  <input type="text" placeholder="Reference No. *" value={x.referenceNumber || ''} onChange={e => setSplit(i, { referenceNumber: e.target.value })} className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
                 )}
               </div>
             ))}
@@ -204,21 +204,21 @@ export default function SettleArModal() {
             <div>
               <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Collected By (optional)</label>
               <input type="text" placeholder="Rider / collector name..." value={settleForm.collectedBy || ''} onChange={e => setSettleForm({...settleForm, collectedBy: e.target.value})}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
               <p className="text-[10px] text-fg/65 mt-1">Who physically took the money in - the collection report groups by this.</p>
             </div>
             {!isCheck && (
               <div>
                 <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Reference No. *</label>
                 <input type="text" placeholder="Bank txn ID, GCash ref, transaction no..." value={settleForm.referenceNumber || ''} onChange={e => setSettleForm({...settleForm, referenceNumber: e.target.value})}
-                  className={`w-full bg-page-bg border rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60 ${missingReference ? 'border-red-500/60' : 'border-white/10'}`} />
+                  className={`w-full bg-page-bg border rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60 ${missingReference ? 'border-red-500/60' : 'border-white/10'}`} />
                 <p className="text-[10px] text-fg/65 mt-1">Required - this is what ties the collection back to a real bank/wallet transaction for reconciliation.</p>
               </div>
             )}
             <div>
               <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Note (optional)</label>
               <input type="text" placeholder="Grab payout batch #..." value={settleForm.note} onChange={e => setSettleForm({...settleForm, note: e.target.value})}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
             </div>
           </div>
           <div className="px-5 pb-5 pt-3 border-t border-white/10">

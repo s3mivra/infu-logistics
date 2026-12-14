@@ -46,7 +46,7 @@ export default function FundSpendsToCheck({ apiFetch, onChanged }) {
     <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
       <div className="px-4 py-3 border-b border-white/5">
         <h4 className="text-sm font-black text-fg flex items-center gap-2"><Wallet size={16} className="text-brand-text" /> Revolving fund spends to check ({rows.length})</h4>
-        <p className="text-fg/70 text-xs mt-0.5">Already paid out of the fund. Check each against its receipt - the fund cannot be topped up while any is left unchecked.</p>
+        <p className="text-fg/70 text-xs mt-1">Already paid out of the fund. Check each against its receipt - the fund cannot be topped up while any is left unchecked.</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs min-w-[720px]">
@@ -84,7 +84,7 @@ export default function FundSpendsToCheck({ apiFetch, onChanged }) {
                         <span className="text-fg/75">{peso(r.amount)} comes off the expense and is owed by {r.spentBy || 'the custodian'}.</span>
                         <input autoFocus value={rejecting.reason} onChange={e => setRejecting({ id: r._id, reason: e.target.value })}
                           placeholder="Why is the receipt not accepted?" aria-label="Reason for rejecting"
-                          className="bg-page-bg border border-white/20 rounded-lg px-2 py-1.5 text-fg text-xs" />
+                          className="bg-page-bg border border-white/20 rounded-lg px-2 py-2 text-fg text-xs" />
                         <span className="flex gap-1">
                           <button type="submit" disabled={!rejecting.reason.trim() || busyId === r._id} className="h-8 px-2 rounded-lg bg-red-700 text-white text-[11px] font-bold disabled:opacity-40">Reject receipt</button>
                           <button type="button" onClick={() => setRejecting(null)} className="h-8 px-2 rounded-lg bg-white/5 text-fg/80 text-[11px] font-bold">Cancel</button>

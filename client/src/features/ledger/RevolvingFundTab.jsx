@@ -22,12 +22,12 @@ export default function RevolvingFundTab({
             <p className="text-fg/70 text-xs font-bold uppercase tracking-widest mt-1">Petty cash pools - track disbursements and replenishments</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button onClick={exportRevolvingFundsPDF} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[44px]">
+            <button onClick={exportRevolvingFundsPDF} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[44px]">
               Export PDF
             </button>
             <button
               onClick={() => setRfNewModal(true)}
-              className="flex items-center gap-2 bg-brand text-on-brand px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-brand/90 transition min-h-[44px]"
+              className="flex items-center gap-2 bg-brand text-on-brand px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-brand/90 transition min-h-[44px]"
             >
               <Plus size={14}/> New Fund
             </button>
@@ -58,7 +58,7 @@ export default function RevolvingFundTab({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-fg font-black text-base leading-tight">{fund.name}</p>
-                      {fund.description && <p className="text-fg/70 text-xs mt-0.5 line-clamp-1">{fund.description}</p>}
+                      {fund.description && <p className="text-fg/70 text-xs mt-1 line-clamp-1">{fund.description}</p>}
                     </div>
                     <button
                       onClick={() => closeRfFund(fund._id)}
@@ -69,7 +69,7 @@ export default function RevolvingFundTab({
 
                   {/* Balance display */}
                   <div>
-                    <p className="text-fg/70 text-[10px] font-bold uppercase tracking-widest mb-0.5">Current Balance</p>
+                    <p className="text-fg/70 text-[10px] font-bold uppercase tracking-widest mb-1">Current Balance</p>
                     <p className={`text-3xl font-black tabular-nums ${low ? 'text-danger' : 'text-brand-text'}`}>
                       ₱{fund.currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </p>
@@ -90,7 +90,7 @@ export default function RevolvingFundTab({
                   </div>
 
                   {/* Action buttons */}
-                  <div className="grid grid-cols-3 gap-1.5 pt-1">
+                  <div className="grid grid-cols-3 gap-2 pt-1">
                     <button
                       onClick={() => { setRfActiveFund(fund); setRfDisbForm({ amount: '', description: '', categoryCode: '760000' }); setRfDisbModal(true); }}
                       className="bg-danger/10 text-danger border border-danger/20 rounded-xl py-2 font-bold text-[10px] uppercase tracking-wider hover:bg-danger/20 transition min-h-[40px]"
@@ -139,7 +139,7 @@ export default function RevolvingFundTab({
             <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-brand/5">
               <div>
                 <h4 className="text-fg font-black text-lg">Transaction History</h4>
-                <p className="text-brand-text text-xs font-bold uppercase tracking-widest mt-0.5">{rfActiveFund.name}</p>
+                <p className="text-brand-text text-xs font-bold uppercase tracking-widest mt-1">{rfActiveFund.name}</p>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-fg/65 text-xs tabular-nums">{rfTxTotal} {rfTxTotal === 1 ? 'entry' : 'entries'}</span>

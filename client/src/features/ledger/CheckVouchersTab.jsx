@@ -31,7 +31,7 @@ export default function CheckVouchersTab({
           <div className="text-right shrink-0">
             <p className="text-[10px] text-fg/70 font-bold uppercase tracking-widest">Total Issued</p>
             <p className="text-2xl text-brand-text font-black tabular-nums">{peso(cvTotal || 0)}</p>
-            <p className="text-[10px] text-fg/70 mt-0.5">Voided excluded</p>
+            <p className="text-[10px] text-fg/70 mt-1">Voided excluded</p>
           </div>
         </div>
 
@@ -70,8 +70,8 @@ export default function CheckVouchersTab({
             className="bg-brand text-on-brand px-4 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-brand/90 transition min-h-[38px]">
             Apply
           </button>
-          <button onClick={exportCvPDF} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition min-h-[38px]"><Download size={12} /> PDF</button>
-          <button onClick={exportCvExcel} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition min-h-[38px]"><Download size={12} /> Excel</button>
+          <button onClick={exportCvPDF} className="flex items-center gap-2 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition min-h-[38px]"><Download size={12} /> PDF</button>
+          <button onClick={exportCvExcel} className="flex items-center gap-2 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition min-h-[38px]"><Download size={12} /> Excel</button>
           {can('accounting.manage') && !cvNewOpen && (
             <button onClick={() => { setCvNewOpen(true); if (!(coaAccounts || []).length) fetchCoa?.(); }}
               className="ml-auto bg-brand text-on-brand px-4 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-brand/90 transition min-h-[38px]">
@@ -98,50 +98,50 @@ export default function CheckVouchersTab({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                  <th className="text-left py-2.5">Voucher #</th>
-                  <th className="text-left py-2.5">Date</th>
-                  <th className="text-left py-2.5">Payee</th>
-                  <th className="text-left py-2.5">Purpose</th>
-                  <th className="text-left py-2.5">Paid From</th>
-                  <th className="text-left py-2.5">Reference</th>
-                  <th className="text-right py-2.5">Amount</th>
-                  <th className="text-right py-2.5">Status</th>
+                  <th className="text-left py-3">Voucher #</th>
+                  <th className="text-left py-3">Date</th>
+                  <th className="text-left py-3">Payee</th>
+                  <th className="text-left py-3">Purpose</th>
+                  <th className="text-left py-3">Paid From</th>
+                  <th className="text-left py-3">Reference</th>
+                  <th className="text-right py-3">Amount</th>
+                  <th className="text-right py-3">Status</th>
                 </tr>
               </thead>
               <tbody>
                 <PagedRows items={checkVouchers} label="vouchers" render={v => (
                   <tr key={v._id} className={`border-b border-white/5 hover:bg-white/5 transition ${v.status === 'Voided' ? 'opacity-50' : ''}`}>
-                    <td className="py-2.5 text-fg font-bold text-xs">
+                    <td className="py-3 text-fg font-bold text-xs">
                       {v.voucherNumber || '-'}
                       {/* Voucher numbers restart per branch, so the number
                           alone is ambiguous once a business runs more than
                           one inventory. */}
                       {v.branchCode && <span className="block text-[10px] text-fg/65 font-normal font-mono">{v.branchCode}</span>}
                     </td>
-                    <td className="py-2.5 text-fg/75 text-xs">{formatDate(v.date)}</td>
-                    <td className="py-2.5 text-xs">
+                    <td className="py-3 text-fg/75 text-xs">{formatDate(v.date)}</td>
+                    <td className="py-3 text-xs">
                       <span className="text-fg/70">{v.payeeName}</span>
-                      <span className="ml-1.5 text-[10px] font-black uppercase text-fg/65">{v.payeeType}</span>
+                      <span className="ml-2 text-[10px] font-black uppercase text-fg/65">{v.payeeType}</span>
                     </td>
-                    <td className="py-2.5 text-fg/75 text-xs">{v.purpose}</td>
-                    <td className="py-2.5 text-fg/75 text-xs">{v.sourceAccountName || v.sourceAccount || '-'}</td>
-                    <td className="py-2.5 text-fg/75 text-xs">{v.referenceNumber || '-'}</td>
-                    <td className={`py-2.5 text-right tabular-nums font-black ${v.status === 'Voided' ? 'text-fg/70 line-through' : 'text-fg'}`}>
+                    <td className="py-3 text-fg/75 text-xs">{v.purpose}</td>
+                    <td className="py-3 text-fg/75 text-xs">{v.sourceAccountName || v.sourceAccount || '-'}</td>
+                    <td className="py-3 text-fg/75 text-xs">{v.referenceNumber || '-'}</td>
+                    <td className={`py-3 text-right tabular-nums font-black ${v.status === 'Voided' ? 'text-fg/70 line-through' : 'text-fg'}`}>
                       {peso(v.amount)}
                     </td>
-                    <td className="py-2.5 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                    <td className="py-3 text-right">
+                      <div className="flex items-center justify-end gap-2">
                         <button onClick={() => setCvDocs(v)} title="Supporting documents for this voucher"
-                          className="border border-white/15 text-fg/70 px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-white/10 hover:text-fg transition">
+                          className="border border-white/15 text-fg/70 px-3 py-1 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-white/10 hover:text-fg transition">
                           Docs
                         </button>
                         <button onClick={() => printCheckVoucher(v)} title="Print this voucher for signing"
-                          className="border border-white/15 text-fg/70 px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-white/10 hover:text-fg transition">
+                          className="border border-white/15 text-fg/70 px-3 py-1 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-white/10 hover:text-fg transition">
                           Print
                         </button>
                         {v.status === 'Issued' ? (
                           <button onClick={() => setCvVoidModal({ voucher: v, reason: '', busy: false })}
-                            className="border border-red-500/40 text-danger px-2.5 py-1 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-red-500/10 transition">
+                            className="border border-red-500/40 text-danger px-3 py-1 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-red-500/10 transition">
                             Void
                           </button>
                         ) : (
@@ -183,7 +183,7 @@ export default function CheckVouchersTab({
               <p className="text-xs text-fg/75 mb-3">
                 {peso(cvVoidModal.voucher.amount)} to {cvVoidModal.voucher.payeeName}
               </p>
-              <div className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-2.5 mb-3">
+              <div className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-3 mb-3">
                 This marks the voucher only. The journal entry stays posted and the bill stays paid -
                 correcting those is a separate, deliberate entry.
               </div>
@@ -192,14 +192,14 @@ export default function CheckVouchersTab({
                 value={cvVoidModal.reason} rows={3}
                 onChange={e => setCvVoidModal(m => ({ ...m, reason: e.target.value }))}
                 placeholder="e.g. printed with the wrong payee"
-                className="w-full bg-page-bg border border-white/10 rounded-lg p-2.5 text-fg text-sm outline-none focus:border-brand" />
+                className="w-full bg-page-bg border border-white/10 rounded-lg p-3 text-fg text-sm outline-none focus:border-brand" />
               <div className="flex gap-2 mt-4">
                 <button onClick={() => setCvVoidModal(null)} disabled={cvVoidModal.busy}
-                  className="flex-1 border border-white/15 text-fg/70 px-4 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-white/5 transition">
+                  className="flex-1 border border-white/15 text-fg/70 px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-white/5 transition">
                   Cancel
                 </button>
                 <button onClick={submitVoidVoucher} disabled={cvVoidModal.busy || !cvVoidModal.reason.trim()}
-                  className="flex-1 bg-red-700 text-white px-4 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-500/90 transition disabled:opacity-40">
+                  className="flex-1 bg-red-700 text-white px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-500/90 transition disabled:opacity-40">
                   {cvVoidModal.busy ? 'Voiding…' : 'Void Voucher'}
                 </button>
               </div>

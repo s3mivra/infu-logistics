@@ -27,8 +27,8 @@ const CHANNELS = [
   { key: 'delivery', label: 'Delivery', of: (r) => Number(r?.delivery) || 0 },
   { key: 'credit', label: 'Credit', of: creditOf, tone: 'text-warning', hint: 'Sold on account: owed, not yet paid' },
 ];
-const btn = 'inline-flex items-center gap-1.5 bg-white/5 text-fg/85 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs transition';
-const field = 'bg-white/5 border border-white/10 rounded-xl px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand';
+const btn = 'inline-flex items-center gap-2 bg-white/5 text-fg/85 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs transition';
+const field = 'bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand';
 
 // Search by customer name, ID, order number or product: filters the orders,
 // then (per-day view) rolls them up again, and the totals follow the filter.
@@ -116,7 +116,7 @@ export default function SalesByOrderTab({
           {openDuplicates && <button onClick={openDuplicates} title="Sales that may be entered twice in this range" className={btn}>Check duplicates</button>}
           {exportRange && ['pdf', 'excel'].map(kind => (
             <button key={kind} onClick={() => exportRange(kind)} title="Sales, inventory sold, collections, A/R, A/P, expenses and purchases for this range, in one file. All sales - the search does not apply."
-              className="inline-flex items-center gap-1.5 bg-brand/10 text-brand-text hover:bg-brand/20 px-3 py-2 rounded-xl font-bold text-xs transition"><Download size={12} /> Gross Sales Profit Summary {kind === 'pdf' ? 'PDF' : 'Excel'}</button>
+              className="inline-flex items-center gap-2 bg-brand/10 text-brand-text hover:bg-brand/20 px-3 py-2 rounded-xl font-bold text-xs transition"><Download size={12} /> Gross Sales Profit Summary {kind === 'pdf' ? 'PDF' : 'Excel'}</button>
           ))}
         </div>
 
@@ -140,12 +140,12 @@ export default function SalesByOrderTab({
             <table className="w-full text-sm">
               <thead className="bg-white/[0.04]">
                 <tr className="text-fg/75 text-[10px] font-black uppercase tracking-wider text-left">
-                  <th className="py-2.5 px-3 whitespace-nowrap">Date</th>
-                  <th className="py-2.5 px-3">{salesView === 'day' ? 'Orders' : 'Customer / order'}</th>
-                  {cols.map(c => <th key={c.key} title={c.hint} className="py-2.5 px-3 text-right whitespace-nowrap">{c.label}</th>)}
-                  <th className="py-2.5 px-3 text-right whitespace-nowrap" title="Before discount and delivery fee">Gross</th>
-                  <th className="py-2.5 px-3 text-right whitespace-nowrap" title="What was charged: after discount, with any delivery fee">After discount</th>
-                  {hasRefunds && <><th className="py-2.5 px-3 text-right whitespace-nowrap" title="Refunded on these sales, whenever the refund was made">Refunded</th><th className="py-2.5 px-3 text-right whitespace-nowrap">Net</th></>}
+                  <th className="py-3 px-3 whitespace-nowrap">Date</th>
+                  <th className="py-3 px-3">{salesView === 'day' ? 'Orders' : 'Customer / order'}</th>
+                  {cols.map(c => <th key={c.key} title={c.hint} className="py-3 px-3 text-right whitespace-nowrap">{c.label}</th>)}
+                  <th className="py-3 px-3 text-right whitespace-nowrap" title="Before discount and delivery fee">Gross</th>
+                  <th className="py-3 px-3 text-right whitespace-nowrap" title="What was charged: after discount, with any delivery fee">After discount</th>
+                  {hasRefunds && <><th className="py-3 px-3 text-right whitespace-nowrap" title="Refunded on these sales, whenever the refund was made">Refunded</th><th className="py-3 px-3 text-right whitespace-nowrap">Net</th></>}
                 </tr>
               </thead>
               <tbody className="text-fg/85">
@@ -172,11 +172,11 @@ export default function SalesByOrderTab({
               {t && (
                 <tfoot className="bg-white/[0.04]">
                   <tr className="font-black text-fg border-t-2 border-white/20 text-xs">
-                    <td className="py-2.5 px-3" colSpan={2}>Totals</td>
-                    {cols.map(c => <td key={c.key} className={`py-2.5 px-3 text-right font-mono whitespace-nowrap ${c.tone || ''}`}>{money2(c.of(t))}</td>)}
-                    <td className="py-2.5 px-3 text-right font-mono whitespace-nowrap">{money2(t.subtotal || 0)}</td>
-                    <td className="py-2.5 px-3 text-right font-mono whitespace-nowrap text-brand-text">{money2(t.total)}</td>
-                    {hasRefunds && <><td className="py-2.5 px-3 text-right font-mono text-danger whitespace-nowrap">-{money2(refundedOf(t))}</td><td className="py-2.5 px-3 text-right font-mono text-brand-text whitespace-nowrap">{money2(netOf(t))}</td></>}
+                    <td className="py-3 px-3" colSpan={2}>Totals</td>
+                    {cols.map(c => <td key={c.key} className={`py-3 px-3 text-right font-mono whitespace-nowrap ${c.tone || ''}`}>{money2(c.of(t))}</td>)}
+                    <td className="py-3 px-3 text-right font-mono whitespace-nowrap">{money2(t.subtotal || 0)}</td>
+                    <td className="py-3 px-3 text-right font-mono whitespace-nowrap text-brand-text">{money2(t.total)}</td>
+                    {hasRefunds && <><td className="py-3 px-3 text-right font-mono text-danger whitespace-nowrap">-{money2(refundedOf(t))}</td><td className="py-3 px-3 text-right font-mono text-brand-text whitespace-nowrap">{money2(netOf(t))}</td></>}
                   </tr>
                 </tfoot>
               )}
@@ -202,9 +202,9 @@ export default function SalesByOrderTab({
               )}
             </div>
             {sums.methods.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mb-3">
-                {sums.methods.map(([m, a]) => <span key={m} className="text-[11px] font-bold rounded-full bg-white/5 border border-white/10 px-2.5 py-1 text-fg/85">{m} <span className="font-mono">{money2(a)}</span></span>)}
-                {sums.onHand > 0 && <span className="text-[11px] font-bold rounded-full bg-amber-500/15 text-warning px-2.5 py-1">Checks on hand, not deposited <span className="font-mono">{money2(sums.onHand)}</span></span>}
+              <div className="flex flex-wrap gap-2 mb-3">
+                {sums.methods.map(([m, a]) => <span key={m} className="text-[11px] font-bold rounded-full bg-white/5 border border-white/10 px-3 py-1 text-fg/85">{m} <span className="font-mono">{money2(a)}</span></span>)}
+                {sums.onHand > 0 && <span className="text-[11px] font-bold rounded-full bg-amber-500/15 text-warning px-3 py-1">Checks on hand, not deposited <span className="font-mono">{money2(sums.onHand)}</span></span>}
               </div>
             )}
             {groups.length === 0 ? (
@@ -216,7 +216,7 @@ export default function SalesByOrderTab({
                   return (
                     <div key={g.customer}>
                       <button type="button" onClick={() => toggle(g.customer)} aria-expanded={isOpen}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/[0.04]">
+                        className="w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-white/[0.04]">
                         {isOpen ? <ChevronDown size={14} className="text-fg/60 shrink-0" /> : <ChevronRight size={14} className="text-fg/60 shrink-0" />}
                         <span className="flex-1 min-w-0">
                           <span className="block text-sm font-bold text-fg truncate">{g.customer}</span>
@@ -229,8 +229,8 @@ export default function SalesByOrderTab({
                           <table className="w-full text-xs">
                             <thead>
                               <tr className="text-left text-[10px] uppercase tracking-wider text-fg/60">
-                                <th className="py-1.5 px-3 pl-9">Collected</th><th className="py-1.5 px-3">Order</th><th className="py-1.5 px-3">Sale date</th><th className="py-1.5 px-3 text-right" title="Days from the sale to the payment">Days</th>
-                                <th className="py-1.5 px-3">Paid by</th><th className="py-1.5 px-3">Check / reference</th><th className="py-1.5 px-3">Status</th><th className="py-1.5 px-3 text-right">Amount</th>
+                                <th className="py-2 px-3 pl-9">Collected</th><th className="py-2 px-3">Order</th><th className="py-2 px-3">Sale date</th><th className="py-2 px-3 text-right" title="Days from the sale to the payment">Days</th>
+                                <th className="py-2 px-3">Paid by</th><th className="py-2 px-3">Check / reference</th><th className="py-2 px-3">Status</th><th className="py-2 px-3 text-right">Amount</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -240,14 +240,14 @@ export default function SalesByOrderTab({
                                   : (c.reference || '-');
                                 return (
                                   <tr key={`${c.orderNumber}-${i}`} className="border-t border-white/5">
-                                    <td className="py-1.5 px-3 pl-9 whitespace-nowrap">{formatDate(c.date)}</td>
-                                    <td className="py-1.5 px-3 font-mono whitespace-nowrap">{c.orderNumber}</td>
-                                    <td className="py-1.5 px-3 text-fg/70 whitespace-nowrap">{formatDate(c.saleDate)}</td>
-                                    <td className="py-1.5 px-3 text-right text-fg/70 tabular-nums">{c.daysToPay == null ? '-' : c.daysToPay}</td>
-                                    <td className="py-1.5 px-3 whitespace-nowrap">{c.method}</td>
-                                    <td className="py-1.5 px-3 text-fg/70 min-w-[140px]">{ref}</td>
-                                    <td className="py-1.5 px-3">{c.status && <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${c.undeposited ? 'bg-amber-500/15 text-warning' : 'bg-green-500/15 text-success'}`}>{c.status}</span>}</td>
-                                    <td className="py-1.5 px-3 text-right font-mono font-bold whitespace-nowrap">{money2(c.amount)}</td>
+                                    <td className="py-2 px-3 pl-9 whitespace-nowrap">{formatDate(c.date)}</td>
+                                    <td className="py-2 px-3 font-mono whitespace-nowrap">{c.orderNumber}</td>
+                                    <td className="py-2 px-3 text-fg/70 whitespace-nowrap">{formatDate(c.saleDate)}</td>
+                                    <td className="py-2 px-3 text-right text-fg/70 tabular-nums">{c.daysToPay == null ? '-' : c.daysToPay}</td>
+                                    <td className="py-2 px-3 whitespace-nowrap">{c.method}</td>
+                                    <td className="py-2 px-3 text-fg/70 min-w-[140px]">{ref}</td>
+                                    <td className="py-2 px-3">{c.status && <span className={`text-[10px] font-bold px-2 py-1 rounded-full whitespace-nowrap ${c.undeposited ? 'bg-amber-500/15 text-warning' : 'bg-green-500/15 text-success'}`}>{c.status}</span>}</td>
+                                    <td className="py-2 px-3 text-right font-mono font-bold whitespace-nowrap">{money2(c.amount)}</td>
                                   </tr>
                                 );
                               })}
@@ -258,7 +258,7 @@ export default function SalesByOrderTab({
                     </div>
                   );
                 }} />
-                <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-white/[0.04] font-black text-sm">
+                <div className="flex items-center justify-between gap-2 px-3 py-3 bg-white/[0.04] font-black text-sm">
                   <span>Total collected{needle ? ' (matching)' : ''}</span>
                   <span className="font-mono text-brand-text tabular-nums">{money2(sums.total)}</span>
                 </div>
@@ -274,16 +274,16 @@ export default function SalesByOrderTab({
             <div className="rounded-xl border border-white/10 overflow-x-auto">
               <table className="w-full text-xs">
                 <thead><tr className="text-left text-[10px] uppercase tracking-wider text-fg/60">
-                  <th className="py-1.5 px-3">Segment</th><th className="py-1.5 px-3 text-right">Sales</th><th className="py-1.5 px-3 text-right">Total</th><th className="py-1.5 px-3 text-right">Share</th><th className="py-1.5 px-3 w-1/3"></th>
+                  <th className="py-2 px-3">Segment</th><th className="py-2 px-3 text-right">Sales</th><th className="py-2 px-3 text-right">Total</th><th className="py-2 px-3 text-right">Share</th><th className="py-2 px-3 w-1/3"></th>
                 </tr></thead>
                 <tbody>
                   {salesSummary.bySegment.map((g) => (
                     <tr key={g.segment} className="border-t border-white/5">
-                      <td className="py-1.5 px-3 font-bold">{g.segment}</td>
-                      <td className="py-1.5 px-3 text-right tabular-nums">{g.count}</td>
-                      <td className="py-1.5 px-3 text-right font-mono font-bold whitespace-nowrap">{money2(g.total)}</td>
-                      <td className="py-1.5 px-3 text-right tabular-nums">{g.share}%</td>
-                      <td className="py-1.5 px-3"><div className="h-2 rounded bg-white/10"><div className="h-2 rounded bg-brand" style={{ width: `${Math.min(100, g.share)}%` }} /></div></td>
+                      <td className="py-2 px-3 font-bold">{g.segment}</td>
+                      <td className="py-2 px-3 text-right tabular-nums">{g.count}</td>
+                      <td className="py-2 px-3 text-right font-mono font-bold whitespace-nowrap">{money2(g.total)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums">{g.share}%</td>
+                      <td className="py-2 px-3"><div className="h-2 rounded bg-white/10"><div className="h-2 rounded bg-brand" style={{ width: `${Math.min(100, g.share)}%` }} /></div></td>
                     </tr>
                   ))}
                 </tbody>
@@ -300,22 +300,22 @@ export default function SalesByOrderTab({
             <div className="rounded-xl border border-white/10 overflow-x-auto">
               <table className="w-full text-xs">
                 <thead><tr className="text-left text-[10px] uppercase tracking-wider text-fg/60">
-                  <th className="py-1.5 px-3">Date</th><th className="py-1.5 px-3">Order / transfer</th><th className="py-1.5 px-3">Branch / customer</th><th className="py-1.5 px-3">Paid by</th><th className="py-1.5 px-3 text-right">At SRP</th><th className="py-1.5 px-3 text-right">At cost</th>
+                  <th className="py-2 px-3">Date</th><th className="py-2 px-3">Order / transfer</th><th className="py-2 px-3">Branch / customer</th><th className="py-2 px-3">Paid by</th><th className="py-2 px-3 text-right">At SRP</th><th className="py-2 px-3 text-right">At cost</th>
                 </tr></thead>
                 <tbody>
                   {salesSummary.transfers.map((t, i) => (
                     <tr key={`${t.orderNumber}-${i}`} className="border-t border-white/5">
-                      <td className="py-1.5 px-3 whitespace-nowrap">{formatDate(t.date)}</td>
-                      <td className="py-1.5 px-3 font-mono whitespace-nowrap">{t.orderNumber}</td>
-                      <td className="py-1.5 px-3">{t.customerName}</td>
-                      <td className="py-1.5 px-3 whitespace-nowrap">{t.method}</td>
-                      <td className="py-1.5 px-3 text-right font-mono font-bold whitespace-nowrap">{t.srp == null ? '-' : money2(t.srp)}</td>
-                      <td className="py-1.5 px-3 text-right font-mono whitespace-nowrap">{t.cost == null ? '-' : money2(t.cost)}</td>
+                      <td className="py-2 px-3 whitespace-nowrap">{formatDate(t.date)}</td>
+                      <td className="py-2 px-3 font-mono whitespace-nowrap">{t.orderNumber}</td>
+                      <td className="py-2 px-3">{t.customerName}</td>
+                      <td className="py-2 px-3 whitespace-nowrap">{t.method}</td>
+                      <td className="py-2 px-3 text-right font-mono font-bold whitespace-nowrap">{t.srp == null ? '-' : money2(t.srp)}</td>
+                      <td className="py-2 px-3 text-right font-mono whitespace-nowrap">{t.cost == null ? '-' : money2(t.cost)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div className="flex items-center justify-between gap-2 px-3 py-2.5 bg-white/[0.04] font-black text-sm">
+              <div className="flex items-center justify-between gap-2 px-3 py-3 bg-white/[0.04] font-black text-sm">
                 <span>Total stock transfers</span>
                 <span className="font-mono tabular-nums text-right">At SRP {money2(salesSummary.transferTotals?.srp ?? salesSummary.transferTotals?.total ?? 0)} · At cost {money2(salesSummary.transferTotals?.cost || 0)}</span>
               </div>

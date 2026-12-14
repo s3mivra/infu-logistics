@@ -24,7 +24,7 @@ const btnBrand = `${btn} bg-brand text-on-brand hover:bg-brand/90 disabled:opaci
 const btnGhost = `${btn} bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg`;
 const input = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-fg';
 const th = 'px-4 py-3';
-const td = 'px-4 py-2.5';
+const td = 'px-4 py-3';
 const Card = ({ children, className = '' }) => <div className={`bg-surface border border-white/10 rounded-xl ${className}`}>{children}</div>;
 const Empty = ({ children }) => <p className="text-fg/65 text-sm text-center p-6 font-bold">{children}</p>;
 
@@ -325,9 +325,9 @@ function BudgetEntry({ apiFetch, year, onSaved }) {
             <tbody>
               {shown.map(a => (
                 <tr key={a.code} className="border-t border-white/5">
-                  <td className="px-2 py-1.5 whitespace-nowrap"><span className="font-mono text-fg/70">{a.code}</span> <span className="font-bold text-fg">{a.name}</span></td>
+                  <td className="px-2 py-2 whitespace-nowrap"><span className="font-mono text-fg/70">{a.code}</span> <span className="font-bold text-fg">{a.name}</span></td>
                   {MONTHS.map((m, i) => (
-                    <td key={m} className="px-1 py-1"><input aria-label={`${a.name} ${m}`} inputMode="decimal" value={grid[a.code]?.[i + 1] ?? ''} onChange={e => set(a.code, i + 1, e.target.value)} className="w-20 bg-white/5 border border-white/10 rounded px-1.5 py-1 text-right font-mono text-fg" /></td>
+                    <td key={m} className="px-1 py-1"><input aria-label={`${a.name} ${m}`} inputMode="decimal" value={grid[a.code]?.[i + 1] ?? ''} onChange={e => set(a.code, i + 1, e.target.value)} className="w-20 bg-white/5 border border-white/10 rounded px-2 py-1 text-right font-mono text-fg" /></td>
                   ))}
                   <td className="px-1"><button type="button" onClick={() => fillRow(a.code)} className="text-[10px] font-bold text-brand whitespace-nowrap">Fill all</button></td>
                 </tr>
@@ -449,18 +449,18 @@ export function ClosingChecklist({ apiFetch, can }) {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-sm font-black text-fg">{MONTHS[month - 1]} {year} · {done} of {data.items.length} done</p>
             {data.closed
-              ? <span className="flex items-center gap-1.5 text-xs font-bold text-success"><Lock size={14} /> Closed{data.closedBy ? ` by ${data.closedBy}` : ''}</span>
+              ? <span className="flex items-center gap-2 text-xs font-bold text-success"><Lock size={14} /> Closed{data.closedBy ? ` by ${data.closedBy}` : ''}</span>
               : canPost && <button type="button" disabled={busy || data.blocking.length > 0} onClick={close} className={btnBrand} title={data.blocking.length ? `First: ${data.blocking.join('; ')}` : ''}><Lock size={14} /> Close the month</button>}
           </div>
           {!data.closed && data.blocking.length > 0 && <p className="text-xs text-danger font-bold">Cannot close yet - first: {data.blocking.join('; ')}.</p>}
           <ul className="divide-y divide-white/5">
             {data.items.map(i => (
-              <li key={i.key} className="flex items-start gap-3 py-2.5">
+              <li key={i.key} className="flex items-start gap-3 py-3">
                 {i.manual && canPost && !data.closed ? (
-                  <button type="button" disabled={busy} onClick={() => tick(i)} aria-label={`${i.status === 'done' ? 'Untick' : 'Tick'} ${i.label}`} className="mt-0.5 shrink-0">
+                  <button type="button" disabled={busy} onClick={() => tick(i)} aria-label={`${i.status === 'done' ? 'Untick' : 'Tick'} ${i.label}`} className="mt-1 shrink-0">
                     {i.status === 'done' ? <CheckCircle size={16} className="text-success" /> : <Circle size={16} className="text-fg/50" />}
                   </button>
-                ) : i.status === 'done' ? <CheckCircle size={16} className="text-success mt-0.5 shrink-0" /> : <AlertTriangle size={16} className={`${i.blocking ? 'text-danger' : 'text-amber-400'} mt-0.5 shrink-0`} />}
+                ) : i.status === 'done' ? <CheckCircle size={16} className="text-success mt-1 shrink-0" /> : <AlertTriangle size={16} className={`${i.blocking ? 'text-danger' : 'text-amber-400'} mt-1 shrink-0`} />}
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-fg">{i.label}{i.blocking && i.status !== 'done' ? <span className="ml-2 text-[10px] text-danger uppercase">blocks close</span> : null}{i.manual ? <span className="ml-2 text-[10px] text-fg/60 uppercase">tick when done</span> : null}</p>
                   <p className="text-xs text-fg/70">{i.detail}</p>

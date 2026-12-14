@@ -74,9 +74,9 @@ export default function RecurringBills({ apiFetch, suppliers = [], accounts = []
         <div className="px-4 pb-4 space-y-3 border-t border-white/10 pt-3">
           <p className="text-xs text-fg/70">Entered once. Each month's bill is raised as <b>Pending</b> - on its own once a day, or with the button - and then approved and paid like any other bill.</p>
           {rows.length > 0 && (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {rows.map(r => (
-                <div key={r._id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-sm border-t border-white/5 first:border-0 pt-1.5 first:pt-0 ${r.isActive ? '' : 'opacity-50'}`}>
+                <div key={r._id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-sm border-t border-white/5 first:border-0 pt-2 first:pt-0 ${r.isActive ? '' : 'opacity-50'}`}>
                   <span className="flex-1 basis-[10rem] min-w-0">
                     <span className="block font-bold text-fg truncate">{r.description}</span>
                     <span className="block text-xs text-fg/70 truncate">{r.supplierName} · due day {r.dayOfMonth} · {r.lastMonth === month ? 'raised this month' : r.isActive ? 'not raised yet this month' : 'paused'}</span>
@@ -85,7 +85,7 @@ export default function RecurringBills({ apiFetch, suppliers = [], accounts = []
                   {canManage && (
                     <span className="flex items-center gap-1">
                       <button onClick={() => patch(r, { isActive: !r.isActive })} className="text-[11px] font-bold px-2 py-1 rounded-lg bg-white/5 text-fg/80 hover:bg-white/10">{r.isActive ? 'Pause' : 'Resume'}</button>
-                      <button onClick={() => remove(r)} aria-label={`Remove ${r.description}`} className="p-1.5 rounded-lg text-fg/65 hover:text-danger hover:bg-red-500/10"><Trash2 size={14} /></button>
+                      <button onClick={() => remove(r)} aria-label={`Remove ${r.description}`} className="p-2 rounded-lg text-fg/65 hover:text-danger hover:bg-red-500/10"><Trash2 size={14} /></button>
                     </span>
                   )}
                 </div>
@@ -100,7 +100,7 @@ export default function RecurringBills({ apiFetch, suppliers = [], accounts = []
               </div>
               <input value={f.description} onChange={e => setF(p => ({ ...p, description: e.target.value }))} placeholder="What for (e.g. Office rent)" aria-label="What it is for" maxLength={200} className={`${field} lg:col-span-2`} />
               <input type="number" min="0" step="0.01" value={f.amount} onChange={e => setF(p => ({ ...p, amount: e.target.value }))} placeholder="Amount each month" aria-label="Amount each month" className={field} />
-              <label className="flex items-center gap-1.5 text-[11px] font-bold text-fg/70">Due day
+              <label className="flex items-center gap-2 text-[11px] font-bold text-fg/70">Due day
                 <input type="number" min="1" max="28" value={f.dayOfMonth} onChange={e => setF(p => ({ ...p, dayOfMonth: e.target.value }))} aria-label="Day of the month it is due" className={`${field} w-16`} />
               </label>
               <select value={f.expenseAccountCode} onChange={e => setF(p => ({ ...p, expenseAccountCode: e.target.value }))} aria-label="Charge to" className={`${field} lg:col-span-4`}>

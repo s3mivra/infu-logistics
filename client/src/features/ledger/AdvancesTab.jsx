@@ -25,7 +25,7 @@ export default function AdvancesTab({
             </p>
           </div>
           <button onClick={() => setAdvIssueModal({ ...ADV_ISSUE_BLANK })}
-            className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px]">
+            className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[40px]">
             <Plus size={14} /> New Advance
           </button>
         </div>
@@ -99,15 +99,15 @@ export default function AdvancesTab({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                  <th className="text-left py-2.5">Number</th>
-                  <th className="text-left py-2.5">Type</th>
-                  <th className="text-left py-2.5">Payee</th>
-                  <th className="text-left py-2.5">Purpose</th>
-                  <th className="text-left py-2.5">Date</th>
-                  <th className="text-right py-2.5">Amount</th>
-                  <th className="text-right py-2.5">Outstanding</th>
-                  <th className="text-left py-2.5 pl-3">Status</th>
-                  <th className="text-right py-2.5">Action</th>
+                  <th className="text-left py-3">Number</th>
+                  <th className="text-left py-3">Type</th>
+                  <th className="text-left py-3">Payee</th>
+                  <th className="text-left py-3">Purpose</th>
+                  <th className="text-left py-3">Date</th>
+                  <th className="text-right py-3">Amount</th>
+                  <th className="text-right py-3">Outstanding</th>
+                  <th className="text-left py-3 pl-3">Status</th>
+                  <th className="text-right py-3">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -126,32 +126,32 @@ export default function AdvancesTab({
                   const done = a.status === 'Liquidated' || a.status === 'Cancelled';
                   return (
                     <tr key={a._id} className={`border-b border-white/5 hover:bg-white/5 transition ${a.status === 'Cancelled' ? 'opacity-50' : ''}`}>
-                      <td className="py-2.5 font-bold text-fg text-xs">
+                      <td className="py-3 font-bold text-fg text-xs">
                         {a.advanceNumber}
                         {a.branchCode && <span className="block text-[10px] text-fg/65 font-normal font-mono">{a.branchCode}</span>}
                         {a.checkVoucherRef && <span className="block text-[10px] text-fg/65 font-normal">CV {a.checkVoucherRef}</span>}
                       </td>
-                      <td className="py-2.5">
+                      <td className="py-3">
                         <span className={`text-[10px] font-black uppercase px-2 py-1 rounded ${typeCls}`}>{a.type}</span>
                       </td>
-                      <td className="py-2.5 text-fg/70 text-xs">{a.payeeName}{a.clientId && <span className="block text-[10px] text-fg/65">client account</span>}</td>
-                      <td className="py-2.5 text-fg/70 text-xs max-w-[180px] truncate" title={a.purpose || ''}>{a.purpose || '-'}</td>
-                      <td className="py-2.5 text-fg/75 text-xs">{formatDate(a.date)}</td>
-                      <td className="py-2.5 text-right tabular-nums text-fg/70">{peso(a.amount)}</td>
-                      <td className={`py-2.5 text-right tabular-nums font-black ${a.outstanding > 0 ? 'text-warning' : 'text-fg/65'}`}>
+                      <td className="py-3 text-fg/70 text-xs">{a.payeeName}{a.clientId && <span className="block text-[10px] text-fg/65">client account</span>}</td>
+                      <td className="py-3 text-fg/70 text-xs max-w-[180px] truncate" title={a.purpose || ''}>{a.purpose || '-'}</td>
+                      <td className="py-3 text-fg/75 text-xs">{formatDate(a.date)}</td>
+                      <td className="py-3 text-right tabular-nums text-fg/70">{peso(a.amount)}</td>
+                      <td className={`py-3 text-right tabular-nums font-black ${a.outstanding > 0 ? 'text-warning' : 'text-fg/65'}`}>
                         {a.outstanding > 0 ? peso(a.outstanding) : '-'}
                       </td>
-                      <td className="py-2.5 pl-3">
+                      <td className="py-3 pl-3">
                         <span className={`text-[10px] font-black uppercase px-2 py-1 rounded whitespace-nowrap ${stCls}`}
                           title={a.status === 'Cancelled' ? (a.cancelReason || '') : ''}>
                           {a.status}
                         </span>
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="py-3 text-right">
                         {!done && (
                           <div className="flex flex-col items-end gap-1">
                             <button onClick={() => openAdvLiquidate(a)}
-                              className="bg-brand text-on-brand px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-brand/90 transition whitespace-nowrap">
+                              className="bg-brand text-on-brand px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-brand/90 transition whitespace-nowrap">
                               Liquidate
                             </button>
                             {/* Cancelling is only honest while nothing has
@@ -185,7 +185,7 @@ export default function AdvancesTab({
                   : 'Cash goes out now against something that has not been billed yet. A Check Voucher is issued automatically.'}
               </p>
 
-              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Type</label>
+              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Type</label>
               <div className="grid grid-cols-3 gap-2 mb-4">
                 {[['employee', 'Employee'], ['supplier', 'Supplier'], ['customer', 'Customer']].map(([v, label]) => (
                   <button key={v} onClick={() => { setAdvIssueModal(f => ({ ...f, type: v, payeeId: '', ...(v !== 'customer' ? { clientId: '' } : {}) })); if (v === 'supplier' && !(suppliers || []).length) fetchSuppliers?.(); }}
@@ -198,27 +198,27 @@ export default function AdvancesTab({
 
               {advIssueModal.type === 'customer' && (clientAccounts || []).length > 0 && (
                 <>
-                  <label htmlFor="adv-client" className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Client account</label>
+                  <label htmlFor="adv-client" className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Client account</label>
                   <SearchSelect id="adv-client" value={advIssueModal.clientId || ''}
                     onChange={e => {
                       const c = clientAccounts.find(x => String(x._id) === e.target.value);
                       setAdvIssueModal(f => ({ ...f, clientId: e.target.value, payeeName: c ? (c.name || c.username) : f.payeeName }));
                     }}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-1 outline-none focus:border-brand"
+                    className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-1 outline-none focus:border-brand"
                     placeholder="No account - type a name below"
                     options={clientAccounts.map(c => ({ value: c._id, label: c.name || c.username, hint: c.clientCode || '' }))} />
                   <p className="text-[10px] text-fg/65 mb-4">Linked deposits show on the client's row and in their portal, and can only be applied to their orders.</p>
                 </>
               )}
 
-              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">
+              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">
                 {advIssueModal.type === 'customer' ? 'Customer' : advIssueModal.type === 'supplier' ? 'Supplier' : 'Employee'} name
               </label>
               <input type="text" value={advIssueModal.payeeName} autoFocus disabled={!!advIssueModal.clientId}
                 onChange={e => setAdvIssueModal(f => ({ ...f, payeeName: e.target.value, payeeId: '' }))}
                 onFocus={() => { if (advIssueModal.type === 'supplier' && !(suppliers || []).length) fetchSuppliers?.(); }}
                 placeholder="Who is this for?"
-                className={`w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg outline-none focus:border-brand ${advIssueModal.type === 'supplier' ? 'mb-1' : 'mb-4'}`} />
+                className={`w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg outline-none focus:border-brand ${advIssueModal.type === 'supplier' ? 'mb-1' : 'mb-4'}`} />
               {/* A supplier already on file: offered as the name is typed, so
                   the advance goes to that supplier rather than to a second,
                   slightly different spelling of them. */}
@@ -232,7 +232,7 @@ export default function AdvancesTab({
                     {picked || exact ? (
                       <p className="text-[11px] text-success font-bold">Existing supplier: {(picked || exact).name}</p>
                     ) : near.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         <span className="text-[10px] text-fg/70 font-bold uppercase tracking-widest self-center">Already on file:</span>
                         {near.map(s => (
                           <button type="button" key={s._id} onClick={() => setAdvIssueModal(f => ({ ...f, payeeName: s.name, payeeId: String(s._id) }))}
@@ -246,46 +246,46 @@ export default function AdvancesTab({
                 );
               })()}
 
-              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Amount</label>
+              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Amount</label>
               <input type="number" step="0.01" min="0" value={advIssueModal.amount}
                 onChange={e => setAdvIssueModal(f => ({ ...f, amount: e.target.value }))}
                 placeholder="0.00"
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand" />
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand" />
 
-              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">
+              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">
                 {advIssueModal.type === 'customer' ? 'Deposit into' : 'Pay from'}
               </label>
               <select value={advIssueModal.sourceAccount}
                 onChange={e => setAdvIssueModal(f => ({ ...f, sourceAccount: e.target.value }))}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand">
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand">
                 {(cashAndBankAccounts || []).map(a => <option key={a.code} value={a.code}>{a.code} - {a.name}</option>)}
               </select>
 
-              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Date of Transaction</label>
+              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Date of Transaction</label>
               <input type="date" value={advIssueModal.date}
                 onChange={e => setAdvIssueModal(f => ({ ...f, date: e.target.value }))}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-1 outline-none focus:border-brand" />
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-1 outline-none focus:border-brand" />
               <p className="text-[10px] text-fg/65 mb-4">When the money actually moved. Leave blank for today.</p>
 
-              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Reference No.</label>
+              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Reference No.</label>
               <input type="text" value={advIssueModal.referenceNumber}
                 onChange={e => setAdvIssueModal(f => ({ ...f, referenceNumber: e.target.value }))}
                 placeholder="OR no., check no., deposit slip..."
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand" />
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand" />
 
-              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Purpose / Remarks</label>
+              <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Purpose / Remarks</label>
               <textarea value={advIssueModal.purpose} rows={2}
                 onChange={e => setAdvIssueModal(f => ({ ...f, purpose: e.target.value }))}
                 placeholder="e.g. fuel float for the week"
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-5 outline-none focus:border-brand" />
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-5 outline-none focus:border-brand" />
 
               <div className="flex gap-3">
                 <button onClick={() => setAdvIssueModal(null)} disabled={advBusy}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-2.5 rounded-xl transition text-sm">
+                  className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-3 rounded-xl transition text-sm">
                   Cancel
                 </button>
                 <button onClick={submitIssueAdvance} disabled={advBusy}
-                  className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-50">
+                  className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-3 rounded-xl transition text-sm disabled:opacity-50">
                   {advBusy ? 'Recording…' : 'Issue Advance'}
                 </button>
               </div>
@@ -309,11 +309,11 @@ export default function AdvancesTab({
                   {a.payeeName} · {peso(a.outstanding)} of {peso(a.amount)} still open
                 </p>
 
-                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">How was it cleared?</label>
-                <div className="space-y-1.5 mb-4">
+                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">How was it cleared?</label>
+                <div className="space-y-2 mb-4">
                   {methods.map(([v, label]) => (
                     <button key={v} onClick={() => setAdvLiqModal(f => ({ ...f, method: v }))}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold transition border ${
+                      className={`w-full text-left px-3 py-3 rounded-lg text-xs font-bold transition border ${
                         advLiqModal.method === v
                           ? 'bg-brand/15 border-brand/50 text-fg'
                           : 'bg-white/5 border-white/10 text-fg/75 hover:text-fg'}`}>
@@ -322,10 +322,10 @@ export default function AdvancesTab({
                   ))}
                 </div>
 
-                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Amount</label>
+                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Amount</label>
                 <input type="number" step="0.01" min="0" value={advLiqModal.amount}
                   onChange={e => setAdvLiqModal(f => ({ ...f, amount: e.target.value }))}
-                  className={`w-full bg-white/5 border rounded-lg px-3 py-2.5 text-sm text-fg mb-1 outline-none ${
+                  className={`w-full bg-white/5 border rounded-lg px-3 py-3 text-sm text-fg mb-1 outline-none ${
                     over ? 'border-red-500/60' : 'border-white/10 focus:border-brand'}`} />
                 {over
                   ? <p className="text-[11px] text-danger mb-3">Exceeds the {peso(a.outstanding)} still open on this advance.</p>
@@ -333,10 +333,10 @@ export default function AdvancesTab({
 
                 {advLiqModal.method === 'expense' && (
                   <>
-                    <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Expense account</label>
+                    <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Expense account</label>
                     <select value={advLiqModal.expenseAccount}
                       onChange={e => setAdvLiqModal(f => ({ ...f, expenseAccount: e.target.value }))}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand">
+                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand">
                       <option value="">Select what it was spent on…</option>
                       {(expenseAccounts || []).map(x => <option key={x.code} value={x.code}>{x.code} - {x.name}</option>)}
                     </select>
@@ -345,10 +345,10 @@ export default function AdvancesTab({
 
                 {advLiqModal.method === 'cash-return' && (
                   <>
-                    <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Returned into</label>
+                    <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Returned into</label>
                     <select value={advLiqModal.returnToAccount}
                       onChange={e => setAdvLiqModal(f => ({ ...f, returnToAccount: e.target.value }))}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand">
+                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand">
                       {(cashAndBankAccounts || []).map(x => <option key={x.code} value={x.code}>{x.code} - {x.name}</option>)}
                     </select>
                   </>
@@ -360,15 +360,15 @@ export default function AdvancesTab({
                   const payable = (bills || []).filter(b => ['Approved', 'Partially Paid'].includes(b.status));
                   return (
                     <>
-                      <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Bill to settle</label>
+                      <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Bill to settle</label>
                       {payable.length === 0 ? (
-                        <p className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-2.5 mb-4">
+                        <p className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-3 mb-4">
                           No approved or partially paid bills to apply this against.
                         </p>
                       ) : (
                         <select value={advLiqModal.billId}
                           onChange={e => setAdvLiqModal(f => ({ ...f, billId: e.target.value }))}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand">
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand">
                           <option value="">Select a bill…</option>
                           {payable.map(b => (
                             <option key={b._id} value={b._id}>
@@ -387,15 +387,15 @@ export default function AdvancesTab({
                     !advLiqModal.advance.clientId || String(o.clientId || o.clientAccountId || '') === advLiqModal.advance.clientId);
                   return (
                     <>
-                      <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Order to apply to</label>
+                      <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Order to apply to</label>
                       {open.length === 0 ? (
-                        <p className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-2.5 mb-4">
+                        <p className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-3 mb-4">
                           No outstanding receivables to apply this deposit against.
                         </p>
                       ) : (
                         <select value={advLiqModal.orderId}
                           onChange={e => setAdvLiqModal(f => ({ ...f, orderId: e.target.value }))}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand">
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand">
                           <option value="">Select an order…</option>
                           {open.map(o => (
                             <option key={o._id} value={o._id}>
@@ -408,30 +408,30 @@ export default function AdvancesTab({
                   );
                 })()}
 
-                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Date of Transaction</label>
+                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Date of Transaction</label>
                 <input type="date" value={advLiqModal.date || ''}
                   onChange={e => setAdvLiqModal(f => ({ ...f, date: e.target.value }))}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand" />
+                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand" />
 
-                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Reference No.</label>
+                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Reference No.</label>
                 <input type="text" value={advLiqModal.referenceNumber}
                   onChange={e => setAdvLiqModal(f => ({ ...f, referenceNumber: e.target.value }))}
                   placeholder="Receipt no., OR no., txn ref..."
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-4 outline-none focus:border-brand" />
+                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-4 outline-none focus:border-brand" />
 
-                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Remarks</label>
+                <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Remarks</label>
                 <textarea value={advLiqModal.note} rows={2}
                   onChange={e => setAdvLiqModal(f => ({ ...f, note: e.target.value }))}
                   placeholder="What this covers"
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-5 outline-none focus:border-brand" />
+                  className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-5 outline-none focus:border-brand" />
 
                 <div className="flex gap-3">
                   <button onClick={() => setAdvLiqModal(null)} disabled={advBusy}
-                    className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-2.5 rounded-xl transition text-sm">
+                    className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-3 rounded-xl transition text-sm">
                     Cancel
                   </button>
                   <button onClick={submitLiquidateAdvance} disabled={advBusy || over}
-                    className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-50">
+                    className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-3 rounded-xl transition text-sm disabled:opacity-50">
                     {advBusy ? 'Posting…' : 'Liquidate'}
                   </button>
                 </div>
@@ -448,7 +448,7 @@ export default function AdvancesTab({
               <p className="text-xs text-fg/75 mb-3">
                 {peso(advCancelModal.advance.amount)} · {advCancelModal.advance.payeeName}
               </p>
-              <div className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-2.5 mb-3">
+              <div className="text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-3 mb-3">
                 This posts a reversal of the original entry. Only possible because nothing has been
                 liquidated yet.
               </div>
@@ -456,14 +456,14 @@ export default function AdvancesTab({
               <textarea value={advCancelModal.reason} rows={3}
                 onChange={e => setAdvCancelModal(m => ({ ...m, reason: e.target.value }))}
                 placeholder="e.g. issued twice by mistake"
-                className="w-full bg-page-bg border border-white/10 rounded-lg p-2.5 text-fg text-sm outline-none focus:border-brand" />
+                className="w-full bg-page-bg border border-white/10 rounded-lg p-3 text-fg text-sm outline-none focus:border-brand" />
               <div className="flex gap-2 mt-4">
                 <button onClick={() => setAdvCancelModal(null)} disabled={advBusy}
-                  className="flex-1 border border-white/15 text-fg/70 px-4 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-white/5 transition">
+                  className="flex-1 border border-white/15 text-fg/70 px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-white/5 transition">
                   Keep
                 </button>
                 <button onClick={submitCancelAdvance} disabled={advBusy || !advCancelModal.reason.trim()}
-                  className="flex-1 bg-red-700 text-white px-4 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-500/90 transition disabled:opacity-40">
+                  className="flex-1 bg-red-700 text-white px-4 py-3 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-500/90 transition disabled:opacity-40">
                   {advBusy ? 'Cancelling…' : 'Cancel Advance'}
                 </button>
               </div>

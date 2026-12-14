@@ -24,7 +24,7 @@ export default function ArHistoryModal() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <div>
             <h2 className="text-fg font-black text-lg">Payment History</h2>
-            <p className="text-fg/70 text-xs mt-0.5">{order.orderNumber} · {order.customerName || 'No name'}</p>
+            <p className="text-fg/70 text-xs mt-1">{order.orderNumber} · {order.customerName || 'No name'}</p>
           </div>
           <button onClick={() => setArHistory(null)} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-fg/75 flex items-center justify-center transition" aria-label="Close"><X size={16}/></button>
         </div>
@@ -54,22 +54,22 @@ export default function ArHistoryModal() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-fg/75 text-[10px] uppercase tracking-widest border-b border-white/10">
-                    <th className="text-left py-2.5">Collected</th>
-                    <th className="text-left py-2.5">Deposited</th>
-                    <th className="text-left py-2.5">To</th>
-                    <th className="text-left py-2.5">Reference</th>
-                    <th className="text-right py-2.5">Amount</th>
-                    <th className="text-right py-2.5">Balance After</th>
+                    <th className="text-left py-3">Collected</th>
+                    <th className="text-left py-3">Deposited</th>
+                    <th className="text-left py-3">To</th>
+                    <th className="text-left py-3">Reference</th>
+                    <th className="text-right py-3">Amount</th>
+                    <th className="text-right py-3">Balance After</th>
                   </tr>
                 </thead>
                 <tbody>
                   {payments.map((p, i) => (
                     <tr key={p._id || i} className="border-b border-white/5">
-                      <td className="py-2.5 text-fg/70 text-xs">
+                      <td className="py-3 text-fg/70 text-xs">
                         {day(p.collectionDate)}
                         {p.collectedBy && <span className="block text-[10px] text-fg/70">by {p.collectedBy}</span>}
                       </td>
-                      <td className="py-2.5 text-fg/70 text-xs">
+                      <td className="py-3 text-fg/70 text-xs">
                         {day(p.depositDate)}
                         {/* Money that sat with the collector before banking -
                             the gap where cash goes missing. */}
@@ -79,13 +79,13 @@ export default function ArHistoryModal() {
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{p.paymentMethod || '-'}</span></td>
-                      <td className="py-2.5 text-fg/75 text-xs">
+                      <td className="py-3"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{p.paymentMethod || '-'}</span></td>
+                      <td className="py-3 text-fg/75 text-xs">
                         {p.referenceNumber || <span className="text-fg/65">-</span>}
                         {p.note && <span className="block text-[10px] text-fg/65 italic">{p.note}</span>}
                       </td>
-                      <td className="py-2.5 text-right tabular-nums font-bold text-success">{peso(p.amount)}</td>
-                      <td className={`py-2.5 text-right tabular-nums font-black ${p.balanceAfter > 0.01 ? 'text-fg' : 'text-fg/65'}`}>{peso(p.balanceAfter)}</td>
+                      <td className="py-3 text-right tabular-nums font-bold text-success">{peso(p.amount)}</td>
+                      <td className={`py-3 text-right tabular-nums font-black ${p.balanceAfter > 0.01 ? 'text-fg' : 'text-fg/65'}`}>{peso(p.balanceAfter)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -58,8 +58,8 @@ const Empty = ({ children }) => <p className="text-fg/65 text-sm text-center p-8
 const Tile = ({ label, value, hint }) => (
   <Card className="px-4 py-3">
     <p className="text-[10px] font-black uppercase tracking-wider text-fg/65">{label}</p>
-    <p className="text-xl font-black tabular-nums text-fg mt-0.5">{value}</p>
-    {hint && <p className="text-[10px] text-fg/65 mt-0.5">{hint}</p>}
+    <p className="text-xl font-black tabular-nums text-fg mt-1">{value}</p>
+    {hint && <p className="text-[10px] text-fg/65 mt-1">{hint}</p>}
   </Card>
 );
 // A bar the width of this row's share of the biggest row.
@@ -210,7 +210,7 @@ export function SalesByHourReport({ apiFetch }) {
                 <p className="text-lg font-black tabular-nums text-fg mt-1">{peso(p.total)}</p>
                 <p className="text-[10px] text-fg/65">{p.orders} order(s) · {p.share}% of sales</p>
                 {p.top.length > 0 ? (
-                  <ol className="mt-2 space-y-0.5">
+                  <ol className="mt-2 space-y-1">
                     {p.top.map(t => <li key={t.name} className="flex justify-between gap-2 text-[11px] text-fg/80"><span className="truncate">{t.name}</span><span className="tabular-nums shrink-0">{qtyText(t.qty)}</span></li>)}
                   </ol>
                 ) : <p className="mt-2 text-[11px] text-fg/65">Nothing sold.</p>}
@@ -425,7 +425,7 @@ export function SupplierPricesReport({ apiFetch }) {
                   {n === 0 && (
                     <td className={`${td} text-fg font-bold align-top`} rowSpan={i.suppliers.length}>
                       {i.itemName}{i.itemCode && <span className="block text-[10px] text-fg/65 font-normal">{i.itemCode}</span>}
-                      {i.spread > 0 && <span className="block text-[10px] text-fg/70 font-bold mt-0.5">{i.spread}% between cheapest and dearest</span>}
+                      {i.spread > 0 && <span className="block text-[10px] text-fg/70 font-bold mt-1">{i.spread}% between cheapest and dearest</span>}
                     </td>
                   )}
                   <td className={`${td} ${s.supplier === i.cheapest && i.supplierCount > 1 ? 'text-success font-bold' : 'text-fg/80'}`}>{s.supplier}{s.supplier === i.cheapest && i.supplierCount > 1 ? ' · cheapest' : ''}</td>

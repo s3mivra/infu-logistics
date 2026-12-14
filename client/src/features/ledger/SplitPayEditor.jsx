@@ -36,7 +36,7 @@ export default function SplitPayEditor({ total, parts, onChange, compact = false
     ? 'bg-page-bg border border-white/10 rounded-lg px-2 py-1 text-xs text-fg outline-none focus:border-brand/60'
     : 'bg-surface border border-white/10 rounded-lg px-3 py-2 text-sm text-fg font-bold outline-none focus:border-brand/60';
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       {parts.map((p, i) => (
         <div key={i}>
         <div className="flex items-center gap-2">

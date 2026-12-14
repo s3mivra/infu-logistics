@@ -89,16 +89,16 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
         </div>
         <label className="text-[10px] text-fg/70 font-bold uppercase">From
           <input type="date" value={range.start} onChange={e => setRange(r => ({ ...r, start: e.target.value }))}
-            className="block mt-1 bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs" />
+            className="block mt-1 bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-fg text-xs" />
         </label>
         <label className="text-[10px] text-fg/70 font-bold uppercase">To
           <input type="date" value={range.end} onChange={e => setRange(r => ({ ...r, end: e.target.value }))}
-            className="block mt-1 bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs" />
+            className="block mt-1 bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-fg text-xs" />
         </label>
         <button onClick={load} title="Refresh" aria-label="Refresh"
           className="h-9 w-9 rounded-lg bg-white/5 hover:bg-white/10 text-fg/75 flex items-center justify-center"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /></button>
         <button onClick={exportXlsx} disabled={!data?.rows?.length}
-          className="h-9 px-3 rounded-lg bg-accent text-on-brand text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-40"><Download size={14} /> Excel</button>
+          className="h-9 px-3 rounded-lg bg-accent text-on-brand text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 disabled:opacity-40"><Download size={14} /> Excel</button>
       </div>
 
       {data?.error && <p className="px-6 py-4 text-danger text-sm">{data.error}</p>}
@@ -136,9 +136,9 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
                   <td className="px-3 py-2 text-right tabular-nums text-fg font-bold">{peso(r.amount)}</td>
                   <td className="px-3 py-2 text-right tabular-nums text-fg/80">{(r.pctRemaining * 100).toFixed(2)}%</td>
                   <td className="px-3 py-2 text-right tabular-nums text-fg/80">{peso(r.runningBalance)}</td>
-                  <td className="px-3 py-2"><span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${TONE[r.status] || ''}`}>{r.status}</span>
-                    {r.validatedBy && <span className="block text-fg/65 mt-0.5">by {r.validatedBy}</span>}
-                    {r.status === 'Rejected' && (r.returned ? <span className="block text-success mt-0.5">back in the fund</span>
+                  <td className="px-3 py-2"><span className={`px-2 py-1 rounded-full text-[10px] font-black uppercase ${TONE[r.status] || ''}`}>{r.status}</span>
+                    {r.validatedBy && <span className="block text-fg/65 mt-1">by {r.validatedBy}</span>}
+                    {r.status === 'Rejected' && (r.returned ? <span className="block text-success mt-1">back in the fund</span>
                       : isSuper && <button onClick={() => decide(r, 'return')} disabled={busyId === r._id} className="mt-1 h-7 px-2 rounded-lg bg-green-700 text-white text-[10px] font-bold disabled:opacity-40">Put back in fund</button>)}</td>
                   <td className="px-3 py-2 whitespace-nowrap">
                     {r.status === 'Unvalidated' && canValidate && r.spentBy !== me && (
@@ -154,7 +154,7 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
                         <span className="text-fg/75">{peso(r.amount)} comes off the expense and goes back into the fund.</span>
                         <input autoFocus value={rejecting.reason} onChange={e => setRejecting({ id: r._id, reason: e.target.value })}
                           placeholder="Why is the receipt not accepted?" aria-label="Reason for rejecting"
-                          className="bg-page-bg border border-white/20 rounded-lg px-2 py-1.5 text-fg text-xs" />
+                          className="bg-page-bg border border-white/20 rounded-lg px-2 py-2 text-fg text-xs" />
                         <span className="flex gap-1">
                           <button type="submit" disabled={!rejecting.reason.trim() || busyId === r._id} className="h-8 px-2 rounded-lg bg-red-700 text-white text-[11px] font-bold disabled:opacity-40">Reject receipt</button>
                           <button type="button" onClick={() => setRejecting(null)} className="h-8 px-2 rounded-lg bg-white/5 text-fg/80 text-[11px] font-bold">Cancel</button>

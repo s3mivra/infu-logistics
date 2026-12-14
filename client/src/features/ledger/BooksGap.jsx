@@ -6,9 +6,9 @@ import { formatDate } from '../../shared/dates.js';
 import { loadXlsx } from '../../shared/xlsx';
 
 const peso = (n) => `${Number(n) < 0 ? '-' : ''}₱${Math.abs(Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const th = 'text-left py-1.5 pr-3 text-[10px] uppercase tracking-wider text-fg/60 font-black';
-const td = 'py-1.5 pr-3 align-top';
-const num = 'py-1.5 pr-3 text-right tabular-nums whitespace-nowrap align-top';
+const th = 'text-left py-2 pr-3 text-[10px] uppercase tracking-wider text-fg/60 font-black';
+const td = 'py-2 pr-3 align-top';
+const num = 'py-2 pr-3 text-right tabular-nums whitespace-nowrap align-top';
 
 export default function BooksGap({ apiFetch, which = 'ar', onClose }) {
   const [d, setD] = useState(null);

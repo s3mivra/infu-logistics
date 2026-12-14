@@ -77,7 +77,7 @@ function StatementViewSwitch({ value, onChange, options }) {
       <div className="inline-flex bg-white/5 border border-white/10 rounded-xl p-1">
         {options.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={value === id} onClick={() => onChange(id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${value === id ? 'bg-brand text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
+            className={`px-3 py-2 rounded-lg text-xs font-bold transition ${value === id ? 'bg-brand text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
             {label}
           </button>
         ))}
@@ -289,7 +289,7 @@ export default function LedgerTab({ ctx }) {
     if (!prog) return null;
     const pct = prog.total > 0 ? Math.round((prog.done / prog.total) * 100) : 0;
     return (
-      <div className="space-y-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={prog.total} aria-valuenow={prog.done}>
+      <div className="space-y-2" role="progressbar" aria-valuemin={0} aria-valuemax={prog.total} aria-valuenow={prog.done}>
         <div className="flex justify-between gap-3 text-[10px] font-bold uppercase tracking-widest text-fg/70">
           <span className="truncate">{prog.label || fallback}</span>
           <span className="tabular-nums shrink-0">{prog.done} / {prog.total} - {pct}%</span>
@@ -1489,12 +1489,12 @@ It posts only what is not already accrued for that month.`)) return;
             return (
               <div className="flex flex-wrap items-center justify-end gap-2 mb-3">
                 <button onClick={() => downloadDataset(ds)} disabled={busy}
-                  className="flex items-center gap-1.5 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+                  className="flex items-center gap-2 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
                   <Download size={12} /> {busy ? 'Working…' : 'Export Data'}
                 </button>
                 <button onClick={() => downloadDataset(ds, { template: true })} disabled={busy}
                   title="Blank workbook with the same columns, plus a sheet of the accepted values for each one"
-                  className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+                  className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
                   <FileText size={12} /> Template
                 </button>
                 {/* An importer only where one exists. A template with no way
@@ -1502,7 +1502,7 @@ It posts only what is not already accrued for that month.`)) return;
                     business arrives on day one holding a drawer of unpaid
                     invoices. */}
                 {ledgerSubTab === 'bills' && (
-                  <label className={`flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition ${billImporting ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
+                  <label className={`flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${billImporting ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
                     <Upload size={12} /> {billImporting ? 'Reading…' : 'Import'}
                     <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
                       onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; importBills(f); }} />
@@ -1535,15 +1535,15 @@ It posts only what is not already accrued for that month.`)) return;
             }[id] || id);
 
             return (
-              <div className="bg-surface border border-white/10 rounded-2xl p-1.5">
-                <div className="flex gap-0.5 overflow-x-auto custom-scrollbar">
+              <div className="bg-surface border border-white/10 rounded-2xl p-2">
+                <div className="flex gap-1 overflow-x-auto custom-scrollbar">
                   {groups.map(([groupLabel, items]) => {
                     const isActive = groupLabel === activeLabel;
                     return (
                       <button
                         key={groupLabel}
                         onClick={() => { if (!isActive) openPage(items[0][0]); }}
-                        className={`relative shrink-0 px-3.5 py-2 text-[11px] font-black uppercase tracking-widest transition ${
+                        className={`relative shrink-0 px-4 py-2 text-[11px] font-black uppercase tracking-widest transition ${
                           isActive ? 'text-fg' : 'text-fg/70'}`}
                       >
                         {groupLabel}
@@ -1555,9 +1555,9 @@ It posts only what is not already accrued for that month.`)) return;
                   })}
                 </div>
 
-                <div className="h-px bg-white/8 my-1.5" />
+                <div className="h-px bg-white/8 my-2" />
 
-                <div className="flex gap-1 overflow-x-auto custom-scrollbar pb-0.5">
+                <div className="flex gap-1 overflow-x-auto custom-scrollbar pb-1">
                   {activeItems.map(([id, label, Icon]) => (
                     <button
                       id={`subtab-${id}`}
@@ -1636,10 +1636,10 @@ It posts only what is not already accrued for that month.`)) return;
                     <tbody className="text-fg/75">
                       {tb.rows.map((r) => (
                         <tr key={r.code} className="border-b border-white/5">
-                          <td className="py-1.5 font-mono text-fg/80 text-xs">{r.code}</td>
-                          <td className="py-1.5 font-bold text-fg/80">{r.name}</td>
-                          <td className="py-1.5 text-right text-fg/80 font-mono">{r.debit ? money2(r.debit) : ''}</td>
-                          <td className="py-1.5 text-right text-fg/80 font-mono">{r.credit ? money2(r.credit) : ''}</td>
+                          <td className="py-2 font-mono text-fg/80 text-xs">{r.code}</td>
+                          <td className="py-2 font-bold text-fg/80">{r.name}</td>
+                          <td className="py-2 text-right text-fg/80 font-mono">{r.debit ? money2(r.debit) : ''}</td>
+                          <td className="py-2 text-right text-fg/80 font-mono">{r.credit ? money2(r.credit) : ''}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1883,7 +1883,7 @@ It posts only what is not already accrued for that month.`)) return;
           <div className="flex-1 bg-surface border border-white/10 rounded-xl p-6">
             <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
               <h3 className="text-xl font-bold text-fg">General Ledger</h3>
-              <button onClick={exportLedgerToPDF} className="text-[10px] bg-accent border border-gray-600 text-on-brand px-3 py-1.5 rounded hover:bg-page-bg hover:text-brand-text transition font-bold uppercase tracking-wider">
+              <button onClick={exportLedgerToPDF} className="text-[10px] bg-accent border border-gray-600 text-on-brand px-3 py-2 rounded hover:bg-page-bg hover:text-brand-text transition font-bold uppercase tracking-wider">
                 Export Ledger
               </button>
             </div>
@@ -1956,7 +1956,7 @@ It posts only what is not already accrued for that month.`)) return;
                   <button 
                     onClick={() => setAccountingPage(prev => Math.max(prev - 1, 1))}
                     disabled={accountingPage === 1}
-                    className={`px-4 py-1.5 rounded font-bold uppercase tracking-wider text-[10px] transition ${accountingPage === 1 ? 'bg-white/5 text-fg/70 cursor-not-allowed' : 'bg-surface border border-gray-700 text-fg hover:border-accent hover:text-brand-text'}`}
+                    className={`px-4 py-2 rounded font-bold uppercase tracking-wider text-[10px] transition ${accountingPage === 1 ? 'bg-white/5 text-fg/70 cursor-not-allowed' : 'bg-surface border border-gray-700 text-fg hover:border-accent hover:text-brand-text'}`}
                   >
                     <span className="flex items-center gap-1"><ChevronLeft size={12} /> Prev</span>
                   </button>
@@ -1966,7 +1966,7 @@ It posts only what is not already accrued for that month.`)) return;
                   <button 
                     onClick={() => setAccountingPage(prev => Math.min(prev + 1, totalAccountingPages))}
                     disabled={accountingPage === totalAccountingPages}
-                    className={`px-4 py-1.5 rounded font-bold uppercase tracking-wider text-[10px] transition ${accountingPage === totalAccountingPages ? 'bg-white/5 text-fg/70 cursor-not-allowed' : 'bg-surface border border-gray-700 text-fg hover:border-accent hover:text-brand-text'}`}
+                    className={`px-4 py-2 rounded font-bold uppercase tracking-wider text-[10px] transition ${accountingPage === totalAccountingPages ? 'bg-white/5 text-fg/70 cursor-not-allowed' : 'bg-surface border border-gray-700 text-fg hover:border-accent hover:text-brand-text'}`}
                   >
                     <span className="flex items-center gap-1">Next <ChevronRight size={12} /></span>
                   </button>
@@ -2007,7 +2007,7 @@ It posts only what is not already accrued for that month.`)) return;
                     <button key={v} onClick={() => setPnlmView(v)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${pnlmView === v ? 'bg-brand text-on-brand' : 'bg-surface text-fg/75 hover:text-fg'}`}>{lbl}</button>
                   ))}
                 </div>
-                {m && <button onClick={exportPnlMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"><Download size={14}/> PDF</button>}
+                {m && <button onClick={exportPnlMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-2"><Download size={14}/> PDF</button>}
               </div>
 
               {m && pnlmView === 'matrix' && (() => {
@@ -2021,21 +2021,21 @@ It posts only what is not already accrued for that month.`)) return;
                     <table className="w-full text-left text-xs whitespace-nowrap">
                       <thead className="text-white bg-accent text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                         <tr>
-                          <th className="px-3 py-2.5 sticky left-0 bg-accent z-10">Profit and Loss</th>
-                          {m.months.map(mm => <th key={mm} className="px-3 py-2.5 text-right">{monthLabel(mm, m.months)}</th>)}
-                          <th className="px-3 py-2.5 text-right border-l border-white/20">Full period</th>
+                          <th className="px-3 py-3 sticky left-0 bg-accent z-10">Profit and Loss</th>
+                          {m.months.map(mm => <th key={mm} className="px-3 py-3 text-right">{monthLabel(mm, m.months)}</th>)}
+                          <th className="px-3 py-3 text-right border-l border-white/20">Full period</th>
                         </tr>
                       </thead>
                       <tbody>
                         {rows.map((r, i) => {
                           if (r.kind === 'gap') return <tr key={i}><td colSpan={cols} className="h-3" /></tr>;
-                          if (r.kind === 'header') return <tr key={i}><td colSpan={cols} className={`px-3 py-1.5 ${cls.header}`}>{r.label}</td></tr>;
+                          if (r.kind === 'header') return <tr key={i}><td colSpan={cols} className={`px-3 py-2 ${cls.header}`}>{r.label}</td></tr>;
                           const sub = r.kind !== 'account';
                           return (
                             <tr key={i} className={r.kind === 'total' ? 'bg-accent' : sub ? 'border-t border-white/30 border-b-2' : 'hover:bg-white/[0.02]'}>
-                              <td className={`px-3 py-1.5 sticky left-0 ${r.kind === 'total' ? 'bg-accent' : 'bg-surface'} ${cls[r.kind]}`}>{r.label}</td>
-                              {m.months.map(mm => <td key={mm} className={`px-3 py-1.5 text-right tabular-nums ${sub ? cls[r.kind] : (r.values[mm] < 0 ? 'text-danger/90' : 'text-info')}`}>{statementNumber(r.values[mm])}</td>)}
-                              <td className={`px-3 py-1.5 text-right tabular-nums font-bold border-l border-white/10 ${sub ? cls[r.kind] : 'text-fg'}`}>{statementNumber(r.total)}</td>
+                              <td className={`px-3 py-2 sticky left-0 ${r.kind === 'total' ? 'bg-accent' : 'bg-surface'} ${cls[r.kind]}`}>{r.label}</td>
+                              {m.months.map(mm => <td key={mm} className={`px-3 py-2 text-right tabular-nums ${sub ? cls[r.kind] : (r.values[mm] < 0 ? 'text-danger/90' : 'text-info')}`}>{statementNumber(r.values[mm])}</td>)}
+                              <td className={`px-3 py-2 text-right tabular-nums font-bold border-l border-white/10 ${sub ? cls[r.kind] : 'text-fg'}`}>{statementNumber(r.total)}</td>
                             </tr>
                           );
                         })}
@@ -2051,10 +2051,10 @@ It posts only what is not already accrued for that month.`)) return;
                     <table className="w-full text-left text-xs whitespace-nowrap">
                       <thead className="text-white bg-accent text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                         <tr>
-                          <th className="px-3 py-2.5">Account</th>
+                          <th className="px-3 py-3">Account</th>
                           {pnlmView === 'matrix'
-                            ? <>{m.months.map(mm => <th key={mm} className="px-3 py-2.5 text-right">{mm}</th>)}<th className="px-3 py-2.5 text-right">Total</th></>
-                            : <><th className="px-3 py-2.5 text-right">Amount</th><th className="px-3 py-2.5 text-right">% Rev</th><th className="px-3 py-2.5 text-right">% Parent</th></>}
+                            ? <>{m.months.map(mm => <th key={mm} className="px-3 py-3 text-right">{mm}</th>)}<th className="px-3 py-3 text-right">Total</th></>
+                            : <><th className="px-3 py-3 text-right">Amount</th><th className="px-3 py-3 text-right">% Rev</th><th className="px-3 py-3 text-right">% Parent</th></>}
                         </tr>
                       </thead>
                       <tbody>
@@ -2122,7 +2122,7 @@ It posts only what is not already accrued for that month.`)) return;
                     <button key={v} onClick={() => setBsmView(v)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${bsmView === v ? 'bg-brand text-on-brand' : 'bg-surface text-fg/75 hover:text-fg'}`}>{lbl}</button>
                   ))}
                 </div>
-                {b && <button onClick={exportBsMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"><Download size={14}/> PDF</button>}
+                {b && <button onClick={exportBsMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-2"><Download size={14}/> PDF</button>}
               </div>
               {!b ? <p className="text-fg/65 text-sm text-center p-6 font-bold">Pick a range and click Load.</p> : (
                 <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
@@ -2130,10 +2130,10 @@ It posts only what is not already accrued for that month.`)) return;
                     <table className="w-full text-left text-xs whitespace-nowrap">
                       <thead className="text-white bg-accent text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                         <tr>
-                          <th className="px-3 py-2.5">Account</th>
+                          <th className="px-3 py-3">Account</th>
                           {bsmView === 'matrix'
-                            ? b.months.map(mm => <th key={mm} className="px-3 py-2.5 text-right">{mm}</th>)
-                            : <><th className="px-3 py-2.5 text-right">As of {b.asOf}</th><th className="px-3 py-2.5 text-right">% Assets</th><th className="px-3 py-2.5 text-right">% Parent</th></>}
+                            ? b.months.map(mm => <th key={mm} className="px-3 py-3 text-right">{mm}</th>)
+                            : <><th className="px-3 py-3 text-right">As of {b.asOf}</th><th className="px-3 py-3 text-right">% Assets</th><th className="px-3 py-3 text-right">% Parent</th></>}
                         </tr>
                       </thead>
                       <tbody>
@@ -2313,8 +2313,8 @@ It posts only what is not already accrued for that month.`)) return;
           {ledgerSubTab === 'profitcat' && (
             <div className="space-y-4 animate-fade-in">
               <div className="flex justify-end gap-2">
-                {profitByCategory && <button onClick={exportProfitByCategoryPDF} className="flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> PDF</button>}
-                <button onClick={fetchProfitByCategory} className="flex items-center gap-2 px-5 py-2.5 bg-brand text-on-brand rounded-xl font-bold text-sm hover:bg-brand/90 transition">
+                {profitByCategory && <button onClick={exportProfitByCategoryPDF} className="flex items-center gap-2 px-4 py-3 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-xl font-bold text-sm transition"><Download size={14}/> PDF</button>}
+                <button onClick={fetchProfitByCategory} className="flex items-center gap-2 px-5 py-3 bg-brand text-on-brand rounded-xl font-bold text-sm hover:bg-brand/90 transition">
                   <RefreshCw size={14}/> Refresh
                 </button>
               </div>
@@ -2426,12 +2426,12 @@ It posts only what is not already accrued for that month.`)) return;
                         const cls = { Star:'bg-green-500/20 text-success', Plowhorse:'bg-yellow-500/20 text-warning', Puzzle:'bg-blue-500/20 text-info', Dog:'bg-red-500/20 text-danger' }[r.quadrant];
                         return (
                           <tr key={i} className={`border-b border-white/5 ${i%2?'bg-white/[0.015]':''}`}>
-                            <td className="px-5 py-2.5 font-bold text-fg">{r.name}</td>
-                            <td className="px-5 py-2.5 text-fg/65">{r.category || '-'}</td>
-                            <td className="px-5 py-2.5 text-right text-fg/70 tabular-nums">{r.qty}</td>
-                            <td className="px-5 py-2.5 text-right text-brand-text font-black tabular-nums">₱{r.revenue.toFixed(2)}</td>
-                            <td className="px-5 py-2.5 text-right tabular-nums font-bold text-fg/70">{r.margin.toFixed(1)}%</td>
-                            <td className="px-5 py-2.5 text-center"><span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${cls}`}>{r.quadrant}</span></td>
+                            <td className="px-5 py-3 font-bold text-fg">{r.name}</td>
+                            <td className="px-5 py-3 text-fg/65">{r.category || '-'}</td>
+                            <td className="px-5 py-3 text-right text-fg/70 tabular-nums">{r.qty}</td>
+                            <td className="px-5 py-3 text-right text-brand-text font-black tabular-nums">₱{r.revenue.toFixed(2)}</td>
+                            <td className="px-5 py-3 text-right tabular-nums font-bold text-fg/70">{r.margin.toFixed(1)}%</td>
+                            <td className="px-5 py-3 text-center"><span className={`px-2 py-1 rounded text-[10px] font-black uppercase ${cls}`}>{r.quadrant}</span></td>
                           </tr>
                         );
                       })}
@@ -2466,11 +2466,11 @@ It posts only what is not already accrued for that month.`)) return;
                     <tbody>
                       {cvPage.pageItems.map((c,i) => (
                         <tr key={i} className={`border-b border-white/5 ${i%2?'bg-white/[0.015]':''}`}>
-                          <td className="px-5 py-2.5 font-bold text-fg">{c.cashierName}</td>
-                          <td className="px-5 py-2.5 text-right text-fg/70 tabular-nums">{c.shifts}</td>
-                          <td className={`px-5 py-2.5 text-right tabular-nums font-black ${c.avgVariance < 0 ? 'text-danger' : 'text-success'}`}>{c.avgVariance >= 0 ? '+' : ''}₱{c.avgVariance.toFixed(2)}</td>
-                          <td className="px-5 py-2.5 text-right text-fg/70 tabular-nums">{c.shortCount}</td>
-                          <td className="px-5 py-2.5 text-right text-danger tabular-nums">₱{(c.worstShort||0).toFixed(2)}</td>
+                          <td className="px-5 py-3 font-bold text-fg">{c.cashierName}</td>
+                          <td className="px-5 py-3 text-right text-fg/70 tabular-nums">{c.shifts}</td>
+                          <td className={`px-5 py-3 text-right tabular-nums font-black ${c.avgVariance < 0 ? 'text-danger' : 'text-success'}`}>{c.avgVariance >= 0 ? '+' : ''}₱{c.avgVariance.toFixed(2)}</td>
+                          <td className="px-5 py-3 text-right text-fg/70 tabular-nums">{c.shortCount}</td>
+                          <td className="px-5 py-3 text-right text-danger tabular-nums">₱{(c.worstShort||0).toFixed(2)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -2522,12 +2522,12 @@ It posts only what is not already accrued for that month.`)) return;
                     <tbody>
                       {cmPage.pageItems.map((c,i) => (
                         <tr key={c.userCode||i} className={`border-b border-white/5 ${i%2?'bg-white/[0.015]':''}`}>
-                          <td className="px-5 py-2.5 font-bold text-fg">{c.name}</td>
-                          <td className="px-5 py-2.5 text-right text-fg/70 tabular-nums">{c.orderCount}</td>
-                          <td className="px-5 py-2.5 text-right text-fg/80 tabular-nums font-mono">₱{c.salesTotal.toFixed(2)}</td>
-                          <td className="px-5 py-2.5 text-right text-fg/75 tabular-nums">{c.rateSource === 'tiers' ? 'Tiers' : `${c.commissionRate}%`}</td>
-                          <td className="px-5 py-2.5 text-right text-fg/75 tabular-nums">{c.effectiveRate ?? c.commissionRate}%</td>
-                          <td className="px-5 py-2.5 text-right font-black tabular-nums font-mono text-success">₱{c.commissionEarned.toFixed(2)}</td>
+                          <td className="px-5 py-3 font-bold text-fg">{c.name}</td>
+                          <td className="px-5 py-3 text-right text-fg/70 tabular-nums">{c.orderCount}</td>
+                          <td className="px-5 py-3 text-right text-fg/80 tabular-nums font-mono">₱{c.salesTotal.toFixed(2)}</td>
+                          <td className="px-5 py-3 text-right text-fg/75 tabular-nums">{c.rateSource === 'tiers' ? 'Tiers' : `${c.commissionRate}%`}</td>
+                          <td className="px-5 py-3 text-right text-fg/75 tabular-nums">{c.effectiveRate ?? c.commissionRate}%</td>
+                          <td className="px-5 py-3 text-right font-black tabular-nums font-mono text-success">₱{c.commissionEarned.toFixed(2)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -2551,11 +2551,11 @@ It posts only what is not already accrued for that month.`)) return;
               <RecurringBills apiFetch={apiFetch} suppliers={suppliers || []} accounts={coaAccounts || []}
                 canManage={can('accounting.manage')} onRaised={() => fetchBills()} />
               <div className="flex justify-between items-center flex-wrap gap-2">
-                <div className="flex gap-1.5 flex-wrap">
+                <div className="flex gap-2 flex-wrap">
                   {['Pending','Approved','Paid','Rejected','All'].map(s => (
                     <button key={s}
                       onClick={() => { setBillsFilter(s); fetchBills(s); }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${billsFilter === s ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}>
+                      className={`px-3 py-2 rounded-lg text-xs font-bold transition ${billsFilter === s ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}>
                       {s}
                     </button>
                   ))}
@@ -2607,7 +2607,7 @@ It posts only what is not already accrued for that month.`)) return;
                         <label className="flex items-start gap-2 cursor-pointer">
                           <input type="checkbox" checked={billCreate.claimInputVat === true}
                             onChange={e => setBillCreate(c => ({ ...c, claimInputVat: e.target.checked }))}
-                            className="mt-0.5 accent-brand" />
+                            className="mt-1 accent-brand" />
                           <span>
                             <span className="text-[11px] text-fg font-bold block">Supplier charged VAT (claim input VAT)</span>
                             <span className="text-[10px] text-fg/65 leading-snug block">Splits the VAT out of this amount into Input VAT (Creditable) when the bill is approved. Tick only for a VAT-registered supplier with an official receipt.</span>
@@ -2645,7 +2645,7 @@ It posts only what is not already accrued for that month.`)) return;
                           <tr key={b._id} className={`border-b border-white/5 ${i%2?'bg-white/[0.015]':''}`}>
                             <td className="px-4 py-3 font-mono text-fg/70">{b.billNumber}</td>
                             <td className="px-4 py-3 font-bold text-fg">{b.supplierName || '-'}</td>
-                            <td className="px-4 py-3"><span className="text-[10px] px-2 py-0.5 rounded bg-white/5 text-fg/75 font-bold">{b.source}</span></td>
+                            <td className="px-4 py-3"><span className="text-[10px] px-2 py-1 rounded bg-white/5 text-fg/75 font-bold">{b.source}</span></td>
                             <td className="px-4 py-3 text-fg/65 max-w-[220px]">
                               <span className="block truncate" title={b.description || ''}>{b.description || '-'}</span>
                               {billPoEdit?.id === b._id ? (
@@ -2657,7 +2657,7 @@ It posts only what is not already accrued for that month.`)) return;
                                   <button type="button" onClick={() => setBillPoEdit(null)} className="px-2 rounded-lg bg-white/5 text-fg/80 text-[11px] font-bold">Cancel</button>
                                 </form>
                               ) : (
-                                <span className="block text-[11px] mt-0.5">
+                                <span className="block text-[11px] mt-1">
                                   {b.poNumber && <span className="font-mono text-fg/80" title={b.purchaseOrderId ? 'Linked to this purchase order in Procurement' : 'A reference only - no purchase order with this number in the app'}>PO: {b.poNumber}{b.purchaseOrderId ? ' (linked) ' : ' '}</span>}
                                   {b.source !== 'PO' && (b.imported || b.source === 'Opening') && can('accounting.manage') && (
                                     <button onClick={() => setBillPoEdit({ id: b._id, value: b.poNumber || '' })} className="text-brand-text font-bold hover:underline">{b.poNumber ? 'Change' : '+ Add PO no.'}</button>
@@ -2667,7 +2667,7 @@ It posts only what is not already accrued for that month.`)) return;
                             </td>
                             <td className="px-4 py-3 text-right font-black tabular-nums font-mono text-fg">
                               {peso(b.amount)}
-                              {b.status === 'Partially Paid' && <div className="text-[10px] font-normal text-warning mt-0.5">{peso(billOutstanding)} left</div>}
+                              {b.status === 'Partially Paid' && <div className="text-[10px] font-normal text-warning mt-1">{peso(billOutstanding)} left</div>}
                             </td>
                             <td className="px-4 py-3">
                               {(() => {
@@ -2676,27 +2676,27 @@ It posts only what is not already accrued for that month.`)) return;
                                 const cls = { Matched: 'bg-green-500/15 text-success', Accepted: 'bg-blue-500/15 text-info', Exception: 'bg-red-500/15 text-danger', Unmatched: 'bg-white/5 text-fg/70' }[ms];
                                 return (
                                   <div title={(b.match?.issues || []).map(x => x.text).join(' ') || undefined}>
-                                    <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${cls}`}>{ms === 'Unmatched' ? 'Needs invoice' : ms}</span>
+                                    <span className={`px-2 py-1 rounded text-[10px] font-black uppercase ${cls}`}>{ms === 'Unmatched' ? 'Needs invoice' : ms}</span>
                                     {b.supplierInvoiceNo && <div className="text-[10px] text-fg/65 mt-1 font-mono">{b.supplierInvoiceNo}</div>}
                                   </div>
                                 );
                               })()}
                             </td>
-                            <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${stCls}`}>{b.status}</span>
+                            <td className="px-4 py-3"><span className={`px-2 py-1 rounded text-[10px] font-black uppercase ${stCls}`}>{b.status}</span>
                               {b.scheduledPaymentDate && b.status === 'Approved' && <div className="text-[10px] text-fg/70 mt-1">pay {String(b.scheduledPaymentDate).slice(0,10)}</div>}
                             </td>
                             <td className="px-4 py-3 text-right whitespace-nowrap">
                               {b.status === 'Pending' && (
-                                <div className="flex gap-1.5 justify-end">
-                                  <button disabled={billBusy} onClick={() => openBillInvoice(b)} className="px-2.5 py-1 rounded-lg bg-white/5 text-fg/80 hover:bg-white/10 text-[11px] font-bold transition disabled:opacity-50">{b.supplierInvoiceNo ? 'Invoice' : 'Record invoice'}</button>
-                                  <button disabled={billBusy} onClick={() => approveBill(b)} className="px-2.5 py-1 rounded-lg bg-green-500/15 text-success hover:bg-green-500/25 text-[11px] font-bold transition disabled:opacity-50">Approve</button>
-                                  <button disabled={billBusy} onClick={() => rejectBill(b)} className="px-2.5 py-1 rounded-lg bg-red-500/10 text-danger hover:bg-red-500/20 text-[11px] font-bold transition disabled:opacity-50">Reject</button>
+                                <div className="flex gap-2 justify-end">
+                                  <button disabled={billBusy} onClick={() => openBillInvoice(b)} className="px-3 py-1 rounded-lg bg-white/5 text-fg/80 hover:bg-white/10 text-[11px] font-bold transition disabled:opacity-50">{b.supplierInvoiceNo ? 'Invoice' : 'Record invoice'}</button>
+                                  <button disabled={billBusy} onClick={() => approveBill(b)} className="px-3 py-1 rounded-lg bg-green-500/15 text-success hover:bg-green-500/25 text-[11px] font-bold transition disabled:opacity-50">Approve</button>
+                                  <button disabled={billBusy} onClick={() => rejectBill(b)} className="px-3 py-1 rounded-lg bg-red-500/10 text-danger hover:bg-red-500/20 text-[11px] font-bold transition disabled:opacity-50">Reject</button>
                                 </div>
                               )}
                               {(b.status === 'Approved' || b.status === 'Partially Paid') && (
-                                <div className="flex gap-1.5 justify-end">
-                                  {b.status === 'Approved' && <button disabled={billBusy} onClick={() => scheduleBill(b)} className="px-2.5 py-1 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 text-[11px] font-bold transition disabled:opacity-50">Schedule</button>}
-                                  <button disabled={billBusy} onClick={() => { setBillPayModal(b); setBillPayFrom('111000'); setBillPayReference(''); setBillPayAmount(String(billOutstanding)); }} className="px-2.5 py-1 rounded-lg bg-brand/20 text-brand-text hover:bg-brand/30 text-[11px] font-bold transition disabled:opacity-50">Pay</button>
+                                <div className="flex gap-2 justify-end">
+                                  {b.status === 'Approved' && <button disabled={billBusy} onClick={() => scheduleBill(b)} className="px-3 py-1 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 text-[11px] font-bold transition disabled:opacity-50">Schedule</button>}
+                                  <button disabled={billBusy} onClick={() => { setBillPayModal(b); setBillPayFrom('111000'); setBillPayReference(''); setBillPayAmount(String(billOutstanding)); }} className="px-3 py-1 rounded-lg bg-brand/20 text-brand-text hover:bg-brand/30 text-[11px] font-bold transition disabled:opacity-50">Pay</button>
                                 </div>
                               )}
                               {(b.status === 'Paid' || b.status === 'Rejected') && (
@@ -2720,12 +2720,12 @@ It posts only what is not already accrued for that month.`)) return;
                     <h2 className="font-black text-fg mb-1">Supplier invoice - {billInvoiceModal.billNumber}</h2>
                     <p className="text-fg/75 text-sm mb-3">{billInvoiceModal.supplierName} · received {peso(billInvoiceModal.amount)}{billInvoiceModal.poNumber ? ` on ${billInvoiceModal.poNumber}` : ''}</p>
                     <p className="text-[11px] text-fg/70 mb-3">{billInvoiceModal.source === 'PO' ? 'Compared with the PO price of what arrived and with what receiving booked. It must match (within ₱1) before this bill can be approved.' : 'Compared with this bill\'s amount.'}</p>
-                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Invoice number</label>
-                    <input value={billInvoiceForm.no} onChange={e => setBillInvoiceForm(f => ({ ...f, no: e.target.value }))} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-3" placeholder="As printed on the invoice" />
-                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Invoice total</label>
-                    <input type="number" min="0" step="0.01" value={billInvoiceForm.amount} onChange={e => setBillInvoiceForm(f => ({ ...f, amount: e.target.value }))} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-3" />
-                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Invoice date (optional)</label>
-                    <input type="date" value={billInvoiceForm.date} onChange={e => setBillInvoiceForm(f => ({ ...f, date: e.target.value }))} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-1" />
+                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Invoice number</label>
+                    <input value={billInvoiceForm.no} onChange={e => setBillInvoiceForm(f => ({ ...f, no: e.target.value }))} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-3" placeholder="As printed on the invoice" />
+                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Invoice total</label>
+                    <input type="number" min="0" step="0.01" value={billInvoiceForm.amount} onChange={e => setBillInvoiceForm(f => ({ ...f, amount: e.target.value }))} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-3" />
+                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Invoice date (optional)</label>
+                    <input type="date" value={billInvoiceForm.date} onChange={e => setBillInvoiceForm(f => ({ ...f, date: e.target.value }))} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-1" />
                     <Attachments entity="Bill" entityId={billInvoiceModal._id} apiFetch={apiFetch} canAttach={can('accounting.manage')}
                       currentUserId={activeAdmin?._id} isSuperAdmin={isSuperAdmin} title="Invoice & delivery documents" />
                     <div className="mb-4" />
@@ -2756,30 +2756,30 @@ It posts only what is not already accrued for that month.`)) return;
                         <button
                           onClick={async () => { const ok = await applySupplierCredit(billPayModal.supplierId, billPayModal._id, Math.min(availableCredit, outstanding), billPayReference); if (ok) setBillPayModal(null); }}
                           disabled={billBusy}
-                          className="shrink-0 bg-brand/20 hover:bg-brand/30 text-brand-text text-[10px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-lg transition disabled:opacity-50"
+                          className="shrink-0 bg-brand/20 hover:bg-brand/30 text-brand-text text-[10px] font-black uppercase tracking-wider px-3 py-2 rounded-lg transition disabled:opacity-50"
                         >Apply Credit</button>
                       </div>
                     )}
 
                     <p className="text-[11px] text-fg/70 mb-3">Posts DR Accounts Payable / CR the account you pay from.</p>
-                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Amount</label>
+                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Amount</label>
                     <input type="number" min="0" step="0.01" value={billPayAmount} onChange={e => setBillPayAmount(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-1" />
+                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-1" />
                     {willOverpay && (
                       <p className="text-[10px] text-warning mb-2">
                         Exceeds the {peso(outstanding)} owed - the extra {peso(+(enteredAmt - outstanding).toFixed(2))} becomes this supplier's credit balance, applicable to a future bill.
                       </p>
                     )}
-                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5 mt-2">Pay from</label>
-                    <select value={billPayFrom} onChange={e => setBillPayFrom(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-3">
+                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2 mt-2">Pay from</label>
+                    <select value={billPayFrom} onChange={e => setBillPayFrom(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-3">
                       {(cashAndBankAccounts||[]).map(a => <option key={a.code} value={a.code}>{a.code} - {a.name}</option>)}
                     </select>
-                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Reference No. (optional)</label>
+                    <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Reference No. (optional)</label>
                     <input type="text" placeholder="Bank txn ID, check no., GCash ref..." value={billPayReference} onChange={e => setBillPayReference(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg mb-5" />
+                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-sm text-fg mb-5" />
                     <div className="flex gap-3">
-                      <button onClick={() => setBillPayModal(null)} className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-2.5 rounded-xl transition text-sm">Cancel</button>
-                      <button onClick={submitBillPay} disabled={billBusy} className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-50">{billBusy ? 'Recording…' : 'Record payment'}</button>
+                      <button onClick={() => setBillPayModal(null)} className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-3 rounded-xl transition text-sm">Cancel</button>
+                      <button onClick={submitBillPay} disabled={billBusy} className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-3 rounded-xl transition text-sm disabled:opacity-50">{billBusy ? 'Recording…' : 'Record payment'}</button>
                     </div>
                   </div>
                 </div>
@@ -2803,15 +2803,15 @@ It posts only what is not already accrued for that month.`)) return;
                 </div>
                 <div className="flex bg-page-bg p-1 rounded-lg shadow-inner">
                   <button onClick={() => { setReqSlipView('pending'); fetchRequisitionSlips('Pending'); }}
-                    className={`px-4 py-1.5 text-xs font-bold uppercase tracking-wider rounded transition ${reqSlipView === 'pending' ? 'bg-brand text-on-brand shadow-md' : 'text-fg/70 hover:text-fg'}`}>
+                    className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded transition ${reqSlipView === 'pending' ? 'bg-brand text-on-brand shadow-md' : 'text-fg/70 hover:text-fg'}`}>
                     Pending
                   </button>
                   <button onClick={() => { setReqSlipView('all'); fetchRequisitionSlips(''); }}
-                    className={`px-4 py-1.5 text-xs font-bold uppercase tracking-wider rounded transition ${reqSlipView === 'all' ? 'bg-brand text-on-brand shadow-md' : 'text-fg/70 hover:text-fg'}`}>
+                    className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded transition ${reqSlipView === 'all' ? 'bg-brand text-on-brand shadow-md' : 'text-fg/70 hover:text-fg'}`}>
                     Slips
                   </button>
                 </div>
-                <button onClick={exportRequisitionSlipsPDF} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[44px]">
+                <button onClick={exportRequisitionSlipsPDF} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition min-h-[44px]">
                   Export PDF
                 </button>
               </div>
@@ -2830,29 +2830,29 @@ It posts only what is not already accrued for that month.`)) return;
                     <table className="w-full text-left text-xs min-w-[720px]">
                       <thead className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                         <tr>
-                          <th className="px-5 py-2.5">Slip #</th>
-                          <th className="px-5 py-2.5">Type</th>
-                          <th className="px-5 py-2.5">Summary</th>
-                          <th className="px-5 py-2.5">Prepared By</th>
-                          <th className="px-5 py-2.5">Status</th>
-                          <th className="px-5 py-2.5 text-right">Amount</th>
-                          <th className="px-5 py-2.5 text-right">Action</th>
+                          <th className="px-5 py-3">Slip #</th>
+                          <th className="px-5 py-3">Type</th>
+                          <th className="px-5 py-3">Summary</th>
+                          <th className="px-5 py-3">Prepared By</th>
+                          <th className="px-5 py-3">Status</th>
+                          <th className="px-5 py-3 text-right">Amount</th>
+                          <th className="px-5 py-3 text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody>
                         <PagedRows items={reqSlips} label="slips" render={(s, i) => (
                           <tr key={s._id} className={`border-b border-white/5 hover:bg-white/3 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'}`}>
-                            <td className="px-5 py-2.5 font-mono text-fg/70 whitespace-nowrap">
+                            <td className="px-5 py-3 font-mono text-fg/70 whitespace-nowrap">
                               <button onClick={() => setReqSlipPreview(s)} className="hover:text-brand-text hover:underline">{s.slipNumber}</button>
                             </td>
-                            <td className="px-5 py-2.5 text-fg/65 whitespace-nowrap">{reqTypeLabel(s.type)}</td>
-                            <td className="px-5 py-2.5 text-fg/70 truncate max-w-[260px]">{(s.budgetCheck || []).some(c => c.over) && <span className="mr-1.5 px-1.5 py-0.5 rounded bg-red-500/15 text-danger text-[10px] font-black uppercase" title={s.overBudgetReason ? `Accepted by ${s.overBudgetAcceptedBy}: ${s.overBudgetReason}` : "Over this month's budget"}>Over budget</span>}{reqSummary(s)}</td>
-                            <td className="px-5 py-2.5 text-fg/65 whitespace-nowrap">{s.preparedBy || '-'}</td>
-                            <td className="px-5 py-2.5">
+                            <td className="px-5 py-3 text-fg/65 whitespace-nowrap">{reqTypeLabel(s.type)}</td>
+                            <td className="px-5 py-3 text-fg/70 truncate max-w-[260px]">{(s.budgetCheck || []).some(c => c.over) && <span className="mr-2 px-2 py-1 rounded bg-red-500/15 text-danger text-[10px] font-black uppercase" title={s.overBudgetReason ? `Accepted by ${s.overBudgetAcceptedBy}: ${s.overBudgetReason}` : "Over this month's budget"}>Over budget</span>}{reqSummary(s)}</td>
+                            <td className="px-5 py-3 text-fg/65 whitespace-nowrap">{s.preparedBy || '-'}</td>
+                            <td className="px-5 py-3">
                               <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${s.status === 'Pending' ? 'bg-amber-500/20 text-warning' : s.status === 'Approved' ? 'bg-brand/20 text-brand-text' : 'bg-red-500/20 text-danger'}`}>{s.status}</span>
                             </td>
-                            <td className="px-5 py-2.5 text-right font-mono tabular-nums font-bold text-fg">{reqAmount(s) === null ? 'To full' : peso(reqAmount(s))}</td>
-                            <td className="px-5 py-2.5 text-right whitespace-nowrap">
+                            <td className="px-5 py-3 text-right font-mono tabular-nums font-bold text-fg">{reqAmount(s) === null ? 'To full' : peso(reqAmount(s))}</td>
+                            <td className="px-5 py-3 text-right whitespace-nowrap">
                               {s.status === 'Pending' && can('requisitions.approve') ? (
                                 <div className="flex items-center justify-end gap-3">
                                   <button onClick={() => approveReqSlip(s)} disabled={reqSlipBusy} className="text-[10px] font-black uppercase tracking-wider text-brand-text hover:underline disabled:opacity-40">Approve</button>
@@ -2939,7 +2939,7 @@ It posts only what is not already accrued for that month.`)) return;
                             </div>
                           </div>
                           {isLocked && (
-                            <button onClick={() => reopenPeriod(p._id)} className="text-[10px] uppercase tracking-widest font-black bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg px-3 py-1.5 rounded-lg transition">
+                            <button onClick={() => reopenPeriod(p._id)} className="text-[10px] uppercase tracking-widest font-black bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg px-3 py-2 rounded-lg transition">
                               Reopen
                             </button>
                           )}
@@ -2974,18 +2974,18 @@ It posts only what is not already accrued for that month.`)) return;
                 </div>
                 {canBackdate && (
                   <div className="flex items-center gap-2 shrink-0">
-                    <button onClick={() => setSalesSheetOpen(true)} title="Link the Google Sheet you keep past sales in, and pull it into this import" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition">
+                    <button onClick={() => setSalesSheetOpen(true)} title="Link the Google Sheet you keep past sales in, and pull it into this import" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-3 rounded-xl transition">
                       <FileText size={16} /> Google Sheet{salesSheet?.url ? (salesSheet.changedAt ? ' · changed' : ' · linked') : ''}
                     </button>
                     {salesSheet?.url && (
-                      <button onClick={pullSalesSheet} disabled={salesSheetPulling || bdImporting} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition disabled:opacity-50">
+                      <button onClick={pullSalesSheet} disabled={salesSheetPulling || bdImporting} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-3 rounded-xl transition disabled:opacity-50">
                         <Download size={16} className="rotate-180" /> {salesSheetPulling ? 'Pulling…' : 'Pull sheet'}
                       </button>
                     )}
-                    <button onClick={downloadBackdateTemplate} title="Download a blank template with the expected headers" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition">
+                    <button onClick={downloadBackdateTemplate} title="Download a blank template with the expected headers" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-3 rounded-xl transition">
                       <FileText size={16} /> Template
                     </button>
-                    <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
+                    <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg font-bold text-sm px-4 py-3 rounded-xl transition cursor-pointer">
                       <Download size={16} className="rotate-180" /> {bdImporting ? 'Reading…' : 'Import Excel'}
                       <input type="file" accept=".xlsx,.xls,.csv" className="hidden" disabled={bdImporting}
                         onChange={e => { parseBackdateExcel(e.target.files?.[0]); e.target.value = ''; }} />
@@ -3022,12 +3022,12 @@ It posts only what is not already accrued for that month.`)) return;
                       <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
                       <input type="text" placeholder="Search products to add…" value={bdSearch}
                         onChange={e => setBdSearch(e.target.value)}
-                        className="w-full bg-surface border border-white/10 rounded-lg pl-9 pr-3 py-2.5 text-fg text-sm outline-none focus:border-brand/60" />
+                        className="w-full bg-surface border border-white/10 rounded-lg pl-9 pr-3 py-3 text-fg text-sm outline-none focus:border-brand/60" />
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto max-h-56 mb-3 custom-scrollbar content-start">
                       {(products || []).filter(p => !bdSearch || p.name.toLowerCase().includes(bdSearch.toLowerCase())).slice(0, 60).map(p => (
                         <button key={p._id} onClick={() => bdAddProduct(p)}
-                          className="text-left bg-surface border border-white/10 rounded-lg p-2.5 hover:border-brand/60 hover:bg-brand/5 transition active-press min-h-[56px]">
+                          className="text-left bg-surface border border-white/10 rounded-lg p-3 hover:border-brand/60 hover:bg-brand/5 transition active-press min-h-[56px]">
                           <p className="text-[11px] font-bold text-fg leading-tight line-clamp-2">{p.name}</p>
                           <p className="text-brand-text font-black text-sm mt-1 tabular-nums">{peso(Number(p.basePrice || p.price || 0))}</p>
                         </button>
@@ -3046,13 +3046,13 @@ It posts only what is not already accrued for that month.`)) return;
                               <span className="text-[10px] text-fg/70">₱</span>
                               <input type="number" min="0" step="0.01" value={x.price} onChange={e => bdSetPrice(x.productId, e.target.value)}
                                 aria-label={`Price of ${x.name}`}
-                                className="w-16 bg-surface border border-white/10 rounded px-1.5 py-0.5 text-[11px] text-fg tabular-nums outline-none focus:border-brand/60" />
+                                className="w-16 bg-surface border border-white/10 rounded px-2 py-1 text-[11px] text-fg tabular-nums outline-none focus:border-brand/60" />
                               {!bd.isComplimentary && (<>
                                 <span className="text-[10px] text-fg/70 ml-2">Disc</span>
                                 <input type="number" min="0" max="100" step="0.01" placeholder="0" value={x.discountPercent ?? ''}
                                   onChange={e => bdSetLineDisc(x.productId, e.target.value)}
                                   aria-label={`Discount percent on ${x.name}`}
-                                  className="w-12 bg-surface border border-white/10 rounded px-1.5 py-0.5 text-[11px] text-fg tabular-nums outline-none focus:border-brand/60" />
+                                  className="w-12 bg-surface border border-white/10 rounded px-2 py-1 text-[11px] text-fg tabular-nums outline-none focus:border-brand/60" />
                                 <span className="text-[10px] text-fg/70">%</span>
                               </>)}
                             </div>
@@ -3107,7 +3107,7 @@ It posts only what is not already accrued for that month.`)) return;
                     {/* Toggles: reduce inventory (default off) + complimentary */}
                     <div className="space-y-2">
                       <button onClick={() => setBd({ ...bd, affectInventory: !bd.affectInventory })}
-                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border transition ${bd.affectInventory ? 'bg-amber-500/10 border-amber-500/40' : 'bg-surface border-white/10'}`}>
+                        className={`w-full flex items-center justify-between px-3 py-3 rounded-lg border transition ${bd.affectInventory ? 'bg-amber-500/10 border-amber-500/40' : 'bg-surface border-white/10'}`}>
                         <span className="text-left">
                           <span className="text-xs font-bold text-fg block">Reduce current inventory</span>
                           <span className="text-[10px] text-fg/70">{bd.affectInventory ? 'Stock WILL be deducted + COGS booked' : 'Off - old sale won’t touch today’s stock (default)'}</span>
@@ -3117,7 +3117,7 @@ It posts only what is not already accrued for that month.`)) return;
                         </span>
                       </button>
                       <button onClick={() => setBd({ ...bd, isComplimentary: !bd.isComplimentary })}
-                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border transition ${bd.isComplimentary ? 'bg-brand/10 border-brand/40' : 'bg-surface border-white/10'}`}>
+                        className={`w-full flex items-center justify-between px-3 py-3 rounded-lg border transition ${bd.isComplimentary ? 'bg-brand/10 border-brand/40' : 'bg-surface border-white/10'}`}>
                         <span className="text-left">
                           <span className="text-xs font-bold text-fg block">Complimentary (free)</span>
                           <span className="text-[10px] text-fg/70">{bd.isComplimentary ? 'Books Comp Expense / Revenue, collects ₱0' : 'Off - a normal paid sale'}</span>
@@ -3199,7 +3199,7 @@ It posts only what is not already accrued for that month.`)) return;
                         className="w-full bg-surface border border-white/10 text-fg/70 font-bold py-2 rounded-lg uppercase tracking-widest text-[11px] hover:border-brand/60 transition disabled:opacity-50">
                         {backfillBusy ? 'Scanning…' : 'Repair Missing Ledger Entries'}
                       </button>
-                      <p className="text-[10px] text-fg/70 mt-1.5">One-time fix for older backdated sales missing a journal entry. Safe to run repeatedly.</p>
+                      <p className="text-[10px] text-fg/70 mt-2">One-time fix for older backdated sales missing a journal entry. Safe to run repeatedly.</p>
                     </div>
                   </div>
                 </div>
@@ -3220,7 +3220,7 @@ It posts only what is not already accrued for that month.`)) return;
                     <h3 className="text-sm font-black text-fg uppercase tracking-wider">Backdate Queue</h3>
                     <span className="text-[10px] text-warning font-bold">{bdQueue.total} needs a payment method</span>
                     <button onClick={() => fetchBdQueue(bdQueuePage)} disabled={bdQueueLoading}
-                      className="ml-auto flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
+                      className="ml-auto flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
                       <RefreshCw size={12} className={bdQueueLoading ? 'animate-spin' : ''}/> Refresh
                     </button>
                   </div>
@@ -3231,12 +3231,12 @@ It posts only what is not already accrued for that month.`)) return;
                     <table className="w-full text-left text-xs min-w-[560px]">
                       <thead className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                         <tr>
-                          <th className="px-5 py-2.5">Date</th>
-                          <th className="px-5 py-2.5">Sheet</th>
-                          <th className="px-5 py-2.5">Client</th>
-                          <th className="px-5 py-2.5">Items</th>
-                          <th className="px-5 py-2.5 text-right">Total</th>
-                          <th className="px-5 py-2.5 text-right">Action</th>
+                          <th className="px-5 py-3">Date</th>
+                          <th className="px-5 py-3">Sheet</th>
+                          <th className="px-5 py-3">Client</th>
+                          <th className="px-5 py-3">Items</th>
+                          <th className="px-5 py-3 text-right">Total</th>
+                          <th className="px-5 py-3 text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -3244,12 +3244,12 @@ It posts only what is not already accrued for that month.`)) return;
                           const total = (row.items || []).reduce((s, it) => s + (it.price || 0) * (it.quantity || 0), 0);
                           return (
                             <tr key={row._id} className={`border-b border-white/5 hover:bg-white/3 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'}`}>
-                              <td className="px-5 py-2.5 text-fg/70 whitespace-nowrap font-bold">{row.date || <span className="text-danger">no date</span>}</td>
-                              <td className="px-5 py-2.5 text-fg/70 truncate max-w-[140px]">{row.sheet || '-'}</td>
-                              <td className="px-5 py-2.5 text-fg/80 font-bold truncate max-w-[160px]">{row.client || 'Walk-in'}</td>
-                              <td className="px-5 py-2.5 text-fg/65 truncate max-w-[220px]" title={String(((row.items || []).map(it => it.name).join(', ')) ?? '')}>{(row.items || []).map(it => it.name).join(', ')}</td>
-                              <td className="px-5 py-2.5 text-right text-fg font-mono tabular-nums font-bold">{peso(total)}</td>
-                              <td className="px-5 py-2.5 text-right whitespace-nowrap">
+                              <td className="px-5 py-3 text-fg/70 whitespace-nowrap font-bold">{row.date || <span className="text-danger">no date</span>}</td>
+                              <td className="px-5 py-3 text-fg/70 truncate max-w-[140px]">{row.sheet || '-'}</td>
+                              <td className="px-5 py-3 text-fg/80 font-bold truncate max-w-[160px]">{row.client || 'Walk-in'}</td>
+                              <td className="px-5 py-3 text-fg/65 truncate max-w-[220px]" title={String(((row.items || []).map(it => it.name).join(', ')) ?? '')}>{(row.items || []).map(it => it.name).join(', ')}</td>
+                              <td className="px-5 py-3 text-right text-fg font-mono tabular-nums font-bold">{peso(total)}</td>
+                              <td className="px-5 py-3 text-right whitespace-nowrap">
                                 <button onClick={() => setBdQueueResolve({ row, paymentMethod: 'Cash', affectInventory: false })}
                                   className="text-[10px] font-black uppercase tracking-wider text-brand-text hover:underline mr-3">Complete</button>
                                 <button onClick={() => discardBdQueueItem(row)}
@@ -3281,11 +3281,11 @@ It posts only what is not already accrued for that month.`)) return;
                     <h3 className="text-sm font-black text-fg uppercase tracking-wider">Backdate History</h3>
                     {bdHistory?.total > 0 && <span className="text-[10px] text-fg/70 font-bold">{bdHistory.total} total</span>}
                     <button onClick={exportBackdateHistoryPDF} disabled={bdExporting || !bdHistory?.total}
-                      className="ml-auto flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
+                      className="ml-auto flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
                       <Download size={12}/> {bdExporting ? 'Exporting…' : 'Export PDF'}
                     </button>
                     <button onClick={() => fetchBdHistory(bdHistoryPage)} disabled={bdHistoryLoading}
-                      className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
+                      className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
                       <RefreshCw size={12} className={bdHistoryLoading ? 'animate-spin' : ''}/> Refresh
                     </button>
                   </div>
@@ -3299,25 +3299,25 @@ It posts only what is not already accrued for that month.`)) return;
                         <table className="w-full text-left text-xs min-w-[560px]">
                           <thead className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                             <tr>
-                              <th className="px-5 py-2.5">Date</th>
-                              <th className="px-5 py-2.5">Order No.</th>
-                              <th className="px-5 py-2.5">Customer</th>
-                              <th className="px-5 py-2.5">Payment</th>
-                              <th className="px-5 py-2.5">Notes</th>
-                              <th className="px-5 py-2.5 text-right">Total</th>
+                              <th className="px-5 py-3">Date</th>
+                              <th className="px-5 py-3">Order No.</th>
+                              <th className="px-5 py-3">Customer</th>
+                              <th className="px-5 py-3">Payment</th>
+                              <th className="px-5 py-3">Notes</th>
+                              <th className="px-5 py-3 text-right">Total</th>
                             </tr>
                           </thead>
                           <tbody>
                             {bdHistory.orders.map((o, i) => (
                               <tr key={o._id} className={`border-b border-white/5 hover:bg-white/3 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'}`}>
-                                <td className="px-5 py-2.5 text-fg/70 whitespace-nowrap font-bold">
+                                <td className="px-5 py-3 text-fg/70 whitespace-nowrap font-bold">
                                   {new Date(o.createdAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}
                                 </td>
-                                <td className="px-5 py-2.5 font-mono text-fg/65 whitespace-nowrap">{o.orderNumber}</td>
-                                <td className="px-5 py-2.5 text-fg/80 font-bold truncate max-w-[160px]" title={String((o.customerName || 'Walk-in') ?? '')}>{o.customerName || 'Walk-in'}</td>
-                                <td className="px-5 py-2.5 text-fg/65 whitespace-nowrap">{o.paymentMethod}</td>
-                                <td className="px-5 py-2.5 text-fg/70 truncate max-w-[220px]">{o.orderNotes || '-'}</td>
-                                <td className="px-5 py-2.5 text-right text-fg font-mono tabular-nums font-bold">{peso(o.total)}</td>
+                                <td className="px-5 py-3 font-mono text-fg/65 whitespace-nowrap">{o.orderNumber}</td>
+                                <td className="px-5 py-3 text-fg/80 font-bold truncate max-w-[160px]" title={String((o.customerName || 'Walk-in') ?? '')}>{o.customerName || 'Walk-in'}</td>
+                                <td className="px-5 py-3 text-fg/65 whitespace-nowrap">{o.paymentMethod}</td>
+                                <td className="px-5 py-3 text-fg/70 truncate max-w-[220px]">{o.orderNotes || '-'}</td>
+                                <td className="px-5 py-3 text-right text-fg font-mono tabular-nums font-bold">{peso(o.total)}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -3346,7 +3346,7 @@ It posts only what is not already accrued for that month.`)) return;
                 <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                   <div>
                     <h2 className="font-black text-fg text-base">Complete Queued Sale</h2>
-                    <p className="text-fg/70 text-xs mt-0.5">{bdQueueResolve.row.client || 'Walk-in'} · {bdQueueResolve.row.date || 'no date'}</p>
+                    <p className="text-fg/70 text-xs mt-1">{bdQueueResolve.row.client || 'Walk-in'} · {bdQueueResolve.row.date || 'no date'}</p>
                   </div>
                   <button onClick={() => !bdQueueSaving && setBdQueueResolve(null)} className="text-fg/70 hover:text-fg transition"><X size={18} /></button>
                 </div>
@@ -3366,7 +3366,7 @@ It posts only what is not already accrued for that month.`)) return;
                       details={bdQueueResolve} onDetails={patch => setBdQueueResolve(st => ({ ...st, ...patch }))} />
                   </div>
                   <button onClick={() => setBdQueueResolve(s => ({ ...s, affectInventory: !s.affectInventory }))}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border transition ${bdQueueResolve.affectInventory ? 'bg-amber-500/10 border-amber-500/40' : 'bg-page-bg border-white/10'}`}>
+                    className={`w-full flex items-center justify-between px-3 py-3 rounded-lg border transition ${bdQueueResolve.affectInventory ? 'bg-amber-500/10 border-amber-500/40' : 'bg-page-bg border-white/10'}`}>
                     <span className="text-left">
                       <span className="text-xs font-bold text-fg block">Reduce current inventory</span>
                       <span className="text-[10px] text-fg/70">{bdQueueResolve.affectInventory ? 'Stock WILL be deducted' : 'Off - won’t touch today’s stock (default)'}</span>
@@ -3393,7 +3393,7 @@ It posts only what is not already accrued for that month.`)) return;
                 <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                   <div>
                     <h2 className="font-black text-fg text-base">Import Options</h2>
-                    <p className="text-fg/70 text-xs mt-0.5">
+                    <p className="text-fg/70 text-xs mt-1">
                       {bdSheetPicker.sheetNames.length > 1
                         ? `This file has ${bdSheetPicker.sheetNames.length} tabs. Pick which to import.`
                         : 'Set how this sale should post before previewing it.'}
@@ -3411,11 +3411,11 @@ It posts only what is not already accrued for that month.`)) return;
                       <button onClick={() => setBdSheetPicker(s => ({ ...s, selected: new Set() }))}
                         className="text-[10px] font-black uppercase tracking-widest text-fg/70 hover:underline">Select None</button>
                     </div>
-                    <div className="px-5 py-3 space-y-1.5 max-h-[35vh] overflow-y-auto border-b border-white/10">
+                    <div className="px-5 py-3 space-y-2 max-h-[35vh] overflow-y-auto border-b border-white/10">
                       {bdSheetPicker.sheetNames.map(name => {
                         const checked = bdSheetPicker.selected.has(name);
                         return (
-                          <label key={name} className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition ${checked ? 'bg-brand/10 border-brand/40' : 'bg-page-bg border-white/10'}`}>
+                          <label key={name} className={`flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer transition ${checked ? 'bg-brand/10 border-brand/40' : 'bg-page-bg border-white/10'}`}>
                             <input type="checkbox" checked={checked} onChange={() => setBdSheetPicker(s => {
                               const next = new Set(s.selected);
                               next.has(name) ? next.delete(name) : next.add(name);
@@ -3436,7 +3436,7 @@ It posts only what is not already accrued for that month.`)) return;
                       onChange={m => setBdImportSettings(st => ({ ...st, paymentMethod: m }))} />
                   </div>
                   <button onClick={() => setBdImportSettings(s => ({ ...s, affectInventory: !s.affectInventory }))}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border transition ${bdImportSettings.affectInventory ? 'bg-amber-500/10 border-amber-500/40' : 'bg-page-bg border-white/10'}`}>
+                    className={`w-full flex items-center justify-between px-3 py-3 rounded-lg border transition ${bdImportSettings.affectInventory ? 'bg-amber-500/10 border-amber-500/40' : 'bg-page-bg border-white/10'}`}>
                     <span className="text-left">
                       <span className="text-xs font-bold text-fg block">Reduce current inventory</span>
                       <span className="text-[10px] text-fg/70">{bdImportSettings.affectInventory ? 'Stock WILL be deducted for every item matched' : 'Off - these sales won’t touch today’s stock (default)'}</span>
@@ -3449,7 +3449,7 @@ It posts only what is not already accrued for that month.`)) return;
 
                 {bdParseProgress && (
                   <div className="px-5 pt-4">
-                    <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-fg/75 mb-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-fg/75 mb-2">
                       <span>Reading sheets…</span>
                       <span className="tabular-nums">{bdParseProgress.done} / {bdParseProgress.total}</span>
                     </div>
@@ -3476,7 +3476,7 @@ It posts only what is not already accrued for that month.`)) return;
                 <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                   <div>
                     <h2 className="font-black text-fg text-lg">Import Backdated Sales</h2>
-                    <p className="text-fg/70 text-xs mt-0.5">
+                    <p className="text-fg/70 text-xs mt-1">
                       {bdKeep.length} sale(s) to import, {peso(bdKeep.reduce((s, g) => s + (Number(g.total) || 0), 0))}{bdKeep.length < bdImportPreview.groups.length ? ` · ${bdImportPreview.groups.length - bdKeep.length} left out` : ''} · {bdKeep.reduce((s, g) => s + g.items.length, 0)} line item(s)
                       {bdImportPreview.skipped > 0 && ` · ${bdImportPreview.skipped} row(s) skipped`}
                     </p>
@@ -3527,7 +3527,7 @@ It posts only what is not already accrued for that month.`)) return;
                           {g.enteredAgainAs && <span className="text-[10px] font-bold text-warning" title="The same customer and amount was entered again after the midnight close">looks entered again as {g.enteredAgainAs}</span>}
                         </span>
                         <div className="flex items-center gap-2 text-[11px] text-fg/70 font-bold">
-                          {bdImportPreview.multiSheet && g.sheet && <span className="text-[10px] bg-white/10 text-fg/75 px-1.5 py-0.5 rounded uppercase tracking-wider">{g.sheet}</span>}
+                          {bdImportPreview.multiSheet && g.sheet && <span className="text-[10px] bg-white/10 text-fg/75 px-2 py-1 rounded uppercase tracking-wider">{g.sheet}</span>}
                           {g.transNo && <span>{g.transNo}</span>}
                           <span>{g.date || <span className="text-danger">no date</span>}</span>
                           {g.discountAmount > 0 && <span title="The sheet's discount - its grand total is below the item lines">less {peso(g.discountAmount)}</span>}
@@ -3590,12 +3590,12 @@ It posts only what is not already accrued for that month.`)) return;
                             onChange={parts => setBdImportPreview(p => ({ ...p, groups: p.groups.map((x, i) => i === gi ? { ...x, payments: parts } : x) }))} />
                         </div>
                       )}
-                      <div className="space-y-0.5">
+                      <div className="space-y-1">
                         {g.items.map((it, li) => (
                           <div key={li} className="flex items-center justify-between text-xs text-fg/65">
                             <span className="truncate pr-2">
                               {it.code ? `${it.code} · ` : ''}{it.name}
-                              {!it.matched && <span className="ml-1.5 text-[10px] font-black bg-amber-500/20 text-warning border border-amber-500/40 px-1 py-0.5 rounded uppercase align-middle">No product match</span>}
+                              {!it.matched && <span className="ml-2 text-[10px] font-black bg-amber-500/20 text-warning border border-amber-500/40 px-1 py-1 rounded uppercase align-middle">No product match</span>}
                             </span>
                             <span className="whitespace-nowrap font-mono">{it.quantity} × {peso(it.price)}</span>
                           </div>
@@ -3606,7 +3606,7 @@ It posts only what is not already accrued for that month.`)) return;
                 </div>
                 {bdImportProgress && (
                   <div className="px-5 pt-4">
-                    <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-fg/75 mb-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-fg/75 mb-2">
                       <span>Importing…</span>
                       <span className="tabular-nums">{bdImportProgress.done} / {bdImportProgress.total}</span>
                     </div>
@@ -3657,13 +3657,13 @@ It posts only what is not already accrued for that month.`)) return;
                 <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                   <div>
                     <h2 className="font-black text-fg text-lg">{reqSlipPreview.slipNumber}</h2>
-                    <p className="text-fg/70 text-xs mt-0.5">{reqSlipPreview.type === 'petty-cash' ? 'Petty Cash / Revolving Fund Requisition' : reqSlipPreview.type === 'new-fund' ? 'New Revolving Fund Requisition' : reqSlipPreview.type === 'fund-replenish' ? 'Revolving Fund Replenishment' : 'Procurement Requisition'}</p>
+                    <p className="text-fg/70 text-xs mt-1">{reqSlipPreview.type === 'petty-cash' ? 'Petty Cash / Revolving Fund Requisition' : reqSlipPreview.type === 'new-fund' ? 'New Revolving Fund Requisition' : reqSlipPreview.type === 'fund-replenish' ? 'Revolving Fund Replenishment' : 'Procurement Requisition'}</p>
                   </div>
                   <button onClick={() => setReqSlipPreview(null)} className="text-fg/70 hover:text-fg transition"><X size={20} /></button>
                 </div>
                 <div className="p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full ${reqSlipPreview.status === 'Pending' ? 'bg-amber-500/20 text-warning' : reqSlipPreview.status === 'Approved' ? 'bg-brand/20 text-brand-text' : 'bg-red-500/20 text-danger'}`}>{reqSlipPreview.status}</span>
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${reqSlipPreview.status === 'Pending' ? 'bg-amber-500/20 text-warning' : reqSlipPreview.status === 'Approved' ? 'bg-brand/20 text-brand-text' : 'bg-red-500/20 text-danger'}`}>{reqSlipPreview.status}</span>
                     <span className="text-fg/70 text-[10px] font-bold">{new Date(reqSlipPreview.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   </div>
 
@@ -3757,19 +3757,19 @@ It posts only what is not already accrued for that month.`)) return;
                   <div className="border-t border-white/10 pt-4 space-y-4">
                     <div>
                       <p className="text-[10px] text-fg/70 font-bold uppercase tracking-widest mb-1">Prepared By</p>
-                      <p className="text-fg font-black text-sm border-b border-white/20 pb-1.5">{reqSlipPreview.preparedBy || '-'}</p>
+                      <p className="text-fg font-black text-sm border-b border-white/20 pb-2">{reqSlipPreview.preparedBy || '-'}</p>
                     </div>
                     <div>
                       <p className="text-[10px] text-fg/70 font-bold uppercase tracking-widest mb-1">Approved By</p>
                       {reqSlipPreview.approvedBy ? (
-                        <p className="text-fg font-black text-sm border-b border-white/20 pb-1.5">
+                        <p className="text-fg font-black text-sm border-b border-white/20 pb-2">
                           {reqSlipPreview.approvedBy}
                           <span className="text-fg/70 font-bold text-[10px] ml-2">{formatDate(reqSlipPreview.approvedAt)}</span>
                         </p>
                       ) : reqSlipPreview.status === 'Rejected' ? (
-                        <p className="text-danger font-bold text-sm border-b border-white/20 pb-1.5">Rejected by {reqSlipPreview.rejectedBy}</p>
+                        <p className="text-danger font-bold text-sm border-b border-white/20 pb-2">Rejected by {reqSlipPreview.rejectedBy}</p>
                       ) : (
-                        <p className="text-fg/65 font-bold text-sm border-b border-white/10 pb-1.5 italic">Pending approval</p>
+                        <p className="text-fg/65 font-bold text-sm border-b border-white/10 pb-2 italic">Pending approval</p>
                       )}
                     </div>
                   </div>
@@ -3797,7 +3797,7 @@ It posts only what is not already accrued for that month.`)) return;
               <div className="flex items-start justify-between gap-3 flex-wrap mb-1">
                 <div>
                   <h3 className="text-lg font-black text-fg">Books Health</h3>
-                  <p className="text-fg/65 text-xs mt-0.5 max-w-prose">
+                  <p className="text-fg/65 text-xs mt-1 max-w-prose">
                     Every screen is a subledger - open invoices, unpaid bills, stock, deposits - and each one has an account behind it that should match. A red line means the two disagree.
                   </p>
                 </div>
@@ -3819,7 +3819,7 @@ It posts only what is not already accrued for that month.`)) return;
                         ? 'Everything ties out.'
                         : `${bookshealth.failing} check${bookshealth.failing === 1 ? '' : 's'} need attention.`}
                     </p>
-                    <p className="text-[11px] text-fg/70 mt-0.5">Checked {formatDateTime(bookshealth.checkedAt)}</p>
+                    <p className="text-[11px] text-fg/70 mt-1">Checked {formatDateTime(bookshealth.checkedAt)}</p>
                   </div>
 
                   <div className="overflow-x-auto">
@@ -3836,16 +3836,16 @@ It posts only what is not already accrued for that month.`)) return;
                         {gapOpen && <tr><td><BooksGap apiFetch={apiFetch} which={gapOpen} onClose={() => setGapOpen(null)} /></td></tr>}
                         {(bookshealth.checks || []).map(c => (
                           <tr key={c.key} className={`border-b border-white/5 ${c.ok ? '' : 'bg-red-500/[0.06]'}`}>
-                            <td className="py-2.5 pr-3">
+                            <td className="py-3 pr-3">
                               <span className="flex items-center gap-2">
                                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${c.ok ? 'bg-success' : 'bg-danger'}`} />
                                 <span className="text-fg font-semibold">{c.label}</span>
                               </span>
-                              {!c.ok && <span className="block text-[11px] text-fg/65 mt-1 pl-3.5 leading-snug">{c.fix}</span>}
-                              {!c.ok && (c.key === 'ar' || c.key === 'ap') && <button type="button" onClick={() => setGapOpen(c.key)} className="mt-1 ml-3.5 bg-brand/15 text-brand-text hover:bg-brand/25 px-2.5 py-1 rounded-lg text-[11px] font-black">Find the gap</button>}
+                              {!c.ok && <span className="block text-[11px] text-fg/65 mt-1 pl-4 leading-snug">{c.fix}</span>}
+                              {!c.ok && (c.key === 'ar' || c.key === 'ap') && <button type="button" onClick={() => setGapOpen(c.key)} className="mt-1 ml-4 bg-brand/15 text-brand-text hover:bg-brand/25 px-3 py-1 rounded-lg text-[11px] font-black">Find the gap</button>}
                               {/* A count check (the stock card) names the items that do not agree. */}
                               {!c.ok && c.count && (c.detail || []).length > 0 && (
-                                <ul className="mt-1.5 pl-3.5 space-y-0.5 text-[11px] text-fg/80">
+                                <ul className="mt-2 pl-4 space-y-1 text-[11px] text-fg/80">
                                   {c.detail.slice(0, 10).map(d => (
                                     <li key={d.itemName} className="tabular-nums">{d.itemName}: on hand {d.onHand} {d.unit}, stock card {d.cardTotal} {d.unit} (off by {d.difference})</li>
                                   ))}
@@ -3853,9 +3853,9 @@ It posts only what is not already accrued for that month.`)) return;
                                 </ul>
                               )}
                             </td>
-                            <td className="py-2.5 text-right font-mono tabular-nums text-fg/85">{c.count ? `${c.documents} items` : money2(c.documents)}</td>
-                            <td className="py-2.5 text-right font-mono tabular-nums text-fg/85">{c.count ? `${c.ledger} agree` : money2(c.ledger)}</td>
-                            <td className={`py-2.5 text-right font-mono tabular-nums font-bold ${c.ok ? 'text-fg/65' : 'text-danger'}`}>{c.count ? `${c.difference} off` : money2(c.difference)}</td>
+                            <td className="py-3 text-right font-mono tabular-nums text-fg/85">{c.count ? `${c.documents} items` : money2(c.documents)}</td>
+                            <td className="py-3 text-right font-mono tabular-nums text-fg/85">{c.count ? `${c.ledger} agree` : money2(c.ledger)}</td>
+                            <td className={`py-3 text-right font-mono tabular-nums font-bold ${c.ok ? 'text-fg/65' : 'text-danger'}`}>{c.count ? `${c.difference} off` : money2(c.difference)}</td>
                           </tr>
                         ))}
                       </tbody>

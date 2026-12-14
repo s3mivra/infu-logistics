@@ -53,7 +53,7 @@ export default function ExpensesPage() {
           ) : (
             <div className="flex flex-wrap gap-2">
               {expenseList.byCategory.map(c => (
-                <span key={c.code} className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs">
+                <span key={c.code} className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs">
                   <span className="text-fg/75 font-bold">{c.name}</span>
                   <span className="text-fg font-black tabular-nums ml-2">{peso(c.total)}</span>
                 </span>
@@ -74,10 +74,10 @@ export default function ExpensesPage() {
               it back - each valid row becomes the same balanced journal entry
               this form creates one at a time. See parseExpenseImportExcel in
               AdminDashboard.jsx for the full logic. */}
-          <button onClick={downloadExpenseImportTemplate} className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition">
+          <button onClick={downloadExpenseImportTemplate} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition">
             <Download size={12} /> Template
           </button>
-          <label className="flex items-center gap-1.5 bg-brand/15 hover:bg-brand/25 text-brand-text px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
+          <label className="flex items-center gap-2 bg-brand/15 hover:bg-brand/25 text-brand-text px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
             <Upload size={12} /> Import Excel
             <input type="file" accept=".xlsx,.xls" className="hidden"
               onChange={e => { const f = e.target.files?.[0]; if (f) parseExpenseImportExcel(f); e.target.value = ''; }} />
@@ -114,14 +114,14 @@ export default function ExpensesPage() {
           <div className="sm:col-span-2">
             <label className="text-[10px] text-fg/80 font-bold uppercase block mb-1">Description *</label>
             <input type="text" placeholder="e.g. June electricity bill" value={expenseForm.description} onChange={e => set({ description: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
           </div>
           {vatOn && (
             <div className="sm:col-span-2">
               <label className="flex items-start gap-2 cursor-pointer">
                 <input type="checkbox" checked={expenseForm.claimInputVat === true}
                   onChange={e => set({ claimInputVat: e.target.checked })}
-                  className="mt-0.5 accent-brand" />
+                  className="mt-1 accent-brand" />
                 <span>
                   <span className="text-[11px] text-fg font-bold block">Supplier charged VAT (claim input VAT)</span>
                   <span className="text-[10px] text-fg/65 leading-snug block">Splits the VAT out of this amount into Input VAT (Creditable). Tick only for a VAT-registered supplier with an official receipt.</span>
@@ -132,7 +132,7 @@ export default function ExpensesPage() {
           <div>
             <label className="text-[10px] text-fg/80 font-bold uppercase block mb-1">Vendor (optional)</label>
             <input type="text" placeholder="Meralco" value={expenseForm.vendor} onChange={e => set({ vendor: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
           </div>
           <div>
             {/* The supplier's own document number. The importer already carried
@@ -141,19 +141,19 @@ export default function ExpensesPage() {
                 hand could never be traced back to the invoice it came from. */}
             <label className="text-[10px] text-fg/80 font-bold uppercase block mb-1">Invoice / OR no. (optional)</label>
             <input type="text" placeholder="e.g. SI-004821" value={expenseForm.refNo || ''} onChange={e => set({ refNo: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
           </div>
           <div>
             <label className="text-[10px] text-fg/80 font-bold uppercase block mb-1">Date</label>
             <input type="date" value={expenseForm.date} onChange={e => set({ date: e.target.value })}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60" />
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold outline-none focus:border-brand/60" />
           </div>
           {withholdingOn && (
             <div>
               <label className="text-[10px] text-fg/80 font-bold uppercase block mb-1">Withhold (%)</label>
               <input type="number" min="0" max="15" step="0.5" placeholder="0"
                 value={expenseForm.withholdingRate || ''} onChange={e => set({ withholdingRate: e.target.value })}
-                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
+                className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
               <p className="text-[10px] text-fg/70 mt-1 leading-snug">
                 Rent is usually 5%, professional fees 10%. Leave blank if you do not withhold on this one.
               </p>
@@ -172,7 +172,7 @@ export default function ExpensesPage() {
               )}
             </p>
             <button onClick={submitExpense} disabled={expenseSubmitting}
-              className="sm:w-auto w-full px-8 py-3.5 bg-brand text-on-brand font-black rounded-xl uppercase tracking-widest text-sm hover:bg-brand/90 active-press transition shadow-elev-2 disabled:opacity-50 min-h-[52px] flex items-center justify-center gap-2">
+              className="sm:w-auto w-full px-8 py-4 bg-brand text-on-brand font-black rounded-xl uppercase tracking-widest text-sm hover:bg-brand/90 active-press transition shadow-elev-2 disabled:opacity-50 min-h-[52px] flex items-center justify-center gap-2">
               <Check size={18}/> {expenseSubmitting ? 'Saving…' : 'Record Expense'}
             </button>
           </div>
@@ -185,7 +185,7 @@ export default function ExpensesPage() {
           <Receipt size={14} className="text-fg/75" />
           <h3 className="text-sm font-black text-fg uppercase tracking-wider">Recent Expenses</h3>
           {(expenseList?.expenses || []).length > 0 && (
-            <button onClick={exportExpensesPDF} className="ml-auto flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition"><Download size={12}/> PDF</button>
+            <button onClick={exportExpensesPDF} className="ml-auto flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition"><Download size={12}/> PDF</button>
           )}
         </div>
         {(expenseList?.expenses || []).length === 0 ? (
@@ -197,23 +197,23 @@ export default function ExpensesPage() {
             <table className="w-full text-left text-xs min-w-[520px]">
               <thead className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                 <tr>
-                  <th className="px-5 py-2.5">Date</th>
-                  <th className="px-5 py-2.5">Reference</th>
-                  <th className="px-5 py-2.5">Category</th>
-                  <th className="px-5 py-2.5">Description</th>
-                  <th className="px-5 py-2.5 text-right">Amount</th>
+                  <th className="px-5 py-3">Date</th>
+                  <th className="px-5 py-3">Reference</th>
+                  <th className="px-5 py-3">Category</th>
+                  <th className="px-5 py-3">Description</th>
+                  <th className="px-5 py-3 text-right">Amount</th>
                 </tr>
               </thead>
               <tbody>
                 {expenseList.expenses.map((e, i) => (
                   <tr key={e._id || i} className={`border-b border-white/5 hover:bg-white/3 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'}`}>
-                    <td className="px-5 py-2.5 text-fg/70 whitespace-nowrap">
+                    <td className="px-5 py-3 text-fg/70 whitespace-nowrap">
                       {new Date(e.date).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}
                     </td>
-                    <td className="px-5 py-2.5 font-mono text-fg/65 whitespace-nowrap">{e.reference}</td>
-                    <td className="px-5 py-2.5 text-fg/70 whitespace-nowrap">{e.categoryName}</td>
-                    <td className="px-5 py-2.5 text-fg/70 truncate max-w-[260px]">{e.description}</td>
-                    <td className="px-5 py-2.5 text-right text-fg font-mono tabular-nums font-bold">{peso(e.amount)}</td>
+                    <td className="px-5 py-3 font-mono text-fg/65 whitespace-nowrap">{e.reference}</td>
+                    <td className="px-5 py-3 text-fg/70 whitespace-nowrap">{e.categoryName}</td>
+                    <td className="px-5 py-3 text-fg/70 truncate max-w-[260px]">{e.description}</td>
+                    <td className="px-5 py-3 text-right text-fg font-mono tabular-nums font-bold">{peso(e.amount)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -229,7 +229,7 @@ export default function ExpensesPage() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
               <div>
                 <h2 className="font-black text-fg text-lg flex items-center gap-2"><Upload size={16} className="text-brand-text" /> Import Preview</h2>
-                <p className="text-fg/70 text-xs mt-0.5">
+                <p className="text-fg/70 text-xs mt-1">
                   <span className="text-success font-bold">{expenseImportPreview.readyCount} ready</span>
                   {expenseImportPreview.warnCount > 0 && <> · <span className="text-warning font-bold">{expenseImportPreview.warnCount} with warnings</span></>}
                   {expenseImportPreview.errorCount > 0 && <> · <span className="text-danger font-bold">{expenseImportPreview.errorCount} rejected</span></>}
@@ -281,9 +281,9 @@ export default function ExpensesPage() {
               <p className="text-[10px] text-fg/70 flex-1">
                 Rejected rows are skipped, not imported - fix them in the file and re-upload if needed. Rows with a warning still import (booked to Unassigned Receipts until the payment method is routed).
               </p>
-              <button onClick={() => setExpenseImportPreview(null)} className="border border-white/10 text-fg/65 hover:text-fg px-4 py-2.5 rounded-xl text-xs font-bold uppercase transition">Cancel</button>
+              <button onClick={() => setExpenseImportPreview(null)} className="border border-white/10 text-fg/65 hover:text-fg px-4 py-3 rounded-xl text-xs font-bold uppercase transition">Cancel</button>
               <button onClick={submitExpenseImport} disabled={expenseImporting || expenseImportPreview.readyCount + expenseImportPreview.warnCount === 0}
-                className="bg-brand hover:bg-brand/90 disabled:opacity-50 text-on-brand px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition">
+                className="bg-brand hover:bg-brand/90 disabled:opacity-50 text-on-brand px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition">
                 {expenseImporting ? 'Importing…' : `Import ${expenseImportPreview.readyCount + expenseImportPreview.warnCount} Row(s)`}
               </button>
             </div>

@@ -35,14 +35,14 @@ export default function PaymentRoutingTab({
                 {customSubsAvailable > 0 && <span className="ml-2 text-success normal-case tracking-normal">· {customSubsAvailable} custom sub-account{customSubsAvailable === 1 ? '' : 's'} available</span>}
               </p>
               {!canEdit && (
-                <p className="mt-2 text-[10px] uppercase tracking-widest font-black text-warning bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1.5 inline-flex items-center gap-1.5">
+                <p className="mt-2 text-[10px] uppercase tracking-widest font-black text-warning bg-amber-500/10 border border-amber-500/30 rounded px-2 py-2 inline-flex items-center gap-2">
                   <Lock size={12}/> Superadmin only - sign in as superadmin to change routes
                 </p>
               )}
             </div>
             {canEdit && (
               <button onClick={() => setLedgerSubTab('coa')}
-                className="shrink-0 bg-white/5 hover:bg-white/10 border border-white/10 text-fg/70 hover:text-fg text-[10px] uppercase tracking-widest font-black px-3 py-2 rounded-lg transition flex items-center gap-1.5"
+                className="shrink-0 bg-white/5 hover:bg-white/10 border border-white/10 text-fg/70 hover:text-fg text-[10px] uppercase tracking-widest font-black px-3 py-2 rounded-lg transition flex items-center gap-2"
                 title="Rename / delete custom sub-accounts in the Chart of Accounts view">
                 <Settings size={12}/> Manage in COA
               </button>
@@ -118,7 +118,7 @@ export default function PaymentRoutingTab({
                           {/* Group header - clickable to expand/collapse. */}
                           <tr className="bg-white/[0.03] border-b border-white/10 cursor-pointer hover:bg-white/[0.06] transition"
                               onClick={() => childCount > 0 && togglePayRouteGroup(parentCode)}>
-                            <td colSpan={4} className="py-2.5 pl-3 pr-3">
+                            <td colSpan={4} className="py-3 pl-3 pr-3">
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2">
                                   {childCount > 0 ? (
@@ -129,7 +129,7 @@ export default function PaymentRoutingTab({
                                   <span className="text-[10px] uppercase tracking-widest font-black text-fg/70">{parentCode}</span>
                                   <span className="text-fg font-black text-sm">{PARENT_LABEL[parentCode] || parentCode}</span>
                                   {childCount > 0 && (
-                                    <span className="text-[10px] uppercase tracking-widest font-black bg-brand/15 text-brand-text border border-brand/30 px-1.5 py-0.5 rounded">
+                                    <span className="text-[10px] uppercase tracking-widest font-black bg-brand/15 text-brand-text border border-brand/30 px-2 py-1 rounded">
                                       {childCount} sub
                                     </span>
                                   )}
@@ -155,7 +155,7 @@ export default function PaymentRoutingTab({
                                   <span className="text-fg/65 mr-2">↳</span>
                                   <span className={`font-bold ${sa.isActive === false ? 'line-through text-fg/65' : ''}`}>{sa.name}</span>
                                   {sa.isActive === false && (
-                                    <span className="ml-2 text-[10px] uppercase tracking-widest font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded">Inactive</span>
+                                    <span className="ml-2 text-[10px] uppercase tracking-widest font-black bg-white/10 text-fg/70 px-2 py-1 rounded">Inactive</span>
                                   )}
                                 </td>
                                 <td className="py-2 text-fg/70 text-xs font-mono">{sa.code}</td>
@@ -163,7 +163,7 @@ export default function PaymentRoutingTab({
                                   <div className="flex items-center gap-2 flex-wrap">
                                     {/* Existing method chips - click ✕ to detach (resets that method back to its default). */}
                                     {methodsHere.map(m => (
-                                      <span key={m} className="text-[10px] uppercase tracking-widest font-black bg-brand/15 text-brand-text border border-brand/30 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
+                                      <span key={m} className="text-[10px] uppercase tracking-widest font-black bg-brand/15 text-brand-text border border-brand/30 px-2 py-1 rounded inline-flex items-center gap-1">
                                         {m}
                                         {canEdit && (
                                           <button onClick={() => resetPaymentMapping(m)}

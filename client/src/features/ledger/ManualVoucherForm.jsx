@@ -80,7 +80,7 @@ export default function ManualVoucherForm({ apiFetch, cashAccounts = [], account
         </div>
       </div>
       <label className="flex items-start gap-2 text-xs text-fg/80">
-        <input type="checkbox" checked={f.alreadyRecorded} onChange={set('alreadyRecorded')} className="mt-0.5" />
+        <input type="checkbox" checked={f.alreadyRecorded} onChange={set('alreadyRecorded')} className="mt-1" />
         <span><b>This payment is already in the books.</b> Issue the voucher as a document only and post nothing. Leave unticked to record the payment now.</span>
       </label>
       <p className="text-[11px] text-fg/70">

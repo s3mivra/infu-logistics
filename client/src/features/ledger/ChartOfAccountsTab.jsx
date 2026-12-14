@@ -36,7 +36,7 @@ export default function ChartOfAccountsTab({
                 side that account naturally carries. Useful for handing an
                 accountant a position without exporting the whole ledger. */}
             <button onClick={() => downloadAccountBalances()} disabled={exportBusy === 'account-balances'}
-              className="mt-2 flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+              className="mt-2 flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
               <Download size={12} /> {exportBusy === 'account-balances' ? 'Working…' : 'Export Account Balances'}
             </button>
             <p className="text-[11px] text-fg/70 mt-1">
@@ -45,14 +45,14 @@ export default function ChartOfAccountsTab({
           </div>
           {obEntry === undefined && (
             <button onClick={fetchOpeningBalances}
-              className="border border-white/15 text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-white/5 transition">
+              className="border border-white/15 text-fg px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider hover:bg-white/5 transition">
               Load
             </button>
           )}
         </div>
 
         {obEntry && (
-          <div className="mt-3 text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-2.5">
+          <div className="mt-3 text-[11px] text-warning bg-amber-500/10 border border-amber-500/25 rounded-lg p-3">
             Already posted as <span className="font-black">{obEntry.reference}</span> on{' '}
             {formatDate(obEntry.date)} ({peso(obEntry.totalDebit)}).
             Posting again adds a second full set and doubles every carried-in balance.
@@ -81,7 +81,7 @@ export default function ChartOfAccountsTab({
             </div>
           ))}
           <button onClick={() => setObRows(rows => [...rows, { accountCode: '', amount: '' }])}
-            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-brand-text transition pt-1">
+            className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-brand-text transition pt-1">
             <Plus size={12} /> Add account
           </button>
         </div>
@@ -136,7 +136,7 @@ export default function ChartOfAccountsTab({
         </div>
 
         <button onClick={() => submitOpeningBalances(!!obEntry)} disabled={obBusy}
-          className={`w-full mt-4 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition disabled:opacity-50 ${
+          className={`w-full mt-4 px-4 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition disabled:opacity-50 ${
             obEntry ? 'bg-amber-500 hover:bg-amber-400 text-page-bg' : 'bg-brand hover:bg-brand-dark text-on-brand'}`}>
           {obBusy ? 'Posting…' : obEntry ? 'Post Again (doubles balances)' : 'Post Opening Balances'}
         </button>
@@ -149,13 +149,13 @@ export default function ChartOfAccountsTab({
           {isSuperAdmin && (
             <button onClick={seedPaymentSubaccounts}
               title="Auto-create standard payment-method sub-accounts (GCash, Maya, Foodpanda, Lalamove, etc.). Idempotent - existing accounts are skipped."
-              className="w-full sm:w-auto text-[10px] uppercase tracking-widest font-black bg-white/5 hover:bg-white/10 text-brand-text border border-brand/20 px-3 py-2 rounded-lg transition flex items-center justify-center gap-1.5 mb-4">
+              className="w-full sm:w-auto text-[10px] uppercase tracking-widest font-black bg-white/5 hover:bg-white/10 text-brand-text border border-brand/20 px-3 py-2 rounded-lg transition flex items-center justify-center gap-2 mb-4">
               <Zap size={12}/> Seed payment methods
             </button>
           )}
           <div className="flex flex-col sm:flex-row gap-2">
             <select value={coaParent} onChange={e => setCoaParent(e.target.value)}
-              className="flex-1 min-w-0 bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm font-bold outline-none focus:border-brand/60">
+              className="flex-1 min-w-0 bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg text-sm font-bold outline-none focus:border-brand/60">
               <option value="">Select parent account…</option>
               {coaParents.map(p => (
                 <option key={p.code} value={p.code}>{p.code} · {p.name}{p.isParent ? ' (header)' : ''}</option>
@@ -164,9 +164,9 @@ export default function ChartOfAccountsTab({
             <input type="text" placeholder="New account name" value={coaNewName}
               onChange={e => setCoaNewName(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') addCoaChild(); }}
-              className="flex-1 min-w-0 bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm font-bold outline-none focus:border-brand/60 placeholder-fg/70" />
+              className="flex-1 min-w-0 bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg text-sm font-bold outline-none focus:border-brand/60 placeholder-fg/70" />
             <button onClick={addCoaChild} disabled={coaBusy}
-              className="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 bg-brand text-on-brand font-black text-xs uppercase tracking-widest px-5 py-2.5 rounded-xl hover:bg-brand-dark transition disabled:opacity-50">
+              className="shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-2 bg-brand text-on-brand font-black text-xs uppercase tracking-widest px-5 py-3 rounded-xl hover:bg-brand-dark transition disabled:opacity-50">
               <Plus size={14} /> Add
             </button>
           </div>
@@ -192,12 +192,12 @@ export default function ChartOfAccountsTab({
             return (
             <div key={p.code} className="border-t border-white/5 first:border-t-0">
               <button type="button" onClick={() => toggleGroup(p.code)} aria-expanded={open}
-                className="w-full flex items-center gap-2 py-2.5 text-left hover:text-fg">
+                className="w-full flex items-center gap-2 py-3 text-left hover:text-fg">
                 <ChevronRight size={14} className={`text-fg/60 transition-transform ${open ? 'rotate-90' : ''}`} />
                 <span className="flex-1 text-[11px] font-black uppercase tracking-widest text-fg/80">{p.code} · {p.name}</span>
                 <span className="text-[10px] font-bold text-fg/60 tabular-nums">{kids.length}</span>
               </button>
-              {open && <div className="space-y-1.5 pb-3">
+              {open && <div className="space-y-2 pb-3">
                 {kids.map(c => (
                   <div key={c._id} className="flex items-center gap-2 bg-page-bg border border-white/10 rounded-xl px-3 py-2">
                     <span className="font-mono text-xs text-brand-text w-16 shrink-0">{c.code}</span>
