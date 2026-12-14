@@ -112,7 +112,7 @@ export default function StockMovement({ apiFetch, can }) {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h3 className="text-brand-text text-sm font-bold uppercase tracking-wider">Stock movement</h3>
-          <p className="text-[11px] text-fg/70 mt-0.5 max-w-3xl">
+          <p className="text-[11px] text-fg/70 mt-1 max-w-3xl">
             Fast-moving, slow-moving and dead stock from what actually sold - completed sales only, voided and cancelled ones left out.
             {IS_LOG
               ? ' Counted in whole units (one bottle, one box), and bought in whole units: a 2-litre bottle is ordered as 1, 2 or 3 bottles, never half of one.'
@@ -165,7 +165,7 @@ export default function StockMovement({ apiFetch, can }) {
             {[['all', `All (${data.rows.length})`], ...Object.entries(CLASSES).map(([k, c]) => [k, `${c.label} (${data.counts[k] || 0})`]),
               ['soon', `Runs out soon (${data.rows.filter(r => r.runOut).length})`]].map(([k, label]) => (
               <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k} title={CLASSES[k]?.hint || (k === 'soon' ? 'Out, or running out before or just after a delivery could arrive.' : undefined)}
-                className={`px-3 py-1.5 rounded-lg border text-[11px] font-bold ${filter === k ? 'bg-brand text-on-brand border-brand' : (CLASSES[k]?.chip || 'bg-white/5 text-fg/80 border-white/15')}`}>{label}</button>
+                className={`px-3 py-2 rounded-lg border text-[11px] font-bold ${filter === k ? 'bg-brand text-on-brand border-brand' : (CLASSES[k]?.chip || 'bg-white/5 text-fg/80 border-white/15')}`}>{label}</button>
             ))}
             <span className="relative ml-auto">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65" />
@@ -214,8 +214,8 @@ export default function StockMovement({ apiFetch, can }) {
                       {r.runOut && <span className="block text-[10px] font-black uppercase tracking-wider">{RUN_OUT[r.runOut].label}</span>}</td>
                     <td className={`${td} text-fg/80`}>{r.lastSold ? dateStr(r.lastSold) : 'never'}</td>
                     <td className={`${td} text-right tabular-nums text-fg/80`}>{r.daysSinceSale != null ? `${r.daysSinceSale} d` : 'N/A'}</td>
-                    <td className={td} title={CLASSES[r.class].hint}><span className={`px-2 py-0.5 rounded border text-[10px] font-black uppercase tracking-wider ${CLASSES[r.class].chip}`}>{CLASSES[r.class].label}</span>
-                      {r.outDays >= 1 && r.class !== 'unavailable' && <span className="block text-[10px] text-fg/65 mt-0.5">out of stock {Math.round(r.outDays)} day(s)</span>}</td>
+                    <td className={td} title={CLASSES[r.class].hint}><span className={`px-2 py-1 rounded border text-[10px] font-black uppercase tracking-wider ${CLASSES[r.class].chip}`}>{CLASSES[r.class].label}</span>
+                      {r.outDays >= 1 && r.class !== 'unavailable' && <span className="block text-[10px] text-fg/65 mt-1">out of stock {Math.round(r.outDays)} day(s)</span>}</td>
                     <td className={`${td} text-right tabular-nums font-black ${r.recommend > 0 ? (r.runOut === 'out' || r.runOut === 'urgent' ? 'text-danger' : 'text-brand-text') : 'text-fg/65'}`}>{r.recommend > 0 ? withUnit(r.recommend, r.unit) : '-'}
                       {r.recommend > 0 && <span className="block text-[10px] font-normal text-fg/65" title={r.supplierName ? `Buying from ${r.supplierName}` : 'No supplier on record yet'}>
                         {r.leadTimeDays}-day lead{r.leadFromSupplier ? '' : ' (default)'}</span>}
@@ -233,9 +233,9 @@ export default function StockMovement({ apiFetch, can }) {
                 <select value={pageSize} onChange={e => changePageSize(Number(e.target.value))} aria-label="Rows per page" className={`${input} py-1`}>
                   {PAGE_SIZES.map(n => <option key={n} value={n}>{n} per page</option>)}
                 </select>
-                <button type="button" onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} aria-label="Previous page" className="p-1.5 rounded-lg bg-white/5 disabled:opacity-40"><ChevronLeft size={14} /></button>
+                <button type="button" onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} aria-label="Previous page" className="p-2 rounded-lg bg-white/5 disabled:opacity-40"><ChevronLeft size={14} /></button>
                 <span className="tabular-nums">Page {page + 1} of {pages}</span>
-                <button type="button" onClick={() => setPage(p => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1} aria-label="Next page" className="p-1.5 rounded-lg bg-white/5 disabled:opacity-40"><ChevronRight size={14} /></button>
+                <button type="button" onClick={() => setPage(p => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1} aria-label="Next page" className="p-2 rounded-lg bg-white/5 disabled:opacity-40"><ChevronRight size={14} /></button>
               </div>
             </div>
           )}

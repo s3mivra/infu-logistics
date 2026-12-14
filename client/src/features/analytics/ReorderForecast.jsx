@@ -77,14 +77,14 @@ export default function ReorderForecast({ rows = [], settings = {}, analyticsDis
         <div className="flex items-center gap-2 flex-wrap">
           <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search item" aria-label="Search item"
             className="bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs outline-none focus:border-brand/60 w-36" />
-          <label className="flex items-center gap-1.5 text-xs font-bold text-fg/80">
+          <label className="flex items-center gap-2 text-xs font-bold text-fg/80">
             <input type="checkbox" checked={onlyNeeded} onChange={e => setOnlyNeeded(e.target.checked)} /> Only what needs ordering
           </label>
           {onMakeOrders && needCount > 0 && (
             <button onClick={onMakeOrders} title="Opens Procurement with a draft purchase order per supplier for what needs ordering"
               className="bg-brand text-on-brand px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider">Make purchase orders</button>
           )}
-          {shown.length > 0 && <button onClick={exportXlsx} className="flex items-center gap-1.5 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Excel</button>}
+          {shown.length > 0 && <button onClick={exportXlsx} className="flex items-center gap-2 bg-white/5 text-fg/80 hover:text-fg hover:bg-white/10 px-3 py-2 rounded-xl font-bold text-xs uppercase tracking-wider transition"><Download size={12} /> Excel</button>}
         </div>
       </div>
       {rows.length === 0 ? (
@@ -115,7 +115,7 @@ export default function ReorderForecast({ rows = [], settings = {}, analyticsDis
                     <td className="py-2 px-2 text-right tabular-nums text-fg/80">{r.onOrder > 0 ? q(r, r.onOrder) : '-'}</td>
                     <td className="py-2 px-2 text-right tabular-nums font-black text-fg">{buy(r, r.buy14)}</td>
                     <td className="py-2 px-2 text-right tabular-nums font-black text-fg">{buy(r, r.buy30)}</td>
-                    <td className="py-2 pl-2"><span className={`px-2 py-0.5 rounded text-[10px] font-black whitespace-nowrap ${STATUS[r.status]?.[1] || ''}`}>{STATUS[r.status]?.[0] || ''}</span></td>
+                    <td className="py-2 pl-2"><span className={`px-2 py-1 rounded text-[10px] font-black whitespace-nowrap ${STATUS[r.status]?.[1] || ''}`}>{STATUS[r.status]?.[0] || ''}</span></td>
                   </tr>
                 ))}
               </tbody>

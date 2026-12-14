@@ -89,7 +89,7 @@ export default function AnalyticsTab({ ctx }) {
           <p className="text-fg/70 font-bold uppercase tracking-widest text-sm">
             {analyticsLoading ? 'Computing analytics on server…' : 'Click Analytics to load data.'}
           </p>
-          {!analyticsLoading && <button onClick={fetchAnalytics} className="mt-4 bg-brand text-on-brand px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-brand/90 transition">Load Analytics</button>}
+          {!analyticsLoading && <button onClick={fetchAnalytics} className="mt-4 bg-brand text-on-brand px-5 py-3 rounded-xl font-bold text-sm hover:bg-brand/90 transition">Load Analytics</button>}
         </div>
       </div>
     );
@@ -158,26 +158,26 @@ export default function AnalyticsTab({ ctx }) {
                 <table className="w-full text-left text-xs min-w-[640px]">
                   <thead className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                     <tr>
-                      <th className="px-5 py-2.5">Branch</th>
-                      <th className="px-5 py-2.5 text-right">Today's Revenue</th>
-                      <th className="px-5 py-2.5 text-right">All-Time Revenue</th>
-                      <th className="px-5 py-2.5 text-right">All-Time Orders</th>
-                      <th className="px-5 py-2.5 text-right">Avg Ticket</th>
-                      <th className="px-5 py-2.5 text-right">Inventory Value</th>
+                      <th className="px-5 py-3">Branch</th>
+                      <th className="px-5 py-3 text-right">Today's Revenue</th>
+                      <th className="px-5 py-3 text-right">All-Time Revenue</th>
+                      <th className="px-5 py-3 text-right">All-Time Orders</th>
+                      <th className="px-5 py-3 text-right">Avg Ticket</th>
+                      <th className="px-5 py-3 text-right">Inventory Value</th>
                     </tr>
                   </thead>
                   <tbody>
                     {byLocation.locations.map((l, i) => (
                       <tr key={l.location} className={`border-b border-white/5 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'} ${i === 0 && byLocation.hasLocationData ? 'bg-brand/5' : ''}`}>
-                        <td className="px-5 py-2.5 font-bold text-fg whitespace-nowrap">
-                          {i === 0 && byLocation.hasLocationData && <span className="text-[10px] bg-brand text-on-brand px-1.5 py-0.5 rounded font-black uppercase mr-1.5">TOP</span>}
+                        <td className="px-5 py-3 font-bold text-fg whitespace-nowrap">
+                          {i === 0 && byLocation.hasLocationData && <span className="text-[10px] bg-brand text-on-brand px-2 py-1 rounded font-black uppercase mr-2">TOP</span>}
                           {l.location}
                         </td>
-                        <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg">{peso(l.todayRevenue)}</td>
-                        <td className="px-5 py-2.5 text-right font-mono tabular-nums font-bold text-brand-text">{peso(l.allTimeRevenue)}</td>
-                        <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg/70">{l.allTimeOrders.toLocaleString()}</td>
-                        <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg/70">{peso(l.avgTicket)}</td>
-                        <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg/70">{peso(l.inventoryValue)}</td>
+                        <td className="px-5 py-3 text-right font-mono tabular-nums text-fg">{peso(l.todayRevenue)}</td>
+                        <td className="px-5 py-3 text-right font-mono tabular-nums font-bold text-brand-text">{peso(l.allTimeRevenue)}</td>
+                        <td className="px-5 py-3 text-right font-mono tabular-nums text-fg/70">{l.allTimeOrders.toLocaleString()}</td>
+                        <td className="px-5 py-3 text-right font-mono tabular-nums text-fg/70">{peso(l.avgTicket)}</td>
+                        <td className="px-5 py-3 text-right font-mono tabular-nums text-fg/70">{peso(l.inventoryValue)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -214,8 +214,8 @@ export default function AnalyticsTab({ ctx }) {
                     </tr>
                   ) : (
                     <tr key={i} className="border-b border-white/5 last:border-0">
-                      <td className={`px-5 py-2.5 ${row.bold ? 'font-black text-fg' : 'text-fg/65'}`}>{row.label}</td>
-                      <td className={`px-5 py-2.5 text-right font-mono tabular-nums ${row.bold ? 'font-black text-fg' : row.neg ? 'text-danger' : 'text-fg/90'}`}>
+                      <td className={`px-5 py-3 ${row.bold ? 'font-black text-fg' : 'text-fg/65'}`}>{row.label}</td>
+                      <td className={`px-5 py-3 text-right font-mono tabular-nums ${row.bold ? 'font-black text-fg' : row.neg ? 'text-danger' : 'text-fg/90'}`}>
                         {row.notMoney ? (row.value ?? 0).toLocaleString() : `${row.neg ? '-' : ''}₱${Math.abs(row.value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                       </td>
                     </tr>
@@ -259,17 +259,17 @@ export default function AnalyticsTab({ ctx }) {
             <div className="lg:col-span-2 bg-surface border border-white/10 rounded-xl p-4 flex flex-col max-h-80">
               <div className="flex justify-between items-center mb-3 border-b border-white/10 pb-2 flex-wrap gap-2">
                 <h3 className="text-fg font-bold text-sm">Daily Revenue Trend</h3>
-                <button onClick={exportAnalyticsToPDF} className="text-[10px] bg-brand/10 border border-brand/30 text-brand-text px-3 py-1.5 rounded hover:bg-brand hover:text-on-brand transition font-bold uppercase tracking-wider">
+                <button onClick={exportAnalyticsToPDF} className="text-[10px] bg-brand/10 border border-brand/30 text-brand-text px-3 py-2 rounded hover:bg-brand hover:text-on-brand transition font-bold uppercase tracking-wider">
                   Export Analytics PDF
                 </button>
               </div>
               {salesTrendData && (
                 <div className="flex items-center justify-between gap-3 flex-wrap mb-3 -mt-1">
-                  <div className="inline-flex bg-white/5 border border-white/10 rounded-lg p-0.5">
+                  <div className="inline-flex bg-white/5 border border-white/10 rounded-lg p-1">
                     {[['week', 'Week'], ['month', 'Month']].map(([id, label]) => (
                       <button key={id}
                         onClick={() => { setSalesTrendPeriod(id); fetchSalesTrend(id); }}
-                        className={`px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-wider transition ${salesTrendPeriod === id ? 'bg-brand text-on-brand' : 'text-fg/70 hover:text-fg'}`}>
+                        className={`px-3 py-1 rounded text-[10px] font-black uppercase tracking-wider transition ${salesTrendPeriod === id ? 'bg-brand text-on-brand' : 'text-fg/70 hover:text-fg'}`}>
                         {label}
                       </button>
                     ))}
@@ -325,13 +325,13 @@ export default function AnalyticsTab({ ctx }) {
 
             <div className="bg-surface border border-white/10 rounded-xl p-4 min-w-0">
               <h3 className="text-fg text-xs font-bold uppercase tracking-wider mb-3 border-b border-white/10 pb-2">Top 5 Best Sellers</h3>
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {tp.length === 0 ? (
                   <p className="text-fg/65 text-sm italic">No sales data yet.</p>
                 ) : tp.map((p, i) => (
                   <div key={i} className="flex justify-between items-center gap-3 text-sm">
                     <span className="font-bold text-fg/80 truncate" title={p.name}><span className="text-fg/65">#{i + 1}</span> {p.name}</span>
-                    <span className="text-brand-text font-black bg-accent/10 px-2 py-0.5 rounded shrink-0 tabular-nums">{p.qty}x</span>
+                    <span className="text-brand-text font-black bg-accent/10 px-2 py-1 rounded shrink-0 tabular-nums">{p.qty}x</span>
                   </div>
                 ))}
               </div>
@@ -347,7 +347,7 @@ export default function AnalyticsTab({ ctx }) {
                   <h3 className="text-danger text-xs font-bold uppercase tracking-wider mb-3 border-b border-red-900/30 pb-2 flex items-center gap-2">
                     <AlertTriangle size={14} className="text-danger" /> Low Stock (Risk)
                   </h3>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {ls.length === 0 ? <p className="text-fg/80 text-xs">All items have adequate supply.</p>
                     : lsPage.pageItems.map(item => (
                       <div key={item._id} className="flex justify-between items-center text-sm">
@@ -367,7 +367,7 @@ export default function AnalyticsTab({ ctx }) {
                   <h3 className="text-fg/70 text-xs font-bold uppercase tracking-wider mb-3 border-b border-white/10 pb-2 flex items-center gap-2">
                     <BarChart2 size={14}/> Overstock Watch
                   </h3>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {hs.length === 0 ? <p className="text-fg/80 text-xs">No items exceed 30 days of supply.</p>
                     : hsPage.pageItems.map(item => (
                       <div key={item._id} className="flex justify-between items-center text-sm">
@@ -375,7 +375,7 @@ export default function AnalyticsTab({ ctx }) {
                           <span className="text-fg/80 truncate font-semibold" title={String((item.itemName) ?? '')}>{item.itemName}</span>
                           <span className="text-fg/70 text-[10px]">{qtyUnit(item)}</span>
                         </div>
-                        <div className="flex flex-col items-end gap-0.5">
+                        <div className="flex flex-col items-end gap-1">
                           <span className="text-fg/70 font-bold text-xs">{isFinite(item.daysOfSupply) ? `~${Math.floor(item.daysOfSupply)}d supply` : '∞ supply'}</span>
                           {item.tiedUpCapital > 0 && <span className="text-warning text-[10px] font-mono">₱{Number(item.tiedUpCapital).toFixed(0)} tied</span>}
                         </div>
@@ -388,7 +388,7 @@ export default function AnalyticsTab({ ctx }) {
                   <h3 className="text-warning text-xs font-bold uppercase tracking-wider mb-3 border-b border-yellow-900/30 pb-2 flex items-center gap-2">
                     <TrendingDown size={14} className="text-warning" /> Slow Movers
                   </h3>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {sm.length === 0 ? <p className="text-fg/80 text-xs">Nothing selling unusually slowly.</p>
                     : smPage.pageItems.map(item => (
                       <div key={item._id} className="flex justify-between items-center text-sm">
@@ -396,7 +396,7 @@ export default function AnalyticsTab({ ctx }) {
                           <span className="text-fg/80 truncate font-semibold" title={String((item.itemName) ?? '')}>{item.itemName}</span>
                           <span className="text-fg/65 text-[10px]">{qtyUnit(item)} on hand</span>
                         </div>
-                        <div className="flex flex-col items-end gap-0.5">
+                        <div className="flex flex-col items-end gap-1">
                           <span className="text-warning font-bold text-xs whitespace-nowrap">{isFinite(item.daysOfSupply) ? `~${Math.floor(item.daysOfSupply)}d supply` : '∞'}</span>
                           {item.tiedUpCapital > 0 && <span className="text-warning text-[10px] font-mono">₱{Number(item.tiedUpCapital).toFixed(0)} tied</span>}
                         </div>
@@ -409,7 +409,7 @@ export default function AnalyticsTab({ ctx }) {
                   <h3 className="text-danger text-xs font-bold uppercase tracking-wider mb-3 border-b border-red-900/30 pb-2 flex items-center gap-2">
                     <XCircle size={14} className="text-danger" /> No Sales in 30 Days
                   </h3>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {dead.length === 0 ? <p className="text-fg/80 text-xs">No idle stock. Everything moved in the last 30 days.</p>
                     : deadPage.pageItems.map(item => (
                       <div key={item._id} className="flex justify-between items-center text-sm">
