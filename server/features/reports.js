@@ -2391,7 +2391,7 @@ app.get('/api/reports/books-health', verifyToken, ...canViewReports, async (req,
     const [orders, bills, inventory, clients, suppliers, advances, funds] = await Promise.all([
       Order.find({ ...scope, status: { $nin: ['Cancelled', 'Voided', 'Parked'] } },
         { total: 1, arPaidAmount: 1, refundedAmount: 1, arSettled: 1, paidAtSale: 1, paymentMethod: 1, isComplimentary: 1, status: 1, isParked: 1, depositRemaining: 1, depositAccount: 1, arPayments: 1, arAccount: 1 }).lean(),
-      Bill.find({ ...scope, status: { $in: ['Approved', 'Partially Paid'] } }, { amount: 1, paidAmount: 1 }).lean(),
+      Bill.find({ ...scope, status: { $ne: 'Paid' } }, { amount: 1, paidAmount: 1, status: 1, source: 1 }).lean(),
       Inventory.find(scope, { stockQty: 1, unitCost: 1 }).lean(),
       ClientAccount.find(tenantScope(req), { creditBalance: 1 }).lean(),
       Supplier.find(tenantScope(req), { creditBalance: 1 }).lean(),
@@ -2407,7 +2407,13 @@ app.get('/api/reports/books-health', verifyToken, ...canViewReports, async (req,
       // face value reports a divergence that does not exist.
       .reduce((s, o) => s + Math.max(0, (Number(o.total) || 0) - (Number(o.refundedAmount) || 0) - (Number(o.arPaidAmount) || 0)), 0));
 
-    const apDocs = r2(bills.reduce((s, b) => s + Math.max(0, (Number(b.amount) || 0) - (Number(b.paidAmount) || 0)), 0));
+    // A bill is in Accounts Payable once its debt is booked: a delivery's bill
+    // (source PO) from the moment the goods are received - even while it waits
+    // for the supplier's invoice, or is disputed - an opening payable always,
+    // and a typed-in bill once approved. Counting only approved bills showed
+    // every received-but-not-yet-invoiced delivery as a gap.
+    const inAp = (b) => b.source === 'PO' || b.source === 'Opening' || ['Approved', 'Partially Paid'].includes(b.status);
+    const apDocs = r2(bills.filter(inAp).reduce((s, b) => s + Math.max(0, (Number(b.amount) || 0) - (Number(b.paidAmount) || 0)), 0));
     const stockDocs = r2(inventory.reduce((s, i) => s + (Number(i.stockQty) || 0) * (Number(i.unitCost) || 0), 0));
     const clientCredit = r2(clients.reduce((s, c) => s + (Number(c.creditBalance) || 0), 0));
     const supplierCredit = r2(suppliers.reduce((s, x) => s + (Number(x.creditBalance) || 0), 0));
@@ -2433,7 +2439,7 @@ app.get('/api/reports/books-health', verifyToken, ...canViewReports, async (req,
 
     const checks = [
       check('ar', 'Receivables', arDocs, glOf('120000'), 'Open invoices in the A/R Report should add up to Accounts Receivable.'),
-      check('ap', 'Payables', apDocs, glOf('220000'), 'Unpaid approved bills should add up to Accounts Payable.'),
+      check('ap', 'Payables', apDocs, glOf('220000'), 'Unpaid bills in the books (received deliveries, opening payables, approved bills) should add up to Accounts Payable.'),
       check('inventory', 'Inventory', stockDocs, glOf('130000'), 'Stock on hand × unit cost should equal the Inventory account. Balance Sheet → Reconcile Inventory posts the difference.'),
       check('deposits', 'Customer deposits', depositsNew, glOf('260200'), 'Deposits held on orders and on the Advances screen should equal Customer Advances / Deposits.'),
       ...(depositsLegacy > 0 || Math.abs(glOf('260000')) > 0.01
