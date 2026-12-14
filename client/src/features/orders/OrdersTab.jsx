@@ -2176,7 +2176,12 @@ export default function OrdersTab({ ctx }) {
                                               </>
                                                 );
                                               })()}
-                                              <button onClick={() => applyDiscount(order._id)} className="bg-accent hover:bg-accent/80 text-on-brand px-2 rounded font-black transition h-6 flex items-center border border-accent/20"><Check size={12} /></button>
+                                              <button onClick={() => {
+                                                  // A ₱ total typed in the second box wins - it used to apply only on Enter, so ✓ applied nothing.
+                                                  const t = String(totalInputs[order._id] || '').trim();
+                                                  if (t !== '') { applyDiscount(order._id, false, t); setTotalInputs(prev => ({ ...prev, [order._id]: '' })); }
+                                                  else applyDiscount(order._id);
+                                                }} title="Apply the discount" aria-label="Apply the discount" className="bg-accent hover:bg-accent/80 text-on-brand px-2 rounded font-black transition h-6 flex items-center border border-accent/20"><Check size={12} /></button>
                                               {order.discountPercent > 0 && order.discountType !== 'SC/PWD' && (
                                                 <button onClick={() => applyDiscount(order._id, true)} className="bg-red-700 text-white px-2 rounded font-black h-6 border border-red-500 flex items-center"><X size={12} /></button>
                                               )}
