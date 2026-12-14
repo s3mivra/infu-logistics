@@ -48,7 +48,7 @@ function MailAccountForm({ apiFetch, onSaved }) {
   const saved = d.account;
   return (
     <div className="border border-white/10 rounded-xl p-3 space-y-2 bg-white/[0.02]">
-      <p className="text-[10px] font-bold uppercase tracking-wider text-fg/70">Mail account <span className="normal-case tracking-normal font-normal text-fg/60">· superadmin only - the owner does not see this</span></p>
+      <p className="text-[10px] font-bold uppercase tracking-wider text-fg/70">Mail account <span className="normal-case tracking-normal font-normal text-fg/60">· owner and superadmin only</span></p>
       {d.source === 'server' && <p className="text-xs text-warning">The server has its own mail settings, and those are used. What you save here applies only if they are removed.</p>}
       {d.passwordUnreadable && <p className="text-xs text-danger font-bold">The saved password can no longer be read (the server's secret was changed). Type the app password again and save.</p>}
       <form onSubmit={e => { e.preventDefault(); put({ ...f, host: f.host || 'smtp.gmail.com', port: Number(f.port) || 587, from: f.from || f.user }); }} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -110,12 +110,13 @@ export default function MailSettingsCard({ apiFetch, isSuperAdmin = false }) {
   return (
     <div className="bg-surface border border-white/10 rounded-2xl p-5 space-y-3">
       <h3 className="text-sm font-black text-fg flex items-center gap-2"><Mail size={16} className="text-brand-text" /> Email</h3>
-      {isSuperAdmin && <MailAccountForm apiFetch={apiFetch} onSaved={load} />}
+      {/* Shown to whoever the server allows: the superadmin and the Owner. */}
+      <MailAccountForm apiFetch={apiFetch} onSaved={load} />
       {!state.configured ? (
         <p className="text-xs text-fg/80 leading-relaxed">
           {isSuperAdmin
             ? 'Email is not set up yet. Fill in the mail account above, save, then send a test.'
-            : 'Email is not set up yet, so the app sends none. Ask your administrator to connect a mail account. Until then, statements can still be sent from your own mail app.'}
+            : 'Email is not set up yet, so the app sends none. Ask the owner to connect the company Gmail above. Until then, statements can still be sent from your own mail app.'}
         </p>
       ) : (
         <p className="text-xs text-fg/70">Sent from <span className="font-bold text-fg/80">{state.from}</span>. Everything below is off until you switch it on.</p>

@@ -116,7 +116,11 @@ export default function registerNotify(ctx) {
   };
   // Once at start-up; again after every change below.
   loadAccount().catch(err => log?.error?.({ err }, 'Could not load the mail account'));
-  const canAccount = [verifyToken, requireStaff, requireSuperAdmin];
+  // The superadmin, or the business Owner: they enter the company's own Gmail
+  // and app password. Other staff never see or change the sending account.
+  const ownerOrSuper = (req, res, next) => (req.user?.role === 'superadmin' || String(req.user?.role || '').toLowerCase() === 'owner'
+    ? next() : res.status(403).json({ success: false, error: 'Only the owner can change the mail account.' }));
+  const canAccount = [verifyToken, requireStaff, ownerOrSuper];
 
   app.get('/api/mail/account', ...canAccount, async (req, res) => {
     try {
