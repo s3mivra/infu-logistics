@@ -40,7 +40,7 @@ export default function HelpButton() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label="Have a problem? Get help"
-        className="fixed bottom-5 left-3 sm:left-5 z-40 flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white font-black text-xs px-3.5 py-2.5 rounded-full shadow-xl shadow-red-900/40 active:scale-95 transition">
+        className="fixed bottom-5 left-3 sm:left-5 z-40 flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-black text-xs px-4 py-3 rounded-full shadow-xl shadow-red-900/40 active:scale-95 transition">
         <LifeBuoy size={16} /> {waiting ? 'Help is coming' : 'Need help?'}
       </button>
       {open && (
@@ -48,7 +48,7 @@ export default function HelpButton() {
           <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-sm p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <h3 className="text-lg font-black text-fg">Have a problem?</h3>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>
             </div>
             {waiting && <p className="text-sm text-success font-bold">The team has been told. They will contact you by email or phone soon.</p>}
             <p className="text-xs text-fg/75">{waiting ? 'Anything to add? It goes to the same request.' : 'Tell us what is wrong (optional). The team gets an alert at once and will contact you.'}</p>

@@ -78,7 +78,7 @@ export default function PortalGuide({ quoteOnly, showPrices, hasQr }) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-fg font-bold text-xs">{s.title}</p>
-                  <p className="text-fg/75 text-[11px] leading-snug mt-0.5">{s.text}</p>
+                  <p className="text-fg/75 text-[11px] leading-snug mt-1">{s.text}</p>
                 </div>
               </li>
             ))}

@@ -176,7 +176,7 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
   >
     {/* Product image - only present when the "Product Images" setting is on
         (the server strips product.image for customers when disabled). */}
-    <div className="w-full h-24 sm:h-28 mb-2.5 rounded-xl flex items-center justify-center overflow-hidden" style={{ background: 'color-mix(in srgb, currentColor 6%, transparent)' }}>
+    <div className="w-full h-24 sm:h-28 mb-3 rounded-xl flex items-center justify-center overflow-hidden" style={{ background: 'color-mix(in srgb, currentColor 6%, transparent)' }}>
       {product.image
         ? <img src={product.image} alt={product.name} loading="lazy" className="w-full h-full object-contain p-2" style={{ filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.55))' }} />
         : <Package size={32} className="opacity-20" />}
@@ -184,8 +184,8 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
     <div className="flex items-start justify-between gap-2">
       <h3 className="font-bold text-fg text-[13px] sm:text-sm leading-snug">{product.name}</h3>
       <div className="flex flex-col items-end gap-1 shrink-0">
-        {hasSale && <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-orange-500 text-white">Sale</span>}
-        <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
+        {hasSale && <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-orange-500 text-white">Sale</span>}
+        <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
           {unavailable ? 'Out of Stock' : maxOf(product) <= 10 ? `Only ${maxOf(product)} left` : 'In Stock'}
         </span>
       </div>
@@ -196,7 +196,7 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
         <div className="min-w-0">
           <p className={`font-black text-sm leading-none ${hasSale ? 'text-warning' : 'text-fg'}`}>{peso(net)}</p>
           {(hasSale || discount > 0) && (
-            <p className="text-fg/65 text-[10px] line-through mt-0.5">{peso(base)}</p>
+            <p className="text-fg/65 text-[10px] line-through mt-1">{peso(base)}</p>
           )}
         </div>
       ) : (
@@ -1031,7 +1031,7 @@ export default function ClientOrderPage() {
   // Support CTA, reused across the success screen, the queue and the cart.
   const SupportLink = ({ label = supportLabel, className = '' }) => (supportLink ? (
     <a href={supportLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-      className={`inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 transition rounded-lg px-3 py-1.5 text-[11px] font-black text-fg ${className}`}>
+      className={`inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 transition rounded-lg px-3 py-2 text-[11px] font-black text-fg ${className}`}>
       {label} →
     </a>
   ) : null);
@@ -1050,7 +1050,7 @@ export default function ClientOrderPage() {
           <p className="text-[10px] uppercase tracking-widest text-fg/70 font-black mb-1">Order Reference (show to staff)</p>
           <p className="text-brand-text font-mono font-black text-lg tracking-wider">{successOrder.orderNumber}</p>
           {successOrder.billingNumber && (
-            <p className="text-fg/75 text-[11px] font-mono mt-0.5">Billing: <span className="text-fg/80 font-bold">{successOrder.billingNumber}</span></p>
+            <p className="text-fg/75 text-[11px] font-mono mt-1">Billing: <span className="text-fg/80 font-bold">{successOrder.billingNumber}</span></p>
           )}
         </div>
 
@@ -1143,8 +1143,8 @@ export default function ClientOrderPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-text">Order Slip</p>
-                    <p className="font-mono font-black text-sm mt-0.5">{slipOrder.orderNumber}</p>
-                    <span className={`inline-block mt-1.5 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    <p className="font-mono font-black text-sm mt-1">{slipOrder.orderNumber}</p>
+                    <span className={`inline-block mt-2 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${
                       terminated ? 'bg-red-100 text-red-700'
                       : stepIdx >= 4 ? 'bg-emerald-100 text-emerald-700'
                       : slipOrder.status === 'Partially Fulfilled' ? 'bg-blue-100 text-blue-700'
@@ -1162,7 +1162,7 @@ export default function ClientOrderPage() {
                   <p className="font-bold text-sm leading-tight">{clientInfo?.name || clientInfo?.username || 'Client'}</p>
                   {clientInfo?.clientCode && <p className="text-[11px] text-brand-text font-mono">{clientInfo.clientCode}</p>}
                 </div>
-                <div className="sm:text-right space-y-0.5">
+                <div className="sm:text-right space-y-1">
                   <p className="text-[10px] font-black uppercase tracking-[0.15em] text-brand-text mb-1">Details</p>
                   <p className="text-[11.5px]"><span className="text-brand-text">Placed </span>{formatDateTime(slipOrder.createdAt)}</p>
                   {slipOrder.billingNumber && (
@@ -1177,7 +1177,7 @@ export default function ClientOrderPage() {
               {/* Status + progress rail */}
               <div className="px-5 py-4 border-b border-neutral-200">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full ${
+                  <span className={`text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${
                     terminated ? 'bg-red-100 text-red-700'
                     : stepIdx >= 4 ? 'bg-emerald-100 text-emerald-700'
                     : 'bg-amber-100 text-amber-800'}`}>
@@ -1202,7 +1202,7 @@ export default function ClientOrderPage() {
                             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${done ? 'bg-neutral-900' : 'bg-neutral-300'}`} />
                             <span className={`h-0.5 flex-1 ${i === SLIP_STEPS.length - 1 ? 'bg-transparent' : track(i < stepIdx)}`} />
                           </div>
-                          <p className={`text-[10px] leading-tight mt-1.5 px-0.5 text-center ${done ? 'text-neutral-900 font-bold' : 'text-neutral-600'}`}>{s}</p>
+                          <p className={`text-[10px] leading-tight mt-2 px-1 text-center ${done ? 'text-neutral-900 font-bold' : 'text-neutral-600'}`}>{s}</p>
                         </li>
                       );
                     })}
@@ -1215,7 +1215,7 @@ export default function ClientOrderPage() {
                   const doneU = (slipOrder.items || []).reduce((s, it) => s + (it.fulfilledQty || 0), 0);
                   const totU  = (slipOrder.items || []).reduce((s, it) => s + (it.quantity || 0), 0);
                   return (
-                    <p className="text-[11px] font-bold text-blue-600 mt-2.5 flex items-center gap-1">
+                    <p className="text-[11px] font-bold text-blue-600 mt-3 flex items-center gap-1">
                       <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500" />
                       Partial dispatch - {doneU} of {totU} unit{totU === 1 ? '' : 's'} delivered; the rest are being prepared.
                     </p>
@@ -1263,14 +1263,14 @@ export default function ClientOrderPage() {
                           </span>
                         )}
                         {slipOrder.status === 'Partially Fulfilled' && (item.fulfilledQty || 0) > 0 && (item.fulfilledQty || 0) < (item.quantity || 0) && (
-                          <span className="text-[10px] font-black block mt-0.5">
+                          <span className="text-[10px] font-black block mt-1">
                             <span className="text-emerald-600">Fulfilled: {item.fulfilledQty}</span>
                             <span className="text-neutral-600"> | </span>
                             <span className="text-amber-600">Remaining: {Math.max(0, (item.quantity || 0) - (item.fulfilledQty || 0))}</span>
                           </span>
                         )}
                         {slipOrder.status === 'Partially Fulfilled' && (item.fulfilledQty || 0) >= (item.quantity || 0) && (item.quantity || 0) > 0 && (
-                          <span className="text-[10px] font-black block mt-0.5 text-emerald-600">✓ Fulfilled: {item.quantity}</span>
+                          <span className="text-[10px] font-black block mt-1 text-emerald-600">✓ Fulfilled: {item.quantity}</span>
                         )}
                       </span>
                       <span className="text-right tabular-nums text-brand-text">{sizeLabel || '-'}</span>
@@ -1287,7 +1287,7 @@ export default function ClientOrderPage() {
                     {totalQty} item{totalQty === 1 ? '' : 's'}
                   </span>
                   <span className="text-right">
-                    <span className="text-[10px] font-black uppercase tracking-[0.12em] text-brand-text block leading-none mb-0.5">{slipOrder.originalTotal ? 'Total after return' : 'Total'}</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.12em] text-brand-text block leading-none mb-1">{slipOrder.originalTotal ? 'Total after return' : 'Total'}</span>
                     <span className="font-black text-base tabular-nums leading-none">{peso(orderTotal(slipOrder))}</span>
                     {slipOrder.originalTotal && <span className="block text-[10px] text-neutral-600">Original {peso(slipOrder.originalTotal)}, less {peso(slipOrder.originalTotal - slipOrder.total)} returned</span>}
                     {orderDiscount(slipOrder) > 0.004 && <span className="block text-[10px] text-success font-bold">incl. ₱{orderDiscount(slipOrder).toFixed(2)} discount</span>}
@@ -1320,11 +1320,11 @@ export default function ClientOrderPage() {
             {/* Actions that belong to the portal, not the document */}
             <div className="px-4 sm:px-5 pb-4 space-y-2">
               {STATUS_VIEW(slipOrder.status).needsProof && supportLink && (
-                <SupportLink className="w-full justify-center py-2.5" />
+                <SupportLink className="w-full justify-center py-3" />
               )}
               {STATUS_VIEW(slipOrder.status).canConfirm && !slipOrder.clientReceived && (
                 <button onClick={() => confirmReceived(slipOrder._id)}
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 transition rounded-xl px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider">
+                  className="w-full bg-emerald-500 hover:bg-emerald-400 transition rounded-xl px-3 py-3 text-[11px] font-black text-white uppercase tracking-wider">
                   I received my order
                 </button>
               )}
@@ -1337,7 +1337,7 @@ export default function ClientOrderPage() {
                   {(slipOrder.items || []).map((it, i) => (
                     <div key={i} className="flex items-center justify-between gap-3 text-sm sm:text-xs py-1 border-b border-white/5 last:border-0">
                       <span className={`flex-1 min-w-0 break-words leading-snug ${Number(editDraft.qty[i]) === 0 ? 'line-through text-fg/50' : 'text-fg'}`}>{it.name}</span>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button type="button" aria-label={`Less ${it.name}`} onClick={() => setEditDraft(d => ({ ...d, qty: d.qty.map((q, j) => (j === i ? Math.max(0, Number(q) - 1) : q)) }))}
                           className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white/10 active:bg-white/20 text-fg text-base font-black touch-manipulation select-none">−</button>
                         <span className="w-9 text-center font-mono font-bold tabular-nums">{editDraft.qty[i]}</span>
@@ -1349,7 +1349,7 @@ export default function ClientOrderPage() {
                   {(editDraft.adds || []).map((a, k) => (
                     <div key={`add-${k}`} className="flex items-center justify-between gap-3 text-sm sm:text-xs py-1 border-b border-white/5 last:border-0">
                       <span className="flex-1 min-w-0 break-words leading-snug text-brand-text">+ {a.name}</span>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button type="button" aria-label={`Less ${a.name}`} onClick={() => setEditDraft(d => ({ ...d, adds: d.adds.map((x, j) => (j === k ? { ...x, quantity: Math.max(0, x.quantity - 1) } : x)).filter(x => x.quantity > 0) }))}
                           className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg bg-white/10 active:bg-white/20 text-fg text-base font-black touch-manipulation select-none">−</button>
                         <span className="w-9 text-center font-mono font-bold tabular-nums">{a.quantity}</span>
@@ -1376,19 +1376,19 @@ export default function ClientOrderPage() {
                   <p className="text-[10.5px] text-fg/60">Set a line to 0 to remove it. Prices follow your current price; we check stock when you save.</p>
                   <div className="flex flex-col-reverse sm:flex-row gap-2">
                     <button type="button" disabled={editSaving} onClick={() => saveEdit(slipOrder)}
-                      className="w-full sm:flex-1 bg-brand text-on-brand rounded-xl py-3.5 sm:py-2.5 text-[11px] font-black uppercase tracking-wider disabled:opacity-50">{editSaving ? 'Saving…' : 'Save changes'}</button>
+                      className="w-full sm:flex-1 bg-brand text-on-brand rounded-xl py-4 sm:py-3 text-[11px] font-black uppercase tracking-wider disabled:opacity-50">{editSaving ? 'Saving…' : 'Save changes'}</button>
                     <button type="button" onClick={() => setEditDraft(null)} className="w-full sm:w-auto py-3 sm:py-0 px-3 text-[11px] font-bold text-fg/70 underline">Cancel</button>
                   </div>
                 </div>
               ) : (
                 <button type="button" onClick={() => setEditDraft({ orderId: slipOrder._id, qty: (slipOrder.items || []).map(it => Number(it.quantity) || 0), adds: [] })}
-                  className="w-full border border-brand/40 text-brand-text hover:bg-brand/10 transition rounded-xl px-3 py-2.5 text-[11px] font-black uppercase tracking-wider">
+                  className="w-full border border-brand/40 text-brand-text hover:bg-brand/10 transition rounded-xl px-3 py-3 text-[11px] font-black uppercase tracking-wider">
                   Change order
                 </button>
               ))}
               {['Pending', 'Reserved'].includes(slipOrder.status) && unpaid(slipOrder) && (
                 <button onClick={() => cancelOrder(slipOrder._id)}
-                  className="w-full border border-red-500/30 text-danger hover:bg-red-500/10 transition rounded-xl px-3 py-2.5 text-[11px] font-black uppercase tracking-wider">
+                  className="w-full border border-red-500/30 text-danger hover:bg-red-500/10 transition rounded-xl px-3 py-3 text-[11px] font-black uppercase tracking-wider">
                   Cancel order
                 </button>
               )}
@@ -1537,7 +1537,7 @@ export default function ClientOrderPage() {
                 <X size={16} />
               </button>
             </div>
-            <div className="p-3 space-y-1.5">
+            <div className="p-3 space-y-2">
               <button
                 onClick={() => { setMenuOpen(false); setQueueOpen(true); fetchMyOrders(); }}
                 className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold text-fg/70 hover:text-fg hover:bg-white/5 transition"
@@ -1600,20 +1600,20 @@ export default function ClientOrderPage() {
               </button>
             </div>
             {myDeposits?.balance > 0 && (
-              <div className="mx-4 mt-3 rounded-xl border border-green-500/25 bg-green-500/10 px-3 py-2.5">
+              <div className="mx-4 mt-3 rounded-xl border border-green-500/25 bg-green-500/10 px-3 py-3">
                 <div className="flex justify-between items-baseline text-xs">
                   <span className="text-fg/75 font-bold">Deposit on file</span>
                   <span className="text-success font-black tabular-nums">{peso(myDeposits.balance)}</span>
                 </div>
-                <p className="text-[10px] text-fg/65 mt-0.5">Paid ahead of your orders. Our team applies it to your next invoice.</p>
+                <p className="text-[10px] text-fg/65 mt-1">Paid ahead of your orders. Our team applies it to your next invoice.</p>
               </div>
             )}
             {/* Filter chips - group the many granular statuses into what a client
                 actually asks about: still moving, partial, cancelled, or done. */}
-            <div className="flex gap-1.5 px-4 py-2.5 overflow-x-auto scrollbar-hide custom-scrollbar border-b border-white/5 flex-shrink-0">
+            <div className="flex gap-2 px-4 py-3 overflow-x-auto scrollbar-hide custom-scrollbar border-b border-white/5 flex-shrink-0">
               {FILTER_BUCKETS.map(b => (
                 <button key={b.key} onClick={() => setOrderFilter(b.key)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition flex-shrink-0
+                  className={`px-3 py-2 rounded-full text-[11px] font-bold whitespace-nowrap transition flex-shrink-0
                     ${orderFilter === b.key ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}>
                   {b.label}
                 </button>
@@ -1647,11 +1647,11 @@ export default function ClientOrderPage() {
                       {q.quoteNotes && <p className="text-[11px] text-fg/75 mt-1 leading-relaxed">{q.quoteNotes}</p>}
                       <div className="flex gap-2 mt-3">
                         <button onClick={() => acceptQuote(q)}
-                          className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-black py-2.5 rounded-xl text-[11px] uppercase tracking-widest transition">
+                          className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-black py-3 rounded-xl text-[11px] uppercase tracking-widest transition">
                           Accept
                         </button>
                         <button onClick={() => declineQuote(q)}
-                          className="px-4 border border-white/15 text-fg/75 hover:text-fg font-bold py-2.5 rounded-xl text-[11px] uppercase tracking-widest transition">
+                          className="px-4 border border-white/15 text-fg/75 hover:text-fg font-bold py-3 rounded-xl text-[11px] uppercase tracking-widest transition">
                           Decline
                         </button>
                       </div>
@@ -1698,13 +1698,13 @@ export default function ClientOrderPage() {
                     </div>
 
                     <div className="p-4 cursor-pointer" onClick={() => setSlipOrder(o)}>
-                      {v.msg && <p className="text-fg/75 text-[11px] leading-snug mb-2.5">{v.msg}</p>}
+                      {v.msg && <p className="text-fg/75 text-[11px] leading-snug mb-3">{v.msg}</p>}
                       {o.revision > 0 && (
-                        <p className="text-info text-[11px] leading-snug mb-2.5 font-bold">Updated by our team{o.amendments?.length ? `: ${o.amendments[o.amendments.length - 1].reason}` : ''}</p>
+                        <p className="text-info text-[11px] leading-snug mb-3 font-bold">Updated by our team{o.amendments?.length ? `: ${o.amendments[o.amendments.length - 1].reason}` : ''}</p>
                       )}
 
                       {/* Item summary */}
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         {shown.map((it, i) => (
                           <div key={i} className="flex items-center justify-between gap-3 text-xs">
                             <span className="text-fg/70 truncate min-w-0">
@@ -1740,22 +1740,22 @@ export default function ClientOrderPage() {
                         {v.needsProof && <SupportLink className="" />}
                         {v.canConfirm && (
                           o.clientReceived ? (
-                            <p className="text-[11px] font-black inline-flex items-center gap-1.5 text-success"><CheckCircle size={14} /> Received - thank you!</p>
+                            <p className="text-[11px] font-black inline-flex items-center gap-2 text-success"><CheckCircle size={14} /> Received - thank you!</p>
                           ) : (
                             <button onClick={e => { e.stopPropagation(); confirmReceived(o._id); }}
-                              className="bg-emerald-500 hover:bg-emerald-400 transition rounded-full px-4 py-1.5 text-[11px] font-black text-fg uppercase tracking-wider">
+                              className="bg-emerald-500 hover:bg-emerald-400 transition rounded-full px-4 py-2 text-[11px] font-black text-fg uppercase tracking-wider">
                               I received my order
                             </button>
                           )
                         )}
                         {['Pending', 'Reserved'].includes(o.status) && unpaid(o) && (
                           <button onClick={e => { e.stopPropagation(); cancelOrder(o._id); }}
-                            className="border border-red-500/30 text-danger hover:bg-red-500/10 transition rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-wider">
+                            className="border border-red-500/30 text-danger hover:bg-red-500/10 transition rounded-full px-4 py-2 text-[11px] font-black uppercase tracking-wider">
                             Cancel order
                           </button>
                         )}
                         <button onClick={() => setSlipOrder(o)}
-                          className="border border-white/10 text-fg/65 hover:text-fg hover:border-white/20 transition rounded-full px-4 py-1.5 text-[11px] font-black uppercase tracking-wider">
+                          className="border border-white/10 text-fg/65 hover:text-fg hover:border-white/20 transition rounded-full px-4 py-2 text-[11px] font-black uppercase tracking-wider">
                           View slip
                         </button>
                       </div>
@@ -1797,7 +1797,7 @@ export default function ClientOrderPage() {
               <div className="p-5 overflow-y-auto custom-scrollbar">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-fg text-lg leading-snug">{p.name}</h3>
-                  <span className={`shrink-0 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
+                  <span className={`shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
                     {unavailable ? 'Out of Stock' : maxOf(p) <= 10 ? `Only ${maxOf(p)} left` : 'In Stock'}
                   </span>
                 </div>
@@ -1840,7 +1840,7 @@ export default function ClientOrderPage() {
 
             <div className="flex-1 overflow-y-auto p-5 space-y-6">
               {settingsMsg && (
-                <p className={`text-xs font-bold rounded-xl px-3 py-2.5 ${settingsMsg.tone === 'ok'
+                <p className={`text-xs font-bold rounded-xl px-3 py-3 ${settingsMsg.tone === 'ok'
                   ? 'bg-emerald-500/10 border border-emerald-500/30 text-success'
                   : 'bg-red-500/10 border border-red-500/30 text-danger'}`}>
                   {settingsMsg.text}
@@ -1849,7 +1849,7 @@ export default function ClientOrderPage() {
 
               {/* Account */}
               <section>
-                <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2 flex items-center gap-1.5">
+                <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2 flex items-center gap-2">
                   <UserCircle size={12} /> Account
                 </p>
                 <div className="bg-page-bg border border-white/10 rounded-xl p-4 space-y-3">
@@ -1870,41 +1870,41 @@ export default function ClientOrderPage() {
                     </div>
                   )}
                   <div>
-                    <label htmlFor="cp-username" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Username</label>
+                    <label htmlFor="cp-username" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Username</label>
                     <div className="flex gap-2">
                       <input id="cp-username" type="text" value={nameForm}
                         onChange={e => setNameForm(e.target.value)}
                         autoComplete="username" spellCheck="false"
-                        className="flex-1 min-w-0 bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 rounded-xl outline-none transition text-sm" />
+                        className="flex-1 min-w-0 bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 rounded-xl outline-none transition text-sm" />
                       <button onClick={saveUsername}
                         disabled={nameBusy || !nameForm.trim() || nameForm.trim().toLowerCase() === (clientInfo?.username || '')}
                         className="shrink-0 bg-brand hover:bg-brand-dark disabled:opacity-40 text-on-brand font-black px-4 rounded-xl transition text-xs uppercase tracking-wider">
                         {nameBusy ? <Loader2 size={14} className="animate-spin" /> : 'Save'}
                       </button>
                     </div>
-                    <p className="text-[10px] text-fg/65 mt-1.5">Letters, digits, dot, dash and underscore. This is what you sign in with.</p>
+                    <p className="text-[10px] text-fg/65 mt-2">Letters, digits, dot, dash and underscore. This is what you sign in with.</p>
                   </div>
                 </div>
               </section>
 
               {/* Password */}
               <section>
-                <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2 flex items-center gap-1.5">
+                <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2 flex items-center gap-2">
                   <KeyRound size={12} /> Password
                 </p>
-                <div className="bg-page-bg border border-white/10 rounded-xl p-4 space-y-2.5">
+                <div className="bg-page-bg border border-white/10 rounded-xl p-4 space-y-3">
                   {[
                     { key: 'current', label: 'Current password', auto: 'current-password' },
                     { key: 'next', label: 'New password', auto: 'new-password' },
                     { key: 'confirm', label: 'Confirm new password', auto: 'new-password' },
                   ].map(f => (
                     <div key={f.key}>
-                      <label htmlFor={`cp-pw-${f.key}`} className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">{f.label}</label>
+                      <label htmlFor={`cp-pw-${f.key}`} className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">{f.label}</label>
                       <div className="relative">
                         <input id={`cp-pw-${f.key}`} type={pwForm.show ? 'text' : 'password'}
                           value={pwForm[f.key]} autoComplete={f.auto}
                           onChange={e => setPwForm(p => ({ ...p, [f.key]: e.target.value }))}
-                          className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 pr-10 rounded-xl outline-none transition text-sm" />
+                          className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 pr-10 rounded-xl outline-none transition text-sm" />
                         {f.key === 'current' && (
                           <button type="button" onClick={() => setPwForm(p => ({ ...p, show: !p.show }))}
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-fg/65 hover:text-fg/70 transition"
@@ -1917,7 +1917,7 @@ export default function ClientOrderPage() {
                   ))}
                   <button onClick={savePassword}
                     disabled={pwBusy || !pwForm.current || pwForm.next.length < 8}
-                    className="w-full mt-1 bg-brand hover:bg-brand-dark disabled:opacity-40 text-on-brand font-black py-2.5 rounded-xl transition text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                    className="w-full mt-1 bg-brand hover:bg-brand-dark disabled:opacity-40 text-on-brand font-black py-3 rounded-xl transition text-xs uppercase tracking-wider flex items-center justify-center gap-2">
                     {pwBusy ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
                     Change password
                   </button>
@@ -1928,14 +1928,14 @@ export default function ClientOrderPage() {
               {/* Appearance - this client's own, not the shop's. Hidden while
                   there is only the one look. */}
               {CLIENT_THEMES.length > 1 && <section>
-                <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2 flex items-center gap-1.5">
+                <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2 flex items-center gap-2">
                   <Palette size={12} /> Appearance
                 </p>
                 <div className="bg-page-bg border border-white/10 rounded-xl p-4">
                   <div className="grid grid-cols-2 gap-2">
                     {CLIENT_THEMES.map(t => (
                       <button key={t.value} onClick={() => chooseTheme(t.value)}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition text-left ${
+                        className={`px-3 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition text-left ${
                           theme === t.value
                             ? 'bg-brand text-on-brand border-brand'
                             : 'bg-white/5 text-fg/65 border-white/10 hover:text-fg hover:bg-white/10'}`}>
@@ -1943,7 +1943,7 @@ export default function ClientOrderPage() {
                       </button>
                     ))}
                   </div>
-                  <p className="text-[10px] text-fg/65 mt-2.5">
+                  <p className="text-[10px] text-fg/65 mt-3">
                     {CLIENT_THEMES.find(t => t.value === theme)?.hint} · saved to your account, so it follows you to any device.
                     Changing it here never affects anyone else.
                   </p>
@@ -1972,8 +1972,8 @@ export default function ClientOrderPage() {
       )}
       {portal.portalAnnouncement && announcementOpen && (
         <div className="px-3 sm:px-4 pt-3">
-          <div className="flex items-start gap-2.5 bg-amber-500/10 border border-amber-500/30 text-warning rounded-2xl px-4 py-3">
-            <Megaphone size={16} className="shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 text-warning rounded-2xl px-4 py-3">
+            <Megaphone size={16} className="shrink-0 mt-1" />
             <p className="text-xs leading-snug flex-1">{portal.portalAnnouncement}</p>
             <button onClick={() => setAnnouncementOpen(false)} className="shrink-0 text-warning hover:text-amber-100 transition" aria-label="Dismiss announcement">
               <X size={14} />
@@ -2000,7 +2000,7 @@ export default function ClientOrderPage() {
               value={productSearch}
               onChange={e => setProductSearch(e.target.value)}
               placeholder="Search products by name or code…"
-              className="w-full bg-white/5 border border-white/10 focus:border-brand rounded-xl pl-9 pr-9 py-2.5 text-sm text-fg placeholder-fg/70 outline-none transition"
+              className="w-full bg-white/5 border border-white/10 focus:border-brand rounded-xl pl-9 pr-9 py-3 text-sm text-fg placeholder-fg/70 outline-none transition"
             />
             {productSearch && (
               <button onClick={() => setProductSearch('')} aria-label="Clear search"
@@ -2019,7 +2019,7 @@ export default function ClientOrderPage() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition flex-shrink-0
+              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition flex-shrink-0
                 ${activeCategory === cat ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}
             >
               {cat}
@@ -2042,7 +2042,7 @@ export default function ClientOrderPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-3">
             {visibleProducts.map(p => (
               <ProductCard key={p._id} product={p} onAdd={addToCart} onPreview={setPreviewProduct} showPrices={showPrices} />
             ))}
@@ -2055,7 +2055,7 @@ export default function ClientOrderPage() {
         <div className="fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] sm:w-auto max-w-sm">
           <button
             onClick={() => setCartOpen(true)}
-            className="w-full flex items-center justify-center gap-3 bg-brand hover:bg-brand-dark text-on-brand font-black px-6 py-3.5 rounded-2xl shadow-2xl shadow-brand/40 transition active:scale-95"
+            className="w-full flex items-center justify-center gap-3 bg-brand hover:bg-brand-dark text-on-brand font-black px-6 py-4 rounded-2xl shadow-2xl shadow-brand/40 transition active:scale-95"
           >
             <ShoppingCart size={18} />
             <span>{cartCount} item{cartCount !== 1 ? 's' : ''}</span>
@@ -2114,7 +2114,7 @@ export default function ClientOrderPage() {
                     ? <p className="text-danger text-[10px] font-bold">Out of stock - not ordered. Tap − to remove.</p>
                     : Number.isFinite(lineMax) && <p className="text-fg/65 text-[10px] tabular-nums">{lineMax} available</p>}
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                <div className="flex items-center gap-2 sm:gap-2 flex-shrink-0">
                   <button
                     onClick={() => changeQty(item.productId, -1)}
                     className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
@@ -2157,13 +2157,13 @@ export default function ClientOrderPage() {
                 { label: 'E-Wallets', methods: paymentGroups['E-Wallets'] || [] },
               ].filter(group => group.methods.length > 0).map(group => (
                 <div key={group.label}>
-                  <p className="text-[10px] font-bold text-fg/65 uppercase tracking-widest mb-1.5">{group.label}</p>
+                  <p className="text-[10px] font-bold text-fg/65 uppercase tracking-widest mb-2">{group.label}</p>
                   <div className="flex flex-wrap gap-2">
                     {group.methods.map(m => (
                       <button
                         key={m.name}
                         onClick={() => setPaymentMethod(m.name)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
+                        className={`px-3 py-2 rounded-lg text-xs font-bold border transition ${
                           paymentMethod === m.name
                             ? 'bg-brand text-on-brand border-brand'
                             : 'bg-white/5 text-fg/65 border-white/10 hover:border-white/30 hover:text-fg'
@@ -2179,7 +2179,7 @@ export default function ClientOrderPage() {
               {portal.paymentQrImage && (
                 <button
                   onClick={() => setShowQr(true)}
-                  className={`w-full mt-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition ${
+                  className={`w-full mt-1 flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition ${
                     qrScanned
                       ? 'bg-white/5 text-fg/75 border border-white/10 hover:bg-white/10'
                       : 'bg-brand text-on-brand hover:bg-brand/90'
@@ -2196,7 +2196,7 @@ export default function ClientOrderPage() {
                   order except this number. */}
               {needsReference && (
                 <div className="rounded-xl border border-brand/30 bg-brand/10 p-3 space-y-2">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <p className="text-[10px] font-black uppercase tracking-widest text-brand-text">
                       {isCheckPayment ? 'Check Number' : 'Reference Number'}
                     </p>
@@ -2208,7 +2208,7 @@ export default function ClientOrderPage() {
                     placeholder={isCheckPayment ? 'e.g. 0012345' : 'e.g. 0012 3456 7890'}
                     inputMode="text"
                     autoComplete="off"
-                    className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-2.5 rounded-xl outline-none transition text-sm font-bold tabular-nums"
+                    className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-3 rounded-xl outline-none transition text-sm font-bold tabular-nums"
                   />
                   {isCheckPayment && (
                     <div>
@@ -2217,7 +2217,7 @@ export default function ClientOrderPage() {
                         type="date"
                         value={paymentCheckDate}
                         onChange={e => setPaymentCheckDate(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 rounded-xl outline-none transition text-sm font-bold"
+                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 rounded-xl outline-none transition text-sm font-bold"
                       />
                     </div>
                   )}
@@ -2260,13 +2260,13 @@ export default function ClientOrderPage() {
                 <span className="text-fg font-black text-lg tabular-nums">{peso(cartTotal)}</span>
               </div>
             )}
-            <div className="bg-amber-500/10 border border-amber-500/30 text-warning rounded-xl px-3 py-2.5 text-[11px] leading-snug">
-              <p className="font-black uppercase tracking-wider mb-0.5">Pricing &amp; Payment</p>
+            <div className="bg-amber-500/10 border border-amber-500/30 text-warning rounded-xl px-3 py-3 text-[11px] leading-snug">
+              <p className="font-black uppercase tracking-wider mb-1">Pricing &amp; Payment</p>
               <p className="opacity-90">
                 {paymentInstructions
                   || 'Final total will be confirmed by our team. After placing the order, please contact us for payment.'}
               </p>
-              <SupportLink label={supportLabel} className="mt-1.5" />
+              <SupportLink label={supportLabel} className="mt-2" />
             </div>
             {quoteOnly ? (
               <>

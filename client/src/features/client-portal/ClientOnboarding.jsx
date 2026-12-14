@@ -72,7 +72,7 @@ export default function ClientOnboarding() {
   };
 
   const input = 'w-full bg-page-bg border border-white/10 rounded-xl px-4 py-3 text-fg font-bold outline-none focus:border-brand/60 transition placeholder-fg/70';
-  const label = 'text-xs text-fg/75 font-bold uppercase tracking-wider block mb-1.5';
+  const label = 'text-xs text-fg/75 font-bold uppercase tracking-wider block mb-2';
 
   return (
     <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-4">
@@ -88,13 +88,13 @@ export default function ClientOnboarding() {
         ) : loadError ? (
           <div className="space-y-4">
             <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3">
-              <AlertCircle size={14} className="flex-shrink-0 mt-0.5" /><span>{loadError}</span>
+              <AlertCircle size={14} className="flex-shrink-0 mt-1" /><span>{loadError}</span>
             </div>
             {/* A link already used to set up an account lands here too: the
                 way on is to sign in with the username and password chosen then. */}
             <div className="text-center">
               <p className="text-fg/75 text-sm mb-3">Already set up your account?</p>
-              <Link to="/client-login" data-testid="onboard-sign-in" className="inline-block bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-5 py-2.5 rounded-xl transition">Sign in</Link>
+              <Link to="/client-login" data-testid="onboard-sign-in" className="inline-block bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-5 py-3 rounded-xl transition">Sign in</Link>
             </div>
           </div>
         ) : done ? (
@@ -102,13 +102,13 @@ export default function ClientOnboarding() {
             <CheckCircle2 size={40} className="text-success mx-auto mb-3" />
             <p className="text-fg font-bold mb-1">You're all set!</p>
             <p className="text-fg/75 text-sm mb-5">Your account is ready. Sign in any time to place and track orders.</p>
-            <Link to="/client-login" className="inline-block bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-5 py-2.5 rounded-xl transition">Go to Sign In</Link>
+            <Link to="/client-login" className="inline-block bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-5 py-3 rounded-xl transition">Go to Sign In</Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             {error && (
               <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3">
-                <AlertCircle size={14} className="flex-shrink-0 mt-0.5" /><span>{error}</span>
+                <AlertCircle size={14} className="flex-shrink-0 mt-1" /><span>{error}</span>
               </div>
             )}
             <div>

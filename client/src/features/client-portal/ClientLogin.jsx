@@ -63,7 +63,7 @@ export default function ClientLogin() {
 
         {error && (
           <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3 mb-5">
-            <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
+            <AlertCircle size={14} className="flex-shrink-0 mt-1" />
             <span>{error}</span>
           </div>
         )}
