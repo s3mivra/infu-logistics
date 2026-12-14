@@ -19,7 +19,7 @@ function Card({ title, onOpen, children }) {
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-[11px] font-black uppercase tracking-widest text-fg/70">{title}</h3>
         {onOpen && (
-          <button onClick={onOpen} className="flex items-center gap-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-text hover:underline">
+          <button onClick={onOpen} className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-brand-text hover:underline">
             Open <ChevronRight size={12} />
           </button>
         )}
@@ -105,11 +105,11 @@ export default function OwnerOverview({ apiFetch, go, can }) {
         <RangePresets value={range} onChange={r => setRange(r)} />
         <input type="date" value={range.start} max={range.end} aria-label="From"
           onChange={e => e.target.value && setRange(r => ({ ...r, start: e.target.value }))}
-          className="bg-white/5 border border-white/10 rounded-xl px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
+          className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
         <span className="text-fg/70 text-xs font-bold">to</span>
         <input type="date" value={range.end} min={range.start} aria-label="To"
           onChange={e => e.target.value && setRange(r => ({ ...r, end: e.target.value }))}
-          className="bg-white/5 border border-white/10 rounded-xl px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
+          className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -128,11 +128,11 @@ export default function OwnerOverview({ apiFetch, go, can }) {
           <Line label="Cost of goods sold" value={peso(month.costOfSales)} />
           <Line label="Expenses" value={peso(month.expenses)} />
           {month.uncostedSales > 0 && (
-            <div className="mt-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
+            <div className="mt-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
               <p className="text-[11px] text-warning font-bold">{month.uncostedSales} backdated sale(s) in this period have no cost of goods sold yet, so this profit is too high.</p>
               {can('sales.backdate') && (
                 <button type="button" onClick={bookCosts} disabled={costing}
-                  className="mt-2 bg-brand text-on-brand px-3 py-1.5 rounded-lg font-bold text-[11px] uppercase tracking-wider disabled:opacity-40">
+                  className="mt-2 bg-brand text-on-brand px-3 py-2 rounded-lg font-bold text-[11px] uppercase tracking-wider disabled:opacity-40">
                   {costing ? 'Working…' : 'Book their cost now'}
                 </button>
               )}

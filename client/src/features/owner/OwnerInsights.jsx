@@ -64,12 +64,12 @@ export default function OwnerInsights({ apiFetch, range }) {
           <>
             <p className="text-fg/65 text-[11px] mb-2">Against {changed.previous.start} to {changed.previous.end}.</p>
             {changed.insights.length === 0 ? <p className="text-fg/70 text-xs">Not enough sales in either period to compare.</p> : (
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {changed.insights.map((i, n) => {
                   const Icon = ICON[i.tone];
                   return (
                     <li key={n} className="flex gap-2 text-xs">
-                      <Icon size={14} className={`shrink-0 mt-0.5 ${TONE[i.tone]}`} aria-hidden />
+                      <Icon size={14} className={`shrink-0 mt-1 ${TONE[i.tone]}`} aria-hidden />
                       <span className="text-fg/85">{i.text}</span>
                     </li>
                   );
