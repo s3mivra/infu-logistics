@@ -61,7 +61,7 @@ export default function HelpAlerts({ apiFetch, socket }) {
       {list.map((r) => (
         <div key={r._id} className="rounded-2xl border-2 border-red-500 bg-surface shadow-2xl shadow-red-900/40 p-3 space-y-2">
           <div className="flex items-start gap-2">
-            <LifeBuoy size={18} className="text-red-500 shrink-0 mt-0.5" />
+            <LifeBuoy size={18} className="text-red-500 shrink-0 mt-1" />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-black text-fg">{r.clientName}{r.clientCode ? ` · ${r.clientCode}` : ''} needs help</p>
               <p className="text-[11px] text-fg/65">{new Date(r.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>
@@ -69,11 +69,11 @@ export default function HelpAlerts({ apiFetch, socket }) {
             </div>
           </div>
           <div className="flex flex-col gap-1 text-xs font-bold">
-            {r.phone ? <a href={`tel:${r.phone}`} className="flex items-center gap-1.5 text-brand-text hover:underline"><Phone size={14} /> {r.phone}</a> : <span className="text-fg/60 flex items-center gap-1.5"><Phone size={14} /> No phone on file</span>}
-            {r.email ? <a href={`mailto:${r.email}`} className="flex items-center gap-1.5 text-brand-text hover:underline break-all"><Mail size={14} /> {r.email}</a> : <span className="text-fg/60 flex items-center gap-1.5"><Mail size={14} /> No email on file</span>}
+            {r.phone ? <a href={`tel:${r.phone}`} className="flex items-center gap-2 text-brand-text hover:underline"><Phone size={14} /> {r.phone}</a> : <span className="text-fg/60 flex items-center gap-2"><Phone size={14} /> No phone on file</span>}
+            {r.email ? <a href={`mailto:${r.email}`} className="flex items-center gap-2 text-brand-text hover:underline break-all"><Mail size={14} /> {r.email}</a> : <span className="text-fg/60 flex items-center gap-2"><Mail size={14} /> No email on file</span>}
           </div>
           <button type="button" disabled={busy === String(r._id)} onClick={() => handle(r)}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black disabled:opacity-40"><Check size={14} /> Mark handled</button>
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black disabled:opacity-40"><Check size={14} /> Mark handled</button>
         </div>
       ))}
     </div>

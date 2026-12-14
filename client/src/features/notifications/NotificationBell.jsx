@@ -147,10 +147,10 @@ export default function NotificationBell({ align = 'right', full = false }) {
         <span className="min-w-0 flex-1">
           <span className={`block text-sm font-bold ${s.text} break-words`}>{item.title}</span>
           {item.detail && (
-            <span className="block text-fg/70 text-xs mt-0.5 break-words">{item.detail}</span>
+            <span className="block text-fg/70 text-xs mt-1 break-words">{item.detail}</span>
           )}
         </span>
-        <span className="text-fg/65 group-hover:text-fg/75 text-xs font-black shrink-0 mt-0.5">›</span>
+        <span className="text-fg/65 group-hover:text-fg/75 text-xs font-black shrink-0 mt-1">›</span>
       </button>
     );
   };
@@ -159,7 +159,7 @@ export default function NotificationBell({ align = 'right', full = false }) {
       key={key}
       onClick={() => setGroupKey(key)}
       aria-pressed={(current?.key || 'all') === key}
-      className={`shrink-0 px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border transition min-h-[32px] ${
+      className={`shrink-0 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border transition min-h-[32px] ${
         (current?.key || 'all') === key ? 'bg-brand text-on-brand border-brand' : 'bg-white/5 text-fg/80 border-white/10 hover:bg-white/10'
       }`}
     >
@@ -175,7 +175,7 @@ export default function NotificationBell({ align = 'right', full = false }) {
         onClick={() => { if (!open) { measure(); load(); } setOpen(o => !o); }}
         aria-label={count ? `Notifications: ${count} item(s) need attention` : 'Notifications: nothing needs attention'}
         aria-expanded={open}
-        className={`relative flex items-center justify-center gap-1.5 p-2 rounded-xl font-bold text-xs border transition ${full ? 'w-full' : ''} ${
+        className={`relative flex items-center justify-center gap-2 p-2 rounded-xl font-bold text-xs border transition ${full ? 'w-full' : ''} ${
           data.criticalCount > 0
             ? 'bg-red-700 text-white border-red-700 hover:bg-red-500/60'
             : count > 0
@@ -210,13 +210,13 @@ export default function NotificationBell({ align = 'right', full = false }) {
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
             <div>
               <h3 className="text-fg font-black text-sm uppercase tracking-wider">Needs Attention</h3>
-              <p className="text-fg/65 text-[10px] font-bold uppercase tracking-widest mt-0.5">
+              <p className="text-fg/65 text-[10px] font-bold uppercase tracking-widest mt-1">
                 {count === 0 ? 'All clear' : `${count} item${count === 1 ? '' : 's'}`}
                 {data.criticalCount > 0 && ` · ${data.criticalCount} critical`}
               </p>
             </div>
             {HAS_CLIENT_LOGIN && <button type="button" onClick={() => { setOpen(false); setHelpOpen(true); }}
-              className="ml-auto mr-2 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-fg/80 text-[10px] font-bold uppercase tracking-wider">Help requests</button>}
+              className="ml-auto mr-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-fg/80 text-[10px] font-bold uppercase tracking-wider">Help requests</button>}
             <button
               onClick={load}
               disabled={loading}
@@ -228,7 +228,7 @@ export default function NotificationBell({ align = 'right', full = false }) {
           </div>
 
           {groups.length > 1 && (
-            <div className="flex gap-1.5 px-3 py-2 border-b border-white/10 overflow-x-auto shrink-0" role="toolbar" aria-label="Notification groups">
+            <div className="flex gap-2 px-3 py-2 border-b border-white/10 overflow-x-auto shrink-0" role="toolbar" aria-label="Notification groups">
               {tab('all', 'All', count, data.criticalCount > 0)}
               {groups.map(g => tab(g.key, g.label, g.items.length, g.critical > 0))}
             </div>
