@@ -17,6 +17,7 @@ import SetupSheetCard from './SetupSheetCard';
 import { BUSINESS_TYPE } from '../../shared/businessType.js';
 import MailSettingsCard from './MailSettingsCard';
 import TwoStepCard from './TwoStepCard';
+import EmailCard from './EmailCard';
 import PrivacyCard from './PrivacyCard';
 
 // Reusable iOS-style toggle switch.
@@ -362,6 +363,7 @@ export default function SettingsTab({ ctx }) {
         {BUSINESS_TYPE !== 'log' && (isSuperAdmin || ctx.can?.('settings.manage')) && <QrDevicesCard apiFetch={apiFetch} />}
         {(isSuperAdmin || ctx.can?.('settings.manage')) && <MailSettingsCard apiFetch={apiFetch} isSuperAdmin={isSuperAdmin} />}
         {/* Everyone can protect their own account. */}
+        <EmailCard apiFetch={apiFetch} />
         <TwoStepCard apiFetch={apiFetch} isSuperAdmin={isSuperAdmin} />
         {(isSuperAdmin || ctx.can?.('privacy.manage')) && <PrivacyCard apiFetch={apiFetch} can={(p) => isSuperAdmin || !!ctx.can?.(p)} />}
 

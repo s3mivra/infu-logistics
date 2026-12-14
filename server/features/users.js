@@ -2,7 +2,8 @@
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
 import { newSecret, verifyCode, verifyCodeStep, otpauthUrl, newBackupCodes, hashBackupCode } from '../lib/totp.js';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
+import { sendMail, isEmail, mailConfigured } from '../lib/mailer.js';
 import { OWNER_ROLE_NAME, STAFF_ROLES } from '../lib/authz.js';
 import { captureError } from '../lib/errorLog.js';
 import { signApproval } from '../lib/approval.js';
@@ -847,6 +848,67 @@ async function trustThisDevice(req, res, user) {
   res.cookie(trustCookie(user), raw, trustCookieOptions());
 }
 const forgetDevices = (id) => User.updateOne({ _id: id }, { $set: { trustedDevices: [] } });
+
+// ── EMAIL AND FORGOTTEN PASSWORDS ────────────────────────────────────────────
+// Each person can save an email in Settings. "Forgot password?" sends a link
+// there that works once, for 30 minutes. Not for the superadmin: whoever got
+// into that mailbox would own the whole system - that account is recovered by
+// hand. The answer is the same whether or not the account exists, so the form
+// cannot be used to find out who has one.
+const sha = (t) => createHash('sha256').update(String(t)).digest('hex');
+const RESET_MINUTES = 30;
+app.get('/api/users/me/email', verifyToken, requireStaff, async (req, res) => {
+  try {
+    const u = await User.findById(req.user.id || req.user._id, { email: 1, role: 1 }).lean();
+    res.json({ success: true, email: u?.email || '', canReset: u?.role !== 'superadmin', mailReady: mailConfigured() });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+app.put('/api/users/me/email', verifyToken, requireStaff, async (req, res) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 120);
+    if (email && !isEmail(email)) return res.status(400).json({ success: false, error: 'That is not a valid email address.' });
+    const id = req.user.id || req.user._id;
+    if (email && await User.exists({ email, _id: { $ne: id } })) return res.status(409).json({ success: false, error: 'Another account already uses that email.' });
+    await User.updateOne({ _id: id }, { $set: { email } });
+    await logAudit(req, { action: 'email-changed', entity: 'User', entityId: id, after: { email: email ? email.replace(/^(.).*(@.*)$/, '$1***$2') : '(removed)' } });
+    res.json({ success: true, email });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+app.post('/api/auth/forgot-password', loginLimiter, async (req, res) => {
+  const generic = { success: true, message: 'If that account has an email saved, a reset link is on its way. Check your inbox (and spam).' };
+  try {
+    const who = String(req.body?.name || '').trim().slice(0, 120);
+    if (!who) return res.status(400).json({ success: false, error: 'Enter your username or email.' });
+    if (!mailConfigured()) return res.status(503).json({ success: false, error: 'Email is not set up on this system yet. Ask the owner to reset your password.' });
+    const rx = new RegExp(`^${who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+    const u = await User.findOne({ $or: [{ name: rx }, { email: who.toLowerCase() }] }, { name: 1, email: 1, role: 1 }).lean();
+    if (!u || !u.email || u.role === 'superadmin') return res.json(generic);
+    const token = randomBytes(32).toString('hex');
+    await User.updateOne({ _id: u._id }, { $set: { resetTokenHash: sha(token), resetTokenExpires: new Date(Date.now() + RESET_MINUTES * 60000) } });
+    const origin = String(req.get('origin') || ENV_ORIGINS?.[0] || '').replace(/\/$/, '');
+    const link = `${origin}/?reset=${token}`;
+    await sendMail({ to: u.email, subject: 'Reset your password', text: `Hi ${u.name},\n\nSomeone asked to reset the password for your account. To choose a new one, open this link within ${RESET_MINUTES} minutes:\n\n${link}\n\nIf it was not you, ignore this email - your password stays the same.` })
+      .catch((err) => captureError(req, err));
+    await AuditLog.create({ userId: u.name, action: 'PASSWORD_RESET_REQUESTED', targetReference: String(req.ip || '').slice(0, 60) || 'unknown' }).catch(() => {});
+    res.json(generic);
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+app.post('/api/auth/reset-password', loginLimiter, async (req, res) => {
+  try {
+    const token = String(req.body?.token || '').trim();
+    const password = String(req.body?.password || '');
+    if (password.length < 8) return res.status(400).json({ success: false, error: 'Use at least 8 characters for the new password.' });
+    if (!/^[a-f0-9]{64}$/.test(token)) return res.status(400).json({ success: false, error: 'This reset link is not valid. Ask for a new one.' });
+    const u = await User.findOneAndUpdate(
+      { resetTokenHash: sha(token), resetTokenExpires: { $gt: new Date() }, role: { $ne: 'superadmin' } },
+      { $set: { password: await bcrypt.hash(password, BCRYPT_ROUNDS), resetTokenHash: '', resetTokenExpires: null } },
+      { returnDocument: 'after', projection: { name: 1 } });
+    if (!u) return res.status(400).json({ success: false, error: 'This reset link has expired or was already used. Ask for a new one.' });
+    await revokeUserSessions(u._id); await forgetDevices(u._id);
+    await AuditLog.create({ userId: u.name, action: 'PASSWORD_RESET', targetReference: String(req.ip || '').slice(0, 60) || 'unknown' }).catch(() => {});
+    res.json({ success: true, message: 'Password changed. Sign in with the new one.' });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
 
 app.get('/api/users/me/two-step', verifyToken, requireStaff, async (req, res) => {
   try {

@@ -2808,6 +2808,11 @@ const UserSchema = new mongoose.Schema({
   // carries the wrong name. The PIN identifies; what a person may DO still comes
   // from their role. Stored hashed, like any other secret.
   pinHash:         { type: String, default: '' },
+  // Where a forgotten password's reset link goes (not for the superadmin).
+  // The link's token is stored only as a hash and lasts 30 minutes.
+  email:           { type: String, default: '', trim: true, lowercase: true },
+  resetTokenHash:  { type: String, default: '', select: false },
+  resetTokenExpires: { type: Date, default: null, select: false },
   // Two-step sign-in (lib/totp.js). Off until the person turns it on for
   // themselves. The secret and the backup-code hashes are never selected
   // unless a query asks for them by name, so no list of users can carry them.

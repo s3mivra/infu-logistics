@@ -119,6 +119,7 @@ import makeFinanceFetchers from './makeFinanceFetchers.js';
 import { BUSINESS_TYPE, DEFAULT_DEPARTMENT, DELIVERY_METHODS, THANKS_LINE } from '../../shared/businessType.js';
 import makePdfExports from './makePdfExports.js';
 import { loadXlsx } from '../../shared/xlsx';
+import PasswordHelp from '../settings/PasswordHelp';
 // fb categories route to Kitchen; log categories route to Logistics. Every
 // catForm reset/fallback must use this so a new category in log mode isn't
 // silently saved as 'Kitchen' (which no log routing station serves).
@@ -6894,6 +6895,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             <a href="/terms" target="_blank" rel="noopener" className="underline hover:text-fg">Terms of Use</a>
           </p>
         </form>
+        <PasswordHelp apiUrl={API_URL} />
         {justQrOpen && <JustQr apiUrl={API_URL} businessType={BUSINESS_TYPE} bizName={BIZ_NAME} onClose={() => setJustQrOpen(false)} />}
         </div>
       </div>
