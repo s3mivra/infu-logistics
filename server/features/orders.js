@@ -1803,10 +1803,16 @@ async function amendOrderCore(req, res, order, { byClient = false } = {}) {
     // { discountPercent } (off the line's price). A price override, under the
     // till's rule - orders.override, or a manager's approval for this order.
     const repriced = new Map();
+    const renamed = new Map();
     for (const ch of changes) {
       const idx = Number(ch?.index);
       if (!Number.isInteger(idx) || !order.items[idx]) return res.status(400).json({ success: false, error: 'One of the changed lines does not exist on this order.' });
       const it0 = order.items[idx];
+      // The name a line prints as on the bill / DR - the till's to set, never a client's.
+      if (!byClient && ch?.printName !== undefined && ch.printName !== null) {
+        const pn = String(ch.printName).replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (pn !== (it0.printName || '')) renamed.set(idx, pn);
+      }
       if (ch?.price !== undefined && ch.price !== null && ch.price !== '') {
         const v = Math.round(Number(ch.price) * 100) / 100;
         if (!Number.isFinite(v) || v < 0) return res.status(400).json({ success: false, error: `Invalid price for ${it0.name}.` });
@@ -1857,7 +1863,19 @@ async function amendOrderCore(req, res, order, { byClient = false } = {}) {
       }
     }
 
-    if (wanted.size === 0 && newLines.length === 0 && repriced.size === 0) return res.status(400).json({ success: false, error: 'Nothing was changed.' });
+    if (wanted.size === 0 && newLines.length === 0 && repriced.size === 0 && renamed.size === 0) return res.status(400).json({ success: false, error: 'Nothing was changed.' });
+    // A print name changes nothing else - no price, stock or total.
+    for (const [i, pn] of renamed) order.items[i].printName = pn;
+    if (wanted.size === 0 && newLines.length === 0 && repriced.size === 0) {
+      const by = req.user?.name || '';
+      order.revision = (order.revision || 0) + 1;
+      order.amendments.push({ revision: order.revision, by, reason, totalBefore: order.total, totalAfter: order.total,
+        changes: [...renamed].map(([i, pn]) => ({ name: order.items[i].name, from: order.items[i].quantity, to: order.items[i].quantity, printName: pn })), at: new Date() });
+      order.markModified('items');
+      await order.save();
+      emitToOps('orderUpdated', order);
+      return res.json({ success: true, order });
+    }
     let priceApprovedBy = null;
     if (repriced.size) {
       priceApprovedBy = overrideOk(req, order._id);

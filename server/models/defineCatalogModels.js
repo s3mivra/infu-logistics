@@ -358,7 +358,7 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
       reason:      String,
       totalBefore: Number,
       totalAfter:  Number,
-      changes:     [{ name: String, from: Number, to: Number }],
+      changes:     [{ name: String, from: Number, to: Number, printName: { type: String, default: undefined } }],
       priceApprovedBy: { type: String, default: undefined },   // who allowed a price changed by hand
     }],
     // --- PARTIAL FULFILLMENT (logistics - single order, fulfilled in batches) ---

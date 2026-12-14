@@ -574,7 +574,7 @@ export default function OrdersTab({ ctx }) {
   };
 
   // priceMode / price per line: '₱' a new unit price, '%' a percent off; '' = unchanged.
-  const openAmend = (order) => setAmendModal({ order, qty: (order.items || []).map(i => String(i.quantity)), priceMode: (order.items || []).map(() => 'price'), price: (order.items || []).map(() => ''), adds: [], search: '', reason: '', busy: false, error: '' });
+  const openAmend = (order) => setAmendModal({ order, qty: (order.items || []).map(i => String(i.quantity)), priceMode: (order.items || []).map(() => 'price'), price: (order.items || []).map(() => ''), printName: (order.items || []).map(i => i.printName || ''), adds: [], search: '', reason: '', busy: false, error: '' });
   const unitNow = (it) => Number(it.price || 0) * (1 - Math.max(Number(it.productDiscountPercent) || 0, Number(it.discountPercent) || 0) / 100);
   // Products that can be added in place: sellable, and not needing a size or
   // option picked (those go through a new order - the server enforces the same).
@@ -593,11 +593,13 @@ export default function OrdersTab({ ctx }) {
           if (m.priceMode?.[index] === 'pct') c.discountPercent = Number(pv);
           else c.price = Number(pv);
         }
+        const pn = String(m.printName?.[index] ?? '').trim();
+        if (pn !== (it.printName || '')) c.printName = pn;
         return c;
       })
-      .filter(c => c.quantity !== undefined || c.price !== undefined || c.discountPercent !== undefined);
+      .filter(c => c.quantity !== undefined || c.price !== undefined || c.discountPercent !== undefined || c.printName !== undefined);
     const adds = m.adds.filter(a => Number(a.quantity) > 0).map(a => ({ productId: a.productId, quantity: Number(a.quantity) }));
-    if (!changes.length && !adds.length) return setAmendModal({ ...m, error: 'Change a quantity or price, or add a product.' });
+    if (!changes.length && !adds.length) return setAmendModal({ ...m, error: 'Change a quantity, price or print name, or add a product.' });
     if (!m.reason.trim()) return setAmendModal({ ...m, error: 'Say why the order is changing.' });
     setAmendModal({ ...m, busy: true, error: '' });
     try {
@@ -2781,12 +2783,17 @@ export default function OrdersTab({ ctx }) {
                       const pv = String(amendModal.price?.[i] ?? '').trim();
                       const pct = amendModal.priceMode?.[i] === 'pct';
                       const newUnit = pv === '' ? null : (pct ? Number(it.price || 0) * (1 - Number(pv) / 100) : Number(pv));
-                      const changed = Number(amendModal.qty[i]) !== Number(it.quantity) || newUnit != null;
+                      const changed = Number(amendModal.qty[i]) !== Number(it.quantity) || newUnit != null || String(amendModal.printName?.[i] ?? '').trim() !== (it.printName || '');
                       return (
                         <div key={i} className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${changed ? 'border-sky-500/40 bg-sky-500/5' : 'border-white/10'}`}>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm text-fg font-bold truncate" title={String((it.name) ?? '')}>{it.name}</p>
                             <p className="text-[10px] text-fg/65">Ordered {it.quantity}{Number(amendModal.qty[i]) !== Number(it.quantity) ? ` → ${amendModal.qty[i] || 0}` : ''} · ₱{unitNow(it).toFixed(2)} each{newUnit != null && Number.isFinite(newUnit) ? ` → ₱${newUnit.toFixed(2)}` : ''}</p>
+                            {/* The name this line prints as on the bill / DR. Empty = its real name. */}
+                            <input type="text" maxLength={120} value={amendModal.printName?.[i] ?? ''}
+                              placeholder="Print as… (optional)" aria-label={`Print name for ${it.name}`}
+                              onChange={e => setAmendModal(m => ({ ...m, printName: m.printName.map((x, j) => (j === i ? e.target.value : x)), error: '' }))}
+                              className="mt-1 w-full bg-transparent border-0 border-b border-dashed border-white/20 px-0 py-0.5 text-[11px] text-fg/80 placeholder:text-fg/45 outline-none focus:border-brand" />
                             {/* The line's price: a new unit price, or a percent off it. Empty = unchanged. */}
                             <div className="mt-1.5 flex items-center gap-1.5">
                               <div className="inline-flex rounded-md border border-white/10 overflow-hidden" role="radiogroup" aria-label={`How to change the price of ${it.name}`}>
