@@ -38,10 +38,10 @@ export function useManagerApproval(apiFetch) {
         className="bg-sidebar-bg border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-6 my-auto">
         <h2 className="font-black text-fg mb-1">{ask.title}</h2>
         {ask.detail && <p className="text-fg/75 text-sm mb-3 whitespace-pre-line">{ask.detail}</p>}
-        <label htmlFor="mgr-pin" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Approver PIN</label>
+        <label htmlFor="mgr-pin" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Approver PIN</label>
         <input id="mgr-pin" type="password" inputMode="numeric" autoComplete="off" autoFocus value={ask.pin}
           onChange={e => setAsk(a => ({ ...a, pin: e.target.value.replace(/\D/g, '').slice(0, 8) }))}
-          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-lg tracking-[0.4em] text-fg mb-2" />
+          className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-lg tracking-[0.4em] text-fg mb-2" />
         {ask.error && <p className="text-danger text-xs mb-2">{ask.error}</p>}
         <div className="flex justify-end gap-2 mt-2">
           <button type="button" onClick={() => finish(null)} className="px-4 py-2 rounded-xl bg-white/5 text-fg/80 text-sm font-bold">Cancel</button>

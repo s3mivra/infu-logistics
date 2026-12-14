@@ -52,7 +52,7 @@ export default function ProgressPanel() {
         const note = !t.endedAt ? lagNote(secs) : '';
         const lag = secs >= LAG_AFTER_S && !t.endedAt;
         return (
-          <div key={t.id} className={`pointer-events-auto rounded-xl border shadow-2xl px-3 py-2.5 bg-sidebar-bg ${t.endedAt ? (t.ok ? 'border-success/40' : 'border-red-500/50') : lag ? 'border-amber-500/50' : 'border-white/15'}`}>
+          <div key={t.id} className={`pointer-events-auto rounded-xl border shadow-2xl px-3 py-3 bg-sidebar-bg ${t.endedAt ? (t.ok ? 'border-success/40' : 'border-red-500/50') : lag ? 'border-amber-500/50' : 'border-white/15'}`}>
             <div className="flex items-center gap-2">
               {!t.endedAt ? (lag ? <AlertTriangle size={16} className="text-warning shrink-0" /> : <Loader2 size={16} className="animate-spin text-brand-text shrink-0" />)
                 : t.ok ? <CheckCircle size={16} className="text-success shrink-0" /> : <XCircle size={16} className="text-danger shrink-0" />}
@@ -62,7 +62,7 @@ export default function ProgressPanel() {
               </span>
             </div>
             {!t.endedAt && (
-              <div className="mt-1.5 h-1 rounded bg-white/10 overflow-hidden">
+              <div className="mt-2 h-1 rounded bg-white/10 overflow-hidden">
                 {pct !== null
                   ? <div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} />
                   : <div className="h-full w-1/3 bg-brand/70 animate-[progressSlide_1.2s_ease-in-out_infinite]" />}

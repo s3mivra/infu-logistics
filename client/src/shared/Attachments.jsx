@@ -64,7 +64,7 @@ export default function Attachments({ entity, entityId, apiFetch, canAttach = fa
 
   return (
     <div className="mt-3">
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div className="flex items-center justify-between gap-2 mb-2">
         <span className="text-[10px] font-bold text-fg/70 uppercase tracking-widest flex items-center gap-1"><Paperclip size={12} /> {title}{rows?.length ? ` (${rows.length})` : ''}</span>
         {canAttach && (
           <>
@@ -78,7 +78,7 @@ export default function Attachments({ entity, entityId, apiFetch, canAttach = fa
         : (
           <ul className="space-y-1">
             {rows.map(a => (
-              <li key={a._id} className="flex items-center gap-2 text-[11px] bg-white/5 border border-white/10 rounded-lg px-2 py-1.5">
+              <li key={a._id} className="flex items-center gap-2 text-[11px] bg-white/5 border border-white/10 rounded-lg px-2 py-2">
                 <button type="button" onClick={() => open(a)} className="flex-1 min-w-0 text-left text-fg hover:underline truncate" title={a.filename}>{a.filename}</button>
                 <span className="text-fg/65 shrink-0">{kb(a.size)} · {a.uploadedBy}</span>
                 <button type="button" onClick={() => open(a)} aria-label={`Download ${a.filename}`} className="text-fg/70 hover:text-fg"><Download size={12} /></button>

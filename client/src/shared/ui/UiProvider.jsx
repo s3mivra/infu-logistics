@@ -76,7 +76,7 @@ function UndoToast({ req, onDone }) {
         <p className="text-fg text-sm font-bold leading-5 break-words flex-1">{req.message}</p>
         <button
           onClick={undo}
-          className="shrink-0 text-xs font-black uppercase tracking-wider bg-brand/15 border border-brand/30 text-brand-text px-3 py-1.5 rounded-lg hover:bg-brand hover:text-on-brand transition"
+          className="shrink-0 text-xs font-black uppercase tracking-wider bg-brand/15 border border-brand/30 text-brand-text px-3 py-2 rounded-lg hover:bg-brand hover:text-on-brand transition"
         >
           Undo{left > 0 ? ` ${Math.max(0, left)}` : ''}
         </button>
@@ -137,7 +137,7 @@ function ConfirmDialog({ req, onResolve }) {
               <input
                 ref={passwordRef} type="password" autoComplete="current-password" value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-fg"
+                className="mt-2 w-full bg-white/5 border border-white/10 rounded-lg px-3 py-3 text-fg"
               />
             </label>
           )}
@@ -145,7 +145,7 @@ function ConfirmDialog({ req, onResolve }) {
         <div className="flex gap-3 px-6 pb-6 pt-2">
           <button
             onClick={() => onResolve(false)}
-            className="flex-1 py-3.5 bg-surface-2 border border-white/10 text-fg/65 font-bold rounded-xl hover:text-fg transition text-sm uppercase tracking-wider min-h-[48px]"
+            className="flex-1 py-4 bg-surface-2 border border-white/10 text-fg/65 font-bold rounded-xl hover:text-fg transition text-sm uppercase tracking-wider min-h-[48px]"
           >
             {req.cancelLabel || 'Cancel'}
           </button>
@@ -153,7 +153,7 @@ function ConfirmDialog({ req, onResolve }) {
             ref={confirmRef}
             onClick={accept}
             disabled={req.askPassword && !password}
-            className={`flex-1 py-3.5 font-black rounded-xl transition text-sm uppercase tracking-wider min-h-[48px] active-press ${
+            className={`flex-1 py-4 font-black rounded-xl transition text-sm uppercase tracking-wider min-h-[48px] active-press ${
               danger
                 ? 'bg-red-600 text-white hover:bg-red-500'
                 : 'bg-brand text-on-brand hover:bg-brand/90'

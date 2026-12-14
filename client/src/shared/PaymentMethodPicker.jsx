@@ -63,10 +63,10 @@ export default function PaymentMethodPicker({
           return (
             <button key={m} type="button" role="radio" aria-checked={on} onClick={() => onChange(m)}
               className={`text-left rounded-xl border px-3 py-2 transition ${on ? 'border-brand bg-brand/10' : 'border-white/10 bg-page-bg hover:border-white/25'}`}>
-              <span className={`flex items-center gap-1.5 text-sm font-bold ${on ? 'text-brand-text' : 'text-fg'}`}>
+              <span className={`flex items-center gap-2 text-sm font-bold ${on ? 'text-brand-text' : 'text-fg'}`}>
                 {Icon && <Icon size={14} />}{meta.label}
               </span>
-              <span className="block text-[10px] text-fg/65 leading-snug mt-0.5">{meta.hint}</span>
+              <span className="block text-[10px] text-fg/65 leading-snug mt-1">{meta.hint}</span>
             </button>
           );
         })}

@@ -15,7 +15,7 @@ export default function Pager({ page, setPage, totalPages, total, pageSize, labe
           onClick={() => setPage(p => Math.max(1, p - 1))}
           disabled={page <= 1}
           aria-label="Previous page"
-          className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-2 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={14} />
         </button>
@@ -25,7 +25,7 @@ export default function Pager({ page, setPage, totalPages, total, pageSize, labe
           onClick={() => setPage(p => Math.min(totalPages, p + 1))}
           disabled={page >= totalPages}
           aria-label="Next page"
-          className="p-1.5 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-2 rounded-lg border border-white/10 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed"
         >
           <ChevronRight size={14} />
         </button>

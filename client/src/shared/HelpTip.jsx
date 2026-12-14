@@ -52,7 +52,7 @@ export default function HelpTip({ screen }) {
             <p className="text-sm font-black text-fg">{tips[0]}</p>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close help" className="text-fg/60 hover:text-fg"><X size={14} /></button>
           </div>
-          <ul className="space-y-1.5 list-disc pl-4">
+          <ul className="space-y-2 list-disc pl-4">
             {tips.slice(1).map((t) => <li key={t} className="text-xs text-fg/80 leading-snug">{t}</li>)}
           </ul>
           <p className="text-[10px] text-fg/55 mt-3">The full user guide has step-by-step instructions.</p>

@@ -15,19 +15,19 @@ export default function SetupImportReport({ report }) {
             <b>{r.sheet}:</b> {r.ok ? `${r.created} added` : r.error}{r.ok && r.skipped.length ? `, ${r.skipped.length} not added` : ''}
           </p>
           {r.skipped.length > 0 && (
-            <ul className="mt-1 ml-4 list-disc text-xs text-fg/75 space-y-0.5">
+            <ul className="mt-1 ml-4 list-disc text-xs text-fg/75 space-y-1">
               {r.skipped.slice(0, 20).map((x, i) => <li key={i}>{x}</li>)}
               {r.skipped.length > 20 && <li>…and {r.skipped.length - 20} more</li>}
             </ul>
           )}
-          {r.extra && <p className="text-xs text-fg/70 mt-0.5">{r.extra}</p>}
+          {r.extra && <p className="text-xs text-fg/70 mt-1">{r.extra}</p>}
         </div>
       ))}
       {report.inventory > 0 && (
         <p className="text-fg"><b>Inventory:</b> {report.inventory} row(s) opened in the stock count preview - confirm them there.</p>
       )}
       {checks.length > 0 && (
-        <div className="border-t border-white/10 pt-3 space-y-1.5">
+        <div className="border-t border-white/10 pt-3 space-y-2">
           <p className="font-bold text-fg">Do the books agree?</p>
           {checks.map((c, i) => {
             const Icon = c.ok === true ? CheckCircle : c.ok === false ? AlertTriangle : Info;
