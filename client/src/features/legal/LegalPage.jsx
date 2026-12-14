@@ -41,7 +41,7 @@ function Section({ title, children }) {
 }
 
 function List({ items }) {
-  return <ul className="list-disc pl-5 space-y-1.5">{items.filter(Boolean).map((t, i) => <li key={i}>{t}</li>)}</ul>;
+  return <ul className="list-disc pl-5 space-y-2">{items.filter(Boolean).map((t, i) => <li key={i}>{t}</li>)}</ul>;
 }
 
 function ContactBlock({ c, name }) {
