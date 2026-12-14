@@ -1,4 +1,5 @@
 import { Banknote, Landmark, Smartphone, FileCheck, BookOpen, Split } from 'lucide-react';
+import { STAFF_METHODS_WITH_SPLIT } from './paymentMethodList.js';
 
 // One way to pick how a sale was paid: tiles with a short hint each, in the
 // words the paper (SOA) uses, then only the details that method needs. The
@@ -46,7 +47,7 @@ export function missingPaymentDetail(method, d = {}) {
 
 export default function PaymentMethodPicker({
   value, onChange, details = {}, onDetails, saleDate, disabled = false, showDetails = true,
-  methods = ['Cash', 'Bank Transfer', 'GCash', 'Maya', 'Check', 'On Account', 'Split'], more = null,
+  methods = STAFF_METHODS_WITH_SPLIT, more = null,
 }) {
   const ordered = orderByUse(methods);
   const field = 'w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-sm outline-none focus:border-brand/60 placeholder-fg/60';

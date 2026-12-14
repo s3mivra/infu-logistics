@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import * as ui from '../../shared/ui';
 import { formatPeso, roundMoney } from '../../shared/money.js';
+import { STAFF_METHODS } from '../../shared/paymentMethodList.js';
 
-const METHODS = ['Cash', 'Credit', 'Bank Transfer', 'Check', 'GCash', 'Maya', 'Maribank', 'Other E-Wallet', 'QR'];
+const METHODS = STAFF_METHODS;
 const btn = 'px-3 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-xs font-bold disabled:opacity-40';
 const field = 'bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-sm text-fg font-bold';
 
@@ -20,7 +21,7 @@ export default function ChangePayment({ order, apiFetch, onClose, onDone }) {
         const d = await (await apiFetch(url)).json();
         if (!d.success) { ui.alert(d.error || 'It cannot be changed.'); onClose(); return; }
         setNow(d);
-        setParts(d.payments.length ? d.payments.map((p) => ({ method: p.method, amount: p.amount, reference: p.reference || '' })) : [{ method: d.method === 'Split' ? 'Cash' : d.method, amount: d.total, reference: '' }, { method: 'Credit', amount: 0, reference: '' }]);
+        setParts(d.payments.length ? d.payments.map((p) => ({ method: p.method, amount: p.amount, reference: p.reference || '' })) : [{ method: d.method === 'Split' ? 'Cash' : d.method, amount: d.total, reference: '' }, { method: 'On Account', amount: 0, reference: '' }]);
       } catch { ui.alert('Network error.'); onClose(); }
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -57,7 +58,7 @@ export default function ChangePayment({ order, apiFetch, onClose, onDone }) {
           <div key={i} className="space-y-1">
             <div className="flex gap-2">
               <select value={p.method} onChange={(e) => set(i, { method: e.target.value })} aria-label={`Payment ${i + 1} method`} className={`${field} flex-1 min-w-0`}>
-                {[...new Set([...METHODS, p.method])].map((m) => <option key={m} value={m}>{m === 'Credit' ? 'Credit (A/R)' : m}</option>)}
+                {[...new Set([...METHODS, p.method])].map((m) => <option key={m} value={m}>{['Credit', 'On Account'].includes(m) ? `${m} (A/R)` : m}</option>)}
               </select>
               <input type="number" min="0" step="0.01" value={p.amount} onChange={(e) => set(i, { amount: e.target.value })} aria-label={`Payment ${i + 1} amount`} className={`${field} w-32 text-right tabular-nums`} />
               {parts.length > 1 && <button type="button" onClick={() => setParts((ps) => ps.filter((_, j) => j !== i))} aria-label={`Remove payment ${i + 1}`} className="px-2 text-fg/70 hover:text-danger">✕</button>}
@@ -66,7 +67,7 @@ export default function ChangePayment({ order, apiFetch, onClose, onDone }) {
           </div>
         ))}
         <div className="flex items-center justify-between gap-2 text-xs font-bold">
-          <button type="button" className={btn} onClick={() => setParts((ps) => [...ps, { method: 'Credit', amount: left > 0 ? left : 0, reference: '' }])}>+ Add payment</button>
+          <button type="button" className={btn} onClick={() => setParts((ps) => [...ps, { method: 'On Account', amount: left > 0 ? left : 0, reference: '' }])}>+ Add payment</button>
           <span className={Math.abs(left) < 0.005 ? 'text-success' : 'text-danger'}>{Math.abs(left) < 0.005 ? `Adds up to ${formatPeso(now.total)}` : left > 0 ? `${formatPeso(left)} left to assign` : `${formatPeso(-left)} too much`}</span>
         </div>
         <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why (kept in the audit log)" aria-label="Reason" maxLength={200} className={`${field} w-full`} />

@@ -64,6 +64,7 @@ import { loadXlsx } from '../../shared/xlsx';
 import { pnlStatementRows, statementNumber, monthLabel } from './pnlRows';
 import BooksGap from './BooksGap.jsx';
 import BulkSettle from './BulkSettle.jsx';
+import { STAFF_METHODS, STAFF_METHODS_WITH_SPLIT } from '../../shared/paymentMethodList.js';
 // ── LedgerTab - extracted from AdminDashboard.jsx ──
 // All state and handlers come in via the `ctx` prop.
 // The P&L and the Balance Sheet each used to be two pages, one per period
@@ -256,7 +257,7 @@ export default function LedgerTab({ ctx }) {
   //    then record it against a past date (optionally reducing today's stock). ──
   const [bd, setBd] = useState({
     date: todayStr(),
-    customerName: '', paymentMethod: mostUsedMethod(['Cash', 'Bank Transfer', 'GCash', 'Maya', 'Check', 'On Account']), notes: '', checkNumber: '', checkBank: '', checkDate: '', reference: '',
+    customerName: '', paymentMethod: mostUsedMethod(STAFF_METHODS), notes: '', checkNumber: '', checkBank: '', checkDate: '', reference: '',
     discountPercent: 0, affectInventory: false, isComplimentary: false,
     // A delivery or packaging charge on top: not discounted, booked as Service Sales.
     deliveryFee: '', packagingFee: '',
@@ -3360,7 +3361,7 @@ It posts only what is not already accrued for that month.`)) return;
                 <div className="px-5 py-4 space-y-3">
                   <div>
                     <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Payment Method *</label>
-                    <PaymentMethodPicker value={bdQueueResolve.paymentMethod} methods={['Cash', 'Bank Transfer', 'GCash', 'Maya', 'Check', 'On Account']}
+                    <PaymentMethodPicker value={bdQueueResolve.paymentMethod} methods={STAFF_METHODS}
                       onChange={m => setBdQueueResolve(st => ({ ...st, paymentMethod: m }))}
                       details={bdQueueResolve} onDetails={patch => setBdQueueResolve(st => ({ ...st, ...patch }))} />
                   </div>
@@ -3431,7 +3432,7 @@ It posts only what is not already accrued for that month.`)) return;
                 <div className="px-5 py-4 space-y-3">
                   <div>
                     <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Payment Method (applies to all)</label>
-                    <PaymentMethodPicker value={bdImportSettings.paymentMethod} methods={['Cash', 'Bank Transfer', 'GCash', 'Maya', 'Check', 'On Account']} showDetails={false}
+                    <PaymentMethodPicker value={bdImportSettings.paymentMethod} methods={STAFF_METHODS} showDetails={false}
                       onChange={m => setBdImportSettings(st => ({ ...st, paymentMethod: m }))} />
                   </div>
                   <button onClick={() => setBdImportSettings(s => ({ ...s, affectInventory: !s.affectInventory }))}
@@ -3485,7 +3486,7 @@ It posts only what is not already accrued for that month.`)) return;
                 <div className="px-5 py-4 border-b border-white/10 grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Payment Method (default - override any sale below)</label>
-                    <PaymentMethodPicker value={bdImportSettings.paymentMethod} methods={['Cash', 'Bank Transfer', 'GCash', 'Maya', 'Check', 'On Account']} showDetails={false}
+                    <PaymentMethodPicker value={bdImportSettings.paymentMethod} methods={STAFF_METHODS} showDetails={false}
                       onChange={m => setBdImportSettings(st => ({ ...st, paymentMethod: m }))} />
                   </div>
                   <div className="flex items-end">
@@ -3547,7 +3548,7 @@ It posts only what is not already accrued for that month.`)) return;
                           <option value="Check">Check / Dated Check</option>
                           <option value="On Account">On Account (A/R) - pays later</option>
                           <option value="Split">Split payment</option>
-                          {g.paymentMethod && !['Cash', 'Bank Transfer', 'GCash', 'Maya', 'Check', 'On Account', 'Split'].includes(g.paymentMethod) && <option value={g.paymentMethod}>{g.paymentMethod}</option>}
+                          {g.paymentMethod && !STAFF_METHODS_WITH_SPLIT.includes(g.paymentMethod) && <option value={g.paymentMethod}>{g.paymentMethod}</option>}
                         </select>
                         {/* Which account this sale goes to - shown before anything is imported. */}
                         <SearchSelect value={g.clientId || ''} onChange={e => { const v = e.target.value; setBdImportPreview(p => ({ ...p, groups: p.groups.map((x, i) => i === gi ? { ...x, clientId: v || '', linkedBy: v ? 'picked' : '' } : x) })); }}

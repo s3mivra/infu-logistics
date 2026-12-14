@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useDashboard } from '../../dashboard/DashboardContext';
 
 import { sendsWhole } from '../payPartial.js';
+import { STAFF_METHODS } from '../../../shared/paymentMethodList.js';
 
-const METHODS = ['Cash', 'Credit', 'Bank Transfer', 'Check', 'GCash', 'Maya', 'Maribank', 'Other E-Wallet', 'QR'];
+const METHODS = STAFF_METHODS;
 
 // Extracted from AdminDashboard; reads shared state via useDashboard().
 export default function PartialFulfillModal() {
@@ -211,7 +212,7 @@ const items = partialModal.items || [];
                   ₱{(paidNow - leftToPay).toFixed(2)} more than is left to pay on this order (₱{leftToPay.toFixed(2)}). Lower the amount{tenders.some(t => t.method === 'Cash') ? ' - give the extra back as change' : ''}.
                 </p>
               ) : whole ? (() => {
-                const owed = batch - paidNow + tenders.filter(t => t.method === 'Credit').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                const owed = batch - paidNow + tenders.filter(t => ['Credit', 'On Account'].includes(t.method)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
                 return <p className={`text-[11px] font-bold ${owed > 0.005 ? 'text-warning' : 'text-fg/70'}`}>{owed > 0.005 ? `₱${owed.toFixed(2)} on credit: owed on A/R when it is completed` : 'Nothing on credit'}</p>;
               })() : <p className={`text-[10px] font-bold ${paidNow - fTotal > 0.005 ? 'text-success' : paidNow < fTotal - 0.005 ? 'text-warning' : 'text-fg/60'}`}>
                 {paidNow - fTotal > 0.005 ? `₱${(paidNow - fTotal).toFixed(2)} kept as a deposit for the rest of the order`

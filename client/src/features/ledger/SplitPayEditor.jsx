@@ -1,12 +1,13 @@
 import { Plus, X } from 'lucide-react';
 import { formatPeso, roundMoney } from '../../shared/money.js';
+import { STAFF_METHODS } from '../../shared/paymentMethodList.js';
 
 // A sale paid in parts - ₱50,000 cash and ₱50,000 on account - the way the POS
 // already allows. Each part is booked to its own account; only an On Account
 // part stays owed by the client. The parts must add up to the sale, so what is
 // left to assign is always on screen.
 // A Check part carries its own check number (required) and date.
-export const SPLIT_METHODS = ['Cash', 'Bank Transfer', 'GCash', 'Maya', 'Check', 'On Account'];
+export const SPLIT_METHODS = STAFF_METHODS;
 
 const money = formatPeso;
 // The server's rounding (half away from zero, to the centavo): Math.round(n*100)
