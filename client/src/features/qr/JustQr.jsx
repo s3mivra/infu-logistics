@@ -124,11 +124,11 @@ export default function JustQr({ apiUrl, businessType, bizName, onClose }) {
           </p>
           {note && <p className="text-warning text-sm">{note}</p>}
           <input value={mgr.name} onChange={e => setMgr(m => ({ ...m, name: e.target.value }))} placeholder="Manager name" aria-label="Manager name" autoComplete="off"
-            className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg outline-none focus:border-brand" />
+            className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-3 text-sm text-fg outline-none focus:border-brand" />
           <input type="password" value={mgr.password} onChange={e => setMgr(m => ({ ...m, password: e.target.value }))} placeholder="Password" aria-label="Manager password" autoComplete="off"
-            className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg outline-none focus:border-brand" />
+            className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-3 text-sm text-fg outline-none focus:border-brand" />
           <input value={mgr.label} onChange={e => setMgr(m => ({ ...m, label: e.target.value }))} placeholder="Name for this tablet" aria-label="Name for this tablet" maxLength={60}
-            className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2.5 text-sm text-fg outline-none focus:border-brand" />
+            className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-3 text-sm text-fg outline-none focus:border-brand" />
           {enableError && <p className="text-danger text-sm" role="alert">{enableError}</p>}
           <button type="submit" disabled={enabling || !mgr.name.trim() || !mgr.password}
             className="w-full bg-brand hover:bg-brand-dark text-on-brand font-black py-3 rounded-xl uppercase tracking-widest text-sm disabled:opacity-50">
