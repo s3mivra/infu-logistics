@@ -29,7 +29,7 @@ export default function PrivacyContactCard({ value, onSave }) {
     finally { setSaving(false); }
   };
 
-  const input = 'w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-2.5 rounded-xl outline-none transition text-sm';
+  const input = 'w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-3 rounded-xl outline-none transition text-sm';
   return (
     <div>
       <p className="text-[11px] font-black uppercase tracking-wider text-fg/65 mb-2 px-1">Privacy contact</p>
@@ -42,7 +42,7 @@ export default function PrivacyContactCard({ value, onSave }) {
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map(f => (
             <div key={f.key} className={f.key === 'address' ? 'sm:col-span-2' : ''}>
-              <label htmlFor={`privacy-${f.key}`} className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">{f.label}</label>
+              <label htmlFor={`privacy-${f.key}`} className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">{f.label}</label>
               <input id={`privacy-${f.key}`} type={f.type || 'text'} maxLength={f.max} className={input}
                 value={form[f.key] || ''} onChange={e => setForm(s => ({ ...s, [f.key]: e.target.value }))} />
               {f.hint && <p className="text-[10px] text-fg/70 mt-1 leading-snug">{f.hint}</p>}
@@ -51,7 +51,7 @@ export default function PrivacyContactCard({ value, onSave }) {
         </div>
         <div className="flex justify-end">
           <button type="button" onClick={save} disabled={!dirty || saving}
-            className="px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-brand text-on-brand hover:bg-brand-dark transition disabled:opacity-50 min-h-[38px]">
+            className="px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider bg-brand text-on-brand hover:bg-brand-dark transition disabled:opacity-50 min-h-[38px]">
             {saving ? 'Saving…' : 'Save privacy contact'}
           </button>
         </div>

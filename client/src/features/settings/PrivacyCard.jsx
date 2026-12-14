@@ -10,7 +10,7 @@ import { loadXlsx } from '../../shared/xlsx';
 // saying so. Needs the privacy permission; exporting also needs Export All;
 // erasing asks for the password and the word ERASE.
 const box = 'bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-fg';
-const btn = 'px-3 py-2 rounded-lg font-bold text-xs uppercase tracking-wider disabled:opacity-50 flex items-center gap-1.5';
+const btn = 'px-3 py-2 rounded-lg font-bold text-xs uppercase tracking-wider disabled:opacity-50 flex items-center gap-2';
 const qs = (p) => new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined && v !== '')).toString();
 const whoOf = (p) => ({ type: p.type, id: p.id, name: p.name, phone: p.phone });
 

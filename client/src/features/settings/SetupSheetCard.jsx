@@ -65,7 +65,7 @@ export default function SetupSheetCard({ apiFetch, can, isSuperAdmin, businessTy
     reload();
   };
 
-  const btn = 'flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition disabled:opacity-50';
+  const btn = 'flex items-center gap-2 px-4 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition disabled:opacity-50';
   return (
     <div>
       <p className="text-[11px] font-black uppercase tracking-wider text-fg/65 mb-2 px-1">Setup workbook from Google Sheets</p>

@@ -183,7 +183,7 @@ export default function MailSettingsCard({ apiFetch, isSuperAdmin = false }) {
               {preview.empty ? <p className="text-fg/75">{preview.empty}</p> : (
                 <>
                   <p className="text-fg font-bold break-words">{preview.subject}</p>
-                  {preview.wouldGoTo && <p className="text-fg/60 mt-0.5">To the client: {preview.wouldGoTo}</p>}
+                  {preview.wouldGoTo && <p className="text-fg/60 mt-1">To the client: {preview.wouldGoTo}</p>}
                   <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] text-fg/85 max-h-80 overflow-y-auto">{preview.text}</pre>
                 </>
               )}

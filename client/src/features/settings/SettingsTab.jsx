@@ -39,7 +39,7 @@ function SettingRow({ icon: Icon, title, desc, children, tone = 'default' }) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-bold text-fg text-sm">{title}</p>
-        {desc && <p className="text-fg/70 text-xs mt-0.5 leading-snug">{desc}</p>}
+        {desc && <p className="text-fg/70 text-xs mt-1 leading-snug">{desc}</p>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -91,11 +91,11 @@ function TextSetting({ label, hint, value, onSave, placeholder, multiline, maxLe
       const next = e.target.value.trim();
       if (next !== String(value ?? '')) onSave(next);
     },
-    className: 'w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-2.5 rounded-xl outline-none transition text-sm',
+    className: 'w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-3 rounded-xl outline-none transition text-sm',
   };
   return (
     <div>
-      <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">{label}</label>
+      <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">{label}</label>
       {multiline
         ? <textarea key={String(value ?? '')} rows={2} {...common} className={`${common.className} resize-none`} />
         : <input key={String(value ?? '')} type="text" {...common} />}
@@ -330,19 +330,19 @@ export default function SettingsTab({ ctx }) {
           readiness.urgent ? 'bg-amber-500/10 border-amber-500/30' : 'bg-white/5 border-white/10'
         }`}>
           <div className="flex items-start gap-3">
-            <AlertTriangle size={18} className={readiness.urgent ? 'text-warning shrink-0 mt-0.5' : 'text-fg/65 shrink-0 mt-0.5'} />
+            <AlertTriangle size={18} className={readiness.urgent ? 'text-warning shrink-0 mt-1' : 'text-fg/65 shrink-0 mt-1'} />
             <div className="flex-1 min-w-0">
               <p className="font-black text-fg text-sm">
                 {readiness.urgent
                   ? 'Set this before your first sale'
                   : `${readiness.outstanding} setting${readiness.outstanding === 1 ? '' : 's'} still to fill in`}
               </p>
-              <ul className="mt-2 space-y-1.5">
+              <ul className="mt-2 space-y-2">
                 {readiness.items.filter(i => !i.set).map(i => (
                   <li key={i.key} className="text-xs leading-snug">
                     <span className={`font-bold ${i.severity === 'locks' ? 'text-warning' : 'text-fg/80'}`}>{i.label}</span>
                     {i.severity === 'locks' && (
-                      <span className="ml-1.5 text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-warning px-1.5 py-0.5 rounded">locks after the first receipt</span>
+                      <span className="ml-2 text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-warning px-2 py-1 rounded">locks after the first receipt</span>
                     )}
                     <span className="block text-fg/65">{i.note}</span>
                   </li>
@@ -395,7 +395,7 @@ export default function SettingsTab({ ctx }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-fg text-sm">Time zone</p>
-                <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                <p className="text-fg/70 text-xs mt-1 leading-snug">
                   The business&apos;s own clock. It decides which day a sale belongs to, when the day&apos;s count locks, and what a daily report covers - whatever timezone the server itself runs in.
                 </p>
                 <label htmlFor="biz-tz" className="sr-only">Business time zone</label>
@@ -403,11 +403,11 @@ export default function SettingsTab({ ctx }) {
                   id="biz-tz"
                   value={systemSettings.businessTimeZone || 'Asia/Manila'}
                   onChange={e => saveSetting?.('businessTimeZone', e.target.value)}
-                  className="mt-2 w-full max-w-xs bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 rounded-xl outline-none transition font-bold"
+                  className="mt-2 w-full max-w-xs bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 rounded-xl outline-none transition font-bold"
                 >
                   {TIME_ZONES.map(tz => <option key={tz} value={tz}>{tz.replace(/_/g, ' ')}</option>)}
                 </select>
-                <p className="text-[10px] text-fg/65 mt-1.5">
+                <p className="text-[10px] text-fg/65 mt-2">
                   Changing this takes effect at once. Do it between trading days - mid-day it moves where the current day&apos;s sales are counted.
                 </p>
               </div>
@@ -483,7 +483,7 @@ export default function SettingsTab({ ctx }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-fg text-sm">Business Logo</p>
-                  <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                  <p className="text-fg/70 text-xs mt-1 leading-snug">
                     Shown on the sidebar, login screen, printed receipts, the menu and the client portal. PNG or JPG; it's resized automatically.
                   </p>
                   <div className="flex items-center gap-4 mt-3 flex-wrap">
@@ -496,7 +496,7 @@ export default function SettingsTab({ ctx }) {
                         : <ImageIcon size={22} className={systemSettings.logoColor ? 'text-white/60' : 'text-fg/65'} />}
                     </div>
                     <div className="flex flex-col gap-2">
-                      <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand text-on-brand hover:bg-brand/90 transition min-h-[40px]">
+                      <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand text-on-brand hover:bg-brand/90 transition min-h-[40px]">
                         {busyKey === 'businessLogo' ? 'Uploading…' : (currentLogo ? 'Replace Logo' : 'Upload Logo')}
                         <input type="file" accept="image/*" className="hidden" disabled={busyKey === 'businessLogo'} onChange={(e) => uploadImageSetting('businessLogo', e, 300)} />
                       </label>
@@ -529,7 +529,7 @@ export default function SettingsTab({ ctx }) {
                             />
                           ))}
                         </div>
-                        <p className="text-[10px] text-fg/65 mt-1.5">Used as background behind the logo on screen and in print.</p>
+                        <p className="text-[10px] text-fg/65 mt-2">Used as background behind the logo on screen and in print.</p>
                       </div>
                       <div>
                         <p className="text-[10px] text-fg/70 uppercase font-bold tracking-widest mb-2">Corner Radius</p>
@@ -538,7 +538,7 @@ export default function SettingsTab({ ctx }) {
                             <button
                               key={v}
                               onClick={() => saveSetting('logoRadius', v)}
-                              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition border ${(systemSettings.logoRadius || '12px') === v ? 'bg-brand text-on-brand border-brand' : 'border-white/10 text-fg/75 hover:border-white/30'}`}
+                              className={`px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition border ${(systemSettings.logoRadius || '12px') === v ? 'bg-brand text-on-brand border-brand' : 'border-white/10 text-fg/75 hover:border-white/30'}`}
                             >
                               {label}
                             </button>
@@ -559,7 +559,7 @@ export default function SettingsTab({ ctx }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-fg text-sm">Payment QR</p>
-                  <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                  <p className="text-fg/70 text-xs mt-1 leading-snug">
                     Your GCash / Maya / bank QR. Once uploaded, staff get a “Show Payment QR” button at checkout for the customer to scan.
                   </p>
                   <div className="flex items-center gap-4 mt-3 flex-wrap">
@@ -569,7 +569,7 @@ export default function SettingsTab({ ctx }) {
                         : <QrCode size={22} className="text-fg/65" />}
                     </div>
                     <div className="flex flex-col gap-2">
-                      <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand text-on-brand hover:bg-brand/90 transition min-h-[40px]">
+                      <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand text-on-brand hover:bg-brand/90 transition min-h-[40px]">
                         {busyKey === 'paymentQrImage' ? 'Uploading…' : (currentQr ? 'Replace QR' : 'Upload QR')}
                         <input type="file" accept="image/*" className="hidden" disabled={busyKey === 'paymentQrImage'} onChange={(e) => uploadImageSetting('paymentQrImage', e, 500)} />
                       </label>
@@ -599,7 +599,7 @@ export default function SettingsTab({ ctx }) {
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <p className="font-bold text-fg text-sm">VAT-registered</p>
-                      <p className="text-fg/65 text-xs mt-0.5 leading-snug">
+                      <p className="text-fg/65 text-xs mt-1 leading-snug">
                         {vatOn
                           ? 'Receipts break out output VAT. The 3% percentage-tax report is switched off - a VAT-registered business does not owe it.'
                           : 'Non-VAT. Sales are reported under the 3% percentage tax.'}
@@ -611,7 +611,7 @@ export default function SettingsTab({ ctx }) {
                   {vatOn && (
                     <>
                       <div className="mt-4">
-                        <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                        <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                           VAT rate (%)
                         </label>
                         <input
@@ -629,7 +629,7 @@ export default function SettingsTab({ ctx }) {
                           placeholder="12"
                           className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm tabular-nums"
                         />
-                        <p className="text-[10px] text-fg/65 mt-1.5">
+                        <p className="text-[10px] text-fg/65 mt-2">
                           Standard Philippine VAT is 12%.
                         </p>
                       </div>
@@ -643,7 +643,7 @@ export default function SettingsTab({ ctx }) {
                         <label className="flex items-start gap-2 cursor-pointer">
                           <input type="checkbox" checked={systemSettings.deliveryFeeVatable === true}
                             onChange={e => saveSetting?.('deliveryFeeVatable', e.target.checked)}
-                            className="mt-0.5 accent-brand" />
+                            className="mt-1 accent-brand" />
                           <span>
                             <span className="text-[11px] font-bold text-fg block">Delivery fees carry VAT</span>
                             <span className="text-[10px] text-fg/65 leading-snug block">On by most businesses: the delivery service is part of gross receipts. Leave off only if you bill a courier&apos;s fee as a pass-through. Ask your accountant.</span>
@@ -652,7 +652,7 @@ export default function SettingsTab({ ctx }) {
                       </div>
 
                       <div className="mt-4">
-                        <label htmlFor="biz-tin" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                        <label htmlFor="biz-tin" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                           VAT registration TIN
                         </label>
                         <input
@@ -663,13 +663,13 @@ export default function SettingsTab({ ctx }) {
                           placeholder="000-000-000-00000"
                           className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition font-bold"
                         />
-                        <p className="text-[10px] text-fg/65 mt-1.5">
+                        <p className="text-[10px] text-fg/65 mt-2">
                           Printed on every invoice and receipt. A VAT invoice without the seller&apos;s TIN does not let a VAT-registered buyer claim the VAT.
                         </p>
                       </div>
 
                       <div className="mt-4">
-                        <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                        <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                           Price basis
                         </label>
                         <div className="grid grid-cols-2 gap-2">
@@ -679,7 +679,7 @@ export default function SettingsTab({ ctx }) {
                           ].map(opt => (
                             <button key={String(opt.v)}
                               onClick={() => saveSetting?.('vatInclusive', opt.v)}
-                              className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+                              className={`px-3 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
                                 vatInclusive === opt.v
                                   ? 'bg-brand text-on-brand border-brand'
                                   : 'bg-white/5 text-fg/65 border-white/10 hover:text-fg hover:bg-white/10'
@@ -688,7 +688,7 @@ export default function SettingsTab({ ctx }) {
                             </button>
                           ))}
                         </div>
-                        <p className="text-[10px] text-fg/65 mt-1.5 leading-relaxed">
+                        <p className="text-[10px] text-fg/65 mt-2 leading-relaxed">
                           {vatInclusive
                             ? 'Listed prices already contain VAT. A ₱112 item stays ₱112 - the receipt just breaks out the ₱12 VAT inside it. Standard for Philippine retail.'
                             : 'Listed prices are net; VAT is added on top. A ₱100 item rings up at ₱112. Common in B2B quoting.'}
@@ -701,7 +701,7 @@ export default function SettingsTab({ ctx }) {
                           discount against, so the choice would do nothing. */}
                       {vatInclusive && (
                         <div className="mt-4">
-                          <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                          <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                             SC/PWD calculation
                           </label>
                           <div className="grid grid-cols-2 gap-2">
@@ -711,7 +711,7 @@ export default function SettingsTab({ ctx }) {
                             ].map(opt => (
                               <button key={opt.v}
                                 onClick={() => saveSetting?.('scPwdOrder', opt.v)}
-                                className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+                                className={`px-3 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
                                   scPwdOrder === opt.v
                                     ? 'bg-brand text-on-brand border-brand'
                                     : 'bg-white/5 text-fg/65 border-white/10 hover:text-fg hover:bg-white/10'
@@ -720,7 +720,7 @@ export default function SettingsTab({ ctx }) {
                               </button>
                             ))}
                           </div>
-                          <p className="text-[10px] text-fg/65 mt-1.5 leading-relaxed">
+                          <p className="text-[10px] text-fg/65 mt-2 leading-relaxed">
                             {scPwdOrder === 'vat-first'
                               ? 'Strip the VAT, then apply the discount to the VAT-less amount. This is the BIR treatment.'
                               : 'Apply the discount to the VAT-inclusive price, then strip the VAT from what remains.'}
@@ -746,19 +746,19 @@ export default function SettingsTab({ ctx }) {
                       <label htmlFor="bir-permit" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1">ATP / Permit no.</label>
                       <input id="bir-permit" type="text" defaultValue={systemSettings.birPermitNo || ''}
                         onBlur={e => saveSetting?.('birPermitNo', e.target.value.trim())}
-                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 rounded-xl outline-none transition text-sm" />
+                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 rounded-xl outline-none transition text-sm" />
                     </div>
                     <div>
                       <label htmlFor="bir-min" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1">Machine ID / serial</label>
                       <input id="bir-min" type="text" defaultValue={systemSettings.birMachineId || ''}
                         onBlur={e => saveSetting?.('birMachineId', e.target.value.trim())}
-                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 rounded-xl outline-none transition text-sm" />
+                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 rounded-xl outline-none transition text-sm" />
                     </div>
                     <div>
                       <label htmlFor="or-start" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1">Continue serials from</label>
                       <input id="or-start" type="number" min="0" defaultValue={systemSettings.orStartNumber ?? 0}
                         onBlur={e => saveSetting?.('orStartNumber', Number(e.target.value) || 0)}
-                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 rounded-xl outline-none transition text-sm" />
+                        className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 rounded-xl outline-none transition text-sm" />
                       <p className="text-[10px] text-fg/65 mt-1">Set once, before the first sale: the number your registered series is already up to. The prefix it prints under lives in Document numbering below.</p>
                     </div>
                   </div>
@@ -791,7 +791,7 @@ export default function SettingsTab({ ctx }) {
                   <div key={series.key}>
                     <label htmlFor={`series-${series.code}`} className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1">
                       {series.label}
-                      {series.registered && <span className="ml-1.5 text-[10px] text-warning normal-case tracking-normal">registered series</span>}
+                      {series.registered && <span className="ml-2 text-[10px] text-warning normal-case tracking-normal">registered series</span>}
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -830,7 +830,7 @@ export default function SettingsTab({ ctx }) {
                   {modulesError} The switches cannot be shown until this loads.
                 </p>
                 <button onClick={loadModules}
-                  className="text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">
+                  className="text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
                   Retry
                 </button>
               </div>
@@ -847,7 +847,7 @@ export default function SettingsTab({ ctx }) {
                     <div className="flex items-center justify-between gap-4">
                       <div className="min-w-0">
                         <p className="font-bold text-fg text-sm">{mod.label}</p>
-                        <p className="text-fg/65 text-xs mt-0.5 leading-snug">{mod.blurb}</p>
+                        <p className="text-fg/65 text-xs mt-1 leading-snug">{mod.blurb}</p>
                       </div>
                       <Toggle on={mod.enabled} disabled={moduleBusy === mod.key}
                         onChange={() => toggleModule(mod)} />
@@ -873,14 +873,14 @@ export default function SettingsTab({ ctx }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-fg text-sm">How limits apply</p>
-                  <p className="text-fg/65 text-xs mt-0.5 leading-snug">
+                  <p className="text-fg/65 text-xs mt-1 leading-snug">
                     {CREDIT_MODES.find(m => m.value === creditMode)?.desc}
                   </p>
                   <div className="grid grid-cols-2 gap-2 mt-3">
                     {CREDIT_MODES.map(m => (
                       <button key={m.value}
                         onClick={() => saveSetting?.('creditLimitMode', m.value)}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+                        className={`px-3 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
                           creditMode === m.value
                             ? 'bg-brand text-on-brand border-brand'
                             : 'bg-white/5 text-fg/65 border-white/10 hover:text-fg hover:bg-white/10'
@@ -891,7 +891,7 @@ export default function SettingsTab({ ctx }) {
                   </div>
                   {usesGlobal && (
                     <div className="mt-4">
-                      <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                      <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                         Limit for all clients (₱)
                       </label>
                       <input
@@ -902,7 +902,7 @@ export default function SettingsTab({ ctx }) {
                         placeholder="e.g. 50000"
                         className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm tabular-nums"
                       />
-                      <p className="text-[10px] text-fg/65 mt-1.5">
+                      <p className="text-[10px] text-fg/65 mt-2">
                         Applies to every client{creditMode === 'both' ? ' that has no limit of its own' : ''}.
                         Blank = no shared limit.
                       </p>
@@ -946,7 +946,7 @@ export default function SettingsTab({ ctx }) {
               <div className="flex-1 min-w-0 space-y-3">
                 <div>
                   <p className="font-bold text-fg text-sm">Welcome &amp; Announcements</p>
-                  <p className="text-fg/70 text-xs mt-0.5 leading-snug">Shown at the top of the portal after a client signs in.</p>
+                  <p className="text-fg/70 text-xs mt-1 leading-snug">Shown at the top of the portal after a client signs in.</p>
                 </div>
                 <TextSetting label="Welcome title" value={systemSettings.portalWelcomeTitle}
                   placeholder="e.g. Welcome back" maxLength={60}
@@ -969,7 +969,7 @@ export default function SettingsTab({ ctx }) {
               <div className="flex-1 min-w-0 space-y-3">
                 <div>
                   <p className="font-bold text-fg text-sm">Support &amp; Payment</p>
-                  <p className="text-fg/70 text-xs mt-0.5 leading-snug">Where clients send payment proof and reach you. Overrides VITE_FB_LINK.</p>
+                  <p className="text-fg/70 text-xs mt-1 leading-snug">Where clients send payment proof and reach you. Overrides VITE_FB_LINK.</p>
                 </div>
                 <TextSetting label="Support link" value={systemSettings.portalSupportLink}
                   placeholder="https://m.me/yourpage" maxLength={300}
@@ -992,7 +992,7 @@ export default function SettingsTab({ ctx }) {
               <div className="flex-1 min-w-0 space-y-3">
                 <div>
                   <p className="font-bold text-fg text-sm">Order Slip Letterhead</p>
-                  <p className="text-fg/70 text-xs mt-0.5 leading-snug">Printed at the top of the client’s order slip and its PDF.</p>
+                  <p className="text-fg/70 text-xs mt-1 leading-snug">Printed at the top of the client’s order slip and its PDF.</p>
                 </div>
                 <TextSetting label="Company name" value={systemSettings.portalCompanyName}
                   hint={`Leave blank to print “${BIZ_NAME}” (your deployment name). Type here only to print a different legal/trade name.`}
@@ -1032,10 +1032,10 @@ export default function SettingsTab({ ctx }) {
                 <div className="flex-1 min-w-0 space-y-3">
                   <div>
                     <p className="font-bold text-fg text-sm">Receipt format &amp; paper</p>
-                    <p className="text-fg/70 text-xs mt-0.5 leading-snug">What prints when an order is paid, and on what paper. The A4 document always prints an original and a duplicate.</p>
+                    <p className="text-fg/70 text-xs mt-1 leading-snug">What prints when an order is paid, and on what paper. The A4 document always prints an original and a duplicate.</p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-fg/65 mb-1.5">Receipt format</p>
+                    <p className="text-xs font-bold text-fg/65 mb-2">Receipt format</p>
                     <div className="grid grid-cols-3 gap-2">
                       {[
                         { v: 'billing', label: 'Billing / A4' },
@@ -1055,7 +1055,7 @@ export default function SettingsTab({ ctx }) {
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-fg/65 mb-1.5">Print size (A4 document)</p>
+                    <p className="text-xs font-bold text-fg/65 mb-2">Print size (A4 document)</p>
                     <div className="grid grid-cols-4 gap-2">
                       {['A4', 'Letter', 'Legal', 'A5'].map(sz => {
                         const active = (systemSettings.portalPrintSize || 'A4') === sz;
@@ -1071,8 +1071,8 @@ export default function SettingsTab({ ctx }) {
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-fg/65 mb-1.5">Thermal paper width</p>
-                    <p className="text-fg/70 text-[11px] mb-1.5 leading-snug">The order slip auto-adjusts and stays centered for whichever roll is loaded.</p>
+                    <p className="text-xs font-bold text-fg/65 mb-2">Thermal paper width</p>
+                    <p className="text-fg/70 text-[11px] mb-2 leading-snug">The order slip auto-adjusts and stays centered for whichever roll is loaded.</p>
                     <div className="grid grid-cols-2 gap-2">
                       {[{ v: '58', label: '58mm' }, { v: '80', label: '80mm' }].map(opt => {
                         const active = String(systemSettings.thermalPaperWidth || 80) === opt.v;
@@ -1098,8 +1098,8 @@ export default function SettingsTab({ ctx }) {
                   <Toggle on={systemSettings.fbDuplicateReceipt === true} onChange={() => saveSetting?.('fbDuplicateReceipt', !(systemSettings.fbDuplicateReceipt === true))} />
                 </SettingRow>
                 <div className="px-4 py-4 border-t border-white/5">
-                  <p className="text-xs font-bold text-fg/65 mb-1.5">Thermal paper width</p>
-                  <p className="text-fg/70 text-[11px] mb-1.5 leading-snug">The receipt auto-adjusts and stays centered for whichever roll is loaded.</p>
+                  <p className="text-xs font-bold text-fg/65 mb-2">Thermal paper width</p>
+                  <p className="text-fg/70 text-[11px] mb-2 leading-snug">The receipt auto-adjusts and stays centered for whichever roll is loaded.</p>
                   <div className="grid grid-cols-2 gap-2 max-w-xs">
                     {[{ v: '58', label: '58mm' }, { v: '80', label: '80mm' }].map(opt => {
                       const active = String(systemSettings.thermalPaperWidth || 80) === opt.v;
@@ -1124,7 +1124,7 @@ export default function SettingsTab({ ctx }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-fg text-sm">Print Logo</p>
-                  <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                  <p className="text-fg/70 text-xs mt-1 leading-snug">
                     Upload a separate logo for printed receipts and documents, or use the business logo.
                   </p>
                   {(() => {
@@ -1150,7 +1150,7 @@ export default function SettingsTab({ ctx }) {
                                 : <Printer size={22} className="text-fg/65" />}
                             </div>
                             <div className="flex flex-col gap-2">
-                              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand text-on-brand hover:bg-brand/90 transition min-h-[40px]">
+                              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand text-on-brand hover:bg-brand/90 transition min-h-[40px]">
                                 {busyKey === 'printLogo' ? 'Uploading…' : (currentPrintLogo ? 'Replace Print Logo' : 'Upload Print Logo')}
                                 <input type="file" accept="image/*" className="hidden" disabled={busyKey === 'printLogo'} onChange={(e) => uploadImageSetting('printLogo', e, 400)} />
                               </label>
@@ -1184,13 +1184,13 @@ export default function SettingsTab({ ctx }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-fg text-sm">Appearance</p>
-                <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                <p className="text-fg/70 text-xs mt-1 leading-snug">
                   {THEMES.find(t => t.value === theme)?.hint} · saved on this device only
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
                   {THEMES.map(t => (
                     <button key={t.value} onClick={() => applyTheme(t.value)}
-                      className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+                      className={`px-3 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
                         theme === t.value
                           ? 'bg-brand text-on-brand border-brand'
                           : 'bg-white/5 text-fg/75 border-white/10 hover:text-fg hover:bg-white/10'
@@ -1211,13 +1211,13 @@ export default function SettingsTab({ ctx }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-fg text-sm">Text Size</p>
-                <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                <p className="text-fg/70 text-xs mt-1 leading-snug">
                   Scales the whole app - bigger is easier to read on a tablet at arm's length. Saved on this device only.
                 </p>
                 <div className="grid grid-cols-4 gap-2 mt-3 max-w-md">
                   {FONT_SIZES.map(s => (
                     <button key={s.value} onClick={() => applyFontScale(s.value)}
-                      className={`px-2 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+                      className={`px-2 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
                         fontScale === s.value
                           ? 'bg-brand text-on-brand border-brand'
                           : 'bg-white/5 text-fg/75 border-white/10 hover:text-fg hover:bg-white/10'
@@ -1234,7 +1234,7 @@ export default function SettingsTab({ ctx }) {
             <div className="flex items-start gap-4">
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-fg text-sm">Touch screen</p>
-                <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                <p className="text-fg/70 text-xs mt-1 leading-snug">
                   Bigger buttons and fields, easier to tap on a tablet or phone. Saved on this device only.
                 </p>
               </div>
@@ -1252,13 +1252,13 @@ export default function SettingsTab({ ctx }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-fg text-sm">Language</p>
-                <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                <p className="text-fg/70 text-xs mt-1 leading-snug">
                   Interface language for this device.
                 </p>
                 <div className="grid grid-cols-2 gap-2 mt-3 max-w-xs">
                   {LANGUAGES.map(l => (
                     <button key={l.value} onClick={() => applyLang(l.value)}
-                      className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+                      className={`px-3 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
                         lang === l.value
                           ? 'bg-brand text-on-brand border-brand'
                           : 'bg-white/5 text-fg/75 border-white/10 hover:text-fg hover:bg-white/10'
@@ -1282,7 +1282,7 @@ export default function SettingsTab({ ctx }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-fg text-sm">Receipt Printing</p>
-                <p className="text-fg/70 text-xs mt-0.5 leading-snug">
+                <p className="text-fg/70 text-xs mt-1 leading-snug">
                   {printerMode === 'browser'
                     ? 'Always uses the browser print dialog - this device never probes for a paired Bluetooth/USB thermal printer.'
                     : 'Tries a paired Bluetooth or USB thermal printer first, falling back to the browser print dialog. Saved on this device only.'}
@@ -1290,7 +1290,7 @@ export default function SettingsTab({ ctx }) {
                 <div className="grid grid-cols-2 gap-2 mt-3 max-w-xs">
                   {[['auto', 'Auto (Thermal)'], ['browser', 'Browser Only']].map(([v, label]) => (
                     <button key={v} onClick={() => applyPrinterMode(v)}
-                      className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+                      className={`px-3 py-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
                         printerMode === v
                           ? 'bg-brand text-on-brand border-brand'
                           : 'bg-white/5 text-fg/75 border-white/10 hover:text-fg hover:bg-white/10'
@@ -1392,7 +1392,7 @@ function QrDevicesCard({ apiFetch }) {
             <input value={label} onChange={e => setLabel(e.target.value)} aria-label="Name for this device" maxLength={60}
               className="flex-1 min-w-[180px] bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm text-fg outline-none focus:border-brand" />
             <button onClick={enableHere} disabled={busy}
-              className="bg-brand hover:bg-brand-dark text-on-brand text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-lg transition disabled:opacity-50">
+              className="bg-brand hover:bg-brand-dark text-on-brand text-xs font-black uppercase tracking-wider px-4 py-3 rounded-lg transition disabled:opacity-50">
               Let this device show the QR
             </button>
           </div>

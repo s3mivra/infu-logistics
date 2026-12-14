@@ -95,7 +95,7 @@ export default function TwoStepCard({ apiFetch, isSuperAdmin }) {
           {(status.trustedDevices || []).length > 0 && (
             <div className="space-y-1">
               <p className="text-[10px] font-bold uppercase tracking-wider text-fg/70">Remembered devices</p>
-              <ul className="text-xs text-fg/80 space-y-0.5">
+              <ul className="text-xs text-fg/80 space-y-1">
                 {status.trustedDevices.map((d, i) => (
                   <li key={i}>{d.label}{d.thisDevice && <span className="text-success font-bold"> · this device</span>} <span className="text-fg/55">· last used {when(d.lastUsedAt)}, asks again after {when(d.expiresAt)}</span></li>
                 ))}
