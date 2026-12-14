@@ -3,7 +3,7 @@
 /* eslint-disable no-unused-vars */
 import { newSecret, verifyCode, verifyCodeStep, otpauthUrl, newBackupCodes, hashBackupCode } from '../lib/totp.js';
 import { randomBytes, createHash } from 'node:crypto';
-import { sendMail, isEmail, mailConfigured } from '../lib/mailer.js';
+import { sendMail, isEmail, mailConfigured, maskEmail } from '../lib/mailer.js';
 import { OWNER_ROLE_NAME, STAFF_ROLES } from '../lib/authz.js';
 import { captureError } from '../lib/errorLog.js';
 import { signApproval } from '../lib/approval.js';
@@ -890,7 +890,7 @@ app.post('/api/auth/forgot-password', loginLimiter, async (req, res) => {
     await sendMail({ to: u.email, subject: 'Reset your password', text: `Hi ${u.name},\n\nSomeone asked to reset the password for your account. To choose a new one, open this link within ${RESET_MINUTES} minutes:\n\n${link}\n\nIf it was not you, ignore this email - your password stays the same.` })
       .catch((err) => captureError(req, err));
     await AuditLog.create({ userId: u.name, action: 'PASSWORD_RESET_REQUESTED', targetReference: String(req.ip || '').slice(0, 60) || 'unknown' }).catch(() => {});
-    res.json(generic);
+    res.json({ success: true, sentTo: maskEmail(u.email), message: `We sent a reset link to ${maskEmail(u.email)}. Check your inbox (and spam).` });
   } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 app.post('/api/auth/reset-password', loginLimiter, async (req, res) => {

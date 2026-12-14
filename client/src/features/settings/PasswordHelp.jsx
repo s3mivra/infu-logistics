@@ -9,7 +9,7 @@ const post = async (apiUrl, path, body) => {
   return res.json().catch(() => ({ success: false, error: 'Something went wrong. Try again.' }));
 };
 
-export default function PasswordHelp({ apiUrl }) {
+export default function PasswordHelp({ apiUrl, base = '/api/auth' }) {
   const token = (() => { try { return new URLSearchParams(window.location.search).get('reset') || ''; } catch { return ''; } })();
   const [mode, setMode] = useState(token ? 'reset' : '');
   const [name, setName] = useState('');
@@ -24,14 +24,14 @@ export default function PasswordHelp({ apiUrl }) {
   };
   const ask = async (e) => {
     e.preventDefault(); setBusy(true);
-    const d = await post(apiUrl, '/api/auth/forgot-password', { name: name.trim() });
+    const d = await post(apiUrl, `${base}/forgot-password`, { name: name.trim() });
     setMsg({ text: d.message || d.error || '', ok: !!d.success }); setBusy(false);
   };
   const reset = async (e) => {
     e.preventDefault();
     if (pw !== pw2) return setMsg({ text: 'The two passwords do not match.', ok: false });
     setBusy(true);
-    const d = await post(apiUrl, '/api/auth/reset-password', { token, password: pw });
+    const d = await post(apiUrl, `${base}/reset-password`, { token, password: pw });
     setMsg({ text: d.message || d.error || '', ok: !!d.success }); setBusy(false);
     if (d.success) { try { window.history.replaceState({}, '', window.location.pathname); } catch { /* fine */ } }
   };
@@ -47,7 +47,7 @@ export default function PasswordHelp({ apiUrl }) {
             <h2 id="pw-help-title" className="text-lg font-black text-fg mb-1">{mode === 'reset' ? 'Choose a new password' : 'Forgot password'}</h2>
             <p className="text-xs text-fg/70 mb-4">{mode === 'reset'
               ? 'At least 8 characters. You will be signed out everywhere else.'
-              : 'Enter your username or email. A reset link goes to the email saved in your Settings.'}</p>
+              : 'Enter your username or email. We will email you a link to set a new password.'}</p>
             {msg.text && <p className={`text-sm rounded-xl px-3 py-2 mb-3 ${msg.ok ? 'bg-green-500/10 text-success' : 'bg-red-500/10 text-danger'}`}>{msg.text}</p>}
             {mode === 'forgot' && !msg.ok && (
               <input className={box} placeholder="Username or email" aria-label="Username or email" value={name} onChange={(e) => setName(e.target.value)} required autoFocus />

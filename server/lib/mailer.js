@@ -74,3 +74,6 @@ export async function sendMail({ to, subject, text }) {
     return { ok: false, error: `The mail server refused it: ${String(err?.message || err).slice(0, 200)}` };
   }
 }
+
+// j***@gmail.com - enough for someone to recognise their own address.
+export const maskEmail = (e) => { const [u, d] = String(e || '').split('@'); return d ? `${u.slice(0, 1)}***@${d}` : ''; };

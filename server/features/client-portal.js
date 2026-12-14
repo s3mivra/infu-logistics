@@ -24,6 +24,7 @@ import { captureError } from '../lib/errorLog.js';
 import { splitUpdate } from '../lib/changeApproval.js';
 import { hasPermission, requirePermission } from '../lib/authz.js';
 import { createHash } from 'node:crypto';
+import { sendMail, mailConfigured, maskEmail } from '../lib/mailer.js';
 
 // A used setup link is remembered by its hash only - never the link itself.
 const usedTokenHash = (t) => createHash('sha256').update(String(t)).digest('hex');
@@ -242,6 +243,41 @@ app.post('/api/client-auth/login', clientLoginOnly, loginLimiter, async (req, re
   } catch (err) {
     (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }));
   }
+});
+
+// Forgot password by email, for clients: the email they gave at sign-up gets a
+// one-time 30-minute link back to the client sign-in page.
+const CLIENT_RESET_MIN = 30;
+const sha256 = (t) => createHash('sha256').update(t).digest('hex');
+app.post('/api/client-auth/forgot-password', clientLoginOnly, loginLimiter, async (req, res) => {
+  try {
+    const who = String(req.body?.name || '').trim().slice(0, 120);
+    if (!who) return res.status(400).json({ success: false, error: 'Enter your username or email.' });
+    if (!mailConfigured()) return res.status(503).json({ success: false, error: 'Email is not set up yet. Please contact us to reset your password.' });
+    const rx = new RegExp(`^${escapeRegex(who)}$`, 'i');
+    const c = await ClientAccount.findOne({ $or: [{ username: rx }, { email: who.toLowerCase() }], isActive: true }, { name: 1, email: 1 }).lean();
+    if (!c || !c.email) return res.json({ success: true, message: 'If that account has an email saved, a reset link is on its way. Check your inbox (and spam).' });
+    const token = crypto.randomBytes(32).toString('hex');
+    await ClientAccount.updateOne({ _id: c._id }, { $set: { resetTokenHash: sha256(token), resetTokenExpires: new Date(Date.now() + CLIENT_RESET_MIN * 60000) } });
+    const origin = String(req.get('origin') || ENV_ORIGINS?.[0] || '').replace(/\/$/, '');
+    await sendMail({ to: c.email, subject: 'Reset your password', text: `Hi ${c.name},\n\nSomeone asked to reset the password for your account. To choose a new one, open this link within ${CLIENT_RESET_MIN} minutes:\n\n${origin}/client-login?reset=${token}\n\nIf it was not you, ignore this email - your password stays the same.` })
+      .catch((err) => captureError(req, err));
+    res.json({ success: true, sentTo: maskEmail(c.email), message: `We sent a reset link to ${maskEmail(c.email)}. Check your inbox (and spam).` });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
+});
+app.post('/api/client-auth/reset-password', clientLoginOnly, loginLimiter, async (req, res) => {
+  try {
+    const token = String(req.body?.token || '').trim();
+    const password = String(req.body?.password || '');
+    if (password.length < 8) return res.status(400).json({ success: false, error: 'Use at least 8 characters for the new password.' });
+    if (!/^[a-f0-9]{64}$/.test(token)) return res.status(400).json({ success: false, error: 'This reset link is not valid. Ask for a new one.' });
+    const c = await ClientAccount.findOneAndUpdate(
+      { resetTokenHash: sha256(token), resetTokenExpires: { $gt: new Date() } },
+      { $set: { password: await bcrypt.hash(password, BCRYPT_ROUNDS), resetTokenHash: '', resetTokenExpires: null } },
+      { returnDocument: 'after', projection: { _id: 1 } });
+    if (!c) return res.status(400).json({ success: false, error: 'This reset link has expired or was already used. Ask for a new one.' });
+    res.json({ success: true, message: 'Password changed. Sign in with the new one.' });
+  } catch (err) { (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message })); }
 });
 
 // Logged-in client's own orders - drives the portal status sidebar.
