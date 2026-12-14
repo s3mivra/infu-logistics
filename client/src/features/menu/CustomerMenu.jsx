@@ -767,7 +767,7 @@ export default function CustomerMenu() {
     return (
       <div className="min-h-[100dvh] bg-page-bg flex flex-col overflow-hidden relative">
         {/* gradient hero bg */}
-        <div className="absolute inset-0 bg-gradient-to-b from-brand/25 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(in oklch to bottom, rgb(var(--brand) / 0.25), rgb(var(--brand) / 0.12) 20%, rgb(var(--brand) / 0.04) 45%, transparent 70%)' }} />
 
         <div className="relative z-10 flex flex-col flex-1 items-center justify-end px-6 pb-20 text-center">
           {businessLogo

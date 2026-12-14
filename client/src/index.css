@@ -31,18 +31,19 @@
   --brand-text:    34 197 94;   /* green-500 - 8.53:1 on the page          */
 
   /* --- SURFACE SYSTEM --- */
-  --surface:      26 26 26;     /* #1a1a1a - card panels                   */
+  --surface:      23 27 24;     /* #1a1a1a - card panels                   */
   --surface-2:    36 36 36;     /* #242424 - nested / elevated panels      */
 
   /* --- PAGE BACKGROUND --- */
-  --bg:           13 13 13;     /* alias of --page-bg (kept for legacy)    */
-  --page-bg:      13 13 13;     /* #0d0d0d - main dark canvas              */
-  --sidebar-bg:   26 26 26;     /* #1a1a1a - sidebar / modal panels        */
+  --bg:           11 14 11;     /* alias of --page-bg (kept for legacy)    */
+  --page-bg:      11 14 11;     /* #0d0d0d - main dark canvas              */
+  --shadow:       0 8 2;   /* shadows take the brand hue, not flat black */
+  --sidebar-bg:   29 33 29;     /* #1a1a1a - sidebar / modal panels        */
 
   /* --- FOREGROUND (text on dark surfaces) --- */
-  --fg:           245 245 245;  /* #f5f5f5 - body text                     */
-  --input-border: 125 125 125;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
-  --fg-muted:     180 180 180;  /* #b4b4b4 - secondary text                */
+  --fg:           243 246 244;  /* #f5f5f5 - body text                     */
+  --input-border: 121 127 122;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
+  --fg-muted:     177 182 177;  /* #b4b4b4 - secondary text                */
 
   /* --- STATUS COLORS --- */
   --danger:       239 68 68;    /* red-500                                 */
@@ -80,14 +81,15 @@
   --caution-text: 251 146 60;   /* orange-400                               */
   --special-text: 216 180 254;  /* purple-300                               */
   --mint-text:     45 212 191;  /* teal-400                                 */
-  --surface:      26 26 26;     /* #1a1a1a - identical to default          */
+  --surface:      28 26 21;     /* #1a1a1a - identical to default          */
   --surface-2:    36 36 36;     /* #242424 - identical to default          */
-  --bg:           13 13 13;
-  --page-bg:      13 13 13;     /* #0d0d0d - identical to default          */
-  --sidebar-bg:   26 26 26;     /* #1a1a1a - identical to default          */
-  --fg:           245 245 245;
-  --input-border: 125 125 125;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
-  --fg-muted:     180 180 180;
+  --bg:           15 13 9;
+  --page-bg:      15 13 9;     /* #0d0d0d - identical to default          */
+  --shadow:       10 5 0;   /* shadows take the brand hue, not flat black */
+  --sidebar-bg:   34 32 27;     /* #1a1a1a - identical to default          */
+  --fg:           246 245 242;
+  --input-border: 128 125 119;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
+  --fg-muted:     182 180 175;
 }
 
 /* =====================================================================
@@ -109,14 +111,15 @@
   --caution-text: 251 146 60;   /* orange-400                               */
   --special-text: 216 180 254;  /* purple-300                               */
   --mint-text:     45 212 191;  /* teal-400                                 */
-  --surface:      26 26 26;     /* #1a1a1a - identical to default          */
+  --surface:      22 27 30;     /* #1a1a1a - identical to default          */
   --surface-2:    36 36 36;     /* #242424 - identical to default          */
-  --bg:           13 13 13;
-  --page-bg:      13 13 13;     /* #0d0d0d - identical to default          */
-  --sidebar-bg:   26 26 26;     /* #1a1a1a - identical to default          */
-  --fg:           245 245 245;
-  --input-border: 125 125 125;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
-  --fg-muted:     180 180 180;
+  --bg:           10 14 16;
+  --page-bg:      10 14 16;     /* #0d0d0d - identical to default          */
+  --shadow:       0 7 15;   /* shadows take the brand hue, not flat black */
+  --sidebar-bg:   27 33 36;     /* #1a1a1a - identical to default          */
+  --fg:           243 246 247;
+  --input-border: 120 126 130;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
+  --fg-muted:     175 181 184;
 }
 
 /* =====================================================================
@@ -154,14 +157,15 @@
   --caution-text: 154 52 18;    /* orange-800                               */
   --special-text: 107 33 168;   /* purple-800                               */
   --mint-text:     17 94 89;    /* teal-800                                 */
-  --surface:      255 255 255;  /* cards                                    */
+  --surface:      253 255 249;  /* cards                                    */
   --surface-2:    244 244 241;  /* nested panels                            */
-  --bg:           250 250 247;
-  --page-bg:      250 250 247;  /* warm off-white canvas                    */
-  --sidebar-bg:   255 255 255;
-  --fg:           26 26 26;     /* near-black body text                     */
-  --input-border: 133 133 133;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
-  --fg-muted:     90 90 90;
+  --bg:           248 251 245;
+  --page-bg:      248 251 245;  /* warm off-white canvas                    */
+  --shadow:       42 49 32;   /* shadows take the brand hue, not flat black */
+  --sidebar-bg:   253 255 249;
+  --fg:           26 26 24;     /* near-black body text                     */
+  --input-border: 131 134 128;  /* form-field edge, >=3:1 vs every ground (WCAG 1.4.11) */
+  --fg-muted:     89 91 86;
 }
 
 /* The UI leans on white/N for borders, dividers and hover washes. On a light
