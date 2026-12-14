@@ -17,6 +17,7 @@ import nodemailer from 'nodemailer';
 
 let transport = null;
 let testTransport = null;   // tests hand one in, so nothing leaves the machine
+let recorder = null;        // counts sends for Settings -> Email (features/notify.js)
 let stored = null;          // { host, port, user, pass, from } from Settings, or null
 
 // Where the account comes from: the server's own settings first, else the one
@@ -32,6 +33,10 @@ export const mailConfigured = () => !!testTransport || !!activeConfig();
 export const mailFrom = () => activeConfig()?.from || 'no-reply@localhost';
 /** 'server' | 'settings' | 'test' | null - who set the account up. */
 export const mailSource = () => (testTransport ? 'test' : activeConfig()?.source || null);
+
+/** fn(ok: boolean) - told after each attempt; its failure never reaches the sender. */
+export function setMailRecorder(fn) { recorder = fn; }
+const record = (ok) => { try { Promise.resolve(recorder?.(ok)).catch(() => {}); } catch { /* counting is best-effort */ } };
 
 export function setMailTransportForTests(t) { testTransport = t; transport = null; }
 /** The account saved in Settings (password already decrypted), or null to forget it. */
@@ -69,8 +74,10 @@ export async function sendMail({ to, subject, text }) {
       subject: String(subject || '').replace(/[\r\n]+/g, ' ').slice(0, 200),
       text: String(text || '').slice(0, 50000),
     });
+    record(true);
     return { ok: true };
   } catch (err) {
+    record(false);
     return { ok: false, error: `The mail server refused it: ${String(err?.message || err).slice(0, 200)}` };
   }
 }

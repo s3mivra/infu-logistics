@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { socket, reconnectSocket } from '../../shared/staffSocket.js';
 import { broadcastRefresh } from '../../shared/refreshBus';
 import JustQr from '../qr/JustQr';
-import { Menu, Maximize, Minimize, X, Lock, QrCode, Users, Settings, AlertCircle, AlertTriangle, Download, RefreshCw, PanelLeftClose, PanelLeftOpen, UserCog, Clock, LogOut, ChevronRight, ChevronDown, ChevronUp, Banknote, Bell, Search, WifiOff, CloudOff, BookOpen } from 'lucide-react';
+import { Eye, EyeOff, Menu, Maximize, Minimize, X, Lock, QrCode, Users, Settings, AlertCircle, AlertTriangle, Download, RefreshCw, PanelLeftClose, PanelLeftOpen, UserCog, Clock, LogOut, ChevronRight, ChevronDown, ChevronUp, Banknote, Bell, Search, WifiOff, CloudOff, BookOpen } from 'lucide-react';
 import { QRCode } from 'react-qr-code';
 import { usePwa } from '../../shared/usePwa';
 import { usePaymentMethods } from '../../shared/usePaymentMethods';
@@ -622,6 +622,7 @@ export default function AdminDashboard() {
   const [isPosOpen, setIsPosOpen] = useState(false);
   // "Just QR" from the login screen - the ordering code with nobody signed in.
   const [justQrOpen, setJustQrOpen] = useState(false);
+  const [showLoginPw, setShowLoginPw] = useState(false);
   const [posCart, setPosCart] = useSessionState('pos.cart', []);   // kept through a refresh or an update
   const [posSubmitting, setPosSubmitting] = useState(false); // disables Place Order while in flight
   const posSubmittingRef = useRef(false);                    // synchronous double-tap guard
@@ -6836,15 +6837,22 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             required
             autoFocus
           />
-          <input
-            type="password"
-            aria-label="Password"
-            placeholder="Password"
-            value={loginForm.password}
-            onChange={e => setLoginForm({...loginForm, password: e.target.value})}
-            className="w-full bg-white/5 border border-white/10 focus:border-brand focus:ring-2 focus:ring-brand/20 text-fg placeholder-fg/70 text-center py-3 rounded-xl outline-none mb-3 font-bold tracking-widest transition"
-            required
-          />
+          <div className="relative mb-3">
+            <input
+              type={showLoginPw ? 'text' : 'password'}
+              aria-label="Password"
+              placeholder="Password"
+              value={loginForm.password}
+              onChange={e => setLoginForm({...loginForm, password: e.target.value})}
+              className="w-full bg-white/5 border border-white/10 focus:border-brand focus:ring-2 focus:ring-brand/20 text-fg placeholder-fg/70 text-center py-3 px-12 rounded-xl outline-none font-bold tracking-widest transition"
+              required
+            />
+            <button type="button" onClick={() => setShowLoginPw(v => !v)} aria-pressed={showLoginPw}
+              aria-label={showLoginPw ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-fg/70 hover:text-fg">
+              {showLoginPw ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
           {/* Two-step sign-in: asked for only after the password was right. */}
           {loginNeedsCode && (
             <input

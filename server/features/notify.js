@@ -20,7 +20,7 @@ import { businessDateStr } from '../lib/businessTime.js';
 import { businessClock } from '../lib/salePricing.js';
 import { RECEIVABLE_STATUSES, arBalance } from '../lib/credit.js';
 import { AR_PAYMENT_METHOD_FILTER } from '../lib/ledger.js';
-import { mailConfigured, sendMail, isEmail, mailFrom, mailSource, setStoredMailConfig } from '../lib/mailer.js';
+import { mailConfigured, sendMail, isEmail, mailFrom, mailSource, setStoredMailConfig, setMailRecorder } from '../lib/mailer.js';
 import { seal, open } from '../lib/secretBox.js';
 import { isInternalHost } from '../lib/netGuard.js';
 import { claimJob } from '../lib/jobLock.js';
@@ -65,8 +65,24 @@ export default function registerNotify(ctx) {
   };
   const canSet = [verifyToken, requireStaff, requirePermission('settings.manage')];
 
+  // How much mail went out, per business day: { 'YYYY-MM-DD': { sent, failed } }.
+  // Written straight to the collection so $inc stays atomic under load.
+  const USAGE_KEY = 'mailUsage';
+  setMailRecorder((ok) => Settings.collection.updateOne(
+    { key: USAGE_KEY },
+    { $inc: { [`value.${businessDateStr(new Date())}.${ok ? 'sent' : 'failed'}`]: 1 } },
+    { upsert: true },
+  ));
+  const readUsage = async () => {
+    const days = (await Settings.findOne({ key: USAGE_KEY }).lean())?.value || {};
+    const today = businessDateStr(new Date());
+    const sum = (pred) => Object.entries(days).filter(([d]) => pred(d))
+      .reduce((a, [, v]) => ({ sent: a.sent + (Number(v?.sent) || 0), failed: a.failed + (Number(v?.failed) || 0) }), { sent: 0, failed: 0 });
+    return { today: sum((d) => d === today), month: sum((d) => d.slice(0, 7) === today.slice(0, 7)), all: sum(() => true) };
+  };
+
   app.get('/api/mail/status', ...canSet, async (req, res) => {
-    try { res.json({ success: true, configured: mailConfigured(), source: mailSource(), from: mailConfigured() ? mailFrom() : '', settings: await readSettings() }); }
+    try { res.json({ success: true, configured: mailConfigured(), source: mailSource(), from: mailConfigured() ? mailFrom() : '', settings: await readSettings(), usage: await readUsage() }); }
     catch (err) { fail(req, res, err); }
   });
 

@@ -121,6 +121,18 @@ export default function MailSettingsCard({ apiFetch, isSuperAdmin = false }) {
       ) : (
         <p className="text-xs text-fg/70">Sent from <span className="font-bold text-fg/80">{state.from}</span>. Everything below is off until you switch it on.</p>
       )}
+      {state.usage && (
+        <div className="grid grid-cols-3 gap-2 text-center" aria-label="Emails sent">
+          {[['Today', state.usage.today], ['This month', state.usage.month], ['All time', state.usage.all]].map(([label, u]) => (
+            <div key={label} className="bg-white/5 rounded-xl py-2">
+              <div className="text-lg font-black text-fg tabular-nums">{u.sent}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-fg/70">{label}</div>
+              {u.failed > 0 && <div className="text-[10px] text-danger">{u.failed} failed</div>}
+            </div>
+          ))}
+          <p className="col-span-3 text-[10px] text-fg/60">Emails sent. Gmail allows about 500 a day.</p>
+        </div>
+      )}
       <form onSubmit={e => { e.preventDefault(); save({}); }} className="flex items-end gap-2 flex-wrap">
         <label className="text-[10px] font-bold uppercase tracking-wider text-fg/70 flex-1 min-w-[220px]">Owner's email
           <input type="email" value={form.ownerEmail} onChange={e => setForm(f => ({ ...f, ownerEmail: e.target.value }))} placeholder="where the summary and alerts go" className={`${box} w-full mt-1 normal-case tracking-normal`} /></label>
