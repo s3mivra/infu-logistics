@@ -89,7 +89,7 @@ export default function QuotationsTab() {
           <FileText size={18} /> Quotations
         </h1>
         <button onClick={() => setMaking(true)} data-testid="new-quotation"
-          className="flex items-center gap-1.5 text-xs bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-black uppercase tracking-wider transition">
+          className="flex items-center gap-2 text-xs bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-black uppercase tracking-wider transition">
           <Plus size={14} /> New quotation
         </button>
         <select value={status} onChange={e => setStatus(e.target.value)}
@@ -101,7 +101,7 @@ export default function QuotationsTab() {
           <option value="Declined">Declined</option>
         </select>
         <button onClick={load} disabled={loading}
-          className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+          className="flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
           <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
       </div>
@@ -130,13 +130,13 @@ export default function QuotationsTab() {
           <table className="w-full text-xs min-w-[760px]">
             <thead>
               <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
-                <th className="text-left px-3 py-2.5">Quote</th>
-                <th className="text-left px-3 py-2.5">Client</th>
-                <th className="text-left px-3 py-2.5">Asked</th>
-                <th className="text-right px-3 py-2.5">They expected</th>
-                <th className="text-right px-3 py-2.5">You quoted</th>
-                <th className="text-left px-3 py-2.5">Status</th>
-                <th className="text-right px-3 py-2.5" />
+                <th className="text-left px-3 py-3">Quote</th>
+                <th className="text-left px-3 py-3">Client</th>
+                <th className="text-left px-3 py-3">Asked</th>
+                <th className="text-right px-3 py-3">They expected</th>
+                <th className="text-right px-3 py-3">You quoted</th>
+                <th className="text-left px-3 py-3">Status</th>
+                <th className="text-right px-3 py-3" />
               </tr>
             </thead>
             <tbody>
@@ -150,34 +150,34 @@ export default function QuotationsTab() {
                 const Icon = st.icon;
                 return (
                   <tr key={q._id} className="border-b border-white/5 hover:bg-white/[0.02]">
-                    <td className="px-3 py-2.5 font-bold text-fg">{q.quoteNumber}</td>
-                    <td className="px-3 py-2.5 text-fg/70">{q.clientName}</td>
-                    <td className="px-3 py-2.5 text-fg/75">{shortDate(q.createdAt)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-fg/75">{peso(q.askedTotal)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums font-bold text-fg">
+                    <td className="px-3 py-3 font-bold text-fg">{q.quoteNumber}</td>
+                    <td className="px-3 py-3 text-fg/70">{q.clientName}</td>
+                    <td className="px-3 py-3 text-fg/75">{shortDate(q.createdAt)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums text-fg/75">{peso(q.askedTotal)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums font-bold text-fg">
                       {q.quotedTotal == null ? <span className="text-fg/65">not priced</span> : peso(q.quotedTotal)}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3">
                       <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${st.tone}`}>
                         <Icon size={10} /> {q.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <div className="flex justify-end gap-1.5">
+                    <td className="px-3 py-3 text-right">
+                      <div className="flex justify-end gap-2">
                         {q.quotedTotal != null && (
                           <button onClick={() => printQuote(q)} title="Print or save this quotation as a PDF"
-                            className="text-[10px] border border-white/15 text-fg/80 hover:bg-white/5 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
+                            className="text-[10px] border border-white/15 text-fg/80 hover:bg-white/5 px-3 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
                             <Download size={10} /> PDF
                           </button>
                         )}
                         {q.status === 'Quoted' && q.clientAccountId && !q.orderId && (
                           <button onClick={() => acceptAndOrder(q)} title="The client said yes: accept it and make the order"
-                            className="text-[10px] bg-green-500/15 text-success hover:bg-green-500/25 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
+                            className="text-[10px] bg-green-500/15 text-success hover:bg-green-500/25 px-3 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
                             <ShoppingCart size={10} /> Accept & order
                           </button>
                         )}
                         <button onClick={() => setOpen(q._id)}
-                          className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2.5 py-1 rounded font-bold uppercase tracking-wider transition">
+                          className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-1 rounded font-bold uppercase tracking-wider transition">
                           {q.status === 'Requested' ? 'Price it' : 'Open'}
                         </button>
                       </div>
@@ -263,29 +263,29 @@ function QuoteSheet({ id, apiFetch, onBack }) {
           <table className="w-full text-xs min-w-[620px]">
             <thead>
               <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
-                <th className="text-left px-3 py-2.5">Item</th>
-                <th className="text-right px-3 py-2.5">Qty</th>
-                <th className="text-right px-3 py-2.5">They expected</th>
-                <th className="text-right px-3 py-2.5">Your price each</th>
-                <th className="text-right px-3 py-2.5">Line</th>
+                <th className="text-left px-3 py-3">Item</th>
+                <th className="text-right px-3 py-3">Qty</th>
+                <th className="text-right px-3 py-3">They expected</th>
+                <th className="text-right px-3 py-3">Your price each</th>
+                <th className="text-right px-3 py-3">Line</th>
               </tr>
             </thead>
             <tbody>
               {(q.lines || []).map((l, i) => (
                 <tr key={i} className="border-b border-white/5">
-                  <td className="px-3 py-2.5 font-bold text-fg">
+                  <td className="px-3 py-3 font-bold text-fg">
                     {l.name}
                     {l.note && <span className="block text-[10px] text-fg/70 font-normal">{l.note}</span>}
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/70">{l.quantity}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-fg/70">{peso(l.askedPrice)}</td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/70">{l.quantity}</td>
+                  <td className="px-3 py-3 text-right tabular-nums text-fg/70">{peso(l.askedPrice)}</td>
+                  <td className="px-3 py-3 text-right">
                     <input type="number" min="0" step="0.01" disabled={locked}
                       value={prices[i] ?? ''} placeholder="0.00"
                       onChange={e => setPrices(prev => ({ ...prev, [i]: e.target.value }))}
-                      className="w-28 bg-page-bg border border-white/10 rounded px-2 py-1.5 text-xs text-right tabular-nums text-fg focus:border-brand/50 focus:outline-none disabled:opacity-50" />
+                      className="w-28 bg-page-bg border border-white/10 rounded px-2 py-2 text-xs text-right tabular-nums text-fg focus:border-brand/50 focus:outline-none disabled:opacity-50" />
                   </td>
-                  <td className="px-3 py-2.5 text-right tabular-nums font-bold text-fg">
+                  <td className="px-3 py-3 text-right tabular-nums font-bold text-fg">
                     {peso((Number(prices[i]) || 0) * (l.quantity || 1))}
                   </td>
                 </tr>
@@ -293,8 +293,8 @@ function QuoteSheet({ id, apiFetch, onBack }) {
             </tbody>
             <tfoot>
               <tr className="border-t border-white/10">
-                <td colSpan={4} className="px-3 py-2.5 text-right font-black text-fg">Quote total</td>
-                <td className="px-3 py-2.5 text-right tabular-nums font-black text-brand-text">{peso(total)}</td>
+                <td colSpan={4} className="px-3 py-3 text-right font-black text-fg">Quote total</td>
+                <td className="px-3 py-3 text-right tabular-nums font-black text-brand-text">{peso(total)}</td>
               </tr>
             </tfoot>
           </table>
@@ -330,7 +330,7 @@ function QuoteSheet({ id, apiFetch, onBack }) {
 
       {q.status === 'Accepted' && !q.orderNumber && (
         <p className="flex items-start gap-2 text-[11px] text-warning bg-amber-400/5 border border-amber-400/20 rounded-xl px-4 py-3">
-          <AlertCircle size={14} className="shrink-0 mt-0.5" />
+          <AlertCircle size={14} className="shrink-0 mt-1" />
           <span>Accepted, but no order has been placed against it yet. Ring it up at the quoted prices.</span>
         </p>
       )}

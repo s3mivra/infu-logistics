@@ -110,9 +110,9 @@ export default function QuoteMaker({ apiFetch, products = [], clients = [], pdfD
                         className="w-full bg-transparent text-[11px] text-fg/70 outline-none" />
                     </div>
                     <input type="number" min="0" step="any" value={l.quantity} onChange={e => set(i, { quantity: e.target.value })} aria-label="Quantity"
-                      className="bg-surface border border-white/10 rounded-lg px-2 py-1.5 text-sm text-right text-fg font-bold outline-none" />
+                      className="bg-surface border border-white/10 rounded-lg px-2 py-2 text-sm text-right text-fg font-bold outline-none" />
                     <input type="number" min="0" step="0.01" value={l.price} onChange={e => set(i, { price: e.target.value })} aria-label="Unit price"
-                      className="bg-surface border border-white/10 rounded-lg px-2 py-1.5 text-sm text-right text-fg font-bold outline-none" />
+                      className="bg-surface border border-white/10 rounded-lg px-2 py-2 text-sm text-right text-fg font-bold outline-none" />
                     <span className="text-sm font-black text-fg text-right tabular-nums">{peso((Number(l.price) || 0) * (Number(l.quantity) || 0))}</span>
                     <button onClick={() => setLines(ls => ls.filter((_, k) => k !== i))} aria-label={`Remove ${l.name}`} className="text-danger/80 hover:text-danger"><Trash2 size={14} /></button>
                   </div>
