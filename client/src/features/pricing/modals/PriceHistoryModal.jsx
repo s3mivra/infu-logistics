@@ -21,7 +21,7 @@ export default function PriceHistoryModal() {
         <div className="flex justify-between items-center mb-4 border-b border-gray-800 pb-3 flex-shrink-0">
           <div>
             <h2 className="text-xl font-bold text-fg flex items-center gap-2"><History size={18} className="text-brand-text"/> Price History: <span className="text-brand-text">{priceHistoryProduct?.name}</span></h2>
-            <p className="text-[10px] text-fg/70 mt-0.5">
+            <p className="text-[10px] text-fg/70 mt-1">
               Current: <span className="text-fg font-bold">{money(priceHistoryProduct?.basePrice)}</span>
               {priceHistory.length > 0 && ` · ${priceHistory.length} change${priceHistory.length === 1 ? '' : 's'} recorded`}
             </p>
@@ -49,7 +49,7 @@ export default function PriceHistoryModal() {
                         <span className="text-warning font-black">{money(c.newValue)}</span>
                       </div>
                     ))}
-                    <p className="text-[10px] text-fg/70 mt-0.5">
+                    <p className="text-[10px] text-fg/70 mt-1">
                       requested by {r.requestedBy || 'someone'} · {formatDate(r.date)}
                       {r.reason && <span className="italic"> · "{r.reason}"</span>}
                     </p>
@@ -71,25 +71,25 @@ export default function PriceHistoryModal() {
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <span className="text-[10px] text-fg/70 font-bold uppercase tracking-widest">
                       As of {new Date(h.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                      <span className="text-fg/70 font-normal normal-case ml-1.5">{new Date(h.date).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
+                      <span className="text-fg/70 font-normal normal-case ml-2">{new Date(h.date).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
                     </span>
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${h.type === 'price' ? 'bg-accent/20 text-brand-text' : 'bg-orange-500/20 text-warning'}`}>
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${h.type === 'price' ? 'bg-accent/20 text-brand-text' : 'bg-orange-500/20 text-warning'}`}>
                       {h.type === 'price' ? 'Price' : 'Recipe Cost'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-1.5 font-mono">
+                  <div className="flex items-center gap-2 mt-2 font-mono">
                     <span className="text-fg/70 text-sm line-through">{money(h.oldValue)}</span>
                     <span className="text-fg/65">→</span>
                     <span className={`text-lg font-black ${Number(h.newValue) > Number(h.oldValue) ? 'text-danger' : 'text-success'}`}>{money(h.newValue)}</span>
                   </div>
-                  {h.reason && <p className="text-fg/65 text-xs mt-1.5 italic">"{h.reason}"</p>}
+                  {h.reason && <p className="text-fg/65 text-xs mt-2 italic">"{h.reason}"</p>}
                   {/* A change made through the queue names both people: who
                       asked for it and who allowed it. One made directly by an
                       approver just names them. */}
                   {h.viaApproval
                     ? <p className="text-[10px] text-fg/70 mt-1">
                         requested by {h.requestedBy || '-'} · approved by {h.approvedBy || '-'}
-                        <span className="ml-1.5 text-[10px] font-black uppercase bg-green-500/15 text-success px-1.5 py-0.5 rounded">reviewed</span>
+                        <span className="ml-2 text-[10px] font-black uppercase bg-green-500/15 text-success px-2 py-1 rounded">reviewed</span>
                       </p>
                     : h.changedBy && <p className="text-[10px] text-fg/70 mt-1">by {h.changedBy}</p>}
                 </li>

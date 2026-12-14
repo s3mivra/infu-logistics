@@ -262,7 +262,7 @@ export default function PricingTab({ ctx }) {
           <div className="flex-1 bg-surface border border-white/10 rounded-xl p-6 overflow-y-auto custom-scrollbar min-h-[400px] lg:min-h-0 lg:h-full">
             <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-2">
               <h3 className="text-xl font-bold text-brand-text">Product Pricing Masterlist</h3>
-              <button onClick={exportPricingMasterlistPDF} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
+              <button onClick={exportPricingMasterlistPDF} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
             </div>
 
             {/* Filter bar */}
@@ -274,15 +274,15 @@ export default function PricingTab({ ctx }) {
                   placeholder="Search product name…"
                   value={pricingSearch}
                   onChange={e => handleSearchChange(e.target.value)}
-                  className="bg-page-bg border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-fg outline-none focus:border-accent w-full sm:w-56"
+                  className="bg-page-bg border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-fg outline-none focus:border-accent w-full sm:w-56"
                 />
               </div>
               <div className="flex rounded-lg overflow-hidden border border-white/10 shrink-0">
-                <button onClick={() => handleSortChange('az')} className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition ${pricingSort === 'az' ? 'bg-accent text-on-brand' : 'bg-page-bg text-fg/70 hover:text-fg'}`}>A→Z</button>
-                <button onClick={() => handleSortChange('za')} className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition border-l border-white/10 ${pricingSort === 'za' ? 'bg-accent text-on-brand' : 'bg-page-bg text-fg/70 hover:text-fg'}`}>Z→A</button>
+                <button onClick={() => handleSortChange('az')} className={`px-3 py-2 text-xs font-bold uppercase tracking-wider transition ${pricingSort === 'az' ? 'bg-accent text-on-brand' : 'bg-page-bg text-fg/70 hover:text-fg'}`}>A→Z</button>
+                <button onClick={() => handleSortChange('za')} className={`px-3 py-2 text-xs font-bold uppercase tracking-wider transition border-l border-white/10 ${pricingSort === 'za' ? 'bg-accent text-on-brand' : 'bg-page-bg text-fg/70 hover:text-fg'}`}>Z→A</button>
               </div>
               <select value={pricingCatFilter} onChange={e => handleCatChange(e.target.value)}
-                className="bg-page-bg border border-white/10 rounded-lg px-3 py-1.5 text-xs text-fg font-bold outline-none focus:border-accent min-w-[140px]">
+                className="bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-xs text-fg font-bold outline-none focus:border-accent min-w-[140px]">
                 <option value="">All Categories</option>
                 {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
@@ -348,8 +348,8 @@ export default function PricingTab({ ctx }) {
                     <tr key={row.id} className={`border-white/10 hover:bg-page-bg/30 transition ${row.name !== '' ? 'border-t' : ''} ${isUnavailable ? 'opacity-50' : ''}`}>
                       <td className={`py-2 font-bold ${row.name !== '' ? 'text-fg pt-4' : ''}`}>
                         {row.name}
-                        {isUnavailable && <span className="ml-2 text-[10px] bg-red-700 text-white border border-red-500 rounded px-1 py-0.5 font-black uppercase tracking-wider">Removed</span>}
-                        {row.isBase && row.product.isOutOfStock && <span className="ml-2 text-[10px] bg-amber-500 text-white border border-amber-500 rounded px-1 py-0.5 font-black uppercase tracking-wider">OOS</span>}
+                        {isUnavailable && <span className="ml-2 text-[10px] bg-red-700 text-white border border-red-500 rounded px-1 py-1 font-black uppercase tracking-wider">Removed</span>}
+                        {row.isBase && row.product.isOutOfStock && <span className="ml-2 text-[10px] bg-amber-500 text-white border border-amber-500 rounded px-1 py-1 font-black uppercase tracking-wider">OOS</span>}
                       </td>
                       <td className={`py-2 text-xs text-fg ${row.name !== '' ? 'pt-4' : ''}`}>{row.cat}</td>
                       <td className={`py-2 text-right text-fg ${row.name !== '' ? 'pt-4' : ''}`}>{row.size}</td>
@@ -371,7 +371,7 @@ export default function PricingTab({ ctx }) {
                             <button onClick={() => setEditPriceId(null)} className="text-danger">✕</button>
                           </div>
                         ) : (
-                          <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex items-center gap-2">
                             <div
                               className="cursor-pointer hover:bg-white/10 px-2 py-1 rounded inline-flex items-center gap-2 transition group"
                               onClick={() => { setEditPriceId(row.id); setEditPriceVal(row.price); }}
@@ -409,7 +409,7 @@ export default function PricingTab({ ctx }) {
                           </div>
                         ) : (
                           <div
-                            className="cursor-pointer hover:bg-white/10 px-2 py-1 rounded inline-flex items-center gap-1.5 transition group"
+                            className="cursor-pointer hover:bg-white/10 px-2 py-1 rounded inline-flex items-center gap-2 transition group"
                             onClick={() => { setEditCostId(row.id); setEditCostVal(row.cost > 0 ? row.cost.toFixed(2) : ''); }}
                           >
                             {row.cost > 0 ? (
@@ -443,7 +443,7 @@ export default function PricingTab({ ctx }) {
                             <button
                               onClick={() => toggleProductAvailability(row.product)}
                               title={isUnavailable ? 'Click to restore (un-remove)' : 'Click to REMOVE from menu (kept in reporting until stock is zero)'}
-                              className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider transition border ${
+                              className={`px-2 py-1 rounded text-[10px] font-black uppercase tracking-wider transition border ${
                                 isUnavailable
                                   ? 'bg-red-700 text-white border-red-700 hover:bg-green-500 hover:text-white hover:border-green-500'
                                   : 'bg-transparent text-fg/70 border-white/10 hover:bg-red-700 hover:text-white hover:border-red-500'
@@ -461,7 +461,7 @@ export default function PricingTab({ ctx }) {
                             <button
                               onClick={() => toggleProductOOS && toggleProductOOS(row.product)}
                               title={row.product.isOutOfStock ? 'Click to mark back in stock' : 'Click to mark OUT OF STOCK (still on menu, badged)'}
-                              className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider transition border ${
+                              className={`px-2 py-1 rounded text-[10px] font-black uppercase tracking-wider transition border ${
                                 row.product.isOutOfStock
                                   ? 'bg-amber-500 text-white border-amber-500 hover:bg-emerald-500 hover:text-white hover:border-emerald-500'
                                   : 'bg-transparent text-fg/70 border-white/10 hover:bg-amber-500 hover:text-white hover:border-amber-500'
@@ -481,7 +481,7 @@ export default function PricingTab({ ctx }) {
                               aria-pressed={row.product.showOnQr !== false}
                               aria-label={`${row.product.name}: ${row.product.showOnQr === false ? 'counter only, not on the QR menu' : 'shown on the QR menu'}`}
                               title={row.product.showOnQr === false ? 'Counter only. Click to show on the QR menu' : 'On the QR menu. Click to make it counter-only'}
-                              className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider transition border ${
+                              className={`px-2 py-1 rounded text-[10px] font-black uppercase tracking-wider transition border ${
                                 row.product.showOnQr === false
                                   ? 'bg-transparent text-fg/70 border-white/20 hover:bg-emerald-500 hover:text-white hover:border-emerald-500'
                                   : 'bg-emerald-700 text-white border-emerald-700 hover:bg-transparent hover:text-fg hover:border-white/30'
@@ -504,7 +504,7 @@ export default function PricingTab({ ctx }) {
                 <button
                   onClick={() => setLocalPage(prev => Math.max(prev - 1, 1))}
                   disabled={localPage === 1}
-                  className={`px-4 py-1.5 rounded font-bold uppercase tracking-wider text-[10px] transition ${localPage === 1 ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
+                  className={`px-4 py-2 rounded font-bold uppercase tracking-wider text-[10px] transition ${localPage === 1 ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
                 >
                   <span className="flex items-center gap-1"><ChevronLeft size={12} /> Prev</span>
                 </button>
@@ -514,7 +514,7 @@ export default function PricingTab({ ctx }) {
                 <button
                   onClick={() => setLocalPage(prev => Math.min(prev + 1, localTotalPages))}
                   disabled={localPage === localTotalPages}
-                  className={`px-4 py-1.5 rounded font-bold uppercase tracking-wider text-[10px] transition ${localPage === localTotalPages ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
+                  className={`px-4 py-2 rounded font-bold uppercase tracking-wider text-[10px] transition ${localPage === localTotalPages ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
                 >
                   <span className="flex items-center gap-1">Next <ChevronRight size={12} /></span>
                 </button>
@@ -602,7 +602,7 @@ export default function PricingTab({ ctx }) {
             <h3 className="text-xl font-bold text-brand-text flex items-center gap-2">
               <Zap size={18} /> Automatic Discounts
             </h3>
-            <button onClick={fetchAutoRules} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition shrink-0">
+            <button onClick={fetchAutoRules} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition shrink-0">
               Refresh
             </button>
           </div>
@@ -631,10 +631,10 @@ export default function PricingTab({ ctx }) {
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-bold text-fg text-sm truncate" title={String((r.name) ?? '')}>{r.name}</p>
                           <span className="text-xs font-mono font-black text-brand-text">{r.percent}% OFF</span>
-                          {!r.active && <span className="text-[10px] uppercase tracking-widest font-black text-warning border border-warning/40 rounded px-1.5 py-0.5">Paused</span>}
+                          {!r.active && <span className="text-[10px] uppercase tracking-widest font-black text-warning border border-warning/40 rounded px-2 py-1">Paused</span>}
                           {!!r.priority && <span className="text-[10px] uppercase tracking-widest font-bold text-fg/70">Priority {r.priority}</span>}
                         </div>
-                        <p className="text-[11px] text-fg/70 mt-0.5">Applies to {describeAutoRule(r)}.</p>
+                        <p className="text-[11px] text-fg/70 mt-1">Applies to {describeAutoRule(r)}.</p>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button onClick={() => editAutoRule(r)} disabled={autoRuleBusy}
@@ -737,7 +737,7 @@ export default function PricingTab({ ctx }) {
                     </button>
                   )}
                   <button type="submit" disabled={autoRuleBusy}
-                    className="flex-1 bg-accent text-on-brand font-black py-2.5 rounded hover:bg-brand-dark transition uppercase tracking-wider text-xs disabled:opacity-50">
+                    className="flex-1 bg-accent text-on-brand font-black py-3 rounded hover:bg-brand-dark transition uppercase tracking-wider text-xs disabled:opacity-50">
                     {autoRuleBusy ? 'Saving…' : autoRuleEditId ? 'Save Changes' : 'Add Rule'}
                   </button>
                 </div>
@@ -756,13 +756,13 @@ export default function PricingTab({ ctx }) {
                 <Tag size={18} /> Market Segment Pricing
               </h3>
               <div className="flex items-center gap-2">
-              <button onClick={exportPriceTiersPDF} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition shrink-0">Export PDF</button>
+              <button onClick={exportPriceTiersPDF} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition shrink-0">Export PDF</button>
               {/* Bulk pricing round-trip: download the sheet (Code, Product, one
                   column per tier prefilled with its current rate), edit prices
                   offline, import it back. See exportPriceTiersExcel /
                   parsePriceTierExcel in AdminDashboard.jsx for the full logic. */}
-              <button onClick={exportPriceTiersExcel} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition shrink-0">Download Excel</button>
-              <label className="text-[10px] bg-accent text-on-brand px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition shrink-0 cursor-pointer hover:bg-accent/90">
+              <button onClick={exportPriceTiersExcel} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition shrink-0">Download Excel</button>
+              <label className="text-[10px] bg-accent text-on-brand px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition shrink-0 cursor-pointer hover:bg-accent/90">
                 Import Excel
                 <input type="file" accept=".xlsx,.xls" className="hidden"
                   onChange={e => { const f = e.target.files?.[0]; if (f) parsePriceTierExcel(f); e.target.value = ''; }} />
@@ -774,7 +774,7 @@ export default function PricingTab({ ctx }) {
                   placeholder="Search name or code…"
                   value={tierSearch}
                   onChange={e => handleTierSearchChange(e.target.value)}
-                  className="bg-page-bg border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-fg outline-none focus:border-accent w-56"
+                  className="bg-page-bg border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-fg outline-none focus:border-accent w-56"
                 />
               </div>
               </div>
@@ -782,10 +782,10 @@ export default function PricingTab({ ctx }) {
             {/* The tiers themselves - added and removed here by whoever is
                 given "Create and remove price tiers". */}
             {can?.('pricing.tiers') && (
-              <div className="flex flex-wrap items-center gap-2 mb-3 p-2.5 rounded-lg bg-white/5 border border-white/10">
+              <div className="flex flex-wrap items-center gap-2 mb-3 p-3 rounded-lg bg-white/5 border border-white/10">
                 <span className="text-[10px] font-black uppercase tracking-widest text-fg/70">Tiers</span>
                 {(priceTiers || []).map(t => (
-                  <span key={t._id} className="inline-flex items-center gap-1 text-[11px] font-bold text-fg bg-page-bg border border-white/10 rounded-full pl-2.5 pr-1 py-0.5">
+                  <span key={t._id} className="inline-flex items-center gap-1 text-[11px] font-bold text-fg bg-page-bg border border-white/10 rounded-full pl-3 pr-1 py-1">
                     {t.name}
                     <button type="button" aria-label={`Remove tier ${t.name}`} title="Remove this tier"
                       onClick={async () => {
@@ -809,7 +809,7 @@ export default function PricingTab({ ctx }) {
                   }}>
                   <input name="tierName" maxLength={60} placeholder="New tier, e.g. Dealer" aria-label="New tier name"
                     className="bg-page-bg border border-white/10 rounded-lg px-2 py-1 text-xs text-fg outline-none focus:border-accent w-40" />
-                  <button type="submit" className="text-[10px] bg-accent text-on-brand px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider">Add</button>
+                  <button type="submit" className="text-[10px] bg-accent text-on-brand px-3 py-1 rounded-lg font-bold uppercase tracking-wider">Add</button>
                 </form>
                 {/* A tier that charges each item's SRP from its stock record. */}
                 {!(pricingTable.tiers || []).some(t => t.pricingMode === 'srp') && (
@@ -819,18 +819,18 @@ export default function PricingTab({ ctx }) {
                       if (!d.success) return ui.alert(d.error || 'Could not add the SRP tier.');
                       fetchPriceTiers?.(); fetchPricingTable?.();
                     }}
-                    className="text-[10px] border border-white/15 text-fg/80 hover:bg-white/5 px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider">+ SRP tier</button>
+                    className="text-[10px] border border-white/15 text-fg/80 hover:bg-white/5 px-3 py-1 rounded-lg font-bold uppercase tracking-wider">+ SRP tier</button>
                 )}
               </div>
             )}
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <select value={tierCat} onChange={e => { setTierCat(e.target.value); setTierPage(1); }} aria-label="Filter by category"
-                className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-accent">
+                className="bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-accent">
                 <option value="">All categories</option>
                 {tierCategories.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
               <select value={tierHas} onChange={e => { setTierHas(e.target.value); setTierPage(1); }} aria-label="Filter by tier price"
-                className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-accent">
+                className="bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-accent">
                 <option value="">Any tier price</option>
                 {(pricingTable.tiers || []).filter(t => t.pricingMode === 'per_product').map(t => (
                   <optgroup key={t._id} label={t.name}>
@@ -842,12 +842,12 @@ export default function PricingTab({ ctx }) {
               <span className="text-[11px] text-fg/70 font-bold">{tierFilteredProducts.length} product{tierFilteredProducts.length === 1 ? '' : 's'}</span>
               {tierFiltersOn && (
                 <button onClick={() => { setTierSearch(''); setTierCat(''); setTierHas(''); setTierPage(1); }}
-                  className="text-[10px] font-bold uppercase tracking-wider text-fg/70 hover:text-fg px-2 py-1.5">Clear</button>
+                  className="text-[10px] font-bold uppercase tracking-wider text-fg/70 hover:text-fg px-2 py-2">Clear</button>
               )}
               {/* A price list to hand to that class of customer. */}
               {(pricingTable.tiers || []).length > 0 && (
                 <select value="" onChange={e => { if (e.target.value) printTierPriceList(e.target.value); }} aria-label="Print a price list"
-                  className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-accent ml-auto">
+                  className="bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-accent ml-auto">
                   <option value="">Print a price list…</option>
                   {pricingTable.tiers.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}
                 </select>
@@ -870,7 +870,7 @@ export default function PricingTab({ ctx }) {
                       <th key={t._id} className="py-3 px-3 text-right uppercase tracking-wider text-xs whitespace-nowrap min-w-[140px] border-b border-r border-white/10 last:border-r-0">
                         <span className="block truncate max-w-[160px] ml-auto" title={t.name}>{t.name}</span>
                         {t.isActive === false && <span className="text-fg/65 normal-case text-[10px]">(inactive)</span>}
-                        <span className="block text-[10px] text-fg/65 normal-case font-normal mt-0.5">
+                        <span className="block text-[10px] text-fg/65 normal-case font-normal mt-1">
                           {t.pricingMode === 'per_product' ? 'price list' : t.pricingMode === 'srp' ? 'SRP from stock' : `${t.percent}% off`}
                         </span>
                       </th>
@@ -950,21 +950,21 @@ export default function PricingTab({ ctx }) {
                                   above, only shown for per_product cells. */}
                               {isPerProduct && (
                                 <div className="mt-2 text-left bg-page-bg/60 border border-white/10 rounded-lg p-2 w-52 ml-auto">
-                                  <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1.5">Quantity Breaks</p>
+                                  <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2">Quantity Breaks</p>
                                   {breaks.map(b => (
                                     <div key={b.minQty} className="flex items-center justify-between text-[11px] mb-1">
                                       <span className="text-fg/65 font-normal">{b.minQty}+ units</span>
-                                      <span className="flex items-center gap-1.5">
+                                      <span className="flex items-center gap-2">
                                         <span className="font-bold text-fg tabular-nums">₱{Number(b.price).toFixed(2)}</span>
                                         <button onClick={() => removeTierBulkBreak(t._id, p._id, b.minQty)} title="Remove this break" className="text-danger">✕</button>
                                       </span>
                                     </div>
                                   ))}
-                                  {breaks.length === 0 && <p className="text-[10px] text-fg/65 italic mb-1.5">None yet.</p>}
-                                  <div className="flex items-center gap-1 mt-1.5">
+                                  {breaks.length === 0 && <p className="text-[10px] text-fg/65 italic mb-2">None yet.</p>}
+                                  <div className="flex items-center gap-1 mt-2">
                                     <input type="number" min="1" step="1" placeholder="Qty"
                                       value={newBreakQty} onChange={e => setNewBreakQty(e.target.value)}
-                                      className="w-14 bg-white/5 border border-white/10 rounded px-1.5 py-1 text-fg text-[11px] font-normal outline-none focus:border-accent" />
+                                      className="w-14 bg-white/5 border border-white/10 rounded px-2 py-1 text-fg text-[11px] font-normal outline-none focus:border-accent" />
                                     <span className="text-fg/65 text-[10px]">@</span>
                                     <div className="relative flex-1">
                                       <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-fg/65 text-[10px]">₱</span>
@@ -989,7 +989,7 @@ export default function PricingTab({ ctx }) {
                         return (
                           <td key={t._id} className="py-3 px-3 text-right font-mono align-top border-r border-white/10 last:border-r-0">
                             <div
-                              className="cursor-pointer hover:bg-white/10 px-2 py-1 rounded inline-flex items-center gap-1.5 transition group justify-end"
+                              className="cursor-pointer hover:bg-white/10 px-2 py-1 rounded inline-flex items-center gap-2 transition group justify-end"
                               onClick={() => { setEditTierCell(cellId); setEditTierCellVal(isPerProduct ? (price === null ? '' : String(price)) : String(t.percent)); setNewBreakQty(''); setNewBreakPrice(''); }}
                               title={isPerProduct ? 'Set this product\'s price for this tier' : `Shared rate - editing this changes ${t.name}'s % for every product`}
                             >
@@ -1006,7 +1006,7 @@ export default function PricingTab({ ctx }) {
                             {/* Collapsed-view breaks, e.g. "20+  ₱550" - the same
                                 shape as the edit form above, just read-only. */}
                             {breaks.length > 0 && (
-                              <div className="mt-0.5 text-right">
+                              <div className="mt-1 text-right">
                                 {breaks.map(b => (
                                   <p key={b.minQty} className="text-[10px] text-fg/70 tabular-nums leading-tight">
                                     {b.minQty}+ <span className="text-fg/65 font-bold">₱{Number(b.price).toFixed(2)}</span>
@@ -1028,7 +1028,7 @@ export default function PricingTab({ ctx }) {
                 <button
                   onClick={() => setTierPage(prev => Math.max(prev - 1, 1))}
                   disabled={tierPage === 1}
-                  className={`px-4 py-1.5 rounded font-bold uppercase tracking-wider text-[10px] transition ${tierPage === 1 ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
+                  className={`px-4 py-2 rounded font-bold uppercase tracking-wider text-[10px] transition ${tierPage === 1 ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
                 >
                   <span className="flex items-center gap-1"><ChevronLeft size={12} /> Prev</span>
                 </button>
@@ -1038,7 +1038,7 @@ export default function PricingTab({ ctx }) {
                 <button
                   onClick={() => setTierPage(prev => Math.min(prev + 1, tierTotalPages))}
                   disabled={tierPage === tierTotalPages}
-                  className={`px-4 py-1.5 rounded font-bold uppercase tracking-wider text-[10px] transition ${tierPage === tierTotalPages ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
+                  className={`px-4 py-2 rounded font-bold uppercase tracking-wider text-[10px] transition ${tierPage === tierTotalPages ? 'bg-white/10 text-fg/70 cursor-not-allowed' : 'bg-surface border border-white/10 text-fg hover:border-accent hover:text-brand-text'}`}
                 >
                   <span className="flex items-center gap-1">Next <ChevronRight size={12} /></span>
                 </button>

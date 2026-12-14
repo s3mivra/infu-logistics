@@ -72,13 +72,13 @@ export default function AuditTab({ ctx }) {
                 <h2 className="text-xl font-black text-fg tracking-tight flex items-center gap-2">
                   <ShieldCheck size={20} className="text-brand-text" /> Audit Report
                 </h2>
-                <p className="text-fg/65 text-xs font-medium mt-0.5">Exception log - cancelled orders, complimentaries, and discounts</p>
+                <p className="text-fg/65 text-xs font-medium mt-1">Exception log - cancelled orders, complimentaries, and discounts</p>
               </div>
-              <div className="flex gap-1.5 flex-wrap">
+              <div className="flex gap-2 flex-wrap">
                 {[['today','Today'],['7d','7 Days'],['30d','30 Days'],['all','All Time']].map(([val, lbl]) => (
                   <button key={val}
                     onClick={() => { setAuditFilter(val); setAuditCancelPage(1); setAuditCompPage(1); setAuditDiscPage(1); setAuditStaffPage(1); }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition ${auditFilter === val ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/70 hover:bg-white/10 hover:text-fg'}`}>
+                    className={`px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition ${auditFilter === val ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/70 hover:bg-white/10 hover:text-fg'}`}>
                     {lbl}
                   </button>
                 ))}
@@ -90,22 +90,22 @@ export default function AuditTab({ ctx }) {
               <div className="bg-surface border border-white/10 rounded-xl p-4">
                 <p className="text-[10px] text-fg/80 font-bold uppercase tracking-wider mb-1">Cancelled / Voided</p>
                 <p className="text-2xl font-black text-danger">{cancelled.length}</p>
-                <p className="text-[10px] text-danger font-bold mt-0.5">₱{totalCancelledValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lost</p>
+                <p className="text-[10px] text-danger font-bold mt-1">₱{totalCancelledValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lost</p>
               </div>
               <div className="bg-surface border border-white/10 rounded-xl p-4">
                 <p className="text-[10px] text-fg/80 font-bold uppercase tracking-wider mb-1">Complimentary</p>
                 <p className="text-2xl font-black text-warning">{comps.length}</p>
-                <p className="text-[10px] text-warning font-bold mt-0.5">₱{totalCompValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} waived</p>
+                <p className="text-[10px] text-warning font-bold mt-1">₱{totalCompValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} waived</p>
               </div>
               <div className="bg-surface border border-white/10 rounded-xl p-4">
                 <p className="text-[10px] text-fg/80 font-bold uppercase tracking-wider mb-1">Discounts Given</p>
                 <p className="text-2xl font-black text-brand-text">{discounted.length}</p>
-                <p className="text-[10px] text-brand-text font-bold mt-0.5">₱{totalDiscountValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} off</p>
+                <p className="text-[10px] text-brand-text font-bold mt-1">₱{totalDiscountValue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} off</p>
               </div>
               <div className="bg-surface border border-white/10 rounded-xl p-4">
                 <p className="text-[10px] text-fg/80 font-bold uppercase tracking-wider mb-1">Active Staff</p>
                 <p className="text-2xl font-black text-fg">{staffList.length}</p>
-                <p className="text-[10px] text-fg/65 font-bold mt-0.5">in period</p>
+                <p className="text-[10px] text-fg/65 font-bold mt-1">in period</p>
               </div>
             </div>
 
@@ -114,7 +114,7 @@ export default function AuditTab({ ctx }) {
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2">
                 <XCircle size={14} className="text-danger" />
                 <h3 className="text-sm font-black text-fg uppercase tracking-wider">Cancelled &amp; Voided Orders</h3>
-                <span className="ml-auto text-[10px] bg-red-500/15 text-danger px-2 py-0.5 rounded-full font-bold">{cancelled.length}</span>
+                <span className="ml-auto text-[10px] bg-red-500/15 text-danger px-2 py-1 rounded-full font-bold">{cancelled.length}</span>
               </div>
               {cancelled.length === 0 ? (
                 <p className="text-fg/65 text-sm p-6 text-center font-bold">No cancelled or voided orders in this period.</p>
@@ -124,11 +124,11 @@ export default function AuditTab({ ctx }) {
                     <table className="w-full text-left min-w-[540px]">
                       <thead>
                         <tr className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
-                          <th className="px-5 py-2.5">Date / Time</th>
-                          <th className="px-5 py-2.5">Customer</th>
-                          <th className="px-5 py-2.5">Voided / Cancelled By</th>
-                          <th className="px-5 py-2.5 text-right">Amount</th>
-                          <th className="px-5 py-2.5">Status</th>
+                          <th className="px-5 py-3">Date / Time</th>
+                          <th className="px-5 py-3">Customer</th>
+                          <th className="px-5 py-3">Voided / Cancelled By</th>
+                          <th className="px-5 py-3 text-right">Amount</th>
+                          <th className="px-5 py-3">Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -143,12 +143,12 @@ export default function AuditTab({ ctx }) {
                               : (o.cancelledBy || o.cashier || '-');
                           return (
                           <tr key={o._id} className="border-b border-white/5 last:border-0 hover:bg-white/3 transition">
-                            <td className="px-5 py-2.5 text-xs text-fg/65 font-mono">{fmtDate(o.createdAt)}</td>
-                            <td className="px-5 py-2.5 text-xs text-fg/65 font-bold">{o.customerName || '-'}</td>
-                            <td className="px-5 py-2.5 text-xs text-fg/65 font-bold">{actor}</td>
-                            <td className="px-5 py-2.5 text-xs text-right font-mono text-danger">₱{(o.subtotal || 0).toFixed(2)}</td>
-                            <td className="px-5 py-2.5">
-                              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${o.status === 'Voided' ? 'bg-red-500/20 text-danger' : 'bg-gray-500/20 text-fg/70'}`}>{o.status}</span>
+                            <td className="px-5 py-3 text-xs text-fg/65 font-mono">{fmtDate(o.createdAt)}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65 font-bold">{o.customerName || '-'}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65 font-bold">{actor}</td>
+                            <td className="px-5 py-3 text-xs text-right font-mono text-danger">₱{(o.subtotal || 0).toFixed(2)}</td>
+                            <td className="px-5 py-3">
+                              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${o.status === 'Voided' ? 'bg-red-500/20 text-danger' : 'bg-gray-500/20 text-fg/70'}`}>{o.status}</span>
                             </td>
                           </tr>
                           );
@@ -168,7 +168,7 @@ export default function AuditTab({ ctx }) {
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2">
                 <Gift size={14} className="text-warning" />
                 <h3 className="text-sm font-black text-fg uppercase tracking-wider">Complimentary Orders</h3>
-                <span className="ml-auto text-[10px] bg-yellow-500/15 text-warning px-2 py-0.5 rounded-full font-bold">{comps.length}</span>
+                <span className="ml-auto text-[10px] bg-yellow-500/15 text-warning px-2 py-1 rounded-full font-bold">{comps.length}</span>
               </div>
               {comps.length === 0 ? (
                 <p className="text-fg/65 text-sm p-6 text-center font-bold">No complimentary orders in this period.</p>
@@ -178,21 +178,21 @@ export default function AuditTab({ ctx }) {
                     <table className="w-full text-left min-w-[560px]">
                       <thead>
                         <tr className="text-fg/80 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
-                          <th className="px-5 py-2.5">Date / Time</th>
-                          <th className="px-5 py-2.5">Customer</th>
-                          <th className="px-5 py-2.5">Reason</th>
-                          <th className="px-5 py-2.5">Cashier</th>
-                          <th className="px-5 py-2.5 text-right">Value Waived</th>
+                          <th className="px-5 py-3">Date / Time</th>
+                          <th className="px-5 py-3">Customer</th>
+                          <th className="px-5 py-3">Reason</th>
+                          <th className="px-5 py-3">Cashier</th>
+                          <th className="px-5 py-3 text-right">Value Waived</th>
                         </tr>
                       </thead>
                       <tbody>
                         {pagedComps.map(o => (
                           <tr key={o._id} className="border-b border-white/5 last:border-0 hover:bg-white/3 transition">
-                            <td className="px-5 py-2.5 text-xs text-fg/65 font-mono">{fmtDate(o.createdAt)}</td>
-                            <td className="px-5 py-2.5 text-xs text-fg/65 font-bold">{o.customerName || '-'}</td>
-                            <td className="px-5 py-2.5 text-xs text-warning">{COMP_REASON_LABELS[o.reasonType] || o.reasonType || o.reasonNote || '-'}</td>
-                            <td className="px-5 py-2.5 text-xs text-fg/65">{o.cashier || '-'}</td>
-                            <td className="px-5 py-2.5 text-xs text-right font-mono text-warning">₱{(o.subtotal || 0).toFixed(2)}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65 font-mono">{fmtDate(o.createdAt)}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65 font-bold">{o.customerName || '-'}</td>
+                            <td className="px-5 py-3 text-xs text-warning">{COMP_REASON_LABELS[o.reasonType] || o.reasonType || o.reasonNote || '-'}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65">{o.cashier || '-'}</td>
+                            <td className="px-5 py-3 text-xs text-right font-mono text-warning">₱{(o.subtotal || 0).toFixed(2)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -210,7 +210,7 @@ export default function AuditTab({ ctx }) {
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2">
                 <DollarSign size={14} className="text-brand-text" />
                 <h3 className="text-sm font-black text-fg uppercase tracking-wider">Discount Activity</h3>
-                <span className="ml-auto text-[10px] bg-brand/15 text-brand-text px-2 py-0.5 rounded-full font-bold">{discounted.length}</span>
+                <span className="ml-auto text-[10px] bg-brand/15 text-brand-text px-2 py-1 rounded-full font-bold">{discounted.length}</span>
               </div>
               {discounted.length === 0 ? (
                 <p className="text-fg/65 text-sm p-6 text-center font-bold">No discounted orders in this period.</p>
@@ -220,29 +220,29 @@ export default function AuditTab({ ctx }) {
                     <table className="w-full text-left min-w-[560px]">
                       <thead>
                         <tr className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
-                          <th className="px-5 py-2.5">Date / Time</th>
-                          <th className="px-5 py-2.5">Customer</th>
-                          <th className="px-5 py-2.5">Type</th>
-                          <th className="px-5 py-2.5">Cardholder / ID</th>
-                          <th className="px-5 py-2.5">Applied By</th>
-                          <th className="px-5 py-2.5 text-right">Discount Amt</th>
-                          <th className="px-5 py-2.5 text-right">Net Total</th>
+                          <th className="px-5 py-3">Date / Time</th>
+                          <th className="px-5 py-3">Customer</th>
+                          <th className="px-5 py-3">Type</th>
+                          <th className="px-5 py-3">Cardholder / ID</th>
+                          <th className="px-5 py-3">Applied By</th>
+                          <th className="px-5 py-3 text-right">Discount Amt</th>
+                          <th className="px-5 py-3 text-right">Net Total</th>
                         </tr>
                       </thead>
                       <tbody>
                         {pagedDiscounted.map(o => (
                           <tr key={o._id} className="border-b border-white/5 last:border-0 hover:bg-white/3 transition">
-                            <td className="px-5 py-2.5 text-xs text-fg/65 font-mono">{fmtDate(o.createdAt)}</td>
-                            <td className="px-5 py-2.5 text-xs text-fg/65 font-bold">{o.customerName || '-'}</td>
-                            <td className="px-5 py-2.5 text-xs text-brand-text font-bold">{o.discountType || 'Promo'}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65 font-mono">{fmtDate(o.createdAt)}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65 font-bold">{o.customerName || '-'}</td>
+                            <td className="px-5 py-3 text-xs text-brand-text font-bold">{o.discountType || 'Promo'}</td>
                             {/* An SC/PWD discount is granted against a named card - this is the
                                 column an examiner reads. */}
-                            <td className="px-5 py-2.5 text-xs text-fg/65">
+                            <td className="px-5 py-3 text-xs text-fg/65">
                               {o.scPwdName ? <>{o.scPwdName}<span className="block text-[10px] font-mono text-fg/65">{o.scPwdIdNumber}</span></> : '-'}
                             </td>
-                            <td className="px-5 py-2.5 text-xs text-fg/65">{o.discountBy || o.cashier || '-'}</td>
-                            <td className="px-5 py-2.5 text-xs text-right font-mono text-brand-text">-₱{(o.discount || 0).toFixed(2)}</td>
-                            <td className="px-5 py-2.5 text-xs text-right font-mono text-fg/70">₱{(o.total || 0).toFixed(2)}</td>
+                            <td className="px-5 py-3 text-xs text-fg/65">{o.discountBy || o.cashier || '-'}</td>
+                            <td className="px-5 py-3 text-xs text-right font-mono text-brand-text">-₱{(o.discount || 0).toFixed(2)}</td>
+                            <td className="px-5 py-3 text-xs text-right font-mono text-fg/70">₱{(o.total || 0).toFixed(2)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -260,7 +260,7 @@ export default function AuditTab({ ctx }) {
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2">
                 <Users size={14} className="text-fg/75" />
                 <h3 className="text-sm font-black text-fg uppercase tracking-wider">Staff Activity</h3>
-                <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-0.5 rounded-full font-bold">{staffList.length}</span>
+                <span className="ml-auto text-[10px] bg-white/10 text-fg/70 px-2 py-1 rounded-full font-bold">{staffList.length}</span>
               </div>
               {staffList.length === 0 ? (
                 <p className="text-fg/65 text-sm p-6 text-center font-bold">No staff activity in this period.</p>
@@ -270,11 +270,11 @@ export default function AuditTab({ ctx }) {
                     <table className="w-full text-left min-w-[440px]">
                       <thead>
                         <tr className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
-                          <th className="px-5 py-2.5">Staff Name</th>
-                          <th className="px-5 py-2.5 text-right">Orders</th>
-                          <th className="px-5 py-2.5 text-right">Cancelled</th>
-                          <th className="px-5 py-2.5 text-right">Comps</th>
-                          <th className="px-5 py-2.5 text-right">Net Sales</th>
+                          <th className="px-5 py-3">Staff Name</th>
+                          <th className="px-5 py-3 text-right">Orders</th>
+                          <th className="px-5 py-3 text-right">Cancelled</th>
+                          <th className="px-5 py-3 text-right">Comps</th>
+                          <th className="px-5 py-3 text-right">Net Sales</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -286,15 +286,15 @@ export default function AuditTab({ ctx }) {
                           const myNet = myCompleted.reduce((s, o) => s + (o.total || 0), 0);
                           return (
                             <tr key={name} className="border-b border-white/5 last:border-0 hover:bg-white/3 transition">
-                              <td className="px-5 py-2.5 text-xs text-fg/65 font-black">{name}</td>
-                              <td className="px-5 py-2.5 text-xs text-right text-fg/65 font-mono">{myOrders.length}</td>
-                              <td className="px-5 py-2.5 text-xs text-right font-mono">
+                              <td className="px-5 py-3 text-xs text-fg/65 font-black">{name}</td>
+                              <td className="px-5 py-3 text-xs text-right text-fg/65 font-mono">{myOrders.length}</td>
+                              <td className="px-5 py-3 text-xs text-right font-mono">
                                 <span className={myCancelled.length > 0 ? 'text-danger' : 'text-fg/65'}>{myCancelled.length}</span>
                               </td>
-                              <td className="px-5 py-2.5 text-xs text-right font-mono">
+                              <td className="px-5 py-3 text-xs text-right font-mono">
                                 <span className={myComps.length > 0 ? 'text-warning' : 'text-fg/65'}>{myComps.length}</span>
                               </td>
-                              <td className="px-5 py-2.5 text-xs text-right font-mono text-brand-text font-bold">₱{myNet.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                              <td className="px-5 py-3 text-xs text-right font-mono text-brand-text font-bold">₱{myNet.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                             </tr>
                           );
                         })}
@@ -313,7 +313,7 @@ export default function AuditTab({ ctx }) {
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-2 flex-wrap">
                 <ShieldCheck size={14} className="text-brand-text" />
                 <h3 className="text-sm font-black text-fg uppercase tracking-wider">System Activity Log</h3>
-                <span className="text-[10px] bg-white/10 text-fg/70 px-2 py-0.5 rounded-full font-bold">{auditLogsTotal} total</span>
+                <span className="text-[10px] bg-white/10 text-fg/70 px-2 py-1 rounded-full font-bold">{auditLogsTotal} total</span>
                 <input type="text" value={auditLogFilters.actor} onChange={e => setAuditLogFilters(f => ({ ...f, actor: e.target.value }))}
                   placeholder="Filter by user" className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60 w-32" />
                 <select value={auditActions.includes(auditLogFilters.action) ? auditLogFilters.action : ''} onChange={e => setAuditLogFilters(f => ({ ...f, action: e.target.value }))}
@@ -357,11 +357,11 @@ export default function AuditTab({ ctx }) {
                     <table className="w-full text-left min-w-[520px]">
                       <thead>
                         <tr className="text-fg/65 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
-                          <th className="px-5 py-2.5">Time</th>
-                          <th className="px-5 py-2.5">Action</th>
-                          <th className="px-5 py-2.5">Reference</th>
-                          <th className="px-5 py-2.5">By</th>
-                          <th className="px-5 py-2.5">Details</th>
+                          <th className="px-5 py-3">Time</th>
+                          <th className="px-5 py-3">Action</th>
+                          <th className="px-5 py-3">Reference</th>
+                          <th className="px-5 py-3">By</th>
+                          <th className="px-5 py-3">Details</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -387,13 +387,13 @@ export default function AuditTab({ ctx }) {
                             : '';
                           return (
                             <tr key={log._id || i} className={`border-b border-white/5 hover:bg-white/3 text-xs ${i % 2 === 0 ? '' : 'bg-white/[0.02]'}`}>
-                              <td className="px-5 py-2.5 text-fg/70 font-mono whitespace-nowrap">
+                              <td className="px-5 py-3 text-fg/70 font-mono whitespace-nowrap">
                                 {new Date(log.timestamp).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })} {new Date(log.timestamp).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}
                               </td>
-                              <td className={`px-5 py-2.5 font-black uppercase tracking-wider text-[10px] ${actionColor}`}>{log.action.replace(/_/g,' ')}</td>
-                              <td className="px-5 py-2.5 font-mono text-fg/65">{log.details?.after?.billNumber || log.details?.after?.orderNumber || log.targetReference}</td>
-                              <td className="px-5 py-2.5 text-fg/70 font-bold">{log.userId || '-'}</td>
-                              <td className="px-5 py-2.5 text-fg/70 truncate max-w-[180px]">{detail}</td>
+                              <td className={`px-5 py-3 font-black uppercase tracking-wider text-[10px] ${actionColor}`}>{log.action.replace(/_/g,' ')}</td>
+                              <td className="px-5 py-3 font-mono text-fg/65">{log.details?.after?.billNumber || log.details?.after?.orderNumber || log.targetReference}</td>
+                              <td className="px-5 py-3 text-fg/70 font-bold">{log.userId || '-'}</td>
+                              <td className="px-5 py-3 text-fg/70 truncate max-w-[180px]">{detail}</td>
                             </tr>
                           );
                         })}

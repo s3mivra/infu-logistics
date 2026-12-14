@@ -26,7 +26,7 @@ export default function TierPriceHistoryModal() {
               <span className="text-brand-text">{tierPriceHistoryCtx?.tierName}</span>
               {tierPriceHistoryCtx?.productName && <span className="text-fg/75"> · {tierPriceHistoryCtx.productName}</span>}
             </h2>
-            <p className="text-[10px] text-fg/70 mt-0.5">
+            <p className="text-[10px] text-fg/70 mt-1">
               Current: <span className="text-fg font-bold">{fmt(tierPriceHistoryCtx?.current)}</span>
               {tierPriceHistory.length > 0 && ` · ${tierPriceHistory.length} change${tierPriceHistory.length === 1 ? '' : 's'} recorded`}
             </p>
@@ -46,13 +46,13 @@ export default function TierPriceHistoryModal() {
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <span className="text-[10px] text-fg/70 font-bold uppercase tracking-widest">
                       As of {new Date(h.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                      <span className="text-fg/70 font-normal normal-case ml-1.5">{new Date(h.date).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
+                      <span className="text-fg/70 font-normal normal-case ml-2">{new Date(h.date).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
                     </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/20 text-brand-text">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-accent/20 text-brand-text">
                       {h.type === 'price' ? 'Price' : 'Rate'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-1.5 font-mono">
+                  <div className="flex items-center gap-2 mt-2 font-mono">
                     <span className="text-fg/70 text-sm line-through">{fmt(h.oldValue)}</span>
                     <span className="text-fg/65">→</span>
                     <span className={`text-lg font-black ${h.oldValue !== null && Number(h.newValue) > Number(h.oldValue) ? 'text-danger' : 'text-success'}`}>{fmt(h.newValue)}</span>
