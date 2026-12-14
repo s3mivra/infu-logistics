@@ -2159,7 +2159,7 @@ export default function OrdersTab({ ctx }) {
                                               {order.isVatInclusive !== false && !order.isVatExempt && (
                                                 <input
                                                   type="number" min="0" step="0.01" inputMode="decimal"
-                                                  placeholder="₱ total"
+                                                  placeholder="₱ off"
                                                   value={totalInputs[order._id] || ''}
                                                   onChange={(e) => setTotalInputs(prev => ({ ...prev, [order._id]: e.target.value }))}
                                                   onKeyDown={(e) => {
@@ -2168,8 +2168,8 @@ export default function OrdersTab({ ctx }) {
                                                       setTotalInputs(prev => ({ ...prev, [order._id]: '' }));
                                                     }
                                                   }}
-                                                  aria-label="Total to charge for the whole order"
-                                                  title="Or type the total to charge (press Enter)"
+                                                  aria-label="Amount off the whole order"
+                                                  title="Or the amount in pesos to take off the order"
                                                   className="w-16 bg-page-bg border border-white/10 rounded px-1 text-[10px] text-fg tabular-nums outline-none h-6 focus:border-brand"
                                                 />
                                               )}

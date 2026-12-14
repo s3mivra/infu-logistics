@@ -2232,9 +2232,13 @@ const completeOrderOnce = async (req, res, mayRetry) => {
           delete it.targetPrice;
         });
       }
-      if (req.body.targetTotal !== undefined && req.body.targetTotal !== null && req.body.targetTotal !== '') {
-        const wanted = Number(req.body.targetTotal);
-        if (!Number.isFinite(wanted) || wanted < 0) refuse('The total must be zero or more.');
+      const given = (v) => v !== undefined && v !== null && v !== '';
+      // Or the amount OFF ("₱8,720 off"): the total becomes the normal total less it.
+      const amountOff = given(req.body.discountAmount) ? Number(req.body.discountAmount) : null;
+      if (amountOff !== null && (!Number.isFinite(amountOff) || amountOff < 0)) refuse('The discount amount must be zero or more.');
+      if (given(req.body.targetTotal) || amountOff !== null) {
+        let wanted = amountOff === null ? Number(req.body.targetTotal) : null;
+        if (wanted !== null && (!Number.isFinite(wanted) || wanted < 0)) refuse('The total must be zero or more.');
         // The order-wide percent applies to the lines without their own discount
         // that were ticked; with VAT added on top, or an SC/PWD sale, "the
         // total" is not a plain percent of those lines - ask for a percent there.
@@ -2251,6 +2255,10 @@ const completeOrderOnce = async (req, res, mayRetry) => {
           if (pct === 0 && gets) discountable += base;
           else fixedPart += base - roundMoney(base * pct / 100);
         });
+        if (wanted === null) {
+          if (amountOff > discountable + 0.005) refuse(`The discount cannot be more than ₱${roundMoney(discountable).toFixed(2)} (the items it applies to).`);
+          wanted = roundMoney(fixedPart + discountable + (Number(order.deliveryFee) || 0) - amountOff);
+        }
         const goods = wanted - (Number(order.deliveryFee) || 0);
         if (goods > fixedPart + discountable + 0.005) refuse('The total cannot be above the order\'s normal total.');
         if (discountable <= 0) refuse('No item on this order can take an order discount. Tick the items it applies to.');

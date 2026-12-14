@@ -2996,11 +2996,12 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
   const applyDiscount = async (orderId, isRemoving = false, targetTotal = null) => {
     const order = orders.find(o => o._id === orderId);
     if (targetTotal !== null && !isRemoving) {
-      const wanted = parseFloat(targetTotal);
-      if (!Number.isFinite(wanted) || wanted < 0) return ui.alert('Type the total to charge, e.g. 950.');
+      // The ₱ box is the amount OFF the order (₱8,720 off an ₱11,000 order = ₱2,280 to pay).
+      const off = parseFloat(targetTotal);
+      if (!Number.isFinite(off) || off < 0) return ui.alert('Type the amount to take off, e.g. 500.');
       const res = await apiFetch(`/api/orders/${orderId}`, {
         method: 'PUT',
-        body: JSON.stringify({ targetTotal: wanted, isVatExempt: false, discountType: 'Promo', discountedIndices: getSelectedItems(order) }),
+        body: JSON.stringify({ discountAmount: off, isVatExempt: false, discountType: 'Promo', discountedIndices: getSelectedItems(order) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!data.success && data.error) ui.alert(data.error);
