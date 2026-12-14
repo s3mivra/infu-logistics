@@ -79,10 +79,10 @@ function Card({ p, onPrint }) {
       <div ref={ref} className="bg-white p-2 rounded-lg"><QRCode value={p.productCode} size={132} /></div>
       <p className="text-sm font-black text-fg tabular-nums">{p.productCode}</p>
       <p className="text-[11px] text-fg/70 text-center line-clamp-2 min-h-[2rem]">{p.name}</p>
-      <div className="flex gap-1.5 w-full">
-        <button type="button" onClick={copy} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-[11px] font-bold"><Copy size={12} /> Copy</button>
-        <button type="button" onClick={download} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-text text-[11px] font-bold"><Download size={12} /> Download</button>
-        {onPrint && <button type="button" onClick={onPrint} className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg bg-brand text-on-brand text-[11px] font-bold"><Printer size={12} /> Print</button>}
+      <div className="flex gap-2 w-full">
+        <button type="button" onClick={copy} className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-[11px] font-bold"><Copy size={12} /> Copy</button>
+        <button type="button" onClick={download} className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-text text-[11px] font-bold"><Download size={12} /> Download</button>
+        {onPrint && <button type="button" onClick={onPrint} className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-brand text-on-brand text-[11px] font-bold"><Printer size={12} /> Print</button>}
       </div>
     </div>
   );
@@ -109,7 +109,7 @@ export default function ProductQrCodes({ products = [], onClose, inline = false 
               <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(60); }} placeholder="Search code or name" aria-label="Search products" className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-2 py-2 text-xs text-fg" />
             </div>
             <button type="button" disabled={busy || !list.length} onClick={() => printPdf(list, setBusy)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-40"><Printer size={14} /> {busy ? 'Making PDF…' : `Print ${q.trim() ? 'these' : 'all'} as PDF (${list.length})`}</button>
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-40"><Printer size={14} /> {busy ? 'Making PDF…' : `Print ${q.trim() ? 'these' : 'all'} as PDF (${list.length})`}</button>
             </div>
           </div>
           {!inline && <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>}
@@ -133,7 +133,7 @@ export function ProductQrPopup({ product, onClose }) {
     <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Product QR code" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-xs p-4 space-y-3">
         <div className="flex items-center justify-between"><h3 className="text-base font-black text-fg">QR code</h3>
-          <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10 text-fg/80"><X size={16} /></button></div>
+          <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={16} /></button></div>
         {product?.productCode
           ? <Card p={product} onPrint={busy ? undefined : () => printPdf([product], setBusy)} />
           : <p className="text-sm text-fg/75">This product has no item code yet, so it has no QR. Give it one and save first.</p>}

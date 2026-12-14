@@ -22,15 +22,15 @@ export default function MenuImportModal() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 shrink-0">
           <div>
             <h2 className="text-fg font-black text-lg">Bulk Import - Menu</h2>
-            <p className="text-fg/70 text-xs font-bold uppercase tracking-widest mt-0.5">Creates/updates products · wires matched ingredients into each recipe</p>
+            <p className="text-fg/70 text-xs font-bold uppercase tracking-widest mt-1">Creates/updates products · wires matched ingredients into each recipe</p>
           </div>
           <button onClick={() => setMenuImportModal(false)} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-fg/75 flex items-center justify-center transition" aria-label="Close"><X size={16}/></button>
         </div>
 
         <div className="px-5 py-3 flex flex-wrap gap-2 border-b border-white/10 shrink-0">
-          <span className="text-[10px] font-black uppercase tracking-widest bg-blue-500 text-white px-2.5 py-1.5 rounded">PRODUCTS · {menuImportRows.length}</span>
-          <span className="text-[10px] font-black uppercase tracking-widest bg-green-500 text-white px-2.5 py-1.5 rounded">INGREDIENTS MATCHED · {matchedIngredients}</span>
-          {unmatchedIngredients > 0 && <span title="These ingredient names didn't match any Inventory item - the product still imports, just without that recipe line. Fix the name in the sheet (or add the ingredient to Inventory) and re-import to pick it up." className="text-[10px] font-black uppercase tracking-widest bg-amber-500 text-black px-2.5 py-1.5 rounded">⚠ UNMATCHED · {unmatchedIngredients}</span>}
+          <span className="text-[10px] font-black uppercase tracking-widest bg-blue-500 text-white px-3 py-2 rounded">PRODUCTS · {menuImportRows.length}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest bg-green-500 text-white px-3 py-2 rounded">INGREDIENTS MATCHED · {matchedIngredients}</span>
+          {unmatchedIngredients > 0 && <span title="These ingredient names didn't match any Inventory item - the product still imports, just without that recipe line. Fix the name in the sheet (or add the ingredient to Inventory) and re-import to pick it up." className="text-[10px] font-black uppercase tracking-widest bg-amber-500 text-black px-3 py-2 rounded">⚠ UNMATCHED · {unmatchedIngredients}</span>}
         </div>
 
         <div className="flex-1 overflow-y-auto custom-scrollbar">
@@ -46,16 +46,16 @@ export default function MenuImportModal() {
             <tbody>
               {menuImportRows.map((r, i) => (
                 <tr key={i} className="border-b border-white/5 align-top">
-                  <td className="px-4 py-2.5 text-fg font-bold whitespace-nowrap">{r.name}</td>
-                  <td className="px-2 py-2.5 text-fg/65">{r.category}</td>
-                  <td className="px-2 py-2.5 text-right text-fg font-bold tabular-nums whitespace-nowrap">{peso(r.srp)}</td>
-                  <td className="px-4 py-2.5">
+                  <td className="px-4 py-3 text-fg font-bold whitespace-nowrap">{r.name}</td>
+                  <td className="px-2 py-3 text-fg/65">{r.category}</td>
+                  <td className="px-2 py-3 text-right text-fg font-bold tabular-nums whitespace-nowrap">{peso(r.srp)}</td>
+                  <td className="px-4 py-3">
                     {r.ingredients.length === 0 && <span className="text-fg/65 italic">No ingredients listed</span>}
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {r.ingredients.map((ing, j) => (
                         <span key={j} title={ing._matched ? `Matched: ${ing._matchName}` : 'No matching Inventory item - this line will be skipped'}
-                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${ing._matched ? 'bg-green-500/15 text-success' : 'bg-amber-500/15 text-warning'}`}>
-                          {ing._matched ? <Check size={10} className="inline mr-0.5 -mt-0.5" /> : '⚠ '}{ing.qty}{ing.unit} {ing.name}
+                          className={`text-[10px] font-bold px-2 py-1 rounded ${ing._matched ? 'bg-green-500/15 text-success' : 'bg-amber-500/15 text-warning'}`}>
+                          {ing._matched ? <Check size={10} className="inline mr-1 -mt-1" /> : '⚠ '}{ing.qty}{ing.unit} {ing.name}
                         </span>
                       ))}
                     </div>

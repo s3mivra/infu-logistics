@@ -122,7 +122,7 @@ export default function LinkAddOns({ addOns = [], products = [], categories = []
                 onClick={() => setProds(new Set([...prods, ...shownProducts.map((p) => String(p._id))]))}>Tick all shown</button>
               <button type="button" className="text-xs font-bold text-fg/75 hover:underline" onClick={() => setProds(new Set())}>Clear</button>
             </div>
-            <div className="max-h-56 overflow-y-auto grid sm:grid-cols-2 gap-1.5 pr-1">
+            <div className="max-h-56 overflow-y-auto grid sm:grid-cols-2 gap-2 pr-1">
               {shownProducts.map((p) => (
                 <label key={p._id} className={`${box} ${prods.has(String(p._id)) ? on : off}`}>
                   <input type="checkbox" className="accent-brand" checked={prods.has(String(p._id))} onChange={() => toggle(prods, setProds, String(p._id))} />
@@ -143,11 +143,11 @@ export default function LinkAddOns({ addOns = [], products = [], categories = []
         </p>
         <div className="flex gap-2 pt-3">
           <button type="button" onClick={() => run('detach')} disabled={busy || !detachGain}
-            className="flex items-center gap-1.5 border border-white/15 text-fg/80 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-50">
+            className="flex items-center gap-2 border border-white/15 text-fg/80 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-50">
             <Unlink size={14} /> Remove from these
           </button>
           <button type="button" onClick={() => run('attach')} disabled={busy || !attachGain}
-            className="flex items-center gap-1.5 bg-brand hover:bg-brand-dark text-on-brand px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-50">
+            className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-50">
             <Link2 size={14} /> Attach
           </button>
         </div>

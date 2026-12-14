@@ -39,10 +39,10 @@ function SaleStatusBadge({ sale }) {
   const now = new Date();
   const start = new Date(sale.startsAt);
   const end = new Date(sale.endsAt);
-  if (!sale.isActive) return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/5 text-fg/65">Inactive</span>;
-  if (now < start) return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-info">Upcoming</span>;
-  if (now > end) return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/5 text-fg/65">Expired</span>;
-  return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-500/15 text-success flex items-center gap-1"><Flame size={10} />Live</span>;
+  if (!sale.isActive) return <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/5 text-fg/65">Inactive</span>;
+  if (now < start) return <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-blue-500/15 text-info">Upcoming</span>;
+  if (now > end) return <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/5 text-fg/65">Expired</span>;
+  return <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-green-500/15 text-success flex items-center gap-1"><Flame size={10} />Live</span>;
 }
 
 function RuleRow({ rule, products, onRemove }) {
@@ -144,7 +144,7 @@ function SalesSection({ apiFetch, products, isSuperAdmin }) {
                   <ChevronRight size={14} className={`text-fg/70 shrink-0 transition-transform ${expanded === sale._id ? 'rotate-90' : ''}`} />
                   <div className="min-w-0">
                     <p className="font-bold text-fg text-sm truncate" title={String((sale.name) ?? '')}>{sale.name}</p>
-                    <p className="text-[10px] text-fg/70 flex items-center gap-1 mt-0.5">
+                    <p className="text-[10px] text-fg/70 flex items-center gap-1 mt-1">
                       <Calendar size={10} />{fmtDate(sale.startsAt)} - {fmtDate(sale.endsAt)}
                       {saleHoursText(sale) && <><span className="mx-1">·</span>{saleHoursText(sale)}</>}
                       <span className="mx-1">·</span>{sale.rules?.length || 0} rule{sale.rules?.length !== 1 ? 's' : ''}
@@ -163,7 +163,7 @@ function SalesSection({ apiFetch, products, isSuperAdmin }) {
                 )}
               </div>
               {expanded === sale._id && (
-                <div className="border-t border-white/8 px-4 py-3 space-y-1.5">
+                <div className="border-t border-white/8 px-4 py-3 space-y-2">
                   {(sale.rules || []).length === 0 && <p className="text-xs text-fg/65 italic">No rules yet - add which products this promotion covers.</p>}
                   {(sale.rules || []).map((r, i) => <RuleRow key={i} rule={r} products={products} />)}
                 </div>
@@ -201,7 +201,7 @@ function SalesSection({ apiFetch, products, isSuperAdmin }) {
                   return (
                     <button key={d} type="button" aria-pressed={on}
                       onClick={() => setForm(f => ({ ...f, daysOfWeek: on ? f.daysOfWeek.filter(x => x !== i) : [...(f.daysOfWeek || []), i].sort() }))}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${on ? 'bg-brand text-on-brand border-brand' : 'border-white/15 text-fg/80 hover:bg-white/5'}`}>{d}</button>
+                      className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition ${on ? 'bg-brand text-on-brand border-brand' : 'border-white/15 text-fg/80 hover:bg-white/5'}`}>{d}</button>
                   );
                 })}
               </div>
@@ -219,7 +219,7 @@ function SalesSection({ apiFetch, products, isSuperAdmin }) {
             {(!!form.dailyFrom !== !!form.dailyTo) && <p className="text-[11px] text-danger font-bold">Give both times, or leave both empty for all day.</p>}
 
             {/* Rules builder */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <p className="text-[10px] text-fg/70 uppercase font-bold">Discount Rules</p>
               {form.rules.map((r, i) => (
                 <RuleRow key={i} rule={r} products={products} onRemove={() => setForm(f => ({ ...f, rules: f.rules.filter((_, j) => j !== i) }))} />
@@ -250,7 +250,7 @@ function SalesSection({ apiFetch, products, isSuperAdmin }) {
                   </div>
                 )}
 
-                <button onClick={addRule} className="w-full py-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <button onClick={addRule} className="w-full py-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
                   <Plus size={12} /> Add Rule
                 </button>
               </div>
@@ -418,7 +418,7 @@ export default function ProductsTab({ ctx }) {
   };
 
   const setFilter = (key, value) => setProdFilters({ ...prodFilters, [key]: value });
-  const selectCls = 'bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-brand';
+  const selectCls = 'bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-brand';
 
   // The object the Edit button builds from a saved product.
   const productToForm = (p) => ({ 
@@ -534,7 +534,7 @@ export default function ProductsTab({ ctx }) {
   };
 
   const viewTabs = (
-    <div className="flex gap-1.5 mb-4" role="tablist" aria-label="Products sections">
+    <div className="flex gap-2 mb-4" role="tablist" aria-label="Products sections">
       {[['products', 'Products'], ['qr', 'QR codes']].map(([v, label]) => (
         <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
           className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition ${view === v ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10'}`}>{label}</button>
@@ -563,7 +563,7 @@ export default function ProductsTab({ ctx }) {
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 rounded-xl border border-white/10 bg-white/5">
                   <div className="min-w-0">
                     <p className="text-sm font-black text-fg">Dine-in / Take-out</p>
-                    <p className="text-[11px] text-fg/70 mt-0.5">
+                    <p className="text-[11px] text-fg/70 mt-1">
                       {on
                         ? 'On. Every order says which it is - at the till and on the customer\'s QR menu. Dine-in is served in your own cups: take-out packaging and any ingredient ticked "Take-out only" on a product stay in stock.'
                         : 'Off. Orders are not asked, and every order uses its take-out packaging. Turn on to ask "dine in or take out?" on each order.'}
@@ -593,16 +593,16 @@ export default function ProductsTab({ ctx }) {
                 </span>
                 {BUSINESS_TYPE === 'log' && can('products.stockLinks') && (
                   <button onClick={() => setLinkReviewOpen(true)}
-                    className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit stock links</button>
+                    className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Audit stock links</button>
                 )}
                 {linkReviewOpen && <StockLinkReview apiFetch={apiFetch} inventory={inventory} exportPdf={exportStockLinkAuditPDF} printRun={renderStockLinkAuditPDF} onClose={() => setLinkReviewOpen(false)} onApplied={fetchData} />}
                 {BUSINESS_TYPE === 'log' && can('products.stockLinks') && (
                   <button onClick={() => exportStockLinkAuditPDF?.()} title="Run the stock link audit and download the results"
-                    className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Audit PDF</button>
+                    className="text-[10px] bg-white/8 hover:bg-white/15 text-fg/80 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Audit PDF</button>
                 )}
-                <button onClick={exportMenuItemsPDF} className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
+                <button onClick={exportMenuItemsPDF} className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 {can('products.manage') && (
-                  <button onClick={openNew} className="flex items-center gap-1.5 text-xs bg-brand hover:bg-brand-dark text-on-brand px-3 py-2 rounded-lg font-black uppercase tracking-wider transition">
+                  <button onClick={openNew} className="flex items-center gap-2 text-xs bg-brand hover:bg-brand-dark text-on-brand px-3 py-2 rounded-lg font-black uppercase tracking-wider transition">
                     <Plus size={14} /> New product
                   </button>
                 )}
@@ -630,7 +630,7 @@ export default function ProductsTab({ ctx }) {
                   <input type="number" min="0" step="0.01" value={quick.price} onChange={e => setQuick(q => ({ ...q, price: e.target.value }))} placeholder="Price" aria-label="Quick add price"
                     className="w-full bg-surface border border-white/10 rounded-lg pl-6 pr-2 py-2 text-sm text-fg outline-none focus:border-brand tabular-nums" />
                 </div>
-                <button type="submit" disabled={quickBusy} className="bg-brand text-on-brand text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-lg disabled:opacity-50">Add</button>
+                <button type="submit" disabled={quickBusy} className="bg-brand text-on-brand text-xs font-black uppercase tracking-wider px-4 py-3 rounded-lg disabled:opacity-50">Add</button>
               </form>
             )}
 
@@ -642,13 +642,13 @@ export default function ProductsTab({ ctx }) {
             {canManage && (<div className="flex flex-wrap items-center gap-2 mb-5 p-3 bg-page-bg border border-white/10 rounded-xl">
               <div className="mr-auto min-w-0">
                 <p className="text-[11px] font-black uppercase tracking-widest text-fg/65">Menu Backup</p>
-                <p className="text-[10px] text-fg/70 mt-0.5">Download the whole menu, restore it after a rebuild.</p>
+                <p className="text-[10px] text-fg/70 mt-1">Download the whole menu, restore it after a rebuild.</p>
               </div>
               <button onClick={() => downloadMenuBackup(false)} disabled={menuBackupBusy}
-                className="flex items-center gap-1.5 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
+                className="flex items-center gap-2 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition disabled:opacity-40">
                 <Download size={12} /> {menuBackupBusy ? 'Working…' : 'Download'}
               </button>
-              <label className={`flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${menuBackupBusy ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
+              <label className={`flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${menuBackupBusy ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
                 <Upload size={12} /> Restore
                 <input type="file" accept="application/json,.json" className="hidden"
                   onChange={e => { openMenuRestore(e.target.files?.[0]); e.target.value = ''; }} />
@@ -661,9 +661,9 @@ export default function ProductsTab({ ctx }) {
             {canManage && (<div className="flex flex-wrap items-center gap-2 mb-5 p-3 bg-page-bg border border-white/10 rounded-xl">
               <div className="mr-auto min-w-0">
                 <p className="text-[11px] font-black uppercase tracking-widest text-fg/65">Recipe Workbook</p>
-                <p className="text-[10px] text-fg/70 mt-0.5">Read drinks and bulk recipes from the barista sheets.</p>
+                <p className="text-[10px] text-fg/70 mt-1">Read drinks and bulk recipes from the barista sheets.</p>
               </div>
-              <label className={`flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${rsBusy ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
+              <label className={`flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${rsBusy ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
                 <Upload size={12} /> {rsBusy ? 'Reading…' : 'Read Workbook'}
                 <input type="file" accept=".xlsx,.xls" className="hidden"
                   onChange={e => { openRecipeSheet(e.target.files?.[0]); e.target.value = ''; }} />
@@ -676,9 +676,9 @@ export default function ProductsTab({ ctx }) {
               <div className="flex flex-wrap items-center gap-2 mb-5 p-3 bg-page-bg border border-white/10 rounded-xl">
                 <div className="mr-auto min-w-0">
                   <p className="text-[11px] font-black uppercase tracking-widest text-fg/65">Menu Sheet</p>
-                  <p className="text-[10px] text-fg/70 mt-0.5">One row per size, ingredients by stock code, e.g. <span className="font-mono">G10002/Water</span> with <span className="font-mono">20g/35ml</span>.</p>
+                  <p className="text-[10px] text-fg/70 mt-1">One row per size, ingredients by stock code, e.g. <span className="font-mono">G10002/Water</span> with <span className="font-mono">20g/35ml</span>.</p>
                 </div>
-                <label className={`flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${msBusy ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
+                <label className={`flex items-center gap-2 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition ${msBusy ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
                   <Upload size={12} /> {msBusy ? 'Reading…' : 'Read Menu Sheet'}
                   <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
                     onChange={e => { openMenuSheet(e.target.files?.[0]); e.target.value = ''; }} />
@@ -700,7 +700,7 @@ export default function ProductsTab({ ctx }) {
                       ['Non-stock lines', msPreview.counts.nonStockLines, 'text-fg/70'],
                       ['Need a look', msPreview.counts.needingReview, msPreview.counts.needingReview ? 'text-warning' : 'text-fg/65'],
                     ].map(([label, value, cls]) => (
-                      <div key={label} className="bg-page-bg border border-white/10 rounded-xl p-2.5">
+                      <div key={label} className="bg-page-bg border border-white/10 rounded-xl p-3">
                         <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">{label}</p>
                         <p className={`text-base font-black tabular-nums ${cls}`}>{value}</p>
                       </div>
@@ -711,7 +711,7 @@ export default function ProductsTab({ ctx }) {
                       the import runs, not swallowed by it. */}
                   {msPreview.problems.length > 0 && (
                     <div className="mb-4 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-warning mb-1.5">Needs a look first</p>
+                      <p className="text-[11px] font-black uppercase tracking-wider text-warning mb-2">Needs a look first</p>
                       <ul className="space-y-1">
                         {msPreview.problems.map(p => (
                           <li key={p.product} className="text-[11px] text-fg/80">
@@ -725,7 +725,7 @@ export default function ProductsTab({ ctx }) {
 
                   {msPreview.nonStockNames.length > 0 && (
                     <div className="mb-4">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-fg/65 mb-1.5">Recorded as non-stock</p>
+                      <p className="text-[11px] font-black uppercase tracking-wider text-fg/65 mb-2">Recorded as non-stock</p>
                       <p className="text-[11px] text-fg/75 leading-snug">{msPreview.nonStockNames.join(' &middot; ')}</p>
                       <p className="text-[10px] text-fg/65 mt-1">Measured in the recipe but never deducted and never costed. Anything here that looks like a stock code is an item that does not exist yet.</p>
                     </div>
@@ -790,7 +790,7 @@ export default function ProductsTab({ ctx }) {
                       ['Need review', rsPreview.counts.drinksNeedingReview, 'text-warning'],
                       ['Bulk recipes', rsPreview.counts.bulkRecipes, 'text-fg'],
                     ].map(([label, val, cls]) => (
-                      <div key={label} className="bg-page-bg border border-white/10 rounded-lg p-2.5">
+                      <div key={label} className="bg-page-bg border border-white/10 rounded-lg p-3">
                         <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
                         <p className={`text-lg font-black tabular-nums ${cls}`}>{val}</p>
                       </div>
@@ -798,12 +798,12 @@ export default function ProductsTab({ ctx }) {
                   </div>
 
                   {/* Materials: what already exists vs what would be created. */}
-                  <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1.5">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2">
                     Materials · {rsPreview.counts.materialsMatched} in stock, {rsPreview.counts.materialsMissing} missing
                   </p>
                   <div className="max-h-44 overflow-y-auto bg-page-bg border border-white/10 rounded-lg mb-2">
                     {rsPreview.materials.map(m => (
-                      <div key={m.name} className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-white/5 last:border-0 text-xs">
+                      <div key={m.name} className="flex items-center justify-between gap-2 px-3 py-2 border-b border-white/5 last:border-0 text-xs">
                         <span className="truncate text-fg/80">{m.name} <span className="text-fg/65">×{m.uses}</span></span>
                         {m.matchedInvId ? (
                           <span className={`shrink-0 text-[10px] font-bold ${m.unitMismatch ? 'text-warning' : 'text-success'}`}>
@@ -820,7 +820,7 @@ export default function ProductsTab({ ctx }) {
                       column - so SRP is typed here, per size, before import. */}
                   {rsDrafts.length > 0 && (
                     <>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1.5">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2">
                         Drinks &amp; prices · {rsDrafts.length} ready
                       </p>
                       <div className="max-h-60 overflow-y-auto bg-page-bg border border-white/10 rounded-lg mb-4">
@@ -869,7 +869,7 @@ export default function ProductsTab({ ctx }) {
 
                   {rsPreview.counts.drinksNeedingReview > 0 && (
                     <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 mb-4 text-xs">
-                      <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
+                      <AlertTriangle size={16} className="text-warning mt-1 shrink-0" />
                       <div>
                         <p className="text-warning font-black uppercase tracking-wider">
                           {rsPreview.counts.drinksNeedingReview} drink(s) skipped
@@ -885,18 +885,18 @@ export default function ProductsTab({ ctx }) {
                     </div>
                   )}
 
-                  <div className="text-[11px] text-fg/70 bg-page-bg border border-white/10 rounded-lg p-2.5 mb-4">
+                  <div className="text-[11px] text-fg/70 bg-page-bg border border-white/10 rounded-lg p-3 mb-4">
                     Prices are not in these sheets, so every drink imports at ₱0 - set each price before selling.
                     Sizes are imported using their hot figure; adjust iced quantities on the product afterwards.
                   </div>
 
                   <div className="flex gap-3">
                     <button onClick={closeRecipeSheet} disabled={rsBusy}
-                      className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-2.5 rounded-xl transition text-sm">
+                      className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-3 rounded-xl transition text-sm">
                       Cancel
                     </button>
                     <button onClick={submitRecipeSheet} disabled={rsBusy}
-                      className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-50">
+                      className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-3 rounded-xl transition text-sm disabled:opacity-50">
                       {rsBusy ? 'Importing…' : `Import ${rsPreview.counts.drinks - rsPreview.counts.drinksNeedingReview} drink(s)`}
                     </button>
                   </div>
@@ -916,24 +916,24 @@ export default function ProductsTab({ ctx }) {
                     {menuRestoreModal.backup.exportedAt && ` · exported ${formatDate(menuRestoreModal.backup.exportedAt)}`}
                   </p>
 
-                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">If a product is already on the menu</label>
-                  <div className="space-y-1.5 mb-4">
+                  <label className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">If a product is already on the menu</label>
+                  <div className="space-y-2 mb-4">
                     {[
                       ['skip', 'Keep what is on the menu', 'Existing products are left exactly as they are.'],
                       ['overwrite', 'Replace it from the backup', 'Overwrites price, recipe and settings with the file.'],
                     ].map(([v, label, help]) => (
                       <button key={v} onClick={() => setMenuRestoreModal(m => ({ ...m, onConflict: v, preview: null }))}
-                        className={`w-full text-left px-3 py-2.5 rounded-lg border transition ${
+                        className={`w-full text-left px-3 py-3 rounded-lg border transition ${
                           menuRestoreModal.onConflict === v ? 'bg-brand/15 border-brand/50' : 'bg-white/5 border-white/10 hover:border-white/20'}`}>
                         <span className={`block text-xs font-bold ${menuRestoreModal.onConflict === v ? 'text-fg' : 'text-fg/65'}`}>{label}</span>
-                        <span className="block text-[10px] text-fg/70 mt-0.5">{help}</span>
+                        <span className="block text-[10px] text-fg/70 mt-1">{help}</span>
                       </button>
                     ))}
                   </div>
 
                   {menuRestoreModal.preview ? (
                     <div className="bg-page-bg border border-white/10 rounded-xl p-3 mb-4 text-xs space-y-1">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1.5">Preview</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2">Preview</p>
                       <div className="flex justify-between"><span className="text-fg/75">Will be created</span><span className="tabular-nums font-bold text-success">{menuRestoreModal.preview.created}</span></div>
                       <div className="flex justify-between"><span className="text-fg/75">Will be updated</span><span className="tabular-nums font-bold text-warning">{menuRestoreModal.preview.updated}</span></div>
                       <div className="flex justify-between"><span className="text-fg/75">Left untouched</span><span className="tabular-nums font-bold text-fg/75">{menuRestoreModal.preview.skipped}</span></div>
@@ -948,7 +948,7 @@ export default function ProductsTab({ ctx }) {
                         return (
                           <div className="mt-2 pt-2 border-t border-white/10">
                             <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Recipe lines linked by</p>
-                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px]">
+                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px]">
                               {mb.invId > 0 && <span className="text-fg/75">same stock record <span className="text-fg/80 font-bold tabular-nums">{mb.invId}</span></span>}
                               {mb.itemCode > 0 && <span className="text-fg/75">stock code <span className="text-success font-bold tabular-nums">{mb.itemCode}</span></span>}
                               {mb.name > 0 && <span className="text-fg/75">name only <span className="text-warning font-bold tabular-nums">{mb.name}</span></span>}
@@ -966,7 +966,7 @@ export default function ProductsTab({ ctx }) {
                           <p className="text-[11px] text-warning font-bold">
                             {menuRestoreModal.preview.unmatchedIngredients.length} ingredient(s) not in stock
                           </p>
-                          <p className="text-[10px] text-fg/70 mt-0.5">
+                          <p className="text-[10px] text-fg/70 mt-1">
                             Those recipe lines will be left out, so affected products under-report cost until the
                             ingredient exists:
                           </p>
@@ -980,16 +980,16 @@ export default function ProductsTab({ ctx }) {
 
                   <div className="flex gap-2">
                     <button onClick={() => setMenuRestoreModal(null)} disabled={menuBackupBusy}
-                      className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-2.5 rounded-xl transition text-sm">
+                      className="flex-1 bg-white/5 hover:bg-white/10 text-fg/75 hover:text-fg font-bold py-3 rounded-xl transition text-sm">
                       Cancel
                     </button>
                     <button onClick={() => runMenuRestore(true)} disabled={menuBackupBusy}
-                      className="flex-1 border border-white/15 text-fg font-bold py-2.5 rounded-xl transition text-sm hover:bg-white/5 disabled:opacity-40">
+                      className="flex-1 border border-white/15 text-fg font-bold py-3 rounded-xl transition text-sm hover:bg-white/5 disabled:opacity-40">
                       {menuBackupBusy ? 'Checking…' : 'Preview'}
                     </button>
                     <button onClick={() => runMenuRestore(false)} disabled={menuBackupBusy || !menuRestoreModal.preview}
                       title={!menuRestoreModal.preview ? 'Preview first' : ''}
-                      className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-2.5 rounded-xl transition text-sm disabled:opacity-40">
+                      className="flex-1 bg-brand hover:bg-brand-dark text-on-brand font-bold py-3 rounded-xl transition text-sm disabled:opacity-40">
                       Restore
                     </button>
                   </div>
@@ -1007,7 +1007,7 @@ export default function ProductsTab({ ctx }) {
                   value={prodSearch}
                   onChange={e => setProdSearch(e.target.value)}
                   placeholder="Search by name, category, code or description…"
-                  className="w-full bg-white/5 border border-white/10 rounded-lg pl-9 pr-9 py-2.5 text-sm text-fg outline-none focus:border-brand font-semibold placeholder-fg/70"
+                  className="w-full bg-white/5 border border-white/10 rounded-lg pl-9 pr-9 py-3 text-sm text-fg outline-none focus:border-brand font-semibold placeholder-fg/70"
                 />
                 {prodSearch && (
                   <button type="button" onClick={() => setProdSearch('')} aria-label="Clear search"
@@ -1059,7 +1059,7 @@ export default function ProductsTab({ ctx }) {
 
                 {prodFiltersActive && (
                   <button type="button" onClick={resetProdFilters}
-                    className="px-3 py-1.5 rounded-lg text-xs font-bold text-brand-text bg-brand/10 border border-brand/30 hover:bg-brand/20 transition flex items-center gap-1">
+                    className="px-3 py-2 rounded-lg text-xs font-bold text-brand-text bg-brand/10 border border-brand/30 hover:bg-brand/20 transition flex items-center gap-1">
                     <X size={12} /> Clear filters
                   </button>
                 )}
@@ -1083,7 +1083,7 @@ export default function ProductsTab({ ctx }) {
               {currentProducts.map(p => {
                 const est = getEstimatedStock(p.baseRecipe);
                 const price = Number(p.basePrice || p.price || 0);
-                const chip = 'text-[11px] px-2 py-0.5 rounded-full font-bold whitespace-nowrap';
+                const chip = 'text-[11px] px-2 py-1 rounded-full font-bold whitespace-nowrap';
                 return (
                 <div key={p._id} className="flex flex-col sm:flex-row gap-3 sm:gap-4 p-3 sm:p-4 border border-white/10 rounded-xl bg-surface-2 sm:items-center">
                   <div className="flex gap-3 flex-1 min-w-0">
@@ -1117,7 +1117,7 @@ export default function ProductsTab({ ctx }) {
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-fg/70 mt-0.5">
+                      <p className="text-xs text-fg/70 mt-1">
                         {[p.category, p.baseSize, p.sizes?.length > 0 ? `+${p.sizes.length} size${p.sizes.length === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ')}
                       </p>
                       {p.description && <p className="text-xs text-fg/70 mt-1 line-clamp-2">{p.description}</p>}
@@ -1148,13 +1148,13 @@ export default function ProductsTab({ ctx }) {
                     {can('products.manage') && (
                     <div className="flex items-center gap-2 ml-auto">
                       <button onClick={() => openEdit(p)}
-                        className="h-9 px-3.5 bg-white/10 text-fg rounded-lg text-xs font-bold hover:bg-brand hover:text-on-brand transition inline-flex items-center gap-1.5 whitespace-nowrap">
+                        className="h-9 px-4 bg-white/10 text-fg rounded-lg text-xs font-bold hover:bg-brand hover:text-on-brand transition inline-flex items-center gap-2 whitespace-nowrap">
                         <Edit size={14} /> Edit
                       </button>
                       {/* A new product that starts as this one: the sizes, recipe and
                           options come across, and only the name is left to type. */}
                       <button type="button" onClick={() => openLike(p)} title="Start a new product from this one"
-                        className="h-9 px-3.5 border border-white/10 text-fg/80 rounded-lg text-xs font-bold hover:bg-white/10 hover:text-fg transition inline-flex items-center gap-1.5 whitespace-nowrap">
+                        className="h-9 px-4 border border-white/10 text-fg/80 rounded-lg text-xs font-bold hover:bg-white/10 hover:text-fg transition inline-flex items-center gap-2 whitespace-nowrap">
                         <Copy size={14} /> New like this
                       </button>
                     </div>
@@ -1238,8 +1238,8 @@ export default function ProductsTab({ ctx }) {
                       <span className="text-[10px] uppercase font-bold text-fg/70 tracking-wider">Routes to: {c.department || DEFAULT_DEPARTMENT}</span>
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={() => { setEditingCategory(c); setCatForm({ name: c.name, department: c.department || DEFAULT_DEPARTMENT }); }} className="text-fg/70 hover:text-brand-text p-1.5 rounded"><Edit size={16} /></button>
-                      {can('products.manage') && <button onClick={() => deleteCategory(c._id)} className="text-danger p-1.5 rounded"><Trash2 size={16} /></button>}
+                      <button onClick={() => { setEditingCategory(c); setCatForm({ name: c.name, department: c.department || DEFAULT_DEPARTMENT }); }} className="text-fg/70 hover:text-brand-text p-2 rounded"><Edit size={16} /></button>
+                      {can('products.manage') && <button onClick={() => deleteCategory(c._id)} className="text-danger p-2 rounded"><Trash2 size={16} /></button>}
                     </div>
                   </div>
                 ))}
@@ -1323,7 +1323,7 @@ export default function ProductsTab({ ctx }) {
                         </span>
                         <input type="number" step="any" min="0" value={r.qty}
                           onChange={e => setAoRecipe(aoRecipe.map((x, j) => j === i ? { ...x, qty: parseFloat(e.target.value) || 0 } : x))}
-                          className="w-20 bg-page-bg border border-white/10 rounded p-1.5 text-center text-fg font-bold" />
+                          className="w-20 bg-page-bg border border-white/10 rounded p-2 text-center text-fg font-bold" />
                         <span className="w-8 text-xs text-fg/70 font-bold">{r.unit}</span>
                         <button type="button" onClick={() => setAoRecipe(aoRecipe.filter((_, j) => j !== i))} className="text-danger"><X size={16} /></button>
                       </div>
@@ -1368,8 +1368,8 @@ export default function ProductsTab({ ctx }) {
                     <div className="flex items-center gap-1">
                       <button onClick={() => { setAoFromInv(false); setAoInvItem(''); setAoInvUse(''); setAddOnForm({ _id: a._id, name: a.name, price: a.price, category: a.category || 'Extras', recipe: a.recipe || [] }); }}
                         aria-label={`Edit ${a.name}`} title="Edit - a new price reaches every product still at the old one"
-                        className="text-fg/70 hover:text-fg bg-white/5 hover:bg-white/10 p-1.5 rounded"><Edit size={16} /></button>
-                      <button onClick={() => deleteAddOn(a._id)} className="text-danger bg-red-500/10 p-1.5 rounded"><Trash2 size={16} /></button>
+                        className="text-fg/70 hover:text-fg bg-white/5 hover:bg-white/10 p-2 rounded"><Edit size={16} /></button>
+                      <button onClick={() => deleteAddOn(a._id)} className="text-danger bg-red-500/10 p-2 rounded"><Trash2 size={16} /></button>
                     </div>
                   </div>
                 ))}
@@ -1392,7 +1392,7 @@ export default function ProductsTab({ ctx }) {
             <form onSubmit={saveFromEditor} className="bg-page-bg sm:rounded-2xl border border-white/10 w-full max-w-6xl flex flex-col overflow-hidden shadow-2xl">
               <header className="flex items-center gap-3 px-5 py-3 border-b border-white/10 bg-surface">
                 <h3 className="text-lg font-black text-fg flex-1 truncate">{editingProduct ? `Edit ${formData.name || 'product'}` : (formData.name ? `New: ${formData.name}` : 'New product')}</h3>
-                {editingProduct && <button type="button" onClick={() => setQrOne({ ...editingProduct })} className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-[11px] font-bold uppercase tracking-wider">QR code</button>}
+                {editingProduct && <button type="button" onClick={() => setQrOne({ ...editingProduct })} className="px-3 py-2 rounded-lg bg-white/8 hover:bg-white/15 text-fg/85 text-[11px] font-bold uppercase tracking-wider">QR code</button>}
                 {qrOne && <ProductQrPopup product={qrOne} onClose={() => setQrOne(null)} />}
                 {draftRestored && !editingProduct && (
                   <span className="hidden sm:flex items-center gap-2 text-xs text-fg/75">
@@ -1448,37 +1448,37 @@ export default function ProductsTab({ ctx }) {
                 </div>
                 {/* --- IMAGE URL input --- */}
                 <div className="border-t border-white/10 pt-4 mt-2">
-                  <label className="text-xs font-bold text-fg/75 uppercase tracking-wider block mb-1.5">Image URL (alternative to upload)</label>
+                  <label className="text-xs font-bold text-fg/75 uppercase tracking-wider block mb-2">Image URL (alternative to upload)</label>
                   <input type="url" placeholder="https://example.com/image.jpg"
                     value={formData.imageUrl || ''}
                     onChange={e => setFormData({...formData, imageUrl: e.target.value, image: e.target.value || formData.image})}
-                    className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm outline-none focus:border-brand/60 placeholder-fg/70"
+                    className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg text-sm outline-none focus:border-brand/60 placeholder-fg/70"
                   />
                   <p className="text-[10px] text-fg/65 mt-1">Leave blank to use uploaded image. Paste URL to override.</p>
                 </div>
 
                       </div>
                       <div className="space-y-4">
-                <div><label className="block text-sm font-bold text-fg/65 mb-1">Name</label><input required type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-fg outline-none focus:border-brand font-semibold placeholder-fg/70" /></div>
+                <div><label className="block text-sm font-bold text-fg/65 mb-1">Name</label><input required type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-fg outline-none focus:border-brand font-semibold placeholder-fg/70" /></div>
                 <div>
                   <label className="block text-sm font-bold text-fg/65 mb-1">Category</label>
-                  <select required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-fg outline-none focus:border-brand font-semibold">
+                  <select required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-fg outline-none focus:border-brand font-semibold">
                     <option value="" disabled>Select Category...</option>
                     {categories.map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
                   </select>
                 </div>
-                <div><label className="block text-sm font-bold text-fg/65 mb-1">Description</label><textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-fg outline-none focus:border-brand h-20 placeholder-fg/70 font-medium"></textarea></div>
+                <div><label className="block text-sm font-bold text-fg/65 mb-1">Description</label><textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-fg outline-none focus:border-brand h-20 placeholder-fg/70 font-medium"></textarea></div>
                         <div className="grid sm:grid-cols-2 gap-4">
                           <div>
                   {/* VAT classification. Products are VATable unless flagged here -
                       the exception list, not the opt-in list. Only meaningful once
                       the business is VAT-registered in Settings. */}
-                  <label className="flex items-start gap-2.5 mb-1 cursor-pointer">
+                  <label className="flex items-start gap-3 mb-1 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.vatExempt === true}
                       onChange={e => setFormData({ ...formData, vatExempt: e.target.checked })}
-                      className="mt-0.5 w-4 h-4 accent-brand shrink-0"
+                      className="mt-1 w-4 h-4 accent-brand shrink-0"
                     />
                     <span className="text-xs font-bold text-fg">VAT-exempt item</span>
                   </label>
@@ -1491,12 +1491,12 @@ export default function ProductsTab({ ctx }) {
                           </div>
                           <div>
                   {/* Bulk-sale flag - groups the item under a "Bulk" filter in the POS & portal. */}
-                  <label className="flex items-start gap-2.5 mb-1 cursor-pointer">
+                  <label className="flex items-start gap-3 mb-1 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.isBulk === true}
                       onChange={e => setFormData({ ...formData, isBulk: e.target.checked })}
-                      className="mt-0.5 w-4 h-4 accent-brand shrink-0"
+                      className="mt-1 w-4 h-4 accent-brand shrink-0"
                     />
                     <span className="text-xs font-bold text-fg">Bulk / wholesale item</span>
                   </label>
@@ -1506,12 +1506,12 @@ export default function ProductsTab({ ctx }) {
                   {BUSINESS_TYPE !== 'log' && (
                     <>
                       {/* Café: counter-only products are sold at the POS but never offered on the table QR. */}
-                      <label className="flex items-start gap-2.5 mb-1 cursor-pointer">
+                      <label className="flex items-start gap-3 mb-1 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={formData.showOnQr !== false}
                           onChange={e => setFormData({ ...formData, showOnQr: e.target.checked })}
-                          className="mt-0.5 w-4 h-4 accent-brand shrink-0"
+                          className="mt-1 w-4 h-4 accent-brand shrink-0"
                         />
                         <span className="text-xs font-bold text-fg">Show on the QR menu</span>
                       </label>
@@ -1609,7 +1609,7 @@ export default function ProductsTab({ ctx }) {
                   {/* Per-product discount - applies only to this product's line, not the whole order. */}
                   <div className="flex items-center gap-2 mb-1">
                     <div className="relative w-1/2">
-                      <input type="number" min="0" max="100" step="any" placeholder="Discount" value={formData.discountPercent || ''} onChange={e => setFormData({...formData, discountPercent: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0))})} className="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 pr-7 text-fg outline-none focus:border-brand font-bold placeholder-fg/70" />
+                      <input type="number" min="0" max="100" step="any" placeholder="Discount" value={formData.discountPercent || ''} onChange={e => setFormData({...formData, discountPercent: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0))})} className="w-full bg-white/5 border border-white/10 rounded-lg p-3 pr-7 text-fg outline-none focus:border-brand font-bold placeholder-fg/70" />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-fg/70 font-bold">%</span>
                     </div>
                     {formData.discountPercent > 0 && (
@@ -1636,14 +1636,14 @@ export default function ProductsTab({ ctx }) {
                       <p className="text-[10px] text-fg/65 italic">No client accounts yet - create one in the Client Accounts panel to assign a special discount.</p>
                     )}
                     {(formData.clientDiscounts || []).map((cd, idx) => (
-                      <div key={idx} className="flex items-center gap-2 mb-1.5">
+                      <div key={idx} className="flex items-center gap-2 mb-2">
                         <SearchSelect value={cd.clientId}
                           onChange={e => {
                             const list = [...(formData.clientDiscounts || [])];
                             list[idx] = { ...list[idx], clientId: e.target.value };
                             setFormData({ ...formData, clientDiscounts: list });
                           }}
-                          className="w-1/2 sm:w-3/5 shrink-0 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs outline-none focus:border-brand"
+                          className="w-1/2 sm:w-3/5 shrink-0 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-fg text-xs outline-none focus:border-brand"
                           placeholder="Type to find a client"
                           options={(clientAccounts || []).map(c => ({ value: c._id, label: c.name || c.username, hint: c.clientCode || '' }))} />
                         <div className="relative w-28">
@@ -1653,7 +1653,7 @@ export default function ProductsTab({ ctx }) {
                               list[idx] = { ...list[idx], percent: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) };
                               setFormData({ ...formData, clientDiscounts: list });
                             }}
-                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-2 pr-6 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand" />
+                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-2 pr-6 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
                           <span className="absolute right-2 top-1/2 -translate-y-1/2 text-fg/70 text-[10px] font-bold">%</span>
                         </div>
                         <button type="button"
@@ -1687,14 +1687,14 @@ export default function ProductsTab({ ctx }) {
                       </p>
                     )}
                     {(formData.clientBulkBreaks || []).map((b, idx) => (
-                      <div key={idx} className="flex items-center gap-2 mb-1.5 flex-wrap">
+                      <div key={idx} className="flex items-center gap-2 mb-2 flex-wrap">
                         <SearchSelect value={b.clientId}
                           onChange={e => {
                             const list = [...(formData.clientBulkBreaks || [])];
                             list[idx] = { ...list[idx], clientId: e.target.value };
                             setFormData({ ...formData, clientBulkBreaks: list });
                           }}
-                          className="w-full sm:w-2/5 shrink-0 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs outline-none focus:border-brand"
+                          className="w-full sm:w-2/5 shrink-0 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-fg text-xs outline-none focus:border-brand"
                           placeholder="Type to find a client"
                           options={(clientAccounts || []).map(c => ({ value: c._id, label: c.name || c.username, hint: c.clientCode || '' }))} />
                         <div className="flex items-center gap-1 shrink-0">
@@ -1705,7 +1705,7 @@ export default function ProductsTab({ ctx }) {
                               list[idx] = { ...list[idx], minQty: Math.max(1, parseInt(e.target.value, 10) || 1) };
                               setFormData({ ...formData, clientBulkBreaks: list });
                             }}
-                            className="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand" />
+                            className="w-16 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
                         </div>
                         <div className="relative w-28 shrink-0">
                           <span className="absolute left-2 top-1/2 -translate-y-1/2 text-fg/70 text-[10px] font-bold">₱</span>
@@ -1715,7 +1715,7 @@ export default function ProductsTab({ ctx }) {
                               list[idx] = { ...list[idx], price: Math.max(0, parseFloat(e.target.value) || 0) };
                               setFormData({ ...formData, clientBulkBreaks: list });
                             }}
-                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-5 pr-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand" />
+                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-5 pr-2 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
                         </div>
                         <button type="button"
                           onClick={() => setFormData({ ...formData, clientBulkBreaks: (formData.clientBulkBreaks || []).filter((_, i) => i !== idx) })}
@@ -1746,7 +1746,7 @@ export default function ProductsTab({ ctx }) {
                       </p>
                     )}
                     {(formData.segmentDiscounts || []).map((sd, idx) => (
-                      <div key={idx} className="flex items-center gap-2 mb-1.5">
+                      <div key={idx} className="flex items-center gap-2 mb-2">
                         {/* Picked from the tier registry, never typed - orders.js matches
                             this against ClientAccount.segments by exact string, so a
                             free-text typo here silently charges the client full price. */}
@@ -1756,7 +1756,7 @@ export default function ProductsTab({ ctx }) {
                             list[idx] = { ...list[idx], segment: e.target.value };
                             setFormData({ ...formData, segmentDiscounts: list });
                           }}
-                          className="w-1/2 sm:w-3/5 shrink-0 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs outline-none focus:border-brand">
+                          className="w-1/2 sm:w-3/5 shrink-0 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-fg text-xs outline-none focus:border-brand">
                           <option value="">Select tier…</option>
                           {(priceTiers || []).map(t => (
                             <option key={t._id} value={t.name}>{t.name}{t.percent > 0 ? ` (default ${t.percent}%)` : ''}</option>
@@ -1774,7 +1774,7 @@ export default function ProductsTab({ ctx }) {
                               list[idx] = { ...list[idx], percent: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) };
                               setFormData({ ...formData, segmentDiscounts: list });
                             }}
-                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-2 pr-6 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand" />
+                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-2 pr-6 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
                           <span className="absolute right-2 top-1/2 -translate-y-1/2 text-fg/70 text-[10px] font-bold">%</span>
                         </div>
                         <button type="button"
@@ -1799,7 +1799,7 @@ export default function ProductsTab({ ctx }) {
                       <p className="text-[10px] text-fg/65 italic">No bulk breaks yet - e.g. "buy 10+, get 10% off".</p>
                     )}
                     {(formData.bulkBreaks || []).map((b, idx) => (
-                      <div key={idx} className="flex items-center gap-2 mb-1.5">
+                      <div key={idx} className="flex items-center gap-2 mb-2">
                         <div className="flex items-center gap-1 w-1/2 sm:w-3/5 shrink-0">
                           <span className="text-[10px] text-fg/70 font-bold shrink-0">Qty ≥</span>
                           <input type="number" min="1" step="1" value={b.minQty}
@@ -1808,7 +1808,7 @@ export default function ProductsTab({ ctx }) {
                               list[idx] = { ...list[idx], minQty: Math.max(1, parseInt(e.target.value, 10) || 1) };
                               setFormData({ ...formData, bulkBreaks: list });
                             }}
-                            className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand" />
+                            className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
                         </div>
                         <div className="relative w-28">
                           <input type="number" min="0" max="100" step="any" value={b.percent}
@@ -1817,7 +1817,7 @@ export default function ProductsTab({ ctx }) {
                               list[idx] = { ...list[idx], percent: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) };
                               setFormData({ ...formData, bulkBreaks: list });
                             }}
-                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-2 pr-6 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand" />
+                            className="w-full bg-white/5 border border-white/10 rounded-lg pl-2 pr-6 py-2 text-fg text-xs font-bold outline-none focus:border-brand" />
                           <span className="absolute right-2 top-1/2 -translate-y-1/2 text-fg/70 text-[10px] font-bold">%</span>
                         </div>
                         <button type="button"
@@ -1837,17 +1837,17 @@ export default function ProductsTab({ ctx }) {
                 <div className="flex-1 min-w-[220px] text-xs">
                   <p className="text-fg/80 font-semibold">{editorSummary}</p>
                   {editorIssues.length > 0 && (
-                    <p className="text-warning mt-0.5" title={editorIssues.join('\n')}>
+                    <p className="text-warning mt-1" title={editorIssues.join('\n')}>
                       {editorIssues[0]}{editorIssues.length > 1 ? ` (+${editorIssues.length - 1} more)` : ''}
                     </p>
                   )}
                 </div>
                 {editingProduct && (
                   <button type="button" onClick={async () => { await deleteProduct(editingProduct._id); setEditorOpen(false); }} title="Delete product" aria-label="Delete product"
-                    className="bg-red-500/10 text-danger font-bold py-2.5 px-3 rounded-xl hover:bg-red-500/20 transition border border-red-500/20"><Trash2 size={18} /></button>
+                    className="bg-red-500/10 text-danger font-bold py-3 px-3 rounded-xl hover:bg-red-500/20 transition border border-red-500/20"><Trash2 size={18} /></button>
                 )}
-                <button type="button" onClick={closeEditor} className="px-4 py-2.5 rounded-xl text-sm font-bold text-fg/80 hover:text-fg hover:bg-white/5">Cancel</button>
-                <button type="submit" disabled={!!busyForms?.product} className="disabled:opacity-50 disabled:cursor-not-allowed bg-brand hover:bg-brand-dark text-on-brand font-black py-2.5 px-6 rounded-xl uppercase tracking-wider text-sm shadow-lg">
+                <button type="button" onClick={closeEditor} className="px-4 py-3 rounded-xl text-sm font-bold text-fg/80 hover:text-fg hover:bg-white/5">Cancel</button>
+                <button type="submit" disabled={!!busyForms?.product} className="disabled:opacity-50 disabled:cursor-not-allowed bg-brand hover:bg-brand-dark text-on-brand font-black py-3 px-6 rounded-xl uppercase tracking-wider text-sm shadow-lg">
                   {editingProduct ? 'Save changes' : 'Save product'}
                 </button>
               </footer>
@@ -1868,8 +1868,8 @@ export default function ProductsTab({ ctx }) {
                 ) : modifierGroups.map(g => (
                   <div key={g._id} className="bg-page-bg border border-white/10 rounded-xl p-3 flex justify-between items-start">
                     <div className="min-w-0">
-                      <p className="font-bold text-fg text-sm">{g.name} {g.isRequired && <span className="text-[10px] bg-red-900/40 text-danger px-1.5 py-0.5 rounded uppercase ml-1">Required</span>}</p>
-                      <p className="text-[11px] text-fg/70 mt-0.5">Pick {g.minSelect}{g.maxSelect > g.minSelect ? `-${g.maxSelect}` : ''} · {(g.options||[]).map(o => o.name + (o.price ? ` (+₱${o.price})` : '')).join(', ')}</p>
+                      <p className="font-bold text-fg text-sm">{g.name} {g.isRequired && <span className="text-[10px] bg-red-900/40 text-danger px-2 py-1 rounded uppercase ml-1">Required</span>}</p>
+                      <p className="text-[11px] text-fg/70 mt-1">Pick {g.minSelect}{g.maxSelect > g.minSelect ? `-${g.maxSelect}` : ''} · {(g.options||[]).map(o => o.name + (o.price ? ` (+₱${o.price})` : '')).join(', ')}</p>
                     </div>
                     <div className="flex gap-1 shrink-0 ml-2">
                       <button onClick={() => editModifierGroup(g)} className="text-info hover:text-fg hover:bg-blue-600 text-xs font-bold px-2 py-1 bg-blue-900/30 rounded transition">Edit</button>
@@ -1895,21 +1895,21 @@ export default function ProductsTab({ ctx }) {
                     <input type="number" min="1" value={modForm.maxSelect} onChange={e => setModForm({ ...modForm, maxSelect: e.target.value })} className="w-12 bg-surface border border-white/10 rounded px-2 py-1 text-fg text-center" />
                   </label>
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <p className="text-[10px] text-fg/70 font-bold uppercase">Options</p>
                   {modForm.options.map((o, i) => (
-                    <div key={i} className="flex gap-1.5 items-center">
+                    <div key={i} className="flex gap-2 items-center">
                       <input type="text" placeholder="Option name" value={o.name}
                         onChange={e => { const opts=[...modForm.options]; opts[i]={...opts[i],name:e.target.value}; setModForm({...modForm,options:opts}); }}
-                        className="flex-1 bg-surface border border-white/10 rounded px-2 py-1.5 text-fg text-xs outline-none focus:border-accent" />
+                        className="flex-1 bg-surface border border-white/10 rounded px-2 py-2 text-fg text-xs outline-none focus:border-accent" />
                       <input type="number" placeholder="₱0" value={o.price}
                         onChange={e => { const opts=[...modForm.options]; opts[i]={...opts[i],price:e.target.value}; setModForm({...modForm,options:opts}); }}
-                        className="w-16 bg-surface border border-white/10 rounded px-2 py-1.5 text-fg text-xs text-right outline-none focus:border-accent" />
+                        className="w-16 bg-surface border border-white/10 rounded px-2 py-2 text-fg text-xs text-right outline-none focus:border-accent" />
                       <button onClick={() => setModForm({...modForm, options: modForm.options.filter((_,j)=>j!==i)})} className="text-danger px-1 font-bold">✕</button>
                     </div>
                   ))}
                   <button onClick={() => setModForm({...modForm, options:[...modForm.options,{name:'',price:'',recipe:[]}]})}
-                    className="w-full py-1.5 bg-white/5 text-fg/75 rounded text-xs font-bold hover:bg-white/10 transition">+ Add option</button>
+                    className="w-full py-2 bg-white/5 text-fg/75 rounded text-xs font-bold hover:bg-white/10 transition">+ Add option</button>
                 </div>
                 <div className="flex gap-2 pt-1">
                   {editingModifier && (
@@ -1937,7 +1937,7 @@ export default function ProductsTab({ ctx }) {
                   <div key={c._id} className="bg-page-bg border border-white/10 rounded-xl p-3 flex justify-between items-start">
                     <div className="min-w-0">
                       <p className="font-bold text-fg text-sm">{c.name} <span className="text-brand-text font-black ml-1">₱{Number(c.price).toFixed(2)}</span></p>
-                      <p className="text-[11px] text-fg/70 mt-0.5">{(c.items||[]).map(i => `${i.quantity>1?i.quantity+'× ':''}${i.name}${i.sizeName?` (${i.sizeName})`:''}`).join(' + ')}</p>
+                      <p className="text-[11px] text-fg/70 mt-1">{(c.items||[]).map(i => `${i.quantity>1?i.quantity+'× ':''}${i.name}${i.sizeName?` (${i.sizeName})`:''}`).join(' + ')}</p>
                     </div>
                     <div className="flex gap-1 shrink-0 ml-2">
                       <button onClick={() => editCombo(c)} className="text-white hover:bg-blue-800 text-xs font-bold px-2 py-1 bg-blue-700 rounded transition">Edit</button>
@@ -1960,14 +1960,14 @@ export default function ProductsTab({ ctx }) {
                     onChange={e => setComboForm({ ...comboForm, description: e.target.value })}
                     className="flex-1 min-w-0 bg-surface border border-white/10 rounded-lg px-3 py-2 text-fg text-sm outline-none focus:border-accent placeholder-fg/70" />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <p className="text-[10px] text-fg/70 font-bold uppercase">Components</p>
                   {comboForm.items.map((it, i) => (
-                    <div key={i} className="flex gap-1.5 items-center">
-                      <span className="flex-1 text-xs text-fg/80 bg-surface border border-white/10 rounded px-2 py-1.5 truncate">{it.quantity>1?it.quantity+'× ':''}{it.name}</span>
+                    <div key={i} className="flex gap-2 items-center">
+                      <span className="flex-1 text-xs text-fg/80 bg-surface border border-white/10 rounded px-2 py-2 truncate">{it.quantity>1?it.quantity+'× ':''}{it.name}</span>
                       <input type="number" min="1" value={it.quantity}
                         onChange={e => { const items=[...comboForm.items]; items[i]={...items[i],quantity:e.target.value}; setComboForm({...comboForm,items}); }}
-                        className="w-14 bg-surface border border-white/10 rounded px-2 py-1.5 text-fg text-xs text-center outline-none" />
+                        className="w-14 bg-surface border border-white/10 rounded px-2 py-2 text-fg text-xs text-center outline-none" />
                       <button onClick={() => setComboForm({...comboForm, items: comboForm.items.filter((_,j)=>j!==i)})} className="text-danger px-1 font-bold">✕</button>
                     </div>
                   ))}

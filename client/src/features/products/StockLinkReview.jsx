@@ -150,7 +150,7 @@ export default function StockLinkReview({ apiFetch, inventory, onClose, onApplie
                             <SearchSelect value={pick[i.productId] || ''} options={options}
                               onChange={e => { const v = e.target.value; setPick(p => ({ ...p, [i.productId]: v })); setChecked(c => ({ ...c, [i.productId]: !!v })); }}
                               placeholder="Pick the stock item"
-                              className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg outline-none focus:border-brand" />
+                              className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg outline-none focus:border-brand" />
                             {!pick[i.productId] && <p className="text-fg/60 mt-1">No match found - pick one.</p>}
                           </td>
                         </tr>

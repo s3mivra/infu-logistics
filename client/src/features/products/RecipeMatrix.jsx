@@ -77,7 +77,7 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
   };
 
   const costs = cols.map((c) => (calcRecipeCost ? calcRecipeCost(c.recipe) : 0));
-  const input = 'bg-page-bg border border-white/10 rounded-md px-2 py-1.5 text-sm text-fg outline-none focus:border-brand';
+  const input = 'bg-page-bg border border-white/10 rounded-md px-2 py-2 text-sm text-fg outline-none focus:border-brand';
 
   return (
     <div className="space-y-3">
@@ -125,7 +125,7 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
             )}
             {rows.map((r, ri) => (
               <tr key={r.key} className="border-b border-white/5">
-                <th scope="row" className="text-left px-3 py-1.5 font-semibold text-fg">
+                <th scope="row" className="text-left px-3 py-2 font-semibold text-fg">
                   <span className="block truncate max-w-[220px]" title={String((r.name) ?? '')}>{r.name}</span>
                   <span className="text-[11px] font-normal text-fg/70">
                     {isLog && r.packBase > 1 ? `packs of ${r.packBase}` : r.unit}{r.nonStock ? ' · not stock' : ''}
@@ -136,7 +136,7 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
                   {!isLog && r.invId && !r.nonStock && (() => {
                     const always = inventory.find((i) => String(i._id) === String(r.invId))?.takeoutPackaging === true;
                     return (
-                      <label className="flex items-center gap-1.5 mt-0.5 text-[11px] font-normal text-fg/80" title={always ? 'Set as take-out packaging on the stock item itself (Inventory) - it applies to every product.' : 'Tick for a disposable cup, lid or straw: a dine-in order will not take it from stock.'}>
+                      <label className="flex items-center gap-2 mt-1 text-[11px] font-normal text-fg/80" title={always ? 'Set as take-out packaging on the stock item itself (Inventory) - it applies to every product.' : 'Tick for a disposable cup, lid or straw: a dine-in order will not take it from stock.'}>
                         <input type="checkbox" checked={always || !!r.takeoutOnly} disabled={always}
                           onChange={(e) => setForm(setRowTakeoutOnly(form, r.key, e.target.checked))}
                           aria-label={`${r.name} is used for take-out only`} />
@@ -146,7 +146,7 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
                   })()}
                 </th>
                 {cols.map((_, ci) => (
-                  <td key={ci} className="px-2 py-1.5">
+                  <td key={ci} className="px-2 py-2">
                     <input id={cellId(ri, ci)} type="number" min="0" step="any" inputMode="decimal"
                       value={r.cells[ci] ?? ''} placeholder="-" onChange={(e) => onCell(r, ci, e.target.value)}
                       aria-label={`${r.name} in ${cols[ci].name || `size ${ci + 1}`}`}

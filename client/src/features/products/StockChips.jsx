@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 
 const PAGE = 40;
-const chip = 'rounded-full border text-xs font-bold transition min-h-[36px] px-3 inline-flex items-center gap-1.5 max-w-full';
+const chip = 'rounded-full border text-xs font-bold transition min-h-[36px] px-3 inline-flex items-center gap-2 max-w-full';
 
 export default function StockChips({ inventory = [], used, onTap, stockText }) {
   const [cat, setCat] = useState('');
@@ -19,14 +19,14 @@ export default function StockChips({ inventory = [], used, onTap, stockText }) {
     <div className="rounded-xl border border-white/10 p-2 space-y-2">
       <p className="text-[11px] text-fg/70 px-1">Or tap an item to add it, then type its amount above.</p>
       {cats.length > 0 && (
-        <div role="group" aria-label="Stock category" className="flex gap-1.5 overflow-x-auto pb-1">
+        <div role="group" aria-label="Stock category" className="flex gap-2 overflow-x-auto pb-1">
           {['', ...cats].map((c) => (
             <button key={c || 'all'} type="button" onClick={() => pickCat(c)} aria-pressed={cat === c}
               className={`${chip} shrink-0 ${cat === c ? 'bg-brand text-on-brand border-brand' : 'bg-white/5 text-fg/75 border-white/10 hover:text-fg'}`}>{c || 'All'}</button>
           ))}
         </div>
       )}
-      <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
+      <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto">
         {items.slice(0, limit).map((i) => {
           const on = used.has(`inv:${i._id}`);
           return (
