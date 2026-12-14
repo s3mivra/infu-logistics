@@ -34,7 +34,7 @@ const afterLineDisc = (l, qty) => qty * listOf(l) * (1 - pctOf(l) / 100);
 const STATUS_STYLES = new Proxy({}, { get: (_, k) => statusTone(k) });
 
 const StatusBadge = ({ status }) => (
-  <span className={`inline-flex items-center text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${STATUS_STYLES[status] || STATUS_STYLES.Cancelled}`}>
+  <span className={`inline-flex items-center text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${STATUS_STYLES[status] || STATUS_STYLES.Cancelled}`}>
     {status}
   </span>
 );
@@ -1031,20 +1031,20 @@ export default function ProcurementTab({ ctx }) {
         </div>
         {subTab === 'orders' && canManage && (
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={downloadPoTemplate} title="Download a blank template with the expected headers" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition">
+            <button onClick={downloadPoTemplate} title="Download a blank template with the expected headers" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl transition">
               <FileText size={16} /> Template
             </button>
-            <button onClick={exportProcurementHistoryPDF} title="Export all purchase orders to PDF" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition">
+            <button onClick={exportProcurementHistoryPDF} title="Export all purchase orders to PDF" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl transition">
               <Download size={16} /> Export PDF
             </button>
-            <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition cursor-pointer">
+            <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl transition cursor-pointer">
               <Download size={16} className="rotate-180" /> Import Excel
               <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={e => { parsePoExcel(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
-            <button onClick={buildSuggestedPo} disabled={suggesting} title="Auto-draft a PO from sales velocity - items below their reorder point" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 disabled:opacity-50 text-brand-text font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition">
+            <button onClick={buildSuggestedPo} disabled={suggesting} title="Auto-draft a PO from sales velocity - items below their reorder point" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 disabled:opacity-50 text-brand-text font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl transition">
               {suggesting ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Suggested PO
             </button>
-            <button onClick={openNewForm} className="flex items-center gap-2 bg-brand hover:bg-brand/90 text-on-brand font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition shadow-sm">
+            <button onClick={openNewForm} className="flex items-center gap-2 bg-brand hover:bg-brand/90 text-on-brand font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl transition shadow-sm">
               <Plus size={16} /> New PO
             </button>
           </div>
@@ -1057,20 +1057,20 @@ export default function ProcurementTab({ ctx }) {
                 to put a filled-in sheet BACK, which makes a template a dead
                 end - it invites an evening of typing that nothing can read. */}
             <button onClick={() => downloadDataset?.('suppliers')}
-              className="flex items-center gap-2 bg-brand/10 hover:bg-brand/20 text-brand-text font-bold text-sm px-4 py-2.5 rounded-xl transition">
+              className="flex items-center gap-2 bg-brand/10 hover:bg-brand/20 text-brand-text font-bold text-sm px-4 py-3 rounded-xl transition">
               <Download size={16} /> Export
             </button>
             <button onClick={() => downloadDataset?.('suppliers', { template: true })}
               title="Blank workbook with the same columns, plus a sheet of the accepted values"
-              className="flex items-center gap-2 border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 font-bold text-sm px-4 py-2.5 rounded-xl transition">
+              className="flex items-center gap-2 border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 font-bold text-sm px-4 py-3 rounded-xl transition">
               <FileText size={16} /> Template
             </button>
-            <label className={`flex items-center gap-2 border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 font-bold text-sm px-4 py-2.5 rounded-xl transition ${supplierImporting ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
+            <label className={`flex items-center gap-2 border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 font-bold text-sm px-4 py-3 rounded-xl transition ${supplierImporting ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
               <Upload size={16} /> {supplierImporting ? 'Reading…' : 'Import'}
               <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
                 onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; importSuppliers(f); }} />
             </label>
-            <button onClick={() => openSupplierForm()} className="flex items-center gap-2 bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-4 py-2.5 rounded-xl transition shadow-sm">
+            <button onClick={() => openSupplierForm()} className="flex items-center gap-2 bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-4 py-3 rounded-xl transition shadow-sm">
               <Plus size={16} /> New Supplier
             </button>
           </div>
@@ -1090,7 +1090,7 @@ export default function ProcurementTab({ ctx }) {
           <button key={id} onClick={() => setSubTab(id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition shrink-0 ${subTab === id ? 'bg-brand text-on-brand shadow-sm' : 'text-fg/75 hover:text-fg'}`}>
             <Icon size={16} /> {label}
-            {badge > 0 && <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${subTab === id ? 'bg-white/20' : 'bg-brand/20 text-brand-text'}`}>{badge}</span>}
+            {badge > 0 && <span className={`text-[10px] font-black px-2 py-1 rounded-full ${subTab === id ? 'bg-white/20' : 'bg-brand/20 text-brand-text'}`}>{badge}</span>}
           </button>
         ))}
       </div>
@@ -1138,40 +1138,40 @@ export default function ProcurementTab({ ctx }) {
               // is cancelling the OUTSTANDING balance when the rest will never
               // arrive; whatever was already received stays exactly as posted.
               if (po.status === 'Incomplete') return (
-                <div className="flex items-center gap-1.5">
-                  <button onClick={() => printPurchaseOrder(po)} title="Print purchase order" className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Print</button>
+                <div className="flex items-center gap-2">
+                  <button onClick={() => printPurchaseOrder(po)} title="Print purchase order" className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Print</button>
                   <span className="text-[10px] font-bold text-warning uppercase tracking-wider">Receive rest in Receiving tab</span>
                   {canManage && po.receivedAt && (
-                    <button onClick={() => openReturn(po)} title="Send delivered goods back to the supplier" className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/70 hover:bg-amber-500/20 hover:text-warning transition">Return</button>
+                    <button onClick={() => openReturn(po)} title="Send delivered goods back to the supplier" className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/70 hover:bg-amber-500/20 hover:text-warning transition">Return</button>
                   )}
                   {canManage && (
-                    <button onClick={() => setStatus(po, 'Cancelled')} title="Cancel the outstanding balance - already-received stock is unaffected" className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/70 hover:bg-red-500/15 hover:text-danger transition">Cancel rest</button>
+                    <button onClick={() => setStatus(po, 'Cancelled')} title="Cancel the outstanding balance - already-received stock is unaffected" className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/70 hover:bg-red-500/15 hover:text-danger transition">Cancel rest</button>
                   )}
                 </div>
               );
               return (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <button onClick={() => printPurchaseOrder(po)} title="Print purchase order" className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Print</button>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button onClick={() => printPurchaseOrder(po)} title="Print purchase order" className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Print</button>
                 {canManage && po.status === 'Ordered' && (
-                  <button onClick={() => setStatus(po, 'Processing')} className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-500 text-white hover:bg-amber-500/25 transition">Mark Processing</button>
+                  <button onClick={() => setStatus(po, 'Processing')} className="text-[11px] font-bold px-3 py-2 rounded-lg bg-amber-500 text-white hover:bg-amber-500/25 transition">Mark Processing</button>
                 )}
-                {canManage && <button onClick={() => openEditForm(po)} className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Edit</button>}
-                {canManage && <button onClick={() => setStatus(po, 'Cancelled')} className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-red-700 text-white hover:bg-red-400 hover:text-white/0 transition">Cancel</button>}
+                {canManage && <button onClick={() => openEditForm(po)} className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Edit</button>}
+                {canManage && <button onClick={() => setStatus(po, 'Cancelled')} className="text-[11px] font-bold px-3 py-2 rounded-lg bg-red-700 text-white hover:bg-red-400 hover:text-white/0 transition">Cancel</button>}
                 {canDelete && (
-                  <button onClick={() => deletePO(po)} className="p-1.5 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={14} /></button>
+                  <button onClick={() => deletePO(po)} className="p-2 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={14} /></button>
                 )}
               </div>
               );
             }} />
           <PoSection title="History" empty={poQ ? 'No completed or cancelled PO matches your search.' : 'No completed or cancelled POs yet.'} pos={historyPOs} money={money} showReceived
             renderActions={(po) => (
-              <div className="flex items-center gap-1.5">
-                <button onClick={() => printPurchaseOrder(po)} title="Print purchase order" className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Print</button>
+              <div className="flex items-center gap-2">
+                <button onClick={() => printPurchaseOrder(po)} title="Print purchase order" className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg transition">Print</button>
                 {/* Damage found after the delivery was signed for is normal. The
                     goods go back, the stock leaves, and what the supplier is
                     owed drops with it. */}
                 {canManage && po.receivedAt && (po.lines || []).some(l => returnableOf(l) > 0) && (
-                  <button onClick={() => openReturn(po)} title="Send delivered goods back to the supplier" className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/65 hover:bg-amber-500/20 hover:text-warning transition">Return</button>
+                  <button onClick={() => openReturn(po)} title="Send delivered goods back to the supplier" className="text-[11px] font-bold px-3 py-2 rounded-lg bg-white/5 text-fg/65 hover:bg-amber-500/20 hover:text-warning transition">Return</button>
                 )}
                 {(po.returns || []).length > 0 && (
                   <span className="text-[10px] font-black uppercase tracking-wider text-warning" title={(po.returns || []).map(r => `${r.returnNumber}: ${r.reason}`).join('\n')}>
@@ -1179,7 +1179,7 @@ export default function ProcurementTab({ ctx }) {
                   </span>
                 )}
                 {canDelete && ['Cancelled'].includes(po.status) && (
-                  <button onClick={() => deletePO(po)} className="p-1.5 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={14} /></button>
+                  <button onClick={() => deletePO(po)} className="p-2 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={14} /></button>
                 )}
               </div>
             )} />
@@ -1200,10 +1200,10 @@ export default function ProcurementTab({ ctx }) {
             <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
               {priceComparison.map(g => (
                 <div key={g.itemName} className="border-b border-white/5 last:border-0 pb-3 last:pb-0">
-                  <p className="text-sm font-black text-fg mb-1.5">{g.itemName}</p>
+                  <p className="text-sm font-black text-fg mb-2">{g.itemName}</p>
                   <div className="space-y-1">
                     {g.offers.map((o, i) => (
-                      <div key={o.supplierId} className={`flex items-center justify-between gap-3 text-xs px-2.5 py-1.5 rounded-lg ${i === 0 ? 'bg-green-500 border border-green-500' : 'bg-white/5'}`}>
+                      <div key={o.supplierId} className={`flex items-center justify-between gap-3 text-xs px-3 py-2 rounded-lg ${i === 0 ? 'bg-green-500 border border-green-500' : 'bg-white/5'}`}>
                         <span className={`font-bold truncate ${i === 0 ? 'text-white' : 'text-fg/65'}`}>
                           {i === 0 && '✓ '}{o.supplierName}
                         </span>
@@ -1230,16 +1230,16 @@ export default function ProcurementTab({ ctx }) {
             const isAddingCatalog = catalogFormFor === s._id;
             return (
             <div key={s._id} className={`bg-white/5 border border-white/10 rounded-2xl overflow-hidden ${s.isActive === false ? 'opacity-50' : ''}`}>
-              <div className="px-4 py-3.5 flex items-start gap-3">
+              <div className="px-4 py-4 flex items-start gap-3">
                 <div className="w-9 h-9 rounded-lg bg-brand/15 border border-brand/30 flex items-center justify-center shrink-0">
                   <Building2 size={16} className="text-brand-text" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-black text-fg text-sm">{s.name}</span>
-                    {s.isActive === false && <span className="text-[10px] font-black uppercase tracking-wider text-fg/70 bg-white/5 px-1.5 py-0.5 rounded-full">Inactive</span>}
+                    {s.isActive === false && <span className="text-[10px] font-black uppercase tracking-wider text-fg/70 bg-white/5 px-2 py-1 rounded-full">Inactive</span>}
                   </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-fg/75 text-xs">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-fg/75 text-xs">
                     {s.contactPerson && <span>{s.contactPerson}</span>}
                     {s.phone && <span className="inline-flex items-center gap-1"><Phone size={12} />{s.phone}</span>}
                     {s.email && <span className="inline-flex items-center gap-1"><Mail size={12} />{s.email}</span>}
@@ -1252,7 +1252,7 @@ export default function ProcurementTab({ ctx }) {
                       bill or sending goods back. It is an asset - worth seeing
                       on the row, not buried in the ledger. */}
                   {s.creditBalance > 0 && (
-                    <div className="mt-1.5 inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-1">
+                    <div className="mt-2 inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-3 py-1">
                       <span className="text-[10px] font-black uppercase tracking-wider text-success">Credit with them</span>
                       <span className="text-xs font-black text-fg tabular-nums">{money(s.creditBalance)}</span>
                       {canManage && (
@@ -1273,16 +1273,16 @@ export default function ProcurementTab({ ctx }) {
                   </button>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => openStatement(s)} title="Vendor statement" className="p-1.5 rounded-lg text-fg/70 hover:bg-white/10 hover:text-fg transition"><FileText size={14} /></button>
-                  {canManage && <button onClick={() => openSupplierForm(s)} className="p-1.5 rounded-lg text-fg/70 hover:bg-white/10 hover:text-fg transition"><Pencil size={14} /></button>}
-                  {canManage && canDelete && <button onClick={() => deleteSupplier(s)} className="p-1.5 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={14} /></button>}
+                  <button onClick={() => openStatement(s)} title="Vendor statement" className="p-2 rounded-lg text-fg/70 hover:bg-white/10 hover:text-fg transition"><FileText size={14} /></button>
+                  {canManage && <button onClick={() => openSupplierForm(s)} className="p-2 rounded-lg text-fg/70 hover:bg-white/10 hover:text-fg transition"><Pencil size={14} /></button>}
+                  {canManage && canDelete && <button onClick={() => deleteSupplier(s)} className="p-2 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={14} /></button>}
                 </div>
               </div>
               {isOpen && (
                 <div className="border-t border-white/10 bg-white/5 px-4 py-3 space-y-3">
                   {/* Catalog - what they supply, at what price (manually maintained) */}
                   <div>
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center justify-between mb-2">
                       <p className="text-[10px] font-black uppercase tracking-widest text-fg">Products Supplied</p>
                       {canManage && !isAddingCatalog && (
                         <button onClick={() => openCatalogForm(s._id)} className="text-[11px] font-bold text-fg hover:text-white/100 flex items-center gap-1"><Plus size={12} /> Link Product</button>
@@ -1291,7 +1291,7 @@ export default function ProcurementTab({ ctx }) {
                     {catalog.length === 0 && !isAddingCatalog && <p className="text-white text-xs py-1">Nothing linked yet.</p>}
                     <div className="space-y-1">
                       {catalog.map(p => (
-                        <div key={p._id} className="flex items-center justify-between gap-3 bg-white rounded-lg px-2.5 py-1.5 text-xs">
+                        <div key={p._id} className="flex items-center justify-between gap-3 bg-white rounded-lg px-3 py-2 text-xs">
                           <div className="min-w-0">
                             <span className="text-brand-text font-bold truncate block" title={String((p.itemName) ?? '')}>{p.itemName}</span>
                             {p.notes && <span className="text-black text-[10px] block truncate">{p.notes}</span>}
@@ -1301,7 +1301,7 @@ export default function ProcurementTab({ ctx }) {
                               {money(p.unitCost)}{p.unit ? ` / ${p.unit}` : ''}{p.packSize ? ` (${p.packSize}${p.unit || ''}/pack)` : ''}
                             </span>
                             {canManage && (
-                              <div className="flex items-center gap-0.5">
+                              <div className="flex items-center gap-1">
                                 <button onClick={() => openCatalogForm(s._id, p)} className="p-1 rounded text-black/60 hover:bg-white/10"><Pencil size={12} /></button>
                                 <button onClick={() => deleteCatalogEntry(s._id, p)} className="p-1 rounded text-black/60 hover:text-danger hover:bg-red-500/15"><Trash2 size={12} /></button>
                               </div>
@@ -1335,7 +1335,7 @@ export default function ProcurementTab({ ctx }) {
                         <div className="flex gap-2">
                           <button onClick={closeCatalogForm} className="px-4 bg-white/5 text-black/80 font-bold text-xs py-2 rounded-lg hover:bg-white/10 transition">Cancel</button>
                           <button onClick={() => saveCatalogEntry(s._id)} disabled={savingCatalog}
-                            className="flex-1 flex items-center justify-center gap-1.5 bg-brand text-on-brand font-bold text-xs py-2 rounded-lg hover:bg-brand-dark transition disabled:opacity-50">
+                            className="flex-1 flex items-center justify-center gap-2 bg-brand text-on-brand font-bold text-xs py-2 rounded-lg hover:bg-brand-dark transition disabled:opacity-50">
                             {savingCatalog ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {catalogEditId ? 'Save' : 'Add'}
                           </button>
                         </div>
@@ -1346,7 +1346,7 @@ export default function ProcurementTab({ ctx }) {
                   {/* Purchase history - derived from actual POs, read-only */}
                   {purchaseHistory.length > 0 && (
                     <div className="pt-2 border-t border-white/5">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1.5">Purchase History</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2">Purchase History</p>
                       <div className="space-y-1">
                         {purchaseHistory.map(p => (
                           <div key={`${p.itemCode || p.itemName}`} className="flex items-center justify-between gap-3 text-xs">
@@ -1376,17 +1376,17 @@ export default function ProcurementTab({ ctx }) {
           ) : activePOs.map(po => (
             <div key={po._id} className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
               <button onClick={() => receiveId === po._id ? setReceiveId(null) : openReceive(po)}
-                className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-white/5 transition text-left">
+                className="w-full flex items-center gap-3 px-4 py-4 hover:bg-white/5 transition text-left">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-black text-fg text-sm">{po.poNumber}</span>
                     <StatusBadge status={po.status} />
                   </div>
-                  <p className="text-fg/70 text-xs font-bold mt-0.5 truncate">
+                  <p className="text-fg/70 text-xs font-bold mt-1 truncate">
                     {po.supplier || 'No supplier'} · {po.lines?.length || 0} item(s) · Expected {fmtDate(po.expectedDate)}
                   </p>
                   {(po.payables || []).length > 0 && (
-                    <p className="text-fg/70 text-[11px] font-bold mt-0.5" title="This order's bill in Reports → Payables">
+                    <p className="text-fg/70 text-[11px] font-bold mt-1" title="This order's bill in Reports → Payables">
                       Payable: {po.payables.map(b => `${b.billNumber} · ${b.status}`).join(', ')}
                     </p>
                   )}
@@ -1437,8 +1437,8 @@ export default function ProcurementTab({ ctx }) {
                       const short = recv > 0 && recv < rem;
                       const alreadyIn = Number(l.receivedQty) || 0;
                       const more = moreOf(key);
-                      const fieldCls = 'w-full bg-page-bg border border-white/15 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60';
-                      const lbl = 'block text-[10px] font-black uppercase tracking-wider text-fg/60 mb-0.5';
+                      const fieldCls = 'w-full bg-page-bg border border-white/15 rounded-lg px-2 py-2 text-xs text-fg focus:outline-none focus:border-brand/60';
+                      const lbl = 'block text-[10px] font-black uppercase tracking-wider text-fg/60 mb-1';
                       // One batch's boxes, each labelled: quantity, expiry, production, lot.
                       const batchRow = (b, onChange, idx) => (
                         <div className="grid grid-cols-2 sm:grid-cols-[6.5rem_1fr_1fr_1fr_auto] gap-2 items-end" data-testid="receive-batch">
@@ -1478,7 +1478,7 @@ export default function ProcurementTab({ ctx }) {
                         if ('batchNo' in patch) setReceiveBatchNo(x => ({ ...x, [key]: patch.batchNo }));
                       };
                       return (
-                        <div key={key} className="bg-surface border border-white/10 rounded-lg px-3 py-2.5 space-y-2">
+                        <div key={key} className="bg-surface border border-white/10 rounded-lg px-3 py-3 space-y-2">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <div className="min-w-0">
                               <p className="text-sm font-bold text-brand-text truncate" title={String((l.itemName) ?? '')}>{l.itemName}</p>
@@ -1517,7 +1517,7 @@ export default function ProcurementTab({ ctx }) {
                   )}
                   {systemSettings.vatEnabled === true && (
                     <label className="flex items-start gap-2 cursor-pointer">
-                      <input type="checkbox" checked={receiveClaimVat} onChange={e => setReceiveClaimVat(e.target.checked)} className="mt-0.5 accent-brand" />
+                      <input type="checkbox" checked={receiveClaimVat} onChange={e => setReceiveClaimVat(e.target.checked)} className="mt-1 accent-brand" />
                       <span>
                         <span className="text-[11px] text-fg font-bold block">Supplier charged VAT (claim input VAT)</span>
                         <span className="text-[10px] text-fg/65 leading-snug block">Splits the VAT out of this amount into Input VAT (Creditable). Tick only for a VAT-registered supplier with an official receipt. The stock is then costed net of VAT.</span>
@@ -1539,7 +1539,7 @@ export default function ProcurementTab({ ctx }) {
                         </label>
                         {receivePaidFrom ? (<>
                           <select value={receivePaidFrom} onChange={e => setReceivePaidFrom(e.target.value)} aria-label="Paid from"
-                            className="bg-page-bg border border-white/15 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-brand/60">
+                            className="bg-page-bg border border-white/15 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-brand/60">
                             {(cashAccts.length ? cashAccts : [{ code: '111000', name: 'Cash on Hand' }]).map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
                           </select>
                           <span className="text-xs text-fg/80">pays <b className="text-fg">{money(owe)}</b> now - for what arrived. No bill.</span>
@@ -1649,7 +1649,7 @@ export default function ProcurementTab({ ctx }) {
                   </div>
                   <input type="number" min="0" max={left} step="any" value={returnQtys[key] ?? ''}
                     onChange={e => setReturnQtys(q => ({ ...q, [key]: e.target.value }))}
-                    className="w-24 bg-white/5 border border-white/10 focus:border-brand/60 rounded-lg px-2 py-1.5 text-sm text-right text-fg focus:outline-none" />
+                    className="w-24 bg-white/5 border border-white/10 focus:border-brand/60 rounded-lg px-2 py-2 text-sm text-right text-fg focus:outline-none" />
                   <span className="text-fg/70 text-xs font-bold w-8">{l.unit}</span>
                 </div>
               ))}
@@ -1657,7 +1657,7 @@ export default function ProcurementTab({ ctx }) {
                 <label htmlFor="po-return-reason" className="text-[11px] font-black uppercase tracking-wider text-fg/70 mb-1 block">Why are they going back?</label>
                 <input id="po-return-reason" value={returnReason} onChange={e => setReturnReason(e.target.value)}
                   placeholder="Damaged in transit, wrong item, off spec…"
-                  className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-2.5 rounded-xl outline-none transition text-sm" />
+                  className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg px-3 py-3 rounded-xl outline-none transition text-sm" />
               </div>
             </div>
             <div className="flex items-center justify-between gap-2 px-5 py-4 border-t border-white/10">
@@ -1697,7 +1697,7 @@ export default function ProcurementTab({ ctx }) {
                   {/* Always visible: pick a saved supplier, add a new one on the fly, or
                       just type the name manually below. Not gated on suppliers existing
                       yet, so the picker is discoverable even before any supplier is saved. */}
-                  <SearchSelect value={form.supplierId} onChange={e => { if (e.target.value === '__new__') openSupplierForm(null, true); else pickSupplier(e.target.value); }} className={`${inputCls} mb-1.5`}
+                  <SearchSelect value={form.supplierId} onChange={e => { if (e.target.value === '__new__') openSupplierForm(null, true); else pickSupplier(e.target.value); }} className={`${inputCls} mb-2`}
                     placeholder={suppliers.length > 0 ? 'Type to find a saved supplier (or type below)' : 'No saved suppliers yet (type below, or add one)'}
                     options={[...suppliers.filter(s => s.isActive !== false).map(s => ({ value: s._id, label: s.name, hint: s.contactPerson || '' })), { value: '__new__', label: '+ Add new supplier…' }]} />
                   <input value={form.supplier} onChange={e => setForm(f => ({ ...f, supplier: e.target.value, supplierId: '' }))} placeholder="Or type supplier name manually" className={inputCls} />
@@ -1720,11 +1720,11 @@ export default function ProcurementTab({ ctx }) {
                 <div className="space-y-2">
                   {form.lines.map((l, idx) => (
                     <div key={idx} className="bg-white/5 border border-white/10 rounded-xl p-3 space-y-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         {LINE_KINDS.map(k => (
                           <button key={k.v} type="button" title={k.hint}
                             onClick={() => updateLine(idx, { purchaseType: k.v, invId: k.v === 'inventory' ? l.invId : null })}
-                            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition ${
+                            className={`text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg border transition ${
                               (l.purchaseType || 'inventory') === k.v
                                 ? 'bg-brand text-on-brand border-brand'
                                 : 'bg-white/5 text-fg/65 border-white/10 hover:text-fg hover:bg-white/10'
@@ -1742,7 +1742,7 @@ export default function ProcurementTab({ ctx }) {
                           <div>
                             <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Asset account</p>
                             <select value={l.assetAccountCode || ''} onChange={e => updateLine(idx, { assetAccountCode: e.target.value })}
-                              className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
+                              className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg focus:outline-none focus:border-brand/60">
                               <option value="">- Pick the asset class -</option>
                               {(fixedAssetAccounts || []).map(a => <option key={a.code} value={a.code}>{a.code} {a.name}</option>)}
                             </select>
@@ -1752,7 +1752,7 @@ export default function ProcurementTab({ ctx }) {
                             <input type="number" min="1" value={l.usefulLifeMonths || ''} placeholder="60"
                               onChange={e => updateLine(idx, { usefulLifeMonths: e.target.value })}
                               title="How long it will be depreciated over. The asset register is created when the delivery is received."
-                              className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                              className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                           </div>
                         </div>
                       )}
@@ -1761,7 +1761,7 @@ export default function ProcurementTab({ ctx }) {
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Charge to</p>
                           <select value={l.expenseAccountCode || ''} onChange={e => updateLine(idx, { expenseAccountCode: e.target.value })}
-                            className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
+                            className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- Pick an expense account -</option>
                             {(expenseAccounts || []).filter(a => String(a.code).startsWith('6')).map(a => <option key={a.code} value={a.code}>{a.code} {a.name}</option>)}
                           </select>
@@ -1771,7 +1771,7 @@ export default function ProcurementTab({ ctx }) {
                       <div className="flex items-center gap-2">
                         {(l.purchaseType || 'inventory') === 'inventory' ? (
                           <SearchSelect value={l.invId || ''} onChange={e => pickInventory(idx, e.target.value)}
-                            className="flex-1 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg focus:outline-none focus:border-brand/60"
+                            className="flex-1 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg focus:outline-none focus:border-brand/60"
                             placeholder="Type to find an inventory item (or type below)"
                             options={inventory.map(i => ({ value: i._id, label: i.itemName, hint: i.itemCode || '' }))} />
                         ) : <span className="flex-1" />}
@@ -1779,7 +1779,7 @@ export default function ProcurementTab({ ctx }) {
                           <span className="text-[10px] font-black uppercase tracking-wider text-brand-text bg-brand/10 px-2 py-1 rounded-lg whitespace-nowrap">{batchLabel(idx)}</span>
                         )}
                         {form.lines.length > 1 && (
-                          <button onClick={() => removeLine(idx)} className="p-1.5 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={16} /></button>
+                          <button onClick={() => removeLine(idx)} className="p-2 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={16} /></button>
                         )}
                       </div>
                       {/* Labelled, not placeholder-only. A placeholder vanishes
@@ -1790,73 +1790,73 @@ export default function ProcurementTab({ ctx }) {
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {!l.invId && <div className="col-span-2 sm:col-span-3">
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Item Name</p>
-                          <input value={l.itemName} onChange={e => updateLine(idx, { itemName: e.target.value, invId: null })} placeholder="e.g. Alaska Barista Milk" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input value={l.itemName} onChange={e => updateLine(idx, { itemName: e.target.value, invId: null })} placeholder="e.g. Alaska Barista Milk" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>}
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Qty (packs)</p>
-                          <input type="number" min="0" step="any" value={l.orderedQty} onChange={e => updateLine(idx, { orderedQty: e.target.value })} placeholder="10" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="number" min="0" step="any" value={l.orderedQty} onChange={e => updateLine(idx, { orderedQty: e.target.value })} placeholder="10" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Unit</p>
-                          <select value={l.unit} onChange={e => updateLine(idx, { unit: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg focus:outline-none focus:border-brand/60">
+                          <select value={l.unit} onChange={e => updateLine(idx, { unit: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg focus:outline-none focus:border-brand/60">
                             {UNIT_OPTIONS.map(u => <option key={u || 'none'} value={u}>{u || 'Unit'}</option>)}
                           </select>
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Cost per Pack</p>
-                          <input type="number" min="0" step="any" value={l.unitCost} onChange={e => updateLine(idx, { unitCost: e.target.value, saveCost: true })} placeholder="500.00" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="number" min="0" step="any" value={l.unitCost} onChange={e => updateLine(idx, { unitCost: e.target.value, saveCost: true })} placeholder="500.00" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Discount %</p>
-                          <input type="number" min="0" max="100" step="any" inputMode="decimal" value={l.discountPercent ?? ''} onChange={e => updateLine(idx, { discountPercent: e.target.value })} placeholder="0" title="Supplier discount on this line" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="number" min="0" max="100" step="any" inputMode="decimal" value={l.discountPercent ?? ''} onChange={e => updateLine(idx, { discountPercent: e.target.value })} placeholder="0" title="Supplier discount on this line" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Size per Pack</p>
-                          <input type="number" min="0" step="any" value={l.packSize} onChange={e => updateLine(idx, { packSize: e.target.value })} title="Weight / volume per pack, in the selected unit" placeholder="1000" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="number" min="0" step="any" value={l.packSize} onChange={e => updateLine(idx, { packSize: e.target.value })} title="Weight / volume per pack, in the selected unit" placeholder="1000" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                       </div>
                       {(lineDetails.has(idx) || lineHasDetails(l)) ? (<>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-white/8">
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Expiry Date</p>
-                          <input type="date" value={l.expiryDate} onChange={e => updateLine(idx, { expiryDate: e.target.value })} title="Expiry date (optional)" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="date" value={l.expiryDate} onChange={e => updateLine(idx, { expiryDate: e.target.value })} title="Expiry date (optional)" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         {!l.expiryDate && (
                           <div>
                             <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Production Date</p>
-                            <input type="date" value={l.productionDate || ''} onChange={e => updateLine(idx, { productionDate: e.target.value })} title="For goods with no real expiry, e.g. beans" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
+                            <input type="date" value={l.productionDate || ''} onChange={e => updateLine(idx, { productionDate: e.target.value })} title="For goods with no real expiry, e.g. beans" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
                           </div>
                         )}
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Storage Location</p>
-                          <select value={l.stockLocation || ''} onChange={e => updateLine(idx, { stockLocation: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
+                          <select value={l.stockLocation || ''} onChange={e => updateLine(idx, { stockLocation: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- None -</option>
                             {(stockLocations || []).filter(loc => loc.isActive !== false).map(loc => <option key={loc._id} value={loc.name}>{loc.name}</option>)}
                           </select>
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Stock Category</p>
-                          <select value={l.stockCategory || ''} onChange={e => updateLine(idx, { stockCategory: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
+                          <select value={l.stockCategory || ''} onChange={e => updateLine(idx, { stockCategory: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- None -</option>
                             {(stockCategories || []).filter(c => c.isActive !== false).map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
                           </select>
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Payment Method</p>
-                          <select value={l.creditAccount || ''} onChange={e => updateLine(idx, { creditAccount: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
+                          <select value={l.creditAccount || ''} onChange={e => updateLine(idx, { creditAccount: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- Select -</option>
                             {(procurementCreditAccounts || []).map(a => <option key={a.code} value={a.code}>{a.name}{String(a.code).startsWith('220') ? ' (Credit)' : ''}</option>)}
                           </select>
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Warn Days (expiry)</p>
-                          <input type="number" min="1" max="365" value={l.expiryWarnDays || ''} onChange={e => updateLine(idx, { expiryWarnDays: e.target.value })} placeholder="e.g. 7" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="number" min="1" max="365" value={l.expiryWarnDays || ''} onChange={e => updateLine(idx, { expiryWarnDays: e.target.value })} placeholder="e.g. 7" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
                           <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Low Stock Alert</p>
-                          <input type="number" min="0" value={l.lowStockThreshold || ''} onChange={e => updateLine(idx, { lowStockThreshold: e.target.value })} placeholder="e.g. 10" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          <input type="number" min="0" value={l.lowStockThreshold || ''} onChange={e => updateLine(idx, { lowStockThreshold: e.target.value })} placeholder="e.g. 10" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                       </div>
                       </>) : null}
@@ -1875,7 +1875,7 @@ export default function ProcurementTab({ ctx }) {
                           </button>
                         )}
                         <p className="text-right text-fg/70 text-xs font-bold">
-                          {Number(l.discountPercent) > 0 && <span className="line-through text-fg/45 mr-1.5 font-normal">{money((Number(l.orderedQty) || 0) * (Number(l.unitCost) || 0))}</span>}
+                          {Number(l.discountPercent) > 0 && <span className="line-through text-fg/45 mr-2 font-normal">{money((Number(l.orderedQty) || 0) * (Number(l.unitCost) || 0))}</span>}
                           Line: {money(lineNet(l))}{Number(l.discountPercent) > 0 && <span className="text-success ml-1">(−{Number(l.discountPercent)}%)</span>}
                         </p>
                       </div>
@@ -1900,7 +1900,7 @@ export default function ProcurementTab({ ctx }) {
                   <div className="flex flex-wrap items-center gap-2 mt-2">
                     <span className="text-[10px] text-fg/70">Paid from</span>
                     <select value={form.payOnDeliveryAccount} onChange={e => setForm(f => ({ ...f, payOnDeliveryAccount: e.target.value }))}
-                      className="bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
+                      className="bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-xs text-fg focus:outline-none focus:border-brand/60">
                       {(procurementCreditAccounts || []).filter(a => /^(111|112|113)/.test(String(a.code))).map(a => <option key={a.code} value={a.code}>{a.name}</option>)}
                     </select>
                     <span className="text-[10px] text-fg/70">Paid for what is received, when it is received. You can change it at receiving.</span>
@@ -1915,7 +1915,7 @@ export default function ProcurementTab({ ctx }) {
                 </label>
                 {form.prepaid && (
                   <>
-                    <p className="text-[10px] text-fg/70 mt-1.5">
+                    <p className="text-[10px] text-fg/70 mt-2">
                       Recorded as an advance to the supplier, not a payable. Receiving the goods clears it.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
@@ -1924,19 +1924,19 @@ export default function ProcurementTab({ ctx }) {
                         <input type="number" min="0" step="0.01" value={form.prepaidAmount}
                           onChange={e => setForm(f => ({ ...f, prepaidAmount: e.target.value }))}
                           placeholder={String(formEstTotal ?? '')}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                       </div>
                       <div>
                         <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Date Paid</p>
                         <input type="date" value={form.prepaidDate}
                           onChange={e => setForm(f => ({ ...f, prepaidDate: e.target.value }))}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
                       </div>
                       <div>
                         <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Paid From</p>
                         <select value={form.prepaidFromAccount}
                           onChange={e => setForm(f => ({ ...f, prepaidFromAccount: e.target.value }))}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg focus:outline-none focus:border-brand/60">
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg focus:outline-none focus:border-brand/60">
                           <option value="111000">Cash on Hand</option>
                           <option value="112000">Cash in Bank</option>
                           <option value="113000">E-Wallet</option>
@@ -1944,7 +1944,7 @@ export default function ProcurementTab({ ctx }) {
                         </select>
                       </div>
                     </div>
-                    <p className="text-[10px] text-fg/65 mt-1.5">
+                    <p className="text-[10px] text-fg/65 mt-2">
                       Leave the amount blank to record the full estimated total.
                     </p>
                   </>
@@ -1957,11 +1957,11 @@ export default function ProcurementTab({ ctx }) {
               </div>
             </div>
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-white/10">
-              <div className="flex flex-col gap-1.5 min-w-0">
+              <div className="flex flex-col gap-2 min-w-0">
                 <label className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-fg/70">
                   Order discount ₱
                   <input type="number" min="0" step="any" inputMode="decimal" value={form.orderDiscount ?? ''} onChange={e => setForm(f => ({ ...f, orderDiscount: e.target.value }))}
-                    placeholder="0.00" aria-label="Discount off the whole order" className="w-28 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg font-bold normal-case tracking-normal focus:outline-none focus:border-brand/60" />
+                    placeholder="0.00" aria-label="Discount off the whole order" className="w-28 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg font-bold normal-case tracking-normal focus:outline-none focus:border-brand/60" />
                 </label>
                 {formGross - formEstTotal > 0.004 && (
                   <span className="text-[11px] text-fg/65">Before discount {money(formGross)} · <span className="text-success">you save {money(formGross - formEstTotal)}</span></span>
@@ -2029,7 +2029,7 @@ export default function ProcurementTab({ ctx }) {
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input type="checkbox" checked={supplierForm.isVatRegistered === true}
                     onChange={e => setSupplierForm(f => ({ ...f, isVatRegistered: e.target.checked }))}
-                    className="mt-0.5 accent-brand" />
+                    className="mt-1 accent-brand" />
                   <span>
                     <span className="text-[11px] font-black uppercase tracking-wider text-fg block">VAT-registered supplier</span>
                     <span className="text-[10px] text-fg/65 leading-snug block">They charge VAT, so input VAT on their bills is claimable.</span>
@@ -2109,12 +2109,12 @@ export default function ProcurementTab({ ctx }) {
                         )}
                         {statement.entries.map((e, i) => (
                           <tr key={i} className="border-t border-white/5">
-                            <td className="px-3 py-1.5 text-fg/70">{fmtDate(e.date)}</td>
-                            <td className="px-3 py-1.5 text-fg/70">{e.reference}</td>
-                            <td className="px-3 py-1.5 text-fg/70">{e.description}</td>
-                            <td className="px-3 py-1.5 text-right text-fg/70">{e.invoiceAmount ? money(e.invoiceAmount) : ''}</td>
-                            <td className="px-3 py-1.5 text-right text-fg/70">{e.paymentAmount ? money(e.paymentAmount) : ''}</td>
-                            <td className="px-3 py-1.5 text-right font-bold text-fg">{money(e.runningBalance)}</td>
+                            <td className="px-3 py-2 text-fg/70">{fmtDate(e.date)}</td>
+                            <td className="px-3 py-2 text-fg/70">{e.reference}</td>
+                            <td className="px-3 py-2 text-fg/70">{e.description}</td>
+                            <td className="px-3 py-2 text-right text-fg/70">{e.invoiceAmount ? money(e.invoiceAmount) : ''}</td>
+                            <td className="px-3 py-2 text-right text-fg/70">{e.paymentAmount ? money(e.paymentAmount) : ''}</td>
+                            <td className="px-3 py-2 text-right font-bold text-fg">{money(e.runningBalance)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -2135,7 +2135,7 @@ export default function ProcurementTab({ ctx }) {
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
               <div>
                 <h2 className="font-black text-fg text-lg">Import Purchase Orders</h2>
-                <p className="text-fg/70 text-xs mt-0.5">
+                <p className="text-fg/70 text-xs mt-1">
                   {importPreview.pos.length} PO(s) · {importPreview.pos.reduce((s, p) => s + p.lines.length, 0)} line item(s)
                   {importPreview.skipped > 0 && ` · ${importPreview.skipped} row(s) skipped`}
                 </p>
@@ -2154,7 +2154,7 @@ export default function ProcurementTab({ ctx }) {
                         <span className="text-brand-text">{money(total)}</span>
                       </div>
                     </div>
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       {p.lines.map((l, li) => (
                         <div key={li} className="flex items-center justify-between text-xs text-fg/65">
                           <span className="truncate pr-2">{l.itemCode ? `${l.itemCode} · ` : ''}{l.itemName}</span>
@@ -2198,7 +2198,7 @@ function PoSection({ title, pos, empty, money, renderActions, showReceived }) {
           const isOpen = open[po._id];
           return (
             <div key={po._id} className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
-              <div className="flex items-center gap-3 px-4 py-3.5">
+              <div className="flex items-center gap-3 px-4 py-4">
                 <button onClick={() => setOpen(o => ({ ...o, [po._id]: !o[po._id] }))} className="flex-1 min-w-0 flex items-center gap-3 text-left">
                   <ChevronRight size={16} className={`text-fg/65 shrink-0 transition ${isOpen ? 'rotate-90' : ''}`} />
                   <div className="flex-1 min-w-0">
@@ -2206,15 +2206,15 @@ function PoSection({ title, pos, empty, money, renderActions, showReceived }) {
                       <span className="font-black text-fg text-sm">{po.poNumber}</span>
                       <StatusBadge status={po.status} />
                     </div>
-                    <p className="text-fg/70 text-xs font-bold mt-0.5 truncate">
+                    <p className="text-fg/70 text-xs font-bold mt-1 truncate">
                       {po.supplier || 'No supplier'} · {po.lines?.length || 0} item(s)
                       {showReceived && po.receivedAt ? ` · Received ${fmtDate(po.receivedAt)}` : ` · Expected ${fmtDate(po.expectedDate)}`}
                     </p>
                     {po.closedByBill && (
-                      <p className="text-fg/70 text-[11px] font-bold mt-0.5">Closed without a delivery - already in the books as {po.closedByBill}</p>
+                      <p className="text-fg/70 text-[11px] font-bold mt-1">Closed without a delivery - already in the books as {po.closedByBill}</p>
                     )}
                     {(po.payables || []).length > 0 && (
-                      <p className="text-fg/70 text-[11px] font-bold mt-0.5" title="This order's bill in Reports → Payables">
+                      <p className="text-fg/70 text-[11px] font-bold mt-1" title="This order's bill in Reports → Payables">
                         Payable: {po.payables.map(b => `${b.billNumber} · ${b.status}`).join(', ')}
                       </p>
                     )}
@@ -2231,12 +2231,12 @@ function PoSection({ title, pos, empty, money, renderActions, showReceived }) {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-white text-[10px] font-black uppercase tracking-wider text-left">
-                        <th className="pb-1.5">Item</th>
-                        <th className="pb-1.5 text-right">Ordered</th>
-                        {showReceived && <th className="pb-1.5 text-right">Received</th>}
-                        <th className="pb-1.5 text-right">Unit Cost</th>
-                        <th className="pb-1.5 text-right">Disc.</th>
-                        <th className="pb-1.5 text-right">Total</th>
+                        <th className="pb-2">Item</th>
+                        <th className="pb-2 text-right">Ordered</th>
+                        {showReceived && <th className="pb-2 text-right">Received</th>}
+                        <th className="pb-2 text-right">Unit Cost</th>
+                        <th className="pb-2 text-right">Disc.</th>
+                        <th className="pb-2 text-right">Total</th>
                       </tr>
                     </thead>
                     <tbody className="text-fg">
@@ -2244,12 +2244,12 @@ function PoSection({ title, pos, empty, money, renderActions, showReceived }) {
                         const short = showReceived && l.receivedQty != null && l.receivedQty < l.orderedQty;
                         return (
                           <tr key={l._id || i} className="border-t border-white">
-                            <td className="py-1.5 font-bold text-white">{l.itemName}</td>
-                            <td className="py-1.5 text-white text-right">{l.orderedQty} {l.unit}</td>
-                            {showReceived && <td className={`py-1.5 text-right font-bold ${short ? 'text-danger' : 'text-success'}`}>{l.receivedQty ?? '-'} {l.unit}</td>}
-                            <td className="py-1.5 text-white text-right">{money(listOf(l))}</td>
-                            <td className="py-1.5 text-right text-success">{pctOf(l) ? `${pctOf(l)}%` : '-'}</td>
-                            <td className="py-1.5 text-white text-right">{money(afterLineDisc(l, showReceived && l.receivedQty != null ? l.receivedQty : l.orderedQty))}</td>
+                            <td className="py-2 font-bold text-white">{l.itemName}</td>
+                            <td className="py-2 text-white text-right">{l.orderedQty} {l.unit}</td>
+                            {showReceived && <td className={`py-2 text-right font-bold ${short ? 'text-danger' : 'text-success'}`}>{l.receivedQty ?? '-'} {l.unit}</td>}
+                            <td className="py-2 text-white text-right">{money(listOf(l))}</td>
+                            <td className="py-2 text-right text-success">{pctOf(l) ? `${pctOf(l)}%` : '-'}</td>
+                            <td className="py-2 text-white text-right">{money(afterLineDisc(l, showReceived && l.receivedQty != null ? l.receivedQty : l.orderedQty))}</td>
                           </tr>
                         );
                       })}
@@ -2263,7 +2263,7 @@ function PoSection({ title, pos, empty, money, renderActions, showReceived }) {
                       const span = showReceived ? 5 : 4;
                       return (
                         <tfoot className="text-white text-xs">
-                          <tr className="border-t border-white"><td className="pt-1.5" colSpan={span}>Gross</td><td className="pt-1.5 text-right">{money(gross)}</td></tr>
+                          <tr className="border-t border-white"><td className="pt-2" colSpan={span}>Gross</td><td className="pt-2 text-right">{money(gross)}</td></tr>
                           {gross - afterLines > 0.004 && <tr><td colSpan={span}>Less line discounts</td><td className="text-right text-success">−{money(gross - afterLines)}</td></tr>}
                           {afterLines - net > 0.004 && <tr><td colSpan={span}>Less order discount</td><td className="text-right text-success">−{money(afterLines - net)}</td></tr>}
                           <tr className="font-black"><td colSpan={span}>Net</td><td className="text-right">{money(net)}</td></tr>
@@ -2272,7 +2272,7 @@ function PoSection({ title, pos, empty, money, renderActions, showReceived }) {
                     })()}
                   </table>
                   {po.notes && <p className="text-white text-xs mt-2 pt-2 border-t border-white/5"><span className="font-black uppercase tracking-wider text-[10px] text-fg/65">Notes: </span>{po.notes}</p>}
-                  {po.receivedBy && <p className="text-white text-[11px] mt-1.5 font-bold">Received by {po.receivedBy}</p>}
+                  {po.receivedBy && <p className="text-white text-[11px] mt-2 font-bold">Received by {po.receivedBy}</p>}
                 </div>
               )}
             </div>

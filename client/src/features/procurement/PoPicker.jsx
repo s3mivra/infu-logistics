@@ -24,7 +24,7 @@ export default function PoPicker({ suppliers, supplier, inventory, lines, onTap,
 
   return (
     <div className="rounded-xl border border-white/10 p-3 space-y-2 mb-2">
-      <div className="flex flex-wrap gap-1.5 items-center">
+      <div className="flex flex-wrap gap-2 items-center">
         {supplier && <button type="button" onClick={() => choose('')} aria-pressed={!all && !other} className={btn(!all && !other)}>{supplier.name}</button>}
         <button type="button" onClick={() => choose('all')} aria-pressed={all} className={btn(all)}>All stock</button>
         {others.length > 0 && (
@@ -40,7 +40,7 @@ export default function PoPicker({ suppliers, supplier, inventory, lines, onTap,
       {shown.length === 0 && (
         <p className="text-xs text-fg/70">{n ? `No product matches "${q.trim()}" here.` : 'Nothing recorded for this supplier yet - pick from All stock. What you order is added to their products.'}</p>
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-64 overflow-y-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
         {shown.slice(0, limit).map((x) => {
           const added = on.has(x.id);
           const cost = x.inv ? prefillFor(x.inv, supplier, units).unitCost : x.entry?.unitCost;
