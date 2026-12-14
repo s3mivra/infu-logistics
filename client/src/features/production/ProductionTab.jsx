@@ -564,7 +564,7 @@ export default function ProductionTab({ ctx }) {
                       {m.name} <span className="text-fg/70 font-mono">× {m.pieces} {m.pieceLabel}</span>
                       {m.nonStock && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
                     </span>
-                    <button onClick={() => removeMaterial(lineKey(m))} className="text-danger"><Trash2 size={13} /></button>
+                    <button onClick={() => removeMaterial(lineKey(m))} className="text-danger"><Trash2 size={14} /></button>
                   </li>
                 ))}
               </ul>
@@ -770,7 +770,7 @@ export default function ProductionTab({ ctx }) {
               })()}
 
               <p className="text-[10px] text-fg/65 flex items-center gap-1.5">
-                <Clock size={11} /> {formatDateTime(o.createdAt)}
+                <Clock size={12} /> {formatDateTime(o.createdAt)}
               </p>
               {o.notes && <p className="text-fg/75 text-xs mt-1 italic">"{o.notes}"</p>}
               {o.status === 'Rejected' && o.rejectionReason && (
@@ -783,11 +783,11 @@ export default function ProductionTab({ ctx }) {
                     <>
                       <button onClick={() => approveOrder(o)} disabled={busy}
                         className="flex items-center gap-1.5 bg-green-500 hover:bg-green-400 disabled:opacity-50 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition">
-                        <Check size={13} /> Approve
+                        <Check size={14} /> Approve
                       </button>
                       <button onClick={() => setRejecting(o)} disabled={busy}
                         className="flex items-center gap-1.5 border border-red-500/30 text-danger hover:bg-red-500/10 font-bold text-xs px-3 py-1.5 rounded-lg transition">
-                        <X size={13} /> Reject
+                        <X size={14} /> Reject
                       </button>
                     </>
                   )}
@@ -802,7 +802,7 @@ export default function ProductionTab({ ctx }) {
                 <div className="flex items-center mt-3 pt-3 border-t border-white/5">
                   <button onClick={() => { setReconciling(o); const u = plannedUnitChoice(o); setReconcileUnit(u.label); setActualQty(o.outputQty != null ? String(inUnit(o.outputQty, u)) : ''); }} disabled={busy}
                     className="flex items-center gap-1.5 bg-accent hover:bg-accent/90 disabled:opacity-50 text-on-brand font-bold text-xs px-3 py-1.5 rounded-lg transition">
-                    <ClipboardCheck size={13} /> Record actual output
+                    <ClipboardCheck size={14} /> Record actual output
                   </button>
                   <span className="ml-3 text-[10px] text-fg/65">Materials are out of stock. Weigh or count what came out, then record it.</span>
                 </div>

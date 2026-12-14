@@ -65,7 +65,7 @@ export default function RecurringBills({ apiFetch, suppliers = [], accounts = []
     <div className="bg-surface border border-white/10 rounded-xl">
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
         className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left">
-        <span className="flex items-center gap-2 text-sm font-black text-fg"><Repeat size={15} className="text-brand-text" /> Repeating bills
+        <span className="flex items-center gap-2 text-sm font-black text-fg"><Repeat size={16} className="text-brand-text" /> Repeating bills
           <span className="text-fg/65 font-bold text-xs">{rows.length ? `${rows.length} set up` : 'rent, internet and the like'}</span>
         </span>
         {dueNow > 0 && <span className="text-[10px] font-black uppercase bg-amber-500/20 text-warning px-2 py-1 rounded">{dueNow} to raise this month</span>}
@@ -85,7 +85,7 @@ export default function RecurringBills({ apiFetch, suppliers = [], accounts = []
                   {canManage && (
                     <span className="flex items-center gap-1">
                       <button onClick={() => patch(r, { isActive: !r.isActive })} className="text-[11px] font-bold px-2 py-1 rounded-lg bg-white/5 text-fg/80 hover:bg-white/10">{r.isActive ? 'Pause' : 'Resume'}</button>
-                      <button onClick={() => remove(r)} aria-label={`Remove ${r.description}`} className="p-1.5 rounded-lg text-fg/65 hover:text-danger hover:bg-red-500/10"><Trash2 size={13} /></button>
+                      <button onClick={() => remove(r)} aria-label={`Remove ${r.description}`} className="p-1.5 rounded-lg text-fg/65 hover:text-danger hover:bg-red-500/10"><Trash2 size={14} /></button>
                     </span>
                   )}
                 </div>

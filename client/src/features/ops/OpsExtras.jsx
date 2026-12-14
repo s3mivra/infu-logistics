@@ -60,7 +60,7 @@ export function StoreChecklist({ apiFetch, can }) {
               <li key={s.item}>
                 <button type="button" role="checkbox" aria-checked={s.done} disabled={!isToday} onClick={() => tick(kind, s)}
                   className="w-full flex items-start gap-3 text-left px-2 py-2 rounded-lg hover:bg-white/5 disabled:hover:bg-transparent disabled:cursor-default">
-                  <span className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 ${s.done ? 'bg-brand border-brand text-on-brand' : 'border-white/25'}`}>{s.done && <Check size={13} />}</span>
+                  <span className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 ${s.done ? 'bg-brand border-brand text-on-brand' : 'border-white/25'}`}>{s.done && <Check size={14} />}</span>
                   <span className="min-w-0">
                     <span className={`block text-sm ${s.done ? 'text-fg/70 line-through' : 'text-fg'}`}>{s.item}</span>
                     {s.done && <span className="block text-[10px] text-fg/65">{s.by}{s.at ? ` · ${new Date(s.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</span>}

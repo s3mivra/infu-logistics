@@ -36,7 +36,7 @@ export default function PaymentRoutingTab({
               </p>
               {!canEdit && (
                 <p className="mt-2 text-[10px] uppercase tracking-widest font-black text-warning bg-amber-500/10 border border-amber-500/30 rounded px-2 py-1.5 inline-flex items-center gap-1.5">
-                  <Lock size={11}/> Superadmin only - sign in as superadmin to change routes
+                  <Lock size={12}/> Superadmin only - sign in as superadmin to change routes
                 </p>
               )}
             </div>
@@ -44,7 +44,7 @@ export default function PaymentRoutingTab({
               <button onClick={() => setLedgerSubTab('coa')}
                 className="shrink-0 bg-white/5 hover:bg-white/10 border border-white/10 text-fg/70 hover:text-fg text-[10px] uppercase tracking-widest font-black px-3 py-2 rounded-lg transition flex items-center gap-1.5"
                 title="Rename / delete custom sub-accounts in the Chart of Accounts view">
-                <Settings size={11}/> Manage in COA
+                <Settings size={12}/> Manage in COA
               </button>
             )}
           </div>

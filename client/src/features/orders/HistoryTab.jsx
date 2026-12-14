@@ -152,7 +152,7 @@ export default function HistoryTab({ ctx }) {
                 <span className="text-[10px] text-fg/70 font-bold">{clockEntriesTotal} records</span>
                 <button onClick={exportTimesheetsPDF} className="ml-auto text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 <button onClick={() => fetchClockEntries(1)} className="flex items-center gap-1.5 text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">
-                  <RefreshCw size={11} /> Load
+                  <RefreshCw size={12} /> Load
                 </button>
               </div>
               {clockEntries.length === 0 ? (
@@ -307,7 +307,7 @@ export default function HistoryTab({ ctx }) {
             {/* Archive search + date filter */}
             <div className="flex flex-wrap gap-2 mb-4">
               <div className="relative flex-1 min-w-[180px]">
-                <Search size={13} className="absolute left-3 top-1/3 -translate-y-1/2 text-fg/65 pointer-events-none" />
+                <Search size={14} className="absolute left-3 top-1/3 -translate-y-1/2 text-fg/65 pointer-events-none" />
                 <input type="text" placeholder="Search name, order #, cashier…"
                   value={archiveSearch}
                   onChange={e => { setArchiveSearch(e.target.value); }}
@@ -363,7 +363,7 @@ export default function HistoryTab({ ctx }) {
                           <div className="flex justify-between items-center">
                             <button onClick={() => toggleOrderList(date)} className="flex items-center gap-2 text-xs font-bold text-fg transition">
                               <span>{expandedOrderLists[date] ? 'Hide Orders' : 'View All Orders'}</span>
-                              {expandedOrderLists[date] ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                              {expandedOrderLists[date] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                             </button>
                             <button onClick={() => exportDayToPDF(date, data.orders)} className="text-[10px] bg-surface-2 border border-white/10 text-fg/65 px-2 py-1 rounded hover:bg-white/10 hover:text-fg transition font-bold uppercase tracking-wider">
                               Export Day

@@ -64,7 +64,7 @@ export default function RevolvingFundTab({
                       onClick={() => closeRfFund(fund._id)}
                       className="text-fg/65 hover:text-danger transition p-1 shrink-0"
                       title="Close fund"
-                    ><X size={13}/></button>
+                    ><X size={14}/></button>
                   </div>
 
                   {/* Balance display */}
@@ -95,13 +95,13 @@ export default function RevolvingFundTab({
                       onClick={() => { setRfActiveFund(fund); setRfDisbForm({ amount: '', description: '', categoryCode: '760000' }); setRfDisbModal(true); }}
                       className="bg-danger/10 text-danger border border-danger/20 rounded-xl py-2 font-bold text-[10px] uppercase tracking-wider hover:bg-danger/20 transition min-h-[40px]"
                     >
-                      <Minus size={11} className="inline mr-1"/>Out
+                      <Minus size={12} className="inline mr-1"/>Out
                     </button>
                     <button
                       onClick={() => { setRfActiveFund(fund); setRfReplForm({ amount: (fund.initialAmount - fund.currentBalance).toFixed(2), note: '', sourceAccount: '111000' }); setRfReplModal(true); }}
                       className="bg-brand/10 text-brand-text border border-brand/20 rounded-xl py-2 font-bold text-[10px] uppercase tracking-wider hover:bg-brand/20 transition min-h-[40px]"
                     >
-                      <Plus size={11} className="inline mr-1"/>In
+                      <Plus size={12} className="inline mr-1"/>In
                     </button>
                     <button
                       onClick={() => {
@@ -117,13 +117,13 @@ export default function RevolvingFundTab({
                       }}
                       className={`rounded-xl py-2 font-bold text-[10px] uppercase tracking-wider transition min-h-[40px] border ${isActive ? 'bg-white/10 text-fg border-white/20' : 'bg-white/5 text-fg/70 border-white/10 hover:bg-white/10 hover:text-fg'}`}
                     >
-                      <FileText size={11} className="inline mr-1"/>{isActive ? 'Hide' : 'History'}
+                      <FileText size={12} className="inline mr-1"/>{isActive ? 'Hide' : 'History'}
                     </button>
                   </div>
                   {exportFundPDF && (
                     <button type="button" onClick={() => exportFundPDF(fund)}
                       className="mt-2 w-full rounded-xl py-2 font-bold text-[10px] uppercase tracking-wider transition min-h-[40px] border bg-white/5 text-fg/70 border-white/10 hover:bg-white/10 hover:text-fg">
-                      <Download size={11} className="inline mr-1"/>Download report (PDF)
+                      <Download size={12} className="inline mr-1"/>Download report (PDF)
                     </button>
                   )}
                 </div>

@@ -127,7 +127,7 @@ export default function CostingTab({ ctx }) {
         <aside className="bg-surface border border-white/10 rounded-xl p-3 flex flex-col gap-2 min-w-0 lg:max-h-[calc(100svh-200px)] lg:overflow-y-auto custom-scrollbar">
           <p className="text-[10px] font-black uppercase tracking-wider text-fg/70 px-1">Saved costings</p>
           <span className="relative">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65" />
             <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a costing" aria-label="Find a costing" className={`${input} w-full pl-8 py-1.5`} />
           </span>
           {shown.length === 0 && <p className="text-xs text-fg/65 px-1 py-3">{sheets.length ? 'No match.' : 'None yet. Build one on the right and save it.'}</p>}
@@ -137,7 +137,7 @@ export default function CostingTab({ ctx }) {
               onKeyDown={e => { if (e.key === 'Enter') setSheet({ ...blankSheet(defaultVat), ...s }); }}>
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm font-bold text-fg truncate">{s.name}</p>
-                {canEdit && <button type="button" aria-label={`Delete ${s.name}`} onClick={e => { e.stopPropagation(); remove(s); }} className="text-fg/65 hover:text-danger opacity-0 group-hover:opacity-100 focus:opacity-100"><Trash2 size={13} /></button>}
+                {canEdit && <button type="button" aria-label={`Delete ${s.name}`} onClick={e => { e.stopPropagation(); remove(s); }} className="text-fg/65 hover:text-danger opacity-0 group-hover:opacity-100 focus:opacity-100"><Trash2 size={14} /></button>}
               </div>
               <p className="text-[11px] text-fg/70 tabular-nums">Cost {peso(s.lastCost)} · SRP {peso(s.lastSrp)}</p>
               {s.appliedAt && <p className="text-[10px] text-success">Applied {peso(s.appliedPrice)} · {new Date(s.appliedAt).toLocaleDateString('en-PH')}</p>}
@@ -175,9 +175,9 @@ export default function CostingTab({ ctx }) {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <h3 className="text-sm font-black uppercase tracking-wider text-fg">Cost of one unit</h3>
               <div className="flex gap-2 flex-wrap">
-                <button type="button" onClick={() => addLine('stock')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Package size={13} /> Stock item</button>
-                <button type="button" onClick={() => addLine('amount')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Coins size={13} /> Fixed amount</button>
-                <button type="button" onClick={() => addLine('percent')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Percent size={13} /> Percentage</button>
+                <button type="button" onClick={() => addLine('stock')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Package size={14} /> Stock item</button>
+                <button type="button" onClick={() => addLine('amount')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Coins size={14} /> Fixed amount</button>
+                <button type="button" onClick={() => addLine('percent')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Percent size={14} /> Percentage</button>
               </div>
             </div>
             {sheet.lines.length === 0 ? (
@@ -297,11 +297,11 @@ export default function CostingTab({ ctx }) {
                 </>
               )}
               <div className="flex gap-2 mt-auto pt-1 flex-wrap">
-                {canEdit && <button type="button" onClick={() => save()} disabled={saving} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs disabled:opacity-50"><Save size={13} /> {sheet._id ? 'Save changes' : 'Save costing'}</button>}
+                {canEdit && <button type="button" onClick={() => save()} disabled={saving} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs disabled:opacity-50"><Save size={14} /> {sheet._id ? 'Save changes' : 'Save costing'}</button>}
                 {canEdit && (
                   <button type="button" onClick={apply} disabled={!product || !!price.error || !(price.srp > 0) || saving}
                     title={product ? '' : 'Pick a product first'}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand font-bold text-xs disabled:opacity-40"><Plus size={13} /> Apply to {product ? (sheet.sizeIndex >= 0 ? `${product.sizes?.[sheet.sizeIndex]?.name} price` : 'SRP') : 'a product'}</button>
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand font-bold text-xs disabled:opacity-40"><Plus size={14} /> Apply to {product ? (sheet.sizeIndex >= 0 ? `${product.sizes?.[sheet.sizeIndex]?.name} price` : 'SRP') : 'a product'}</button>
                 )}
               </div>
               {!canEdit && <p className="text-[11px] text-fg/65">You can work out costings here; saving and changing prices needs product management access.</p>}

@@ -55,7 +55,7 @@ export default function MenuImportModal() {
                       {r.ingredients.map((ing, j) => (
                         <span key={j} title={ing._matched ? `Matched: ${ing._matchName}` : 'No matching Inventory item - this line will be skipped'}
                           className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${ing._matched ? 'bg-green-500/15 text-success' : 'bg-amber-500/15 text-warning'}`}>
-                          {ing._matched ? <Check size={9} className="inline mr-0.5 -mt-0.5" /> : '⚠ '}{ing.qty}{ing.unit} {ing.name}
+                          {ing._matched ? <Check size={10} className="inline mr-0.5 -mt-0.5" /> : '⚠ '}{ing.qty}{ing.unit} {ing.name}
                         </span>
                       ))}
                     </div>

@@ -332,21 +332,21 @@ export default function AuditTab({ ctx }) {
                   onClick={() => fetchAuditLogs(1)}
                   className="flex items-center gap-1 px-3 py-1 rounded-lg bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10 text-xs font-bold transition"
                 >
-                  <RefreshCw size={11} /> Load
+                  <RefreshCw size={12} /> Load
                 </button>
                 <button
                   onClick={exportAuditLogsRangePdf}
                   title="PDF report of the whole selected date range, with the action and user filters (start/end required, max 92 days)"
                   className="flex items-center gap-1 px-3 py-1 rounded-lg bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10 text-xs font-bold transition"
                 >
-                  <Download size={11} /> PDF (date range)
+                  <Download size={12} /> PDF (date range)
                 </button>
                 <button
                   onClick={exportAuditLogsPdf}
                   title="PDF of just the entries loaded on screen now"
                   className="flex items-center gap-1 px-3 py-1 rounded-lg bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10 text-xs font-bold transition"
                 >
-                  <FileText size={11} /> PDF (this page)
+                  <FileText size={12} /> PDF (this page)
                 </button>
               </div>
               {auditLogs.length === 0 ? (

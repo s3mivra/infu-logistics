@@ -564,11 +564,11 @@ function DraftModal({ apiFetch, onClose, onDone }) {
           <div className="flex gap-2 flex-wrap">
           <button onClick={() => setLines(prev => [...prev, blankLine()])}
             className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">
-            <Plus size={11} /> Add employee
+            <Plus size={12} /> Add employee
           </button>
           <button onClick={addAllEmployees}
             className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">
-            <Plus size={11} /> Add all employees{employees.length ? ` (${employees.length})` : ''}
+            <Plus size={12} /> Add all employees{employees.length ? ` (${employees.length})` : ''}
           </button>
           <datalist id="payroll-employees">
             {employees.map(e => <option key={e._id} value={e.name}>{e.employeeNumber || ''}</option>)}
@@ -780,7 +780,7 @@ function RunDetail({ run, apiFetch, systemSettings = {}, onBack }) {
       </button>
       <div>
         <h1 className="flex items-center gap-2 font-black text-fg text-lg">
-          <FileText size={17} /> {fresh.reference}
+          <FileText size={18} /> {fresh.reference}
         </h1>
         <p className="text-xs text-fg/75">
           {shortDate(fresh.periodStart)} - {shortDate(fresh.periodEnd)} · paid {shortDate(fresh.payDate)} · {fresh.status}
@@ -828,7 +828,7 @@ function RunDetail({ run, apiFetch, systemSettings = {}, onBack }) {
                   <td className="px-3 py-2.5 text-right tabular-nums font-black text-fg">{peso(l.netPay)}</td>
                   <td className="px-3 py-2.5 text-right">
                     <button onClick={() => printPayslip(fresh, l, systemSettings)} title="Print this payslip"
-                      className="p-1.5 rounded-lg text-fg/65 hover:bg-white/10 hover:text-fg transition"><Printer size={13} /></button>
+                      className="p-1.5 rounded-lg text-fg/65 hover:bg-white/10 hover:text-fg transition"><Printer size={14} /></button>
                   </td>
                 </tr>
               ))}

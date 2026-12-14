@@ -106,7 +106,7 @@ function CountList({ apiFetch, countUnit, qty, onCounted }) {
             Saving adjusts the stock and books any difference, like the end-of-day count, but does not close the day.
           </p>
         </div>
-        <button type="button" onClick={load} className={`${btn} bg-white/5 text-fg/80`}><RefreshCw size={13} /> Refresh</button>
+        <button type="button" onClick={load} className={`${btn} bg-white/5 text-fg/80`}><RefreshCw size={14} /> Refresh</button>
       </div>
       {!data ? <LoadingRows /> : data.list.length === 0 ? (
         <p className="text-xs text-fg/70" data-testid="count-list-empty">Nothing is due for counting today.</p>
@@ -143,7 +143,7 @@ function CountList({ apiFetch, countUnit, qty, onCounted }) {
             </table>
           </div>
           <div className="flex justify-end">
-            <button type="button" onClick={submit} disabled={busy || !entered.length} className={`${btn} bg-brand text-on-brand`}><ClipboardCheck size={13} /> Save {entered.length || ''} count(s)</button>
+            <button type="button" onClick={submit} disabled={busy || !entered.length} className={`${btn} bg-brand text-on-brand`}><ClipboardCheck size={14} /> Save {entered.length || ''} count(s)</button>
           </div>
         </>
       )}
@@ -209,13 +209,13 @@ function VarianceReport({ apiFetch, countUnit, qty }) {
         <div className="flex items-end gap-2 flex-wrap">
           <input type="date" value={range.start} max={range.end} onChange={e => setRange(r => ({ ...r, start: e.target.value }))} aria-label="From" className={input} />
           <input type="date" value={range.end} min={range.start} max={todayStr()} onChange={e => setRange(r => ({ ...r, end: e.target.value }))} aria-label="To" className={input} />
-          <button type="button" onClick={load} disabled={loading} className={`${btn} bg-white/5 text-fg/80`}><RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh</button>
-          {data?.rows?.length > 0 && <button type="button" onClick={exportXlsx} className={`${btn} bg-white/5 text-fg/80`}><Download size={13} /> Excel</button>}
+          <button type="button" onClick={load} disabled={loading} className={`${btn} bg-white/5 text-fg/80`}><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh</button>
+          {data?.rows?.length > 0 && <button type="button" onClick={exportXlsx} className={`${btn} bg-white/5 text-fg/80`}><Download size={14} /> Excel</button>}
         </div>
       </div>
       <div className="flex gap-2 flex-wrap items-center">
         <div className="relative">
-          <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/60" />
+          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/60" />
           <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Item or code" aria-label="Search items" className={`${input} pl-8`} />
         </div>
         <select value={countedBy} onChange={e => setCountedBy(e.target.value)} aria-label="Counted by" className={input}>
@@ -285,7 +285,7 @@ function BelowZero({ apiFetch, countUnit, qty, onCount }) {
           <h3 className="text-brand-text text-sm font-bold uppercase tracking-wider">Below zero</h3>
           <p className="text-[11px] text-fg/70 mt-0.5 max-w-3xl">Items sold with no stock on the books - a delivery not yet received, or a count that was off. The last movements show where it went wrong; a count puts it right. Each one is on today&apos;s count list.</p>
         </div>
-        <button type="button" onClick={load} className={`${btn} bg-white/5 text-fg/80`}><RefreshCw size={13} /> Refresh</button>
+        <button type="button" onClick={load} className={`${btn} bg-white/5 text-fg/80`}><RefreshCw size={14} /> Refresh</button>
       </div>
       {!data ? <LoadingRows /> : data.items.length === 0 ? <p className="text-xs text-fg/70" data-testid="below-zero-empty">Nothing is below zero.</p> : (
         <div className="space-y-3" data-testid="below-zero-list">
@@ -297,7 +297,7 @@ function BelowZero({ apiFetch, countUnit, qty, onCount }) {
                   <p className="text-sm font-bold text-fg flex items-center gap-2"><AlertTriangle size={14} className="text-danger" /> {i.itemName} {i.itemCode && <span className="text-fg/60 font-normal text-xs">{i.itemCode}</span>}</p>
                   <div className="flex items-center gap-3">
                     <span className="text-danger font-bold text-sm tabular-nums">{qty(i.stockQty, i._id, i.unit)} {u.label} · {money(i.value)}</span>
-                    <button type="button" onClick={onCount} className={`${btn} bg-brand text-on-brand`}><ClipboardCheck size={13} /> Count it</button>
+                    <button type="button" onClick={onCount} className={`${btn} bg-brand text-on-brand`}><ClipboardCheck size={14} /> Count it</button>
                   </div>
                 </div>
                 <table className="w-full text-left mt-2">

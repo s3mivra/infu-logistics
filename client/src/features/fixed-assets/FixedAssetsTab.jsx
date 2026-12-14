@@ -304,7 +304,7 @@ function FragmentRow({ a, expanded, rows, busy, onToggle, onDepreciate, onDispos
       <tr className="border-b border-white/5 hover:bg-white/[0.02]">
         <td className="px-3 py-2.5">
           <button onClick={onToggle} className="text-fg/70 hover:text-fg transition" title="Depreciation schedule">
-            {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+            {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           </button>
         </td>
         <td className="px-3 py-2.5">

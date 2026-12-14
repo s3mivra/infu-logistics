@@ -128,9 +128,9 @@ export default function StockMovement({ apiFetch, can }) {
             <input type="date" value={custom.start} max={custom.end} onChange={e => setCustom(c => ({ ...c, start: e.target.value }))} aria-label="From" className={input} />
             <input type="date" value={custom.end} min={custom.start} max={todayStr()} onChange={e => setCustom(c => ({ ...c, end: e.target.value }))} aria-label="To" className={input} />
           </>}
-          <button type="button" onClick={load} disabled={loading} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand text-on-brand font-bold text-xs disabled:opacity-50"><RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh</button>
-          {data && <button type="button" onClick={() => setEditing(editing ? null : { ...data.settings })} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs"><SlidersHorizontal size={13} /> Thresholds</button>}
-          {data?.rows?.length > 0 && <button type="button" onClick={exportXlsx} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs"><Download size={13} /> Excel</button>}
+          <button type="button" onClick={load} disabled={loading} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand text-on-brand font-bold text-xs disabled:opacity-50"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh</button>
+          {data && <button type="button" onClick={() => setEditing(editing ? null : { ...data.settings })} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs"><SlidersHorizontal size={14} /> Thresholds</button>}
+          {data?.rows?.length > 0 && <button type="button" onClick={exportXlsx} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs"><Download size={14} /> Excel</button>}
         </div>
       </div>
 
@@ -168,7 +168,7 @@ export default function StockMovement({ apiFetch, can }) {
                 className={`px-3 py-1.5 rounded-lg border text-[11px] font-bold ${filter === k ? 'bg-brand text-on-brand border-brand' : (CLASSES[k]?.chip || 'bg-white/5 text-fg/80 border-white/15')}`}>{label}</button>
             ))}
             <span className="relative ml-auto">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65" />
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65" />
               <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Item or code" aria-label="Search items" className={`${input} pl-8 w-48`} />
             </span>
           </div>

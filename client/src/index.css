@@ -479,3 +479,16 @@ html.touch-mode [role="switch"] { min-height: 0; }
   table.phone-cards tfoot tr { display: flex; justify-content: space-between; flex-wrap: wrap; padding: 6px 10px; }
   table.phone-cards tfoot td { border: 0 !important; padding: 2px 0 !important; }
 }
+
+/* Icon weight: lucide draws every size with the same 2-unit stroke, so a 10px
+   icon looked hairline next to text and a 32px one looked heavy. Scale the
+   stroke so every icon reads at about the weight of the text beside it.
+   An icon that sets its own strokeWidth (a bold tick) keeps it. */
+svg.lucide[width="8"]:not([stroke-width="2.5"]):not([stroke-width="3"]),
+svg.lucide[width="10"]:not([stroke-width="2.5"]):not([stroke-width="3"]),
+svg.lucide[width="12"]:not([stroke-width="2.5"]):not([stroke-width="3"]) { stroke-width: 2.5; }
+svg.lucide[width="14"]:not([stroke-width="2.5"]):not([stroke-width="3"]) { stroke-width: 2.25; }
+svg.lucide[width="22"], svg.lucide[width="24"], svg.lucide[width="26"],
+svg.lucide[width="28"] { stroke-width: 1.75; }
+svg.lucide[width="32"], svg.lucide[width="36"], svg.lucide[width="40"],
+svg.lucide[width="48"] { stroke-width: 1.5; }

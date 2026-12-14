@@ -317,9 +317,9 @@ export default function CollectionsTab({
                         {formatDate(r.collectionDate)}
                         {isSuperAdmin && r.paymentId && (
                           <button onClick={() => setDateEdit({ key: `${r.orderId}-${r.paymentId}`, collected: ymd(r.collectionDate), deposited: ymd(r.depositDate) })}
-                            title="Change the collected / deposited dates" aria-label="Edit dates" className="ml-1.5 text-fg/50 hover:text-fg align-middle"><Pencil size={11} /></button>
+                            title="Change the collected / deposited dates" aria-label="Edit dates" className="ml-1.5 text-fg/50 hover:text-fg align-middle"><Pencil size={12} /></button>
                         )}
-                        {isSuperAdmin && r.paymentId && <button type="button" onClick={() => deleteCollection(r)} title="Delete this collection: the invoice owes it again" aria-label="Delete collection" className="ml-1.5 text-danger/70 hover:text-danger align-middle"><Trash2 size={11} /></button>}
+                        {isSuperAdmin && r.paymentId && <button type="button" onClick={() => deleteCollection(r)} title="Delete this collection: the invoice owes it again" aria-label="Delete collection" className="ml-1.5 text-danger/70 hover:text-danger align-middle"><Trash2 size={12} /></button>}
                         {r.collectedBy && <span className="block text-[10px] text-fg/70">by {r.collectedBy}</span>}
                       </td>
                       <td className="py-2.5 text-xs">

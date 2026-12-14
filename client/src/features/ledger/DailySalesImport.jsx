@@ -177,7 +177,7 @@ export default function DailySalesImport({ apiFetch, data, onClose, onDone }) {
                           <td className="px-2 py-1">{d.parts?.deposit ? <>{d.parts.deposit.date}<span className="block text-[10px] text-fg/60">{d.depositSlip}</span></> : ''}</td>
                           <td className={`px-2 py-1 ${d.errors.length ? 'text-danger' : status === 'Ready' ? 'text-success' : 'text-fg/60'}`}>
                             {status}
-                            {warn.length > 0 && <span className="flex gap-1 text-warning text-[10px]"><AlertTriangle size={11} className="shrink-0 mt-0.5" />{warn.join('; ')}</span>}
+                            {warn.length > 0 && <span className="flex gap-1 text-warning text-[10px]"><AlertTriangle size={12} className="shrink-0 mt-0.5" />{warn.join('; ')}</span>}
                           </td>
                         </tr>
                       );

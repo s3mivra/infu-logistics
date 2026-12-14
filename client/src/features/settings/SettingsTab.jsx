@@ -314,7 +314,7 @@ export default function SettingsTab({ ctx }) {
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center">
-          <SlidersHorizontal size={19} className="text-brand-text" />
+          <SlidersHorizontal size={20} className="text-brand-text" />
         </div>
         <div>
           <h1 className="text-xl font-black text-fg leading-none">Settings</h1>
@@ -467,7 +467,7 @@ export default function SettingsTab({ ctx }) {
         ) : (
           <Card title="System">
             <div className="flex items-center gap-3 px-4 py-5 text-fg/65">
-              <Lock size={15} />
+              <Lock size={16} />
               <span className="text-sm font-bold">System toggles are superadmin-only.</span>
             </div>
           </Card>

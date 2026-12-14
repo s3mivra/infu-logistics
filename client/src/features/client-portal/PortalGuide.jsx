@@ -59,12 +59,12 @@ export default function PortalGuide({ quoteOnly, showPrices, hasQr }) {
       <section aria-labelledby="portal-guide-title" className="bg-sidebar-bg border border-brand/30 rounded-2xl">
         <button type="button" onClick={toggle} aria-expanded={!collapsed}
           className="w-full flex items-center gap-2 px-4 py-3 text-left">
-          <HelpCircle size={15} className="text-brand-text shrink-0" />
+          <HelpCircle size={16} className="text-brand-text shrink-0" />
           <span id="portal-guide-title" className="flex-1 text-fg font-black text-sm">
             How to {quoteOnly ? 'request a quote' : 'order'}
           </span>
           <span className="text-fg/65 text-[11px] font-bold">{collapsed ? 'Show' : 'Hide'}</span>
-          {collapsed ? <ChevronDown size={15} className="text-fg/65" /> : <ChevronUp size={15} className="text-fg/65" />}
+          {collapsed ? <ChevronDown size={16} className="text-fg/65" /> : <ChevronUp size={16} className="text-fg/65" />}
         </button>
         {!collapsed && (
           // A swipeable row on a phone, so the guide does not push the products
@@ -74,7 +74,7 @@ export default function PortalGuide({ quoteOnly, showPrices, hasQr }) {
               <li key={s.title} className="snap-start shrink-0 w-[80%] sm:w-auto flex gap-3 lg:flex-col lg:gap-2 bg-white/5 border border-white/10 rounded-xl p-3">
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="w-6 h-6 rounded-full bg-brand text-on-brand text-[11px] font-black flex items-center justify-center">{i + 1}</span>
-                  <s.icon size={15} className="text-brand-text hidden lg:block" aria-hidden="true" />
+                  <s.icon size={16} className="text-brand-text hidden lg:block" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-fg font-bold text-xs">{s.title}</p>

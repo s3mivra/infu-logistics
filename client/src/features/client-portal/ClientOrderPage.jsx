@@ -208,7 +208,7 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
           className="w-10 h-10 shrink-0 bg-brand rounded-xl flex items-center justify-center shadow-lg shadow-brand/40 hover:bg-brand-dark transition active:scale-90"
           aria-label={`Add ${product.name}`}
         >
-          <Plus size={19} className="text-white" strokeWidth={2.5} />
+          <Plus size={20} className="text-white" strokeWidth={2.5} />
         </button>
       )}
     </div>
@@ -1404,7 +1404,7 @@ export default function ClientOrderPage() {
             )}
             <button onClick={() => downloadOrderSlip(slipOrder)} disabled={slipDownloading}
               className="w-full flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark disabled:opacity-60 text-on-brand font-black py-3 rounded-xl transition uppercase tracking-widest text-xs">
-              {slipDownloading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+              {slipDownloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
               {slipDownloading ? 'Preparing…' : 'Download Slip (PDF)'}
             </button>
           </div>
@@ -1728,7 +1728,7 @@ export default function ClientOrderPage() {
                         {showPrices ? (
                           <span className="text-fg font-black text-sm">{peso(orderTotal)}</span>
                         ) : (
-                          <span className="text-fg/65 text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1"><FileText size={11} /> View slip</span>
+                          <span className="text-fg/65 text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1"><FileText size={12} /> View slip</span>
                         )}
                       </div>
                     </div>
@@ -1740,7 +1740,7 @@ export default function ClientOrderPage() {
                         {v.needsProof && <SupportLink className="" />}
                         {v.canConfirm && (
                           o.clientReceived ? (
-                            <p className="text-[11px] font-black inline-flex items-center gap-1.5 text-success"><CheckCircle size={13} /> Received - thank you!</p>
+                            <p className="text-[11px] font-black inline-flex items-center gap-1.5 text-success"><CheckCircle size={14} /> Received - thank you!</p>
                           ) : (
                             <button onClick={e => { e.stopPropagation(); confirmReceived(o._id); }}
                               className="bg-emerald-500 hover:bg-emerald-400 transition rounded-full px-4 py-1.5 text-[11px] font-black text-fg uppercase tracking-wider">
@@ -1831,7 +1831,7 @@ export default function ClientOrderPage() {
 
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 flex-shrink-0">
               <h2 className="font-black text-fg text-sm uppercase tracking-widest flex items-center gap-2">
-                <Settings size={15} className="text-brand-text" /> My settings
+                <Settings size={16} className="text-brand-text" /> My settings
               </h2>
               <button onClick={() => setSettingsOpen(false)} className="p-2 -mr-2 rounded-xl text-fg/70 hover:text-fg hover:bg-white/10 transition" aria-label="Close">
                 <X size={16} />
@@ -1909,7 +1909,7 @@ export default function ClientOrderPage() {
                           <button type="button" onClick={() => setPwForm(p => ({ ...p, show: !p.show }))}
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-fg/65 hover:text-fg/70 transition"
                             aria-label={pwForm.show ? 'Hide passwords' : 'Show passwords'}>
-                            {pwForm.show ? <EyeOff size={15} /> : <Eye size={15} />}
+                            {pwForm.show ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
                         )}
                       </div>
@@ -1918,7 +1918,7 @@ export default function ClientOrderPage() {
                   <button onClick={savePassword}
                     disabled={pwBusy || !pwForm.current || pwForm.next.length < 8}
                     className="w-full mt-1 bg-brand hover:bg-brand-dark disabled:opacity-40 text-on-brand font-black py-2.5 rounded-xl transition text-xs uppercase tracking-wider flex items-center justify-center gap-2">
-                    {pwBusy ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={13} />}
+                    {pwBusy ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
                     Change password
                   </button>
                   <p className="text-[10px] text-fg/65">At least 8 characters, and different from your current one.</p>
@@ -1973,7 +1973,7 @@ export default function ClientOrderPage() {
       {portal.portalAnnouncement && announcementOpen && (
         <div className="px-3 sm:px-4 pt-3">
           <div className="flex items-start gap-2.5 bg-amber-500/10 border border-amber-500/30 text-warning rounded-2xl px-4 py-3">
-            <Megaphone size={15} className="shrink-0 mt-0.5" />
+            <Megaphone size={16} className="shrink-0 mt-0.5" />
             <p className="text-xs leading-snug flex-1">{portal.portalAnnouncement}</p>
             <button onClick={() => setAnnouncementOpen(false)} className="shrink-0 text-warning hover:text-amber-100 transition" aria-label="Dismiss announcement">
               <X size={14} />
@@ -1994,7 +1994,7 @@ export default function ClientOrderPage() {
         {/* Product search */}
         <div className="px-3 sm:px-4 pt-3 pb-1">
           <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
             <input
               type="text"
               value={productSearch}
@@ -2005,7 +2005,7 @@ export default function ClientOrderPage() {
             {productSearch && (
               <button onClick={() => setProductSearch('')} aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg/70 hover:text-fg transition">
-                <X size={15} />
+                <X size={16} />
               </button>
             )}
           </div>
@@ -2120,7 +2120,7 @@ export default function ClientOrderPage() {
                     className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
                     aria-label={`Decrease ${item.name}`}
                   >
-                    <Minus size={13} />
+                    <Minus size={14} />
                   </button>
                   <QtyInput value={item.quantity} label={`Quantity of ${item.name}`} max={Number.isFinite(lineMax) && lineMax > 0 ? lineMax : undefined}
                     onChange={q => setCart(prev => prev.map(i => i.productId === item.productId ? { ...i, quantity: q } : i))} />
@@ -2130,7 +2130,7 @@ export default function ClientOrderPage() {
                     disabled={item.quantity >= lineMax}
                     aria-label={`Increase ${item.name}`}
                   >
-                    <Plus size={13} />
+                    <Plus size={14} />
                   </button>
                 </div>
                 <p className="text-fg/75 font-black text-[11px] w-16 sm:w-20 text-right flex-shrink-0 tabular-nums">
@@ -2143,7 +2143,7 @@ export default function ClientOrderPage() {
             {/* Payment method (pre-set, can be changed) */}
             <div className="bg-sidebar-bg border border-white/10 rounded-xl p-4 space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-fg/70 uppercase tracking-widest">
-                <CreditCard size={13} />
+                <CreditCard size={14} />
                 Payment Method
               </div>
               {/* Styled pill grid - groups come from the live COA-derived list

@@ -1022,7 +1022,7 @@ export default function ProcurementTab({ ctx }) {
       <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center">
-            <Truck size={19} className="text-brand-text" />
+            <Truck size={20} className="text-brand-text" />
           </div>
           <div>
             <h1 className="text-xl font-black text-fg leading-none">Procurement</h1>
@@ -1032,17 +1032,17 @@ export default function ProcurementTab({ ctx }) {
         {subTab === 'orders' && canManage && (
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={downloadPoTemplate} title="Download a blank template with the expected headers" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition">
-              <FileText size={15} /> Template
+              <FileText size={16} /> Template
             </button>
             <button onClick={exportProcurementHistoryPDF} title="Export all purchase orders to PDF" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition">
-              <Download size={15} /> Export PDF
+              <Download size={16} /> Export PDF
             </button>
             <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition cursor-pointer">
-              <Download size={15} className="rotate-180" /> Import Excel
+              <Download size={16} className="rotate-180" /> Import Excel
               <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={e => { parsePoExcel(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
             <button onClick={buildSuggestedPo} disabled={suggesting} title="Auto-draft a PO from sales velocity - items below their reorder point" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 disabled:opacity-50 text-brand-text font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition">
-              {suggesting ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} Suggested PO
+              {suggesting ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Suggested PO
             </button>
             <button onClick={openNewForm} className="flex items-center gap-2 bg-brand hover:bg-brand/90 text-on-brand font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-xl transition shadow-sm">
               <Plus size={16} /> New PO
@@ -1089,7 +1089,7 @@ export default function ProcurementTab({ ctx }) {
         ].filter(({ id }) => can(`screen.procurement.${id}`)).map(({ id, label, icon: Icon, badge }) => (
           <button key={id} onClick={() => setSubTab(id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition shrink-0 ${subTab === id ? 'bg-brand text-on-brand shadow-sm' : 'text-fg/75 hover:text-fg'}`}>
-            <Icon size={15} /> {label}
+            <Icon size={16} /> {label}
             {badge > 0 && <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${subTab === id ? 'bg-white/20' : 'bg-brand/20 text-brand-text'}`}>{badge}</span>}
           </button>
         ))}
@@ -1098,7 +1098,7 @@ export default function ProcurementTab({ ctx }) {
       {error && (
         <div className="flex items-center gap-2 bg-red-700 border border-red-700 text-white text-sm font-bold px-4 py-3 rounded-xl mb-4">
           <AlertTriangle size={16} /> {error}
-          <button onClick={() => setError('')} className="ml-auto text-white hover:text-danger"><X size={15} /></button>
+          <button onClick={() => setError('')} className="ml-auto text-white hover:text-danger"><X size={16} /></button>
         </div>
       )}
 
@@ -1115,7 +1115,7 @@ export default function ProcurementTab({ ctx }) {
               <button type="button" onClick={() => { const next = !forecastOpen; setForecastOpen(next); if (next && !ctx.analyticsData) ctx.fetchAnalytics?.(); }}
                 aria-expanded={forecastOpen}
                 className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-fg hover:bg-white/[0.03] rounded-2xl transition">
-                {forecastOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                {forecastOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                 Reorder forecast
                 <span className="text-fg/60 font-normal text-xs">how long each item lasts, and how much to order</span>
               </button>
@@ -1241,9 +1241,9 @@ export default function ProcurementTab({ ctx }) {
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-fg/75 text-xs">
                     {s.contactPerson && <span>{s.contactPerson}</span>}
-                    {s.phone && <span className="inline-flex items-center gap-1"><Phone size={11} />{s.phone}</span>}
-                    {s.email && <span className="inline-flex items-center gap-1"><Mail size={11} />{s.email}</span>}
-                    {s.address && <span className="inline-flex items-center gap-1"><MapPin size={11} />{s.address}</span>}
+                    {s.phone && <span className="inline-flex items-center gap-1"><Phone size={12} />{s.phone}</span>}
+                    {s.email && <span className="inline-flex items-center gap-1"><Mail size={12} />{s.email}</span>}
+                    {s.address && <span className="inline-flex items-center gap-1"><MapPin size={12} />{s.address}</span>}
                     {s.paymentTerms && <span>Terms: {s.paymentTerms}</span>}
                     {s.leadTimeDays != null && <span>Delivers in {s.leadTimeDays} day{s.leadTimeDays === 1 ? '' : 's'}</span>}
                   </div>
@@ -1336,7 +1336,7 @@ export default function ProcurementTab({ ctx }) {
                           <button onClick={closeCatalogForm} className="px-4 bg-white/5 text-black/80 font-bold text-xs py-2 rounded-lg hover:bg-white/10 transition">Cancel</button>
                           <button onClick={() => saveCatalogEntry(s._id)} disabled={savingCatalog}
                             className="flex-1 flex items-center justify-center gap-1.5 bg-brand text-on-brand font-bold text-xs py-2 rounded-lg hover:bg-brand-dark transition disabled:opacity-50">
-                            {savingCatalog ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} {catalogEditId ? 'Save' : 'Add'}
+                            {savingCatalog ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} {catalogEditId ? 'Save' : 'Add'}
                           </button>
                         </div>
                       </div>
@@ -1553,7 +1553,7 @@ export default function ProcurementTab({ ctx }) {
                     <button onClick={() => setReceiveId(null)} className="text-sm font-bold px-4 py-2 rounded-xl text-fg/80 hover:text-fg transition">Cancel</button>
                     <button onClick={() => submitReceive(po)} disabled={receiving || missingLines.length === 0}
                       className="flex items-center gap-2 bg-brand hover:bg-brand-dark disabled:opacity-50 text-on-brand font-bold text-sm px-4 py-2 rounded-xl transition">
-                      {receiving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Confirm Received
+                      {receiving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Confirm Received
                     </button>
                   </div>
                 </div>
@@ -1613,7 +1613,7 @@ export default function ProcurementTab({ ctx }) {
                 className="text-sm font-bold px-4 py-2 rounded-xl text-fg/70 hover:text-fg transition">Cancel</button>
               <button onClick={submitCreditRefund} disabled={creditRefundBusy || !creditRefundForm.amount}
                 className="flex items-center gap-2 bg-brand text-on-brand disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl hover:bg-brand-dark transition">
-                {creditRefundBusy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Record it
+                {creditRefundBusy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Record it
               </button>
             </div>
           </div>
@@ -1666,7 +1666,7 @@ export default function ProcurementTab({ ctx }) {
                 <button onClick={() => setReturnPo(null)} disabled={returning} className="text-sm font-bold px-4 py-2 rounded-xl text-fg/70 hover:text-fg transition">Cancel</button>
                 <button onClick={submitReturn} disabled={returning || !anyQty || !returnReason.trim()}
                   className="flex items-center gap-2 bg-brand text-on-brand disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl hover:bg-brand-dark transition">
-                  {returning ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Record return
+                  {returning ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Record return
                 </button>
               </div>
             </div>
@@ -1712,7 +1712,7 @@ export default function ProcurementTab({ ctx }) {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-[11px] font-black uppercase tracking-wider text-fg/70">Line Items</label>
-                  <button onClick={addLine} className="flex items-center gap-1 text-brand-text text-xs font-bold hover:text-brand-text transition"><Plus size={13} /> Add line</button>
+                  <button onClick={addLine} className="flex items-center gap-1 text-brand-text text-xs font-bold hover:text-brand-text transition"><Plus size={14} /> Add line</button>
                 </div>
                 <PoPicker key={form.supplierId || 'none'} suppliers={suppliers} supplier={poSupplier} inventory={inventory} lines={form.lines}
                   onTap={tapProduct} units={poUnits} stockText={(i) => stockLeft(ctx.itemDisplay(i))} money={money} />
@@ -1779,7 +1779,7 @@ export default function ProcurementTab({ ctx }) {
                           <span className="text-[10px] font-black uppercase tracking-wider text-brand-text bg-brand/10 px-2 py-1 rounded-lg whitespace-nowrap">{batchLabel(idx)}</span>
                         )}
                         {form.lines.length > 1 && (
-                          <button onClick={() => removeLine(idx)} className="p-1.5 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={15} /></button>
+                          <button onClick={() => removeLine(idx)} className="p-1.5 rounded-lg text-fg/65 hover:bg-red-500/15 hover:text-danger transition"><Trash2 size={16} /></button>
                         )}
                       </div>
                       {/* Labelled, not placeholder-only. A placeholder vanishes
@@ -1865,7 +1865,7 @@ export default function ProcurementTab({ ctx }) {
                           <button type="button" onClick={() => addBatch(idx)}
                             title="Same product, a different quantity and expiry - each batch goes into stock with its own date"
                             className="flex items-center gap-1 text-brand-text text-xs font-bold hover:underline">
-                            <Plus size={13} /> Another batch
+                            <Plus size={14} /> Another batch
                           </button>
                         ) : <span />}
                         {!lineHasDetails(l) && (
@@ -1971,7 +1971,7 @@ export default function ProcurementTab({ ctx }) {
               <div className="flex items-center gap-2">
                 <button onClick={() => !saving && closeForm()} className="text-sm font-bold px-4 py-2 rounded-xl text-fg/75 hover:text-fg transition">{suggestedQueue.length > 0 ? 'Cancel remaining' : 'Cancel'}</button>
                 <button onClick={saveDraft} disabled={saving} className="flex items-center gap-2 bg-brand hover:bg-brand/90 disabled:opacity-50 text-on-brand font-bold text-sm px-5 py-2 rounded-xl transition">
-                  {saving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                  {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                   {editId ? 'Save Changes' : (suggestedQueue.length > 0 ? 'Create PO & Continue' : 'Create PO')}
                 </button>
               </div>
@@ -2053,7 +2053,7 @@ export default function ProcurementTab({ ctx }) {
               {!supplierEditId && <span className="mr-auto"><DraftNote draft={supplierDraft} /></span>}
               <button onClick={() => !savingSupplier && setShowSupplierForm(false)} className="text-sm font-bold px-4 py-2 rounded-xl text-fg/75 hover:text-fg transition">Cancel</button>
               <button onClick={saveSupplier} disabled={savingSupplier} className="flex items-center gap-2 bg-brand hover:bg-brand/90 disabled:opacity-50 text-on-brand font-bold text-sm px-5 py-2 rounded-xl transition">
-                {savingSupplier ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} {supplierEditId ? 'Save Changes' : 'Create Supplier'}
+                {savingSupplier ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} {supplierEditId ? 'Save Changes' : 'Create Supplier'}
               </button>
             </div>
           </div>
@@ -2079,10 +2079,10 @@ export default function ProcurementTab({ ctx }) {
                   <input type="date" value={statementRange.end} onChange={e => setStatementRange(r => ({ ...r, end: e.target.value }))} className={inputCls} />
                 </div>
                 <button onClick={() => openStatement(statementSupplier, statementRange)} disabled={loadingStatement} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 disabled:opacity-50 text-fg font-bold text-sm px-4 py-2 rounded-xl transition">
-                  {loadingStatement ? <Loader2 size={15} className="animate-spin" /> : 'Refresh'}
+                  {loadingStatement ? <Loader2 size={16} className="animate-spin" /> : 'Refresh'}
                 </button>
                 {statement && (
-                  <button onClick={exportStatementToPDF} className="flex items-center gap-2 bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-4 py-2 rounded-xl transition ml-auto"><Download size={15} /> Export PDF</button>
+                  <button onClick={exportStatementToPDF} className="flex items-center gap-2 bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm px-4 py-2 rounded-xl transition ml-auto"><Download size={16} /> Export PDF</button>
                 )}
               </div>
 
@@ -2169,7 +2169,7 @@ export default function ProcurementTab({ ctx }) {
             <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-white/10">
               <button onClick={() => !importing && setImportPreview(null)} className="text-sm font-bold px-4 py-2 rounded-xl text-fg/75 hover:text-fg transition">Cancel</button>
               <button onClick={confirmImport} disabled={importing} className="flex items-center gap-2 bg-brand hover:bg-brand/90 disabled:opacity-50 text-on-brand font-bold text-sm px-5 py-2 rounded-xl transition">
-                {importing ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Import {importPreview.pos.length} PO(s)
+                {importing ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Import {importPreview.pos.length} PO(s)
               </button>
             </div>
           </div>

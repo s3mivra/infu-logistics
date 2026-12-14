@@ -90,7 +90,7 @@ export default function QuotationsTab() {
         </h1>
         <button onClick={() => setMaking(true)} data-testid="new-quotation"
           className="flex items-center gap-1.5 text-xs bg-brand hover:bg-brand/90 text-on-brand px-3 py-2 rounded-lg font-black uppercase tracking-wider transition">
-          <Plus size={13} /> New quotation
+          <Plus size={14} /> New quotation
         </button>
         <select value={status} onChange={e => setStatus(e.target.value)}
           className="bg-sidebar-bg border border-white/10 rounded-lg px-3 py-2 text-xs text-fg focus:border-brand/50 focus:outline-none">
@@ -159,7 +159,7 @@ export default function QuotationsTab() {
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${st.tone}`}>
-                        <Icon size={9} /> {q.status}
+                        <Icon size={10} /> {q.status}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 text-right">
@@ -320,7 +320,7 @@ function QuoteSheet({ id, apiFetch, onBack }) {
 
           <button onClick={send} disabled={busy}
             className="flex items-center justify-center gap-2 w-full bg-brand hover:bg-brand/90 text-on-brand px-4 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition disabled:opacity-40">
-            <Send size={13} /> {busy ? 'Sending…' : q.status === 'Quoted' ? 'Send the revised quote' : 'Send this quote'}
+            <Send size={14} /> {busy ? 'Sending…' : q.status === 'Quoted' ? 'Send the revised quote' : 'Send this quote'}
           </button>
           <p className="text-[10px] text-fg/70 text-center">
             Sending posts nothing. The books only move when they accept and the order is placed.
@@ -330,7 +330,7 @@ function QuoteSheet({ id, apiFetch, onBack }) {
 
       {q.status === 'Accepted' && !q.orderNumber && (
         <p className="flex items-start gap-2 text-[11px] text-warning bg-amber-400/5 border border-amber-400/20 rounded-xl px-4 py-3">
-          <AlertCircle size={13} className="shrink-0 mt-0.5" />
+          <AlertCircle size={14} className="shrink-0 mt-0.5" />
           <span>Accepted, but no order has been placed against it yet. Ring it up at the quoted prices.</span>
         </p>
       )}

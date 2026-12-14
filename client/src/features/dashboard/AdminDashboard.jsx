@@ -7140,7 +7140,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                   aria-expanded={!hidden}
                   className="w-full flex items-center gap-1.5 px-4 pt-4 pb-1 text-[10px] text-fg/80 font-bold uppercase tracking-[0.2em] hover:text-fg transition"
                 >
-                  {hidden ? <ChevronRight size={11} /> : <ChevronDown size={11} />}
+                  {hidden ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
                   {group.label}
                   {hidden && <span className="ml-auto text-[10px] text-fg/65 font-black normal-case tracking-normal">{group.items.length}</span>}
                 </button>}
@@ -7171,7 +7171,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                       {badgeCount > 0 && (rail
                         ? <span className={`absolute top-1 right-1.5 min-w-[16px] h-4 px-1 text-[10px] leading-4 text-center text-fg font-black rounded-full ${badgeColor}`}>{badgeCount > 99 ? '99+' : badgeCount}</span>
                         : <span className={`ml-auto text-[10px] text-fg font-black px-1.5 py-0.5 rounded-full ${badgeColor}`}>{badgeCount}</span>)}
-                      {!rail && active && badgeCount === 0 && <ChevronRight size={13} className="ml-auto" />}
+                      {!rail && active && badgeCount === 0 && <ChevronRight size={14} className="ml-auto" />}
                     </button>
                   );
                 })}
@@ -7205,14 +7205,14 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
         {!closeFn && (
           <button onClick={toggleNavRail} title={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'}
             className={`w-full flex items-center py-2 rounded-xl font-bold text-sm text-fg/60 hover:text-fg hover:bg-white/5 transition ${rail ? 'justify-center' : 'gap-3 px-3'}`}>
-            {rail ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={15} />}
+            {rail ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
             {!rail && 'Collapse'}
           </button>
         )}
         {sharedDrawer && (
           <button onClick={openCashDrawer} title={rail ? 'Cash Drawer' : undefined} aria-label={rail ? 'Cash Drawer' : undefined}
             className={`w-full flex items-center py-2 rounded-xl font-bold text-sm text-fg/70 hover:text-fg hover:bg-white/5 transition ${rail ? 'justify-center' : 'gap-3 px-3'}`}>
-            <Banknote size={15} />
+            <Banknote size={16} />
             {!rail && 'Cash Drawer'}
           </button>
         )}
@@ -7224,7 +7224,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             title={rail ? (clockStatus.onBreak ? 'On break - tap to resume' : clockStatus.isClockedIn ? 'Clocked in - tap for break or clock out' : 'Clock In') : undefined}
             aria-label={rail ? (clockStatus.onBreak ? 'On break - tap to resume' : clockStatus.isClockedIn ? 'Clocked in' : 'Clock In') : undefined}
             className={`w-full flex items-center py-2 rounded-xl font-bold text-sm transition ${rail ? 'justify-center' : 'gap-3 px-3'} ${clockStatus.onBreak ? 'text-white bg-amber-500 hover:bg-amber-600' : clockStatus.isClockedIn ? 'text-white bg-accent hover:bg-accent/80' : 'text-fg/70 hover:text-fg hover:bg-white/5'}`}>
-            <Clock size={15} />
+            <Clock size={16} />
             {rail ? null : clockStatus.onBreak
               ? `On Break - tap to resume`
               : clockStatus.isClockedIn
@@ -7247,32 +7247,32 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                 const done = (fn) => () => { setAccountMenuOpen(false); fn(); };
                 return (
                   <>
-                    <button role="menuitem" onClick={done(openSwitch)} className={plain}><Users size={15} /> Switch User</button>
+                    <button role="menuitem" onClick={done(openSwitch)} className={plain}><Users size={16} /> Switch User</button>
                     <button role="menuitem" onClick={done(() => { setActiveTab('settings'); setNavMode('negotium'); closeFn?.(); })}
                       className={`${item} ${activeTab === 'settings' ? 'bg-brand text-on-brand' : 'text-fg/80 hover:text-fg hover:bg-white/5'}`}>
-                      <Settings size={15} /> Settings
+                      <Settings size={16} /> Settings
                     </button>
                     {showsGuide(activeAdmin) && (
-                      <button role="menuitem" onClick={done(() => setGuideOpen(true))} className={plain}><BookOpen size={15} /> Quick guide</button>
+                      <button role="menuitem" onClick={done(() => setGuideOpen(true))} className={plain}><BookOpen size={16} /> Quick guide</button>
                     )}
                     <button role="menuitem" onClick={done(toggleFullScreen)} className={plain}>
-                      {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
+                      {isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}
                       {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                     </button>
                     <button role="menuitem" onClick={done(() => { (BUSINESS_TYPE === 'log' ? handleCopyPortalLink() : handleShowQR()); closeFn?.(); })} className={plain}>
-                      <QrCode size={15} /> {BUSINESS_TYPE === 'log' ? 'Portal link' : 'Show QR'}
+                      <QrCode size={16} /> {BUSINESS_TYPE === 'log' ? 'Portal link' : 'Show QR'}
                     </button>
                     {/* Logistics: a guest walk-in QR - a customer with no account
                         scans it to order on the spot, same guest menu flow as fb. */}
                     {BUSINESS_TYPE === 'log' && (
-                      <button role="menuitem" onClick={done(() => { handleShowQR(); closeFn?.(); })} className={plain}><QrCode size={15} /> Guest QR</button>
+                      <button role="menuitem" onClick={done(() => { handleShowQR(); closeFn?.(); })} className={plain}><QrCode size={16} /> Guest QR</button>
                     )}
                     {installable && (
-                      <button role="menuitem" onClick={done(() => { install(); closeFn?.(); })} className={plain}><Download size={15} /> Install App</button>
+                      <button role="menuitem" onClick={done(() => { install(); closeFn?.(); })} className={plain}><Download size={16} /> Install App</button>
                     )}
                     <div className="border-t border-white/10 my-1" />
                     <button role="menuitem" onClick={done(handleLogout)} className={`${item} text-danger hover:bg-red-500/10`}>
-                      <LogOut size={15} /> {isSuperAdmin ? 'Log Out' : 'End Shift'}
+                      <LogOut size={16} /> {isSuperAdmin ? 'Log Out' : 'End Shift'}
                     </button>
                   </>
                 );
@@ -7713,7 +7713,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             <div key={a.id} className="flex items-start gap-2 bg-amber-500/15 border border-amber-500/40 text-warning px-4 py-3 rounded-2xl shadow-lg animate-fade-in">
               <AlertTriangle size={16} className="shrink-0 mt-0.5" />
               <p className="text-xs font-bold leading-snug flex-1">{a.message}</p>
-              <button onClick={() => dismissMgrAlert(a.id)} className="text-warning hover:text-amber-100 shrink-0"><X size={15} /></button>
+              <button onClick={() => dismissMgrAlert(a.id)} className="text-warning hover:text-amber-100 shrink-0"><X size={16} /></button>
             </div>
           ))}
         </div>
@@ -7771,19 +7771,19 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             <button onClick={() => setPaletteOpen(true)}
               title="Quick jump (Ctrl+K)" aria-label="Open quick jump"
               className="shrink-0 flex items-center gap-1.5 bg-white/5 text-fg/75 border border-white/10 px-3 py-2 rounded-xl font-bold text-xs hover:bg-white/10 hover:text-fg transition">
-              <Search size={13} /><span className="hidden sm:inline">Jump</span>
+              <Search size={14} /><span className="hidden sm:inline">Jump</span>
             </button>
             <HelpTip screen={activeTab} />
             <div className="shrink-0"><NotificationBell /></div>
             <button onClick={() => window.location.reload()} title="Reload the app - you stay signed in, and the till's cart is kept" aria-label="Reload the app" data-testid="reload-app"
               className="shrink-0 p-2 rounded-xl bg-white/5 text-fg/75 border border-white/10 hover:bg-white/10 hover:text-fg transition"><RefreshCw size={14} /></button>
             <button onClick={e => { e.preventDefault(); BUSINESS_TYPE === 'log' ? handleCopyPortalLink() : handleShowQR(); }} className="shrink-0 flex items-center gap-1.5 bg-brand/20 text-brand-text border border-brand/30 px-3 py-2 rounded-xl font-bold text-xs hover:bg-brand/30 transition">
-              <QrCode size={13} /> {BUSINESS_TYPE === 'log' ? 'Portal' : 'QR'}
+              <QrCode size={14} /> {BUSINESS_TYPE === 'log' ? 'Portal' : 'QR'}
             </button>
             {/* Settings and Log Out are in the navigation drawer too; on a phone the
                 bar ran out of room for them and squeezed the business name away. */}
             <button onClick={() => { setChangePwModal(true); setChangePwError(''); }} className="shrink-0 hidden sm:flex items-center gap-1.5 bg-white/5 text-fg/75 border border-white/10 px-3 py-2 rounded-xl font-bold text-xs hover:bg-white/10 transition" title="Change Password">
-              <Settings size={13} />
+              <Settings size={14} />
             </button>
             <button onClick={handleLogout} className="shrink-0 hidden sm:flex items-center gap-1.5 bg-red-500/10 text-danger border border-red-500/20 px-3 py-2 rounded-xl font-bold text-xs hover:bg-red-500/20 transition">
               {isSuperAdmin ? 'Log Out' : 'End Shift'}

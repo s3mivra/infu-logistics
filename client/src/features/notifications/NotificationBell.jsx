@@ -223,7 +223,7 @@ export default function NotificationBell({ align = 'right', full = false }) {
               aria-label="Refresh notifications"
               className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg flex items-center justify-center transition disabled:opacity-40"
             >
-              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             </button>
           </div>
 
@@ -250,7 +250,7 @@ export default function NotificationBell({ align = 'right', full = false }) {
                       className="w-full flex items-center justify-between px-4 py-2 bg-white/[0.03] border-b border-white/5 text-[10px] font-black uppercase tracking-widest text-fg/70 hover:text-fg sticky top-0 backdrop-blur"
                     >
                       <span>{g.label} · {g.items.length}{g.critical > 0 && <span className="text-danger"> · {g.critical} critical</span>}</span>
-                      <ChevronDown size={13} className={`transition ${folded[g.key] ? '-rotate-90' : ''}`} />
+                      <ChevronDown size={14} className={`transition ${folded[g.key] ? '-rotate-90' : ''}`} />
                     </button>
                   )}
                   {(current || !folded[g.key]) && g.items.map(Row)}

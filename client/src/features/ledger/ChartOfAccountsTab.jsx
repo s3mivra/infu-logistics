@@ -30,7 +30,7 @@ export default function ChartOfAccountsTab({
         <div className="flex items-start justify-between gap-3 flex-wrap mb-1">
           <div>
             <h3 className="text-fg font-black uppercase tracking-wider text-sm flex items-center gap-2">
-              <Wallet size={15} className="text-brand-text" /> Opening Balances
+              <Wallet size={16} className="text-brand-text" /> Opening Balances
             </h3>
             {/* The value table: every account with its balance, on the
                 side that account naturally carries. Useful for handing an
@@ -76,7 +76,7 @@ export default function ChartOfAccountsTab({
               <button onClick={() => setObRows(rows => rows.length > 1 ? rows.filter((_, j) => j !== i) : rows)}
                 disabled={obRows.length === 1}
                 className="shrink-0 text-fg/65 hover:text-danger disabled:opacity-20 transition p-2" title="Remove row">
-                <Trash2 size={13} />
+                <Trash2 size={14} />
               </button>
             </div>
           ))}
@@ -150,7 +150,7 @@ export default function ChartOfAccountsTab({
             <button onClick={seedPaymentSubaccounts}
               title="Auto-create standard payment-method sub-accounts (GCash, Maya, Foodpanda, Lalamove, etc.). Idempotent - existing accounts are skipped."
               className="w-full sm:w-auto text-[10px] uppercase tracking-widest font-black bg-white/5 hover:bg-white/10 text-brand-text border border-brand/20 px-3 py-2 rounded-lg transition flex items-center justify-center gap-1.5 mb-4">
-              <Zap size={11}/> Seed payment methods
+              <Zap size={12}/> Seed payment methods
             </button>
           )}
           <div className="flex flex-col sm:flex-row gap-2">
@@ -177,7 +177,7 @@ export default function ChartOfAccountsTab({
           <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
             <h3 className="text-lg font-black text-fg">Custom Sub-Accounts</h3>
             <label className="relative flex-1 min-w-[12rem] max-w-xs">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/60" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/60" />
               <input value={coaFind} onChange={e => setCoaFind(e.target.value)} placeholder="Find an account…" aria-label="Find an account"
                 className="w-full bg-page-bg border border-white/10 rounded-xl pl-8 pr-3 py-2 text-fg text-sm outline-none focus:border-brand/60 placeholder-fg/60" />
             </label>
@@ -217,9 +217,9 @@ export default function ChartOfAccountsTab({
                           {c.externalCode && <span className="ml-2 font-mono text-[11px] font-normal text-fg/65" title="Your code from the previous books">{c.externalCode}</span>}
                         </span>
                         <button onClick={() => { setCoaEditId(c._id); setCoaEditName(c.name); }} title="Rename"
-                          className="text-info p-1"><Edit size={13} /></button>
+                          className="text-info p-1"><Edit size={14} /></button>
                         <button onClick={() => deleteCoaChild(c._id)} title="Delete"
-                          className="text-danger p-1"><Trash2 size={13} /></button>
+                          className="text-danger p-1"><Trash2 size={14} /></button>
                       </>
                     )}
                   </div>

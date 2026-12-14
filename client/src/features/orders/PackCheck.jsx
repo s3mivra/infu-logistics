@@ -121,7 +121,7 @@ export default function PackCheck({ order, lines, products = [], apiFetch, onClo
           </ul>
 
           {state.wrong.length > 0 && <div className="rounded-xl border border-red-500/40 p-3 space-y-1">
-            <p className="text-xs font-black text-danger flex items-center gap-1.5"><AlertTriangle size={13} /> Wrong scans</p>
+            <p className="text-xs font-black text-danger flex items-center gap-1.5"><AlertTriangle size={14} /> Wrong scans</p>
             {state.wrong.map((w) => <p key={w.at} className="text-xs text-fg/80">{w.code} - {w.extra ? 'one too many' : 'not in this order'}</p>)}
           </div>}
           <button type="button" onClick={async () => { if (await ui.confirm({ title: 'Start the check over?', message: 'Every count on this order goes back to zero, on every screen.', confirmLabel: 'Start over' })) adjust({ reset: true }); }} className="text-[11px] text-fg/65 underline">Start over</button>

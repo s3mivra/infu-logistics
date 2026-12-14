@@ -697,7 +697,7 @@ export default function OrdersTab({ ctx }) {
                           next to the tender picker and the reference box,
                           which is where the money is actually settled. */}
                       <button onClick={() => setIsPosOpen(false)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-fg/70 hover:text-danger font-bold text-xs uppercase tracking-wider transition min-h-[40px]">
-                        <ChevronLeft size={13} /> Orders
+                        <ChevronLeft size={14} /> Orders
                       </button>
                     </div>
                   </div>
@@ -712,7 +712,7 @@ export default function OrdersTab({ ctx }) {
                       )}
                     </div>
                     <div className="relative">
-                      <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
+                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
                       <input
                         type="text"
                         ref={posSearchRef}
@@ -831,12 +831,12 @@ export default function OrdersTab({ ctx }) {
                           <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-t white/10 bg-page-bg/40">
                             <button onClick={() => setPosPage(p => Math.max(1, p - 1))} disabled={posPage === 1}
                               className="px-4 py-2 rounded-xl font-bold text-xs uppercase bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10 disabled:opacity-25 transition flex items-center gap-1 min-h-[40px]">
-                              <ChevronLeft size={13}/> Prev
+                              <ChevronLeft size={14}/> Prev
                             </button>
                             <span className="text-xs text-fg/65 font-bold">{posPage} / {posTotalPages}</span>
                             <button onClick={() => setPosPage(p => Math.min(posTotalPages, p + 1))} disabled={posPage === posTotalPages}
                               className="px-4 py-2 rounded-xl font-bold text-xs uppercase bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10 disabled:opacity-25 transition flex items-center gap-1 min-h-[40px]">
-                              Next <ChevronRight size={13}/>
+                              Next <ChevronRight size={14}/>
                             </button>
                           </div>
                         )}
@@ -926,7 +926,7 @@ export default function OrdersTab({ ctx }) {
                       const best = pcts.length ? Math.max(...pcts) : 0;
                       return best > 0 ? (
                         <div className="flex items-center gap-1.5 bg-accent/10 border border-accent/20 rounded-lg px-2.5 py-1.5">
-                          <Tag size={11} className="text-brand-text flex-shrink-0" />
+                          <Tag size={12} className="text-brand-text flex-shrink-0" />
                           <span className="text-[10px] text-brand-text font-bold">Pricing applied - up to {best}% off {posPriceTier ? `at the ${posPriceTier} tier` : 'for this client'}</span>
                         </div>
                       ) : null;
@@ -1202,7 +1202,7 @@ export default function OrdersTab({ ctx }) {
                             <p className="font-black text-brand-text text-sm tabular-nums">₱{lineTotal.toFixed(2)}</p>
                             <button onClick={() => setPosCart(posCart.filter((_, i) => i !== idx))}
                               className="w-8 h-8 flex items-center justify-center text-danger hover:bg-red-500/10 rounded-lg transition active:scale-90">
-                              <Trash2 size={13}/>
+                              <Trash2 size={14}/>
                             </button>
                           </div>
                         </div>
@@ -1526,7 +1526,7 @@ export default function OrdersTab({ ctx }) {
                         onClick={() => setIsPosOpen(true)}
                         className="px-6 py-2.5 bg-brand text-on-brand rounded-lg text-xs font-black uppercase tracking-widest hover:bg-brand-dark transition shadow-md flex items-center gap-2"
                       >
-                        <Plus size={15} /> Start a Manual Order
+                        <Plus size={16} /> Start a Manual Order
                       </button>
                     </div>
                   ) : (orderFilter === 'Reserved'
@@ -1590,7 +1590,7 @@ export default function OrdersTab({ ctx }) {
                             <div className="flex items-center gap-0.5 flex-shrink-0 text-fg/65">
                               {order.isParked && (
                                 <button onClick={() => resumeParked(order._id)} className="mr-1 px-2.5 py-1 bg-brand text-on-brand rounded-md text-[10px] font-black uppercase tracking-wider hover:bg-brand/90 transition flex items-center gap-1">
-                                  <ShoppingCart size={11} /> Resume
+                                  <ShoppingCart size={12} /> Resume
                                 </button>
                               )}
                               {canAmend(order) && (order.clientId || order.clientAccountId) && (
@@ -1793,7 +1793,7 @@ export default function OrdersTab({ ctx }) {
                                           </span>
                                         )}
                                         {(item.fulfilledQty || 0) >= (item.quantity || 0) && (item.quantity || 0) > 0 && order.status === 'Partially Fulfilled' && (
-                                          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-0.5 mt-0.5"><Check size={9} /> Fully fulfilled</span>
+                                          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-0.5 mt-0.5"><Check size={10} /> Fully fulfilled</span>
                                         )}
                                         <div className="flex items-center justify-end gap-1 mt-0.5">
                                             {(order.status === 'Preparing' || order.status === 'Ready') ? (
@@ -1806,14 +1806,14 @@ export default function OrdersTab({ ctx }) {
                                                 )}
                                                 {item.itemStatus === 'Finished' && departmentFilter === 'All' && (
                                                   <button onClick={() => updateItemStatus(order, item.originalIdx, 'Delivered')} className="bg-green-500/15 text-success hover:bg-green-500/25 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition flex items-center gap-1">
-                                                    <Truck size={9} /> Give
+                                                    <Truck size={10} /> Give
                                                   </button>
                                                 )}
                                                 {item.itemStatus === 'Finished' && departmentFilter !== 'All' && (
                                                   <span className="text-brand-text text-[10px] font-black uppercase flex items-center gap-0.5"><CheckCircle size={10} /> Done</span>
                                                 )}
                                                 {item.itemStatus === 'Delivered' && (
-                                                  <span className="text-green-500/50 text-[10px] font-black uppercase flex items-center gap-0.5"><Check size={9} /> Given</span>
+                                                  <span className="text-green-500/50 text-[10px] font-black uppercase flex items-center gap-0.5"><Check size={10} /> Given</span>
                                                 )}
                                               </>
                                             ) : (
@@ -1940,7 +1940,7 @@ export default function OrdersTab({ ctx }) {
                                 {isComp ? (
                                   /* ── APPLIED STATE: audit badge ── */
                                   <div className="flex items-start gap-2 bg-white/3 border border-white/10 rounded-lg p-2">
-                                    <Gift size={11} className="text-fg/70 flex-shrink-0 mt-0.5" />
+                                    <Gift size={12} className="text-fg/70 flex-shrink-0 mt-0.5" />
                                     <div className="flex-1 min-w-0 space-y-0.5">
                                       <div className="flex items-center gap-2">
                                         <span className="text-fg/70 text-[10px] font-black uppercase tracking-wider">Complimentary</span>
@@ -1962,7 +1962,7 @@ export default function OrdersTab({ ctx }) {
                                       )}
                                     </div>
                                     {can('orders.comp') && <button onClick={() => removeComplimentary(order._id)} className="flex-shrink-0 bg-red-700 hover:bg-red-800 text-white p-1 rounded font-black transition" title="Remove Complimentary">
-                                      <X size={11} />
+                                      <X size={12} />
                                     </button>}
                                   </div>
                                 ) : (
@@ -1975,7 +1975,7 @@ export default function OrdersTab({ ctx }) {
                                     >
                                       <Gift size={10} className="text-fg/70 flex-shrink-0" />
                                       <span className="text-fg/65 text-[10px] font-bold uppercase tracking-wider">Mark Complimentary</span>
-                                      {compFormOpen[order._id] ? <ChevronUp size={11} className="text-fg/70" /> : <ChevronDown size={11} className="text-fg/70" />}
+                                      {compFormOpen[order._id] ? <ChevronUp size={12} className="text-fg/70" /> : <ChevronDown size={12} className="text-fg/70" />}
                                     </button>
                                     {!compFormOpen[order._id] ? null : (
                                     <div className="flex flex-col gap-1.5 bg-white/[0.03] border border-white/10 rounded-lg p-2">
@@ -2012,7 +2012,7 @@ export default function OrdersTab({ ctx }) {
                                         onClick={() => applyComplimentary(order._id)}
                                         className="flex-shrink-0 bg-yellow-400 hover:bg-yellow-300 text-gray-900 px-2.5 py-1.5 rounded font-black text-[10px] uppercase tracking-wider transition flex items-center gap-1"
                                       >
-                                        <Check size={11} /> Apply
+                                        <Check size={12} /> Apply
                                       </button>
                                     </div>
                                     </div>
@@ -2094,7 +2094,7 @@ export default function OrdersTab({ ctx }) {
                                           {!open && displayDiscount > 0 && (
                                             <span className="text-danger font-mono">-₱{displayDiscount.toFixed(2)}</span>
                                           )}
-                                          {open ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+                                          {open ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                                         </span>
                                       </button>
                                     )}
@@ -2342,7 +2342,7 @@ export default function OrdersTab({ ctx }) {
                                   <button onClick={() => setTakeOut({ orderId: order._id, qty: {}, busy: false })}
                                     title="Served in the bar's cups, but they are taking it out: take the take-out cups from stock now."
                                     className="w-full border border-brand/40 bg-brand/10 text-brand-text py-2 rounded-lg hover:bg-brand/20 font-bold text-xs uppercase tracking-widest transition flex items-center justify-center gap-2">
-                                    <ShoppingBag size={13} /> Make take-out ({barCupLines(order).reduce((n, l) => n + l.left, 0)} in bar cups)
+                                    <ShoppingBag size={14} /> Make take-out ({barCupLines(order).reduce((n, l) => n + l.left, 0)} in bar cups)
                                   </button>
                                 )
                               )}
@@ -2357,7 +2357,7 @@ export default function OrdersTab({ ctx }) {
                                   <button onClick={() => markTakenOut(order)}
                                     title="The customer did not finish and is taking it out"
                                     className="w-full border border-brand/40 bg-brand/10 text-brand-text py-2 rounded-lg hover:bg-brand/20 font-bold text-xs uppercase tracking-widest transition flex items-center justify-center gap-2">
-                                    <ShoppingBag size={13} /> Make take-out
+                                    <ShoppingBag size={14} /> Make take-out
                                   </button>
                                 )
                               )}
@@ -2529,7 +2529,7 @@ export default function OrdersTab({ ctx }) {
                                           title="Show the payment QR for the customer to scan"
                                           className="flex items-center justify-center gap-1.5 w-full px-3 py-2 rounded-lg bg-brand/15 text-brand-text hover:bg-brand/25 font-bold text-xs uppercase tracking-wider transition min-h-[38px]"
                                         >
-                                          <QrCode size={13} /> Show Pay QR
+                                          <QrCode size={14} /> Show Pay QR
                                         </button>
                                       )}
                                       {needsRef && (
@@ -2669,7 +2669,7 @@ export default function OrdersTab({ ctx }) {
                                     // Kitchen / Bar view: scope progress to this dept only
                                     allDeptDone ? (
                                       <div className="flex items-center justify-center gap-2 bg-green-500/10 border border-green-500/20 text-success rounded-lg text-[10px] font-bold uppercase tracking-widest py-2.5">
-                                        <CheckCircle size={11} /> All {departmentFilter === 'All' ? '' : departmentFilter + ' '}Items Done
+                                        <CheckCircle size={12} /> All {departmentFilter === 'All' ? '' : departmentFilter + ' '}Items Done
                                       </div>
                                     ) : (
                                       <div className="flex items-center justify-center bg-black/20 border border-white/5 text-fg/70 rounded-lg text-[10px] font-bold uppercase tracking-widest py-2.5">
@@ -2678,11 +2678,11 @@ export default function OrdersTab({ ctx }) {
                                     )
                                   ) : allDelivered ? (
                                     <button onClick={() => updateStatus(order._id, 'Completed')} className="w-full bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition flex items-center justify-center gap-2">
-                                      <CheckCircle size={13} /> Complete Order
+                                      <CheckCircle size={14} /> Complete Order
                                     </button>
                                   ) : order.items.every(i => i.itemStatus === 'Finished' || i.itemStatus === 'Delivered') ? (
                                     <div className="flex items-center justify-center gap-2 bg-blue-500/10 border border-blue-500/20 text-info rounded-lg text-[11px] font-bold py-2.5">
-                                      <Truck size={11} /> Give items above to complete
+                                      <Truck size={12} /> Give items above to complete
                                     </div>
                                   ) : (
                                     <div className="flex items-center justify-center bg-white/[0.03] border border-white/5 text-fg/65 rounded-lg text-[11px] font-semibold py-2.5">
@@ -2694,7 +2694,7 @@ export default function OrdersTab({ ctx }) {
                                   {BUSINESS_TYPE === 'log' && departmentFilter === 'All' && !allDelivered && (order.items?.length > 0) && (
                                     <button onClick={() => openPartial(order)} title="Give some of the units now; the rest stays open on this order"
                                       className="w-full border border-amber-500/40 text-warning py-2.5 rounded-lg hover:bg-amber-500/10 font-black text-xs uppercase tracking-widest transition flex items-center justify-center gap-2">
-                                      <Package size={13} /> Give partial
+                                      <Package size={14} /> Give partial
                                     </button>
                                   )}
                                   {departmentFilter === 'All' && !allDelivered && (
@@ -2733,7 +2733,7 @@ export default function OrdersTab({ ctx }) {
                               {order.status === 'Partially Delivered' && departmentFilter === 'All' && (
                                 <div className="flex flex-col gap-2">
                                   <div className="flex items-center justify-center gap-2 bg-orange-500/10 border border-orange-500/20 rounded-lg py-2">
-                                    <Clock size={13} className="text-warning" />
+                                    <Clock size={14} className="text-warning" />
                                     <span className="text-warning text-[10px] font-black uppercase tracking-widest">Partially Delivered</span>
                                   </div>
                                   <button onClick={() => updateStatus(order._id, 'Completed')} className="w-full bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition">
@@ -2841,7 +2841,7 @@ export default function OrdersTab({ ctx }) {
                   <div className="relative mb-4">
                     <label htmlFor="amend-search" className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Add a product</label>
                     <div className="relative">
-                      <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65 pointer-events-none" />
+                      <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65 pointer-events-none" />
                       <input id="amend-search" type="text" value={amendModal.search} autoComplete="off"
                         onChange={e => setAmendModal(m => ({ ...m, search: e.target.value }))}
                         placeholder="Search by name or code…"

@@ -1568,7 +1568,7 @@ It posts only what is not already accrued for that month.`)) return;
                           ? 'bg-brand text-on-brand shadow-elev-1'
                           : 'text-fg/75 hover:text-fg hover:bg-white/[0.06]'}`}
                     >
-                      <Icon size={13} className={(LEDGER_ALIAS[ledgerSubTab] || ledgerSubTab) === id ? '' : 'opacity-60'} /> {label}
+                      <Icon size={14} className={(LEDGER_ALIAS[ledgerSubTab] || ledgerSubTab) === id ? '' : 'opacity-60'} /> {label}
                     </button>
                   ))}
                 </div>
@@ -2007,7 +2007,7 @@ It posts only what is not already accrued for that month.`)) return;
                     <button key={v} onClick={() => setPnlmView(v)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${pnlmView === v ? 'bg-brand text-on-brand' : 'bg-surface text-fg/75 hover:text-fg'}`}>{lbl}</button>
                   ))}
                 </div>
-                {m && <button onClick={exportPnlMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"><Download size={13}/> PDF</button>}
+                {m && <button onClick={exportPnlMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"><Download size={14}/> PDF</button>}
               </div>
 
               {m && pnlmView === 'matrix' && (() => {
@@ -2122,7 +2122,7 @@ It posts only what is not already accrued for that month.`)) return;
                     <button key={v} onClick={() => setBsmView(v)} className={`px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${bsmView === v ? 'bg-brand text-on-brand' : 'bg-surface text-fg/75 hover:text-fg'}`}>{lbl}</button>
                   ))}
                 </div>
-                {b && <button onClick={exportBsMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"><Download size={13}/> PDF</button>}
+                {b && <button onClick={exportBsMonthlyPDF} className="ml-auto bg-white/5 text-fg/70 hover:text-fg hover:bg-white/10 px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"><Download size={14}/> PDF</button>}
               </div>
               {!b ? <p className="text-fg/65 text-sm text-center p-6 font-bold">Pick a range and click Load.</p> : (
                 <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
@@ -2975,18 +2975,18 @@ It posts only what is not already accrued for that month.`)) return;
                 {canBackdate && (
                   <div className="flex items-center gap-2 shrink-0">
                     <button onClick={() => setSalesSheetOpen(true)} title="Link the Google Sheet you keep past sales in, and pull it into this import" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition">
-                      <FileText size={15} /> Google Sheet{salesSheet?.url ? (salesSheet.changedAt ? ' · changed' : ' · linked') : ''}
+                      <FileText size={16} /> Google Sheet{salesSheet?.url ? (salesSheet.changedAt ? ' · changed' : ' · linked') : ''}
                     </button>
                     {salesSheet?.url && (
                       <button onClick={pullSalesSheet} disabled={salesSheetPulling || bdImporting} className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition disabled:opacity-50">
-                        <Download size={15} className="rotate-180" /> {salesSheetPulling ? 'Pulling…' : 'Pull sheet'}
+                        <Download size={16} className="rotate-180" /> {salesSheetPulling ? 'Pulling…' : 'Pull sheet'}
                       </button>
                     )}
                     <button onClick={downloadBackdateTemplate} title="Download a blank template with the expected headers" className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition">
-                      <FileText size={15} /> Template
+                      <FileText size={16} /> Template
                     </button>
                     <label className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
-                      <Download size={15} className="rotate-180" /> {bdImporting ? 'Reading…' : 'Import Excel'}
+                      <Download size={16} className="rotate-180" /> {bdImporting ? 'Reading…' : 'Import Excel'}
                       <input type="file" accept=".xlsx,.xls,.csv" className="hidden" disabled={bdImporting}
                         onChange={e => { parseBackdateExcel(e.target.files?.[0]); e.target.value = ''; }} />
                     </label>
@@ -3019,7 +3019,7 @@ It posts only what is not already accrued for that month.`)) return;
                   {/* LEFT: product picker + cart */}
                   <div className="bg-page-bg border border-white/10 rounded-xl p-4 flex flex-col min-h-[420px]">
                     <div className="relative mb-3">
-                      <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
+                      <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
                       <input type="text" placeholder="Search products to add…" value={bdSearch}
                         onChange={e => setBdSearch(e.target.value)}
                         className="w-full bg-surface border border-white/10 rounded-lg pl-9 pr-3 py-2.5 text-fg text-sm outline-none focus:border-brand/60" />
@@ -3221,7 +3221,7 @@ It posts only what is not already accrued for that month.`)) return;
                     <span className="text-[10px] text-warning font-bold">{bdQueue.total} needs a payment method</span>
                     <button onClick={() => fetchBdQueue(bdQueuePage)} disabled={bdQueueLoading}
                       className="ml-auto flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
-                      <RefreshCw size={11} className={bdQueueLoading ? 'animate-spin' : ''}/> Refresh
+                      <RefreshCw size={12} className={bdQueueLoading ? 'animate-spin' : ''}/> Refresh
                     </button>
                   </div>
                   <p className="text-fg/70 text-[11px] px-5 pt-3">
@@ -3282,11 +3282,11 @@ It posts only what is not already accrued for that month.`)) return;
                     {bdHistory?.total > 0 && <span className="text-[10px] text-fg/70 font-bold">{bdHistory.total} total</span>}
                     <button onClick={exportBackdateHistoryPDF} disabled={bdExporting || !bdHistory?.total}
                       className="ml-auto flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
-                      <Download size={11}/> {bdExporting ? 'Exporting…' : 'Export PDF'}
+                      <Download size={12}/> {bdExporting ? 'Exporting…' : 'Export PDF'}
                     </button>
                     <button onClick={() => fetchBdHistory(bdHistoryPage)} disabled={bdHistoryLoading}
                       className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-50">
-                      <RefreshCw size={11} className={bdHistoryLoading ? 'animate-spin' : ''}/> Refresh
+                      <RefreshCw size={12} className={bdHistoryLoading ? 'animate-spin' : ''}/> Refresh
                     </button>
                   </div>
                   {bdHistoryLoading && !bdHistory ? (

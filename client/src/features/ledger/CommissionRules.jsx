@@ -75,7 +75,7 @@ export default function CommissionRules({ apiFetch, canEdit, onSaved }) {
     <div className="bg-surface border border-white/10 rounded-xl">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
         className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-fg hover:bg-white/[0.03] rounded-xl">
-        {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />} Commission rates
+        {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />} Commission rates
         <span className="text-fg/60 font-normal text-xs">per product, per category, sales tiers</span>
       </button>
       {open && (!rules ? <LoadingRows /> : (

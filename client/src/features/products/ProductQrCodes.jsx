@@ -105,11 +105,11 @@ export default function ProductQrCodes({ products = [], onClose, inline = false 
             <p className="text-[11px] text-fg/70">Each QR holds the product's item code. Print it on the product so the packing check can scan it.{noCode ? ` ${noCode} product(s) have no item code and are not shown.` : ''}</p>
             <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-72">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/60" />
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/60" />
               <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(60); }} placeholder="Search code or name" aria-label="Search products" className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-2 py-2 text-xs text-fg" />
             </div>
             <button type="button" disabled={busy || !list.length} onClick={() => printPdf(list, setBusy)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-40"><Printer size={13} /> {busy ? 'Making PDF…' : `Print ${q.trim() ? 'these' : 'all'} as PDF (${list.length})`}</button>
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand text-xs font-black disabled:opacity-40"><Printer size={14} /> {busy ? 'Making PDF…' : `Print ${q.trim() ? 'these' : 'all'} as PDF (${list.length})`}</button>
             </div>
           </div>
           {!inline && <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={18} /></button>}

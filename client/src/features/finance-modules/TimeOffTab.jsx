@@ -97,7 +97,7 @@ export default function TimeOffTab() {
 
       <div className="flex gap-1.5">
         {[['leave', 'Leave', CalendarDays], ['overtime', 'Overtime', Clock]].map(([k, l, Icon]) => (
-          <button key={k} type="button" onClick={() => setKind(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${kind === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}><Icon size={13} /> {l}</button>
+          <button key={k} type="button" onClick={() => setKind(k)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${kind === k ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}><Icon size={14} /> {l}</button>
         ))}
       </div>
 
@@ -172,8 +172,8 @@ export default function TimeOffTab() {
                     <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       {r.status === 'Pending' && (
                         <span className="inline-flex gap-1.5">
-                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'approve')} className="px-2.5 py-1 rounded-lg bg-green-500/15 text-success text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><CheckCircle size={11} /> Approve</button>
-                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'reject')} className="px-2.5 py-1 rounded-lg bg-red-500/15 text-danger text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><XCircle size={11} /> Reject</button>
+                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'approve')} className="px-2.5 py-1 rounded-lg bg-green-500/15 text-success text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><CheckCircle size={12} /> Approve</button>
+                          <button type="button" disabled={busy === r._id} onClick={() => decide(which, r, 'reject')} className="px-2.5 py-1 rounded-lg bg-red-500/15 text-danger text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><XCircle size={12} /> Reject</button>
                         </span>
                       )}
                     </td>

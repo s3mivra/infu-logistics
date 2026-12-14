@@ -69,8 +69,8 @@ export default function HelpAlerts({ apiFetch, socket }) {
             </div>
           </div>
           <div className="flex flex-col gap-1 text-xs font-bold">
-            {r.phone ? <a href={`tel:${r.phone}`} className="flex items-center gap-1.5 text-brand-text hover:underline"><Phone size={13} /> {r.phone}</a> : <span className="text-fg/60 flex items-center gap-1.5"><Phone size={13} /> No phone on file</span>}
-            {r.email ? <a href={`mailto:${r.email}`} className="flex items-center gap-1.5 text-brand-text hover:underline break-all"><Mail size={13} /> {r.email}</a> : <span className="text-fg/60 flex items-center gap-1.5"><Mail size={13} /> No email on file</span>}
+            {r.phone ? <a href={`tel:${r.phone}`} className="flex items-center gap-1.5 text-brand-text hover:underline"><Phone size={14} /> {r.phone}</a> : <span className="text-fg/60 flex items-center gap-1.5"><Phone size={14} /> No phone on file</span>}
+            {r.email ? <a href={`mailto:${r.email}`} className="flex items-center gap-1.5 text-brand-text hover:underline break-all"><Mail size={14} /> {r.email}</a> : <span className="text-fg/60 flex items-center gap-1.5"><Mail size={14} /> No email on file</span>}
           </div>
           <button type="button" disabled={busy === String(r._id)} onClick={() => handle(r)}
             className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black disabled:opacity-40"><Check size={14} /> Mark handled</button>

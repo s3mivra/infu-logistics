@@ -132,7 +132,7 @@ export function TipsPanel({ apiFetch, can }) {
                 <td className={`${td} text-fg/80`}>{t.note}</td>
                 <td className={`${td} text-fg/80`}>{t.recordedBy}</td>
                 <td className={`${td} text-right`}>{t.payoutId ? <span className="text-[10px] text-fg/65">shared out</span>
-                  : <button type="button" onClick={() => remove(t)} aria-label="Remove this tip" className="text-fg/65 hover:text-danger"><Trash2 size={13} /></button>}</td>
+                  : <button type="button" onClick={() => remove(t)} aria-label="Remove this tip" className="text-fg/65 hover:text-danger"><Trash2 size={14} /></button>}</td>
               </tr>
             )} />
           </tbody>
@@ -195,7 +195,7 @@ export function LoyaltyDialog({ apiFetch, onClose }) {
             <input value={name} onChange={e => setName(e.target.value)} placeholder="Name (optional)" aria-label="Customer name" maxLength={80} className={`${input} w-full`} />
             <div className="flex flex-wrap gap-1.5" aria-label={`${card.onCard} of ${card.perReward} stamps`}>
               {Array.from({ length: card.perReward }, (_, i) => (
-                <span key={i} className={`w-7 h-7 rounded-full border flex items-center justify-center ${i < card.onCard ? 'bg-brand border-brand text-on-brand' : 'border-white/20 text-fg/30'}`}><Star size={13} /></span>
+                <span key={i} className={`w-7 h-7 rounded-full border flex items-center justify-center ${i < card.onCard ? 'bg-brand border-brand text-on-brand' : 'border-white/20 text-fg/30'}`}><Star size={14} /></span>
               ))}
             </div>
             <p className="text-xs text-fg/80">{card.onCard} of {card.perReward} · {card.toNext} to the next reward · {card.stamps} stamp(s) in all</p>

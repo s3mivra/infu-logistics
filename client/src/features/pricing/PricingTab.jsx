@@ -943,7 +943,7 @@ export default function PricingTab({ ctx }) {
                                 <button
                                   onClick={() => fetchTierPriceHistory(t._id, isPerProduct ? p._id : null, t.name, isPerProduct ? p.name : null, isPerProduct ? price : t.percent)}
                                   title="Price history" className="text-fg/65 hover:text-brand-text"
-                                ><History size={13} /></button>
+                                ><History size={14} /></button>
                               </div>
 
                               {/* Quantity breaks - independent of the flat price

@@ -102,7 +102,7 @@ export default function ReservationsPanel({ apiFetch, inventory = [], clientAcco
           {mayManage && (
             <button onClick={() => setForm(f => ({ ...f, open: !f.open }))}
               className="flex items-center gap-1.5 bg-brand text-on-brand px-3 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider hover:bg-brand/90 transition">
-              <Plus size={13} /> Hold stock
+              <Plus size={14} /> Hold stock
             </button>
           )}
         </div>

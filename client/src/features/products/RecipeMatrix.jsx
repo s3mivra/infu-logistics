@@ -100,7 +100,7 @@ export default function RecipeMatrix({ form, setForm, inventory = [], calcRecipe
               ))}
               <th scope="col" className="px-2 py-2 w-[1%]">
                 <button type="button" onClick={() => setForm(addSizeColumn(form))} title="Add a size - it starts as a copy of the first size's recipe"
-                  className="flex items-center gap-1 whitespace-nowrap text-xs font-bold text-brand-text hover:underline"><Plus size={13} /> Size</button>
+                  className="flex items-center gap-1 whitespace-nowrap text-xs font-bold text-brand-text hover:underline"><Plus size={14} /> Size</button>
               </th>
             </tr>
             <tr className="bg-surface-2 border-b border-white/10">

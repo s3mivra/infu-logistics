@@ -860,7 +860,7 @@ export default function CustomerMenu() {
               onClick={() => setCartOpen(true)}
               className="relative flex items-center gap-2 bg-brand text-on-brand px-4 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-brand/20 hover:bg-brand-dark transition"
             >
-              <ShoppingCart size={15} />
+              <ShoppingCart size={16} />
               <span>₱{total.toFixed(2)}</span>
               <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-white text-brand-text rounded-full text-[10px] font-black flex items-center justify-center">
                 {cart.reduce((s, i) => s + i.quantity, 0)}
@@ -871,7 +871,7 @@ export default function CustomerMenu() {
         {/* Product search */}
         <div className="px-4 pt-1 pb-2">
           <div className="relative">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
             <input
               type="text"
               value={menuSearch}
@@ -882,7 +882,7 @@ export default function CustomerMenu() {
             {menuSearch && (
               <button onClick={() => setMenuSearch('')} aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg/70 hover:text-fg transition">
-                <X size={15} />
+                <X size={16} />
               </button>
             )}
           </div>
@@ -1004,11 +1004,11 @@ export default function CustomerMenu() {
                       <div className="flex items-center justify-between mt-2">
                         <div className="flex items-center gap-0.5 bg-black/30 rounded-xl p-1">
                           <button onClick={() => updateQuantity(item.cartItemId, -1)} className="w-7 h-7 flex items-center justify-center rounded-lg text-fg/65 hover:text-danger hover:bg-white/10 transition">
-                            <Minus size={13} />
+                            <Minus size={14} />
                           </button>
                           <span className="text-fg font-bold w-6 text-center text-sm">{item.quantity}</span>
                           <button onClick={() => updateQuantity(item.cartItemId, 1)} className="w-7 h-7 flex items-center justify-center rounded-lg text-fg/65 hover:text-brand-text hover:bg-white/10 transition">
-                            <Plus size={13} />
+                            <Plus size={14} />
                           </button>
                         </div>
                         <span className="text-brand-text font-black text-base">₱{rowTotal.toFixed(2)}</span>

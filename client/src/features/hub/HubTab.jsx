@@ -75,7 +75,7 @@ function NetworkMap({ info, network, card }) {
     <div className={card}>
       <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
         <h3 className="text-fg font-black uppercase tracking-wider text-sm flex items-center gap-2">
-          <Share2 size={15} className="text-brand-text" /> Network Map
+          <Share2 size={16} className="text-brand-text" /> Network Map
         </h3>
         <div className="flex items-center gap-3 text-[10px] text-fg/70 uppercase tracking-widest">
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500" /> Online</span>
@@ -573,7 +573,7 @@ export default function HubTab({ ctx }) {
               <div key={p._id} className="flex items-center justify-between gap-3 py-2 border-b border-white/5 last:border-0">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Link2 size={13} className="text-brand-text" />
+                    <Link2 size={14} className="text-brand-text" />
                     <span className="text-fg font-bold text-sm">{p.partnerName || p.partnerSlug}</span>
                     {/* `role` is OUR side of the relationship, not theirs:
                         role==='hub' means we are the hub, so this partner is
@@ -590,7 +590,7 @@ export default function HubTab({ ctx }) {
                 </div>
                 {isSuperAdmin && (
                   <button onClick={() => disconnect(p.partnerSlug)} className={btn('red')} title="Disconnect">
-                    <Link2Off size={13} />
+                    <Link2Off size={14} />
                   </button>
                 )}
               </div>
@@ -647,10 +647,10 @@ export default function HubTab({ ctx }) {
         <div className={card}>
           <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <h3 className="text-fg font-black uppercase tracking-wider text-sm flex items-center gap-2">
-              <LayoutGrid size={15} className="text-brand-text" /> Network Overview
+              <LayoutGrid size={16} className="text-brand-text" /> Network Overview
             </h3>
             <button onClick={loadNetwork} disabled={networkLoading} className={btn('ghost')}>
-              {networkLoading ? 'Loading…' : network ? <RefreshCw size={13} /> : 'Load Network Data'}
+              {networkLoading ? 'Loading…' : network ? <RefreshCw size={14} /> : 'Load Network Data'}
             </button>
           </div>
 
@@ -665,7 +665,7 @@ export default function HubTab({ ctx }) {
                 ].filter(([id]) => can(`screen.hub.${id}`)).map(([id, label, Icon]) => (
                   <button key={id} onClick={() => setNetworkView(id)}
                     className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition ${networkView === id ? 'bg-accent text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
-                    <Icon size={13} /> {label}
+                    <Icon size={14} /> {label}
                   </button>
                 ))}
               </div>
@@ -805,7 +805,7 @@ export default function HubTab({ ctx }) {
                     <>
                       {!fin.complete && (
                         <div className="flex items-start gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/30">
-                          <AlertTriangle size={15} className="text-danger mt-0.5 shrink-0" />
+                          <AlertTriangle size={16} className="text-danger mt-0.5 shrink-0" />
                           <div className="text-xs">
                             <p className="text-danger font-black uppercase tracking-wider">Incomplete - not a final statement</p>
                             <p className="text-fg/65 mt-1">
@@ -822,7 +822,7 @@ export default function HubTab({ ctx }) {
 
                       {fin.unknownAccounts?.length > 0 && (
                         <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-xs">
-                          <AlertTriangle size={15} className="text-warning mt-0.5 shrink-0" />
+                          <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
                           <div>
                             <p className="text-warning font-black uppercase tracking-wider">Unmapped accounts</p>
                             <p className="text-fg/65 mt-1">
@@ -841,7 +841,7 @@ export default function HubTab({ ctx }) {
                           with the consolidated balance sheet below. */}
                       {Math.abs(fin.interBranch?.unmatched || 0) >= 0.01 && (
                         <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-xs">
-                          <AlertTriangle size={15} className="text-warning mt-0.5 shrink-0" />
+                          <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
                           <div>
                             <p className="text-warning font-black uppercase tracking-wider">Transfers not yet matched</p>
                             <p className="text-fg/60 mt-1">
@@ -1015,7 +1015,7 @@ export default function HubTab({ ctx }) {
                 </div>
               ) : (
                 <button onClick={generateInvite} disabled={busy} className={btn()}>
-                  <Plus size={13} className="inline mr-1" />Generate Code
+                  <Plus size={14} className="inline mr-1" />Generate Code
                 </button>
               )}
               {inviteCode && (
@@ -1052,7 +1052,7 @@ export default function HubTab({ ctx }) {
       {partners.length > 0 && (
         <div className={card}>
           <div className="flex items-center gap-2 mb-2">
-            <Send size={15} className="text-brand-text" />
+            <Send size={16} className="text-brand-text" />
             <h3 className="text-fg font-black uppercase tracking-wider text-sm">New Transfer</h3>
           </div>
           {/* Two directions through the same panel: SEND pushes stock you
@@ -1379,7 +1379,7 @@ export default function HubTab({ ctx }) {
         return (
           <div className={card}>
             <div className="flex items-center gap-2 mb-3">
-              <RefreshCw size={15} className="text-brand-text" />
+              <RefreshCw size={16} className="text-brand-text" />
               <h3 className="text-fg font-black uppercase tracking-wider text-sm">Transfer Requests</h3>
               {needsMe.length > 0 && <span className="text-[10px] font-black uppercase bg-brand/20 text-brand-text px-2 py-0.5 rounded-full">{needsMe.length} need{needsMe.length === 1 ? 's' : ''} you</span>}
             </div>
@@ -1489,10 +1489,10 @@ export default function HubTab({ ctx }) {
           <div className="flex items-center gap-2">
             {transfers.length > 0 && (
               <button onClick={() => exportAllTransfers(groupShipments(transfers), pdfDeps)} className={btn('ghost')} title="Every shipment: a summary, then each one's slip">
-                <Download size={13} /> Export PDF
+                <Download size={14} /> Export PDF
               </button>
             )}
-            <button onClick={load} className={btn('ghost')}><RefreshCw size={13} /></button>
+            <button onClick={load} className={btn('ghost')}><RefreshCw size={14} /></button>
           </div>
         </div>
         {transfers.length === 0 ? (
@@ -1541,7 +1541,7 @@ export default function HubTab({ ctx }) {
                         <td className="py-2 text-right whitespace-nowrap">
                           <button onClick={e => { e.stopPropagation(); exportTransferSlip(sh, pdfDeps); }} title="Print this shipment's transfer slip"
                             className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-white/8 text-fg/80 hover:bg-white/15 min-h-[28px] inline-flex items-center gap-1">
-                            <FileText size={11} /> Slip
+                            <FileText size={12} /> Slip
                           </button>
                           {can('transfers.void') && sh.lines.every(t => t.direction === 'outbound')
                             && sh.lines.some(t => !['Cancelled', 'Rejected', 'Voided'].includes(t.status))

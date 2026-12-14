@@ -45,7 +45,7 @@ export default function FundSpendsToCheck({ apiFetch, onChanged }) {
   return (
     <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
       <div className="px-4 py-3 border-b border-white/5">
-        <h4 className="text-sm font-black text-fg flex items-center gap-2"><Wallet size={15} className="text-brand-text" /> Revolving fund spends to check ({rows.length})</h4>
+        <h4 className="text-sm font-black text-fg flex items-center gap-2"><Wallet size={16} className="text-brand-text" /> Revolving fund spends to check ({rows.length})</h4>
         <p className="text-fg/70 text-xs mt-0.5">Already paid out of the fund. Check each against its receipt - the fund cannot be topped up while any is left unchecked.</p>
       </div>
       <div className="overflow-x-auto">

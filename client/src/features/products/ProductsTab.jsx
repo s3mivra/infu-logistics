@@ -42,7 +42,7 @@ function SaleStatusBadge({ sale }) {
   if (!sale.isActive) return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/5 text-fg/65">Inactive</span>;
   if (now < start) return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-info">Upcoming</span>;
   if (now > end) return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/5 text-fg/65">Expired</span>;
-  return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-500/15 text-success flex items-center gap-1"><Flame size={9} />Live</span>;
+  return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-500/15 text-success flex items-center gap-1"><Flame size={10} />Live</span>;
 }
 
 function RuleRow({ rule, products, onRemove }) {
@@ -145,7 +145,7 @@ function SalesSection({ apiFetch, products, isSuperAdmin }) {
                   <div className="min-w-0">
                     <p className="font-bold text-fg text-sm truncate" title={String((sale.name) ?? '')}>{sale.name}</p>
                     <p className="text-[10px] text-fg/70 flex items-center gap-1 mt-0.5">
-                      <Calendar size={9} />{fmtDate(sale.startsAt)} - {fmtDate(sale.endsAt)}
+                      <Calendar size={10} />{fmtDate(sale.startsAt)} - {fmtDate(sale.endsAt)}
                       {saleHoursText(sale) && <><span className="mx-1">·</span>{saleHoursText(sale)}</>}
                       <span className="mx-1">·</span>{sale.rules?.length || 0} rule{sale.rules?.length !== 1 ? 's' : ''}
                     </p>
@@ -157,8 +157,8 @@ function SalesSection({ apiFetch, products, isSuperAdmin }) {
                     <button onClick={() => toggleActive(sale)} title={sale.isActive ? 'Disable' : 'Enable'} className="p-1 text-fg/70 hover:text-fg/80 transition">
                       {sale.isActive ? <ToggleRight size={16} className="text-success" /> : <ToggleLeft size={16} />}
                     </button>
-                    <button onClick={() => startEdit(sale)} className="p-1 text-fg/70 hover:text-info transition"><Edit size={13} /></button>
-                    <button onClick={() => deleteSale(sale._id)} className="p-1 text-fg/70 hover:text-danger transition"><Trash2 size={13} /></button>
+                    <button onClick={() => startEdit(sale)} className="p-1 text-fg/70 hover:text-info transition"><Edit size={14} /></button>
+                    <button onClick={() => deleteSale(sale._id)} className="p-1 text-fg/70 hover:text-danger transition"><Trash2 size={14} /></button>
                   </div>
                 )}
               </div>
@@ -869,7 +869,7 @@ export default function ProductsTab({ ctx }) {
 
                   {rsPreview.counts.drinksNeedingReview > 0 && (
                     <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 mb-4 text-xs">
-                      <AlertTriangle size={15} className="text-warning mt-0.5 shrink-0" />
+                      <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
                       <div>
                         <p className="text-warning font-black uppercase tracking-wider">
                           {rsPreview.counts.drinksNeedingReview} drink(s) skipped
@@ -1001,7 +1001,7 @@ export default function ProductsTab({ ctx }) {
                 to find one item, so this narrows the list before pagination. */}
             <div className="mb-5 space-y-2">
               <div className="relative">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg/65" />
                 <input
                   type="text"
                   value={prodSearch}
@@ -1012,7 +1012,7 @@ export default function ProductsTab({ ctx }) {
                 {prodSearch && (
                   <button type="button" onClick={() => setProdSearch('')} aria-label="Clear search"
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg/70 hover:text-fg transition">
-                    <X size={15} />
+                    <X size={16} />
                   </button>
                 )}
               </div>
@@ -1149,13 +1149,13 @@ export default function ProductsTab({ ctx }) {
                     <div className="flex items-center gap-2 ml-auto">
                       <button onClick={() => openEdit(p)}
                         className="h-9 px-3.5 bg-white/10 text-fg rounded-lg text-xs font-bold hover:bg-brand hover:text-on-brand transition inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <Edit size={13} /> Edit
+                        <Edit size={14} /> Edit
                       </button>
                       {/* A new product that starts as this one: the sizes, recipe and
                           options come across, and only the name is left to type. */}
                       <button type="button" onClick={() => openLike(p)} title="Start a new product from this one"
                         className="h-9 px-3.5 border border-white/10 text-fg/80 rounded-lg text-xs font-bold hover:bg-white/10 hover:text-fg transition inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <Copy size={13} /> New like this
+                        <Copy size={14} /> New like this
                       </button>
                     </div>
                     )}
@@ -1325,7 +1325,7 @@ export default function ProductsTab({ ctx }) {
                           onChange={e => setAoRecipe(aoRecipe.map((x, j) => j === i ? { ...x, qty: parseFloat(e.target.value) || 0 } : x))}
                           className="w-20 bg-page-bg border border-white/10 rounded p-1.5 text-center text-fg font-bold" />
                         <span className="w-8 text-xs text-fg/70 font-bold">{r.unit}</span>
-                        <button type="button" onClick={() => setAoRecipe(aoRecipe.filter((_, j) => j !== i))} className="text-danger"><X size={15} /></button>
+                        <button type="button" onClick={() => setAoRecipe(aoRecipe.filter((_, j) => j !== i))} className="text-danger"><X size={16} /></button>
                       </div>
                     ))}
                     <div className="flex flex-wrap gap-2 pt-1">

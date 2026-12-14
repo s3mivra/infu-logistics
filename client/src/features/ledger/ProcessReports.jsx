@@ -449,7 +449,7 @@ export function ClosingChecklist({ apiFetch, can }) {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <p className="text-sm font-black text-fg">{MONTHS[month - 1]} {year} · {done} of {data.items.length} done</p>
             {data.closed
-              ? <span className="flex items-center gap-1.5 text-xs font-bold text-success"><Lock size={13} /> Closed{data.closedBy ? ` by ${data.closedBy}` : ''}</span>
+              ? <span className="flex items-center gap-1.5 text-xs font-bold text-success"><Lock size={14} /> Closed{data.closedBy ? ` by ${data.closedBy}` : ''}</span>
               : canPost && <button type="button" disabled={busy || data.blocking.length > 0} onClick={close} className={btnBrand} title={data.blocking.length ? `First: ${data.blocking.join('; ')}` : ''}><Lock size={14} /> Close the month</button>}
           </div>
           {!data.closed && data.blocking.length > 0 && <p className="text-xs text-danger font-bold">Cannot close yet - first: {data.blocking.join('; ')}.</p>}

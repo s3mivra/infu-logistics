@@ -29,7 +29,7 @@ export default function BounceCheckModal() {
       <div className="bg-surface border border-red-500/25 rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md shadow-elev-3 flex flex-col animate-scale-in mt-auto sm:my-auto">
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-500/15 text-danger flex items-center justify-center shrink-0"><AlertTriangle size={17}/></div>
+            <div className="w-9 h-9 rounded-xl bg-red-500/15 text-danger flex items-center justify-center shrink-0"><AlertTriangle size={18}/></div>
             <div>
               <h2 className="text-fg font-black text-lg">Bounce Check</h2>
               <p className="text-fg/70 text-xs mt-0.5">#{c.checkNumber}{c.checkBank ? ` · ${c.checkBank}` : ''}</p>

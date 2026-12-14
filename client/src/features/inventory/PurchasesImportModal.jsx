@@ -168,17 +168,17 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
         {tab === 'import' ? (
           <div className="p-5 overflow-y-auto space-y-4">
             <div className="flex flex-wrap gap-2">
-              <button onClick={downloadTemplate} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50"><Download size={13} /> Template</button>
+              <button onClick={downloadTemplate} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50"><Download size={14} /> Template</button>
               <label className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50 cursor-pointer">
-                <Upload size={13} /> Upload Excel
+                <Upload size={14} /> Upload Excel
                 <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ''; }} />
               </label>
               <button onClick={() => setSheetOpen(true)} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50">
-                <Link2 size={13} /> Google Sheet{sheet?.url ? (sheet.changedAt ? ' · changed' : ' · linked') : ''}
+                <Link2 size={14} /> Google Sheet{sheet?.url ? (sheet.changedAt ? ' · changed' : ' · linked') : ''}
               </button>
               {sheet?.url && (
                 <button onClick={pull} disabled={busy === 'pull'} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg hover:border-brand/50 disabled:opacity-50">
-                  <RefreshCw size={13} className={busy === 'pull' ? 'animate-spin' : ''} /> Pull the sheet
+                  <RefreshCw size={14} className={busy === 'pull' ? 'animate-spin' : ''} /> Pull the sheet
                 </button>
               )}
             </div>
@@ -197,7 +197,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
               </label>
             </div>
             {(!affectStock || !affectMoney) && (
-              <p className="text-[11px] text-warning flex gap-1.5"><AlertTriangle size={13} className="shrink-0 mt-0.5" />
+              <p className="text-[11px] text-warning flex gap-1.5"><AlertTriangle size={14} className="shrink-0 mt-0.5" />
                 {!affectStock && !affectMoney ? 'Only recorded: stock and the books stay as they are. Use this for purchases already counted and already in the opening balances.'
                   : !affectStock ? 'The books will show the purchase but stock will not go up - use this when the stock was already counted in.'
                     : 'Stock goes up but nothing is posted - use this when the payment is already in the books (for example the opening balance). Stock value and the books will differ by this amount.'}
@@ -266,7 +266,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
               <label className="text-[10px] font-black text-fg/70">From<input type="date" value={range.start} onChange={(e) => setRange((r) => ({ ...r, start: e.target.value }))} className="block bg-page-bg border border-white/10 rounded px-2 py-1 text-xs text-fg" /></label>
               <label className="text-[10px] font-black text-fg/70">To<input type="date" value={range.end} onChange={(e) => setRange((r) => ({ ...r, end: e.target.value }))} className="block bg-page-bg border border-white/10 rounded px-2 py-1 text-xs text-fg" /></label>
               <button onClick={loadList} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-fg">Show</button>
-              {canExport && <button onClick={exportList} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-on-brand text-xs font-black"><Download size={13} /> Export Excel</button>}
+              {canExport && <button onClick={exportList} className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-on-brand text-xs font-black"><Download size={14} /> Export Excel</button>}
             </div>
             {!canExport && <p className="text-[10px] text-fg/60">Exporting needs the Export All permission.</p>}
             {list && (

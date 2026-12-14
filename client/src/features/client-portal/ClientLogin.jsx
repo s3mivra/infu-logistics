@@ -107,7 +107,7 @@ export default function ClientLogin() {
           disabled={loading}
           className="w-full bg-brand hover:bg-brand-dark text-on-brand font-black py-3 rounded-xl transition shadow-lg shadow-brand/20 uppercase tracking-widest text-sm flex items-center justify-center gap-2 disabled:opacity-60"
         >
-          {loading ? <Loader2 size={15} className="animate-spin" /> : <LogIn size={15} />}
+          {loading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
           {loading ? 'Signing in…' : 'Sign In'}
         </button>
         <div className="text-center"><PasswordHelp apiUrl={API_URL} base="/api/client-auth" /></div>

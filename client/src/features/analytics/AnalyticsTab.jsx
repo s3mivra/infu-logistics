@@ -345,7 +345,7 @@ export default function AnalyticsTab({ ctx }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="bg-surface border border-red-900/30 rounded-xl p-4 flex flex-col">
                   <h3 className="text-danger text-xs font-bold uppercase tracking-wider mb-3 border-b border-red-900/30 pb-2 flex items-center gap-2">
-                    <AlertTriangle size={13} className="text-danger" /> Low Stock (Risk)
+                    <AlertTriangle size={14} className="text-danger" /> Low Stock (Risk)
                   </h3>
                   <div className="space-y-2.5">
                     {ls.length === 0 ? <p className="text-fg/80 text-xs">All items have adequate supply.</p>
@@ -365,7 +365,7 @@ export default function AnalyticsTab({ ctx }) {
                 </div>
                 <div className="bg-surface border border-white/10 rounded-xl p-4 flex flex-col">
                   <h3 className="text-fg/70 text-xs font-bold uppercase tracking-wider mb-3 border-b border-white/10 pb-2 flex items-center gap-2">
-                    <BarChart2 size={13}/> Overstock Watch
+                    <BarChart2 size={14}/> Overstock Watch
                   </h3>
                   <div className="space-y-2.5">
                     {hs.length === 0 ? <p className="text-fg/80 text-xs">No items exceed 30 days of supply.</p>
@@ -386,7 +386,7 @@ export default function AnalyticsTab({ ctx }) {
                 </div>
                 <div className="bg-surface border border-yellow-900/30 rounded-xl p-4 flex flex-col">
                   <h3 className="text-warning text-xs font-bold uppercase tracking-wider mb-3 border-b border-yellow-900/30 pb-2 flex items-center gap-2">
-                    <TrendingDown size={13} className="text-warning" /> Slow Movers
+                    <TrendingDown size={14} className="text-warning" /> Slow Movers
                   </h3>
                   <div className="space-y-2.5">
                     {sm.length === 0 ? <p className="text-fg/80 text-xs">Nothing selling unusually slowly.</p>
@@ -407,7 +407,7 @@ export default function AnalyticsTab({ ctx }) {
                 </div>
                 <div className="bg-surface border border-red-900/30 rounded-xl p-4 flex flex-col">
                   <h3 className="text-danger text-xs font-bold uppercase tracking-wider mb-3 border-b border-red-900/30 pb-2 flex items-center gap-2">
-                    <XCircle size={13} className="text-danger" /> No Sales in 30 Days
+                    <XCircle size={14} className="text-danger" /> No Sales in 30 Days
                   </h3>
                   <div className="space-y-2.5">
                     {dead.length === 0 ? <p className="text-fg/80 text-xs">No idle stock. Everything moved in the last 30 days.</p>

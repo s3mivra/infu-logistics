@@ -75,10 +75,10 @@ export default function ExpensesPage() {
               this form creates one at a time. See parseExpenseImportExcel in
               AdminDashboard.jsx for the full logic. */}
           <button onClick={downloadExpenseImportTemplate} className="flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition">
-            <Download size={11} /> Template
+            <Download size={12} /> Template
           </button>
           <label className="flex items-center gap-1.5 bg-brand/15 hover:bg-brand/25 text-brand-text px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
-            <Upload size={11} /> Import Excel
+            <Upload size={12} /> Import Excel
             <input type="file" accept=".xlsx,.xls" className="hidden"
               onChange={e => { const f = e.target.files?.[0]; if (f) parseExpenseImportExcel(f); e.target.value = ''; }} />
           </label>
@@ -185,7 +185,7 @@ export default function ExpensesPage() {
           <Receipt size={14} className="text-fg/75" />
           <h3 className="text-sm font-black text-fg uppercase tracking-wider">Recent Expenses</h3>
           {(expenseList?.expenses || []).length > 0 && (
-            <button onClick={exportExpensesPDF} className="ml-auto flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition"><Download size={11}/> PDF</button>
+            <button onClick={exportExpensesPDF} className="ml-auto flex items-center gap-1.5 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition"><Download size={12}/> PDF</button>
           )}
         </div>
         {(expenseList?.expenses || []).length === 0 ? (

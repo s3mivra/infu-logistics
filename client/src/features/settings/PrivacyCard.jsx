@@ -121,10 +121,10 @@ export default function PrivacyCard({ apiFetch, can }) {
           )}
           <div className="flex flex-wrap gap-2">
             <button onClick={exportData} disabled={!canExport || busy === 'export'} title={canExport ? 'Everything held about them, as a spreadsheet' : 'Needs the Export All permission'} className={`${btn} bg-white/10 text-fg`}>
-              <Download size={13} /> {busy === 'export' ? 'Exporting…' : 'Export (Excel)'}
+              <Download size={14} /> {busy === 'export' ? 'Exporting…' : 'Export (Excel)'}
             </button>
             <button onClick={() => setEraseOpen((o) => !o)} className={`${btn} bg-red-700 text-white`}>
-              <Eraser size={13} /> Erase…
+              <Eraser size={14} /> Erase…
             </button>
           </div>
           {eraseOpen && (

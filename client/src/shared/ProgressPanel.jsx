@@ -54,8 +54,8 @@ export default function ProgressPanel() {
         return (
           <div key={t.id} className={`pointer-events-auto rounded-xl border shadow-2xl px-3 py-2.5 bg-sidebar-bg ${t.endedAt ? (t.ok ? 'border-success/40' : 'border-red-500/50') : lag ? 'border-amber-500/50' : 'border-white/15'}`}>
             <div className="flex items-center gap-2">
-              {!t.endedAt ? (lag ? <AlertTriangle size={15} className="text-warning shrink-0" /> : <Loader2 size={15} className="animate-spin text-brand-text shrink-0" />)
-                : t.ok ? <CheckCircle size={15} className="text-success shrink-0" /> : <XCircle size={15} className="text-danger shrink-0" />}
+              {!t.endedAt ? (lag ? <AlertTriangle size={16} className="text-warning shrink-0" /> : <Loader2 size={16} className="animate-spin text-brand-text shrink-0" />)
+                : t.ok ? <CheckCircle size={16} className="text-success shrink-0" /> : <XCircle size={16} className="text-danger shrink-0" />}
               <span className="text-xs font-bold text-fg flex-1 truncate" title={t.label}>{t.label}</span>
               <span className="text-[10px] text-fg/60 tabular-nums shrink-0">
                 {pct !== null && !t.endedAt ? `${pct}% · ` : ''}{secs}s

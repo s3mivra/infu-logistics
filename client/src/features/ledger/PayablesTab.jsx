@@ -73,7 +73,7 @@ export default function PayablesTab({
           {apData?.outstandingBalance > 0 && (
             <button onClick={() => setApPayModal(true)}
               className="flex items-center gap-2 px-5 py-2.5 bg-brand text-on-brand rounded-xl font-bold text-sm hover:bg-brand/90 transition shadow-elev-1">
-              <CreditCard size={15}/> Record Supplier Payment
+              <CreditCard size={16}/> Record Supplier Payment
             </button>
           )}
         </div>

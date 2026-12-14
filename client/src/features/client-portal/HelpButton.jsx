@@ -41,7 +41,7 @@ export default function HelpButton() {
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label="Have a problem? Get help"
         className="fixed bottom-5 left-3 sm:left-5 z-40 flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white font-black text-xs px-3.5 py-2.5 rounded-full shadow-xl shadow-red-900/40 active:scale-95 transition">
-        <LifeBuoy size={15} /> {waiting ? 'Help is coming' : 'Need help?'}
+        <LifeBuoy size={16} /> {waiting ? 'Help is coming' : 'Need help?'}
       </button>
       {open && (
         <div className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Get help" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>

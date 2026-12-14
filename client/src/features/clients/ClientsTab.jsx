@@ -532,7 +532,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
     <div className="p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center shrink-0">
-          <Users size={19} className="text-brand-text" />
+          <Users size={20} className="text-brand-text" />
         </div>
         {/* A minimum width, so on a tablet the search box wraps to the next line
             instead of sliding over the title. */}
@@ -558,38 +558,38 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
         {can('clients.create') && (
           <button onClick={() => { setShowAdd(v => !v); setAddedLink(''); }} aria-expanded={showAdd}
             className={`flex items-center gap-1.5 text-[10px] px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition ${showAdd ? 'bg-brand text-on-brand' : 'bg-brand/10 hover:bg-brand/20 text-brand-text'}`}>
-            <UserPlus size={13} /> Add client
+            <UserPlus size={14} /> Add client
           </button>
         )}
         {canInvite && (
           <button onClick={() => { setShowInvite(v => !v); setInviteLink(''); }} aria-expanded={showInvite}
             className={`flex items-center gap-1.5 text-[10px] px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition ${showInvite ? 'bg-brand text-on-brand' : 'bg-brand/10 hover:bg-brand/20 text-brand-text'}`}>
-            <Link2 size={13} /> New client link
+            <Link2 size={14} /> New client link
           </button>
         )}
         <button onClick={() => downloadDataset?.('clients')}
           className="flex items-center gap-1.5 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition">
-          <Download size={13} /> Export
+          <Download size={14} /> Export
         </button>
         <button onClick={() => downloadDataset?.('clients', { template: true })}
           title="Blank workbook with the same columns"
           className="flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition">
-          <FileText size={13} /> Template
+          <FileText size={14} /> Template
         </button>
         <label className={`flex items-center gap-1.5 text-[10px] border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2.5 rounded-xl font-bold uppercase tracking-wider transition ${importing ? 'opacity-40 pointer-events-none' : 'cursor-pointer'}`}>
-          <Upload size={13} /> {importing ? 'Reading…' : 'Import'}
+          <Upload size={14} /> {importing ? 'Reading…' : 'Import'}
           <input type="file" accept=".xlsx,.xls,.csv" className="hidden"
             onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; importClients(f); }} />
         </label>
         {isSuperAdmin && <button onClick={mergeWalkInCopies} disabled={mergingCopies}
           title="Find Walk-in records that copy a client's name and merge each into that client"
           className="flex items-center gap-1.5 text-[10px] border border-amber-400/40 text-warning hover:bg-amber-400/10 px-3 py-2.5 rounded-xl font-black uppercase tracking-wider transition disabled:opacity-40">
-          <Link2 size={13} /> {mergingCopies ? 'Merging…' : 'Merge Walk-in copies'}
+          <Link2 size={14} /> {mergingCopies ? 'Merging…' : 'Merge Walk-in copies'}
         </button>}
         <button onClick={load} disabled={loading}
           className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-fg/70 hover:text-fg flex items-center justify-center transition disabled:opacity-40"
           aria-label="Refresh clients">
-          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 
@@ -697,7 +697,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                   className={`border-b border-white/5 cursor-pointer hover:bg-white/5 transition ${c.overLimit ? 'bg-red-500/5' : ''}`}>
                   <td className="py-3 px-4 font-bold text-fg">
                     <span className="inline-flex items-center gap-2">
-                      {expanded === c._id ? <ChevronDown size={13} className="text-fg/65" /> : <ChevronRight size={13} className="text-fg/65" />}
+                      {expanded === c._id ? <ChevronDown size={14} className="text-fg/65" /> : <ChevronRight size={14} className="text-fg/65" />}
                       {c.name}
                       {!c.isActive && <span className="text-[10px] font-black bg-white/10 text-fg/65 px-1.5 py-0.5 rounded uppercase">Inactive</span>}
                       {c.overLimit && <span className="text-[10px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase">Over</span>}
@@ -795,15 +795,15 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                               setupUrl ? (
                                 <button onClick={() => copyText(setupUrl)} title="Setup link - works until the client finishes setup"
                                   className={`${chip} bg-brand/10 hover:bg-brand/20 text-brand-text`}>
-                                  <Link2 size={13} /> Copy setup link
+                                  <Link2 size={14} /> Copy setup link
                                 </button>
                               ) : signInUrl ? (
                                 <button onClick={() => copyText(signInUrl)} className={`${chip} border border-white/15 text-fg/80 hover:bg-white/5`}>
-                                  <Link2 size={13} /> Copy sign-in link
+                                  <Link2 size={14} /> Copy sign-in link
                                 </button>
                               ) : (isSuperAdmin || can('clients.invite')) ? (
                                 <button onClick={() => newSetupLink(c)} className={`${chip} border border-white/15 text-fg/80 hover:bg-white/5`}>
-                                  <Link2 size={13} /> New setup link
+                                  <Link2 size={14} /> New setup link
                                 </button>
                               ) : (
                                 <span className="text-[10px] font-bold text-fg/65">No setup link - ask the owner for one</span>
@@ -817,7 +817,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                             )}
                             {data.showMoney && (
                               <button onClick={() => openStatement(c)} className={`${chip} bg-brand/10 hover:bg-brand/20 text-brand-text`}>
-                                <FileText size={13} /> Statement of account
+                                <FileText size={14} /> Statement of account
                               </button>
                             )}
                             {isSuperAdmin && (
@@ -826,12 +826,12 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                             {can('clients.edit') && (
                               <button onClick={() => downloadClientRecord(apiFetch, c)} title="Everything held about this client, in one file - for when they ask"
                                 className={`${chip} border border-white/15 text-fg/80 hover:bg-white/5`}>
-                                <Download size={13} /> Their record
+                                <Download size={14} /> Their record
                               </button>
                             )}
                             {can('clients.delete') && orders[c._id] && orders[c._id].length === 0 && (
                               <button onClick={() => deleteClient(c)} className={`${chip} border border-danger/40 text-danger hover:bg-danger/10 ml-auto`}>
-                                <Trash2 size={13} /> Delete client
+                                <Trash2 size={14} /> Delete client
                               </button>
                             )}
                           </div>
@@ -1016,19 +1016,19 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                     Nothing is sent from here, and no mail account is set up in the app. */}
                 <button onClick={emailStatement} disabled={!soa} title={soa && !soa.client.email ? 'This client has no email on file - you can type the address in your mail app' : 'Open your mail app with this statement'}
                   className="flex items-center gap-2 bg-white/5 hover:bg-white/10 text-fg/80 disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl transition">
-                  <Mail size={15} /> Email
+                  <Mail size={16} /> Email
                 </button>
                 <button onClick={printStatement} disabled={!soa}
                   className="flex items-center gap-2 bg-brand text-on-brand disabled:opacity-50 font-bold text-sm px-4 py-2 rounded-xl hover:bg-brand-dark transition">
-                  <FileText size={15} /> Print
+                  <FileText size={16} /> Print
                 </button>
                 <button onClick={pdfStatement} disabled={!soa}
                   className="flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white disabled:opacity-50 font-black text-sm px-4 py-2 rounded-xl transition shadow">
-                  <FileText size={15} /> PDF
+                  <FileText size={16} /> PDF
                 </button>
                 <button onClick={excelStatement} disabled={!soa}
                   className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 font-black text-sm px-4 py-2 rounded-xl transition shadow">
-                  <FileText size={15} /> Excel
+                  <FileText size={16} /> Excel
                 </button>
               </div>
             </div>

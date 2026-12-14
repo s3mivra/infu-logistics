@@ -428,7 +428,7 @@ export default function InventoryTab({ ctx }) {
                 <div className="flex flex-wrap gap-2 mb-4">
                   {/* Search */}
                   <div className="relative flex-1 min-w-[160px]">
-                    <Search size={13} className="absolute left-2.5 top-1/3 -translate-y-1/2 text-fg/70 pointer-events-none" />
+                    <Search size={14} className="absolute left-2.5 top-1/3 -translate-y-1/2 text-fg/70 pointer-events-none" />
                     <input
                       type="text"
                       value={invSearch}
@@ -489,7 +489,7 @@ export default function InventoryTab({ ctx }) {
                       onClick={() => { setInvSearch(''); setInvCategoryFilter(''); setInvSort('name-asc'); setInvNoCostOnly?.(false); }}
                       className="px-3 py-2 rounded-lg bg-white hover:bg-accent border hover:border-white text-gray-900 hover:text-on-brand text-xs font-bold transition flex items-center gap-1"
                     >
-                      <X size={11} /> Reset
+                      <X size={12} /> Reset
                     </button>
                   )}
                 </div>
@@ -1124,7 +1124,7 @@ export default function InventoryTab({ ctx }) {
                         <div>
                           <p className="text-[10px] text-fg/70 uppercase font-bold tracking-widest mb-1">Audit Status</p>
                           <p className={`text-sm font-black flex items-center gap-1 ${isComplete ? 'text-success' : 'text-warning'}`}>
-                            {isComplete ? <><CheckCircle size={13} /> All Items Counted</> : <><AlertTriangle size={13} /> {itemsCounted} / {inventory.length} Counted</>}
+                            {isComplete ? <><CheckCircle size={14} /> All Items Counted</> : <><AlertTriangle size={14} /> {itemsCounted} / {inventory.length} Counted</>}
                           </p>
                         </div>
                         <div className="border-l borderwhite/10 pl-6">
@@ -1193,7 +1193,7 @@ export default function InventoryTab({ ctx }) {
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
                 {lowItems.length > 0 && (
                   <div className="bg-red-900/5 border border-red-500/30 rounded-xl p-4">
-                    <h4 className="text-danger font-black uppercase tracking-wider text-xs mb-2 flex items-center gap-1.5"><AlertTriangle size={13} /> Low Stock Alerts</h4>
+                    <h4 className="text-danger font-black uppercase tracking-wider text-xs mb-2 flex items-center gap-1.5"><AlertTriangle size={14} /> Low Stock Alerts</h4>
                     <div className="space-y-1">
                       <PagedList items={lowItems} size={10} label="items" render={i => {
                         const d = itemDisplay(i);
@@ -1216,7 +1216,7 @@ export default function InventoryTab({ ctx }) {
                 {watch.length > 0 && (
                   <div className="bg-orange-900/5 border border-orange-500/30 rounded-xl p-4 space-y-2">
                     <h4 className="text-caution font-black uppercase tracking-wider text-xs flex items-center gap-1.5">
-                      <Clock size={13} /> Expiry Watch
+                      <Clock size={14} /> Expiry Watch
                       <span className="ml-auto text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded">{watch.length}</span>
                     </h4>
                     {watch.filter(i => i._days < 0).length > 0 && <p className="text-[10px] text-danger font-black uppercase tracking-wider">{watch.filter(i => i._days < 0).length} Expired - log spoilage</p>}

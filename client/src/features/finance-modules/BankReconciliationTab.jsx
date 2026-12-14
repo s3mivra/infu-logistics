@@ -117,7 +117,7 @@ export default function BankReconciliationTab() {
                     <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${
                       r.status === 'Reconciled' ? 'text-success bg-green-400/10' : 'text-warning bg-amber-400/10'
                     }`}>
-                      {r.status === 'Reconciled' ? <Lock size={9} /> : <Unlock size={9} />}{r.status}
+                      {r.status === 'Reconciled' ? <Lock size={10} /> : <Unlock size={10} />}{r.status}
                     </span>
                   </td>
                   <td className="px-3 py-2.5 text-right">
@@ -332,7 +332,7 @@ function Worksheet({ id, onBack, apiFetch }) {
 
         {!live.reconciles && !closed && (
           <p className="flex items-start gap-2 text-[11px] text-warning mt-3 max-w-2xl">
-            <AlertCircle size={13} className="shrink-0 mt-0.5" />
+            <AlertCircle size={14} className="shrink-0 mt-0.5" />
             <span>
               Still out by {peso(Math.abs(live.difference))}. Tick the items the statement shows. If something
               on the statement is not in the ledger at all - a bank charge, interest - book it as its own

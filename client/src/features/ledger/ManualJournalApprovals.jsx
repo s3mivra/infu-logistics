@@ -55,11 +55,11 @@ export default function ManualJournalApprovals({ apiFetch, can, peso, onPosted, 
               </div>
               <div className="flex gap-1.5 shrink-0">
                 <button type="button" onClick={() => setOpen(o => ({ ...o, [d._id]: !o[d._id] }))} className="px-2 py-1 rounded-lg bg-white/5 text-fg/80 text-[11px] font-bold flex items-center gap-1">
-                  Lines {open[d._id] ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+                  Lines {open[d._id] ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                 </button>
                 {canApprove && <>
-                  <button type="button" disabled={busy === d._id} onClick={() => act(d, 'approve')} className="px-2.5 py-1 rounded-lg bg-green-500/15 text-success text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><CheckCircle size={11} /> Post</button>
-                  <button type="button" disabled={busy === d._id} onClick={() => act(d, 'reject')} className="px-2.5 py-1 rounded-lg bg-red-500/10 text-danger text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><XCircle size={11} /> Reject</button>
+                  <button type="button" disabled={busy === d._id} onClick={() => act(d, 'approve')} className="px-2.5 py-1 rounded-lg bg-green-500/15 text-success text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><CheckCircle size={12} /> Post</button>
+                  <button type="button" disabled={busy === d._id} onClick={() => act(d, 'reject')} className="px-2.5 py-1 rounded-lg bg-red-500/10 text-danger text-[11px] font-bold flex items-center gap-1 disabled:opacity-50"><XCircle size={12} /> Reject</button>
                 </>}
               </div>
             </div>

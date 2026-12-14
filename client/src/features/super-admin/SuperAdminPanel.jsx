@@ -72,7 +72,7 @@ const UserCard = memo(({ user, isSelected, onSelect, onEdit, onDelete }) => {
             ? 'bg-brand border-brand' : 'border-fg/60 hover:border-brand'}`}
         aria-label={isSelected ? 'Deselect' : 'Select'}
       >
-        {isSelected && <Check size={11} className="text-white" strokeWidth={3} />}
+        {isSelected && <Check size={12} className="text-white" strokeWidth={3} />}
       </button>
 
       <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 ${meta.bg} ${meta.text}`}>
@@ -107,7 +107,7 @@ const UserCard = memo(({ user, isSelected, onSelect, onEdit, onDelete }) => {
           </button>
         </div>
       ) : (
-        <Lock size={13} className="text-fg/65 flex-shrink-0" />
+        <Lock size={14} className="text-fg/65 flex-shrink-0" />
       )}
     </div>
   );
@@ -161,7 +161,7 @@ function SidebarNav({ items = NAV_ITEMS, activeSection, onSectionChange, onPOS, 
           >
             <Icon size={16} />
             {label}
-            {activeSection === id && <ChevronRight size={13} className="ml-auto" />}
+            {activeSection === id && <ChevronRight size={14} className="ml-auto" />}
           </button>
         ))}
       </nav>
@@ -1004,7 +1004,7 @@ export default function SuperAdminPanel() {
             disabled={loginLoading}
             className="w-full bg-brand hover:bg-brand-dark text-on-brand font-black py-3 rounded-xl transition shadow-lg shadow-brand/20 uppercase tracking-widest text-sm flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            {loginLoading ? <Loader2 size={15} className="animate-spin" /> : <Lock size={15} />}
+            {loginLoading ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />}
             {loginLoading ? 'Authenticating…' : 'Authenticate'}
           </button>
 
@@ -1104,7 +1104,7 @@ export default function SuperAdminPanel() {
               onClick={openCreateModal}
               className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-4 py-2.5 rounded-xl transition shadow-lg shadow-brand/20 text-sm flex-shrink-0"
             >
-              <Plus size={15} />
+              <Plus size={16} />
               New User
             </button>
           )}
@@ -1113,7 +1113,7 @@ export default function SuperAdminPanel() {
               onClick={openClientCreate}
               className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-4 py-2.5 rounded-xl transition shadow-lg shadow-brand/20 text-sm flex-shrink-0"
             >
-              <Plus size={15} />
+              <Plus size={16} />
               New Client
             </button>
           )}
@@ -1329,7 +1329,7 @@ export default function SuperAdminPanel() {
                 <div key={r.name} className="bg-white/5 border border-white/5 px-5 py-4 rounded-xl">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <Lock size={13} className="text-fg/70" />
+                      <Lock size={14} className="text-fg/70" />
                       <span className="font-bold text-fg text-sm">{r.name}</span>
                       <span className="text-fg/65 text-xs">{r.permissions.length} permissions</span>
                     </div>
@@ -1356,7 +1356,7 @@ export default function SuperAdminPanel() {
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <Tag size={13} className="text-brand-text" />
+                      <Tag size={14} className="text-brand-text" />
                       <span className="font-bold text-fg text-sm">{r.name}</span>
                       <span className="text-fg/65 text-xs">{(r.permissions?.length || 0)} permission{(r.permissions?.length === 1 ? '' : 's')}</span>
                     </div>
@@ -1415,7 +1415,7 @@ export default function SuperAdminPanel() {
             disabled={!batchRole || batchLoading}
             className="flex items-center gap-1.5 bg-brand/20 hover:bg-brand/30 text-brand-text font-bold px-3 py-1.5 rounded-lg text-sm transition disabled:opacity-40"
           >
-            {batchLoading ? <Loader2 size={13} className="animate-spin" /> : <UserCheck size={13} />}
+            {batchLoading ? <Loader2 size={14} className="animate-spin" /> : <UserCheck size={14} />}
             Apply
           </button>
           <button
@@ -1423,7 +1423,7 @@ export default function SuperAdminPanel() {
             disabled={batchLoading}
             className="flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-danger font-bold px-3 py-1.5 rounded-lg text-sm transition disabled:opacity-40"
           >
-            <Trash2 size={13} />
+            <Trash2 size={14} />
             Revoke
           </button>
           <button
@@ -1431,7 +1431,7 @@ export default function SuperAdminPanel() {
             className="p-1 text-fg/65 hover:text-fg transition"
             aria-label="Clear selection"
           >
-            <X size={17} />
+            <X size={18} />
           </button>
         </div>
       )}
@@ -1729,14 +1729,14 @@ export default function SuperAdminPanel() {
                 className="p-2 rounded-xl text-fg/65 hover:text-fg hover:bg-white/10 transition"
                 aria-label="Close modal"
               >
-                <X size={17} />
+                <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleSubmitModal} className="p-6 space-y-4">
               {formErrors.general && (
                 <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3">
-                  <AlertCircle size={13} className="flex-shrink-0 mt-0.5" />
+                  <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
                   <span>{formErrors.general}</span>
                 </div>
               )}
@@ -1757,7 +1757,7 @@ export default function SuperAdminPanel() {
                 />
                 {formErrors.name && (
                   <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5">
-                    <AlertCircle size={11} />{formErrors.name}
+                    <AlertCircle size={12} />{formErrors.name}
                   </p>
                 )}
               </div>
@@ -1782,12 +1782,12 @@ export default function SuperAdminPanel() {
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-fg/65 hover:text-fg/70 transition"
                     aria-label={form.showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {form.showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    {form.showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
                 {formErrors.password && (
                   <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5">
-                    <AlertCircle size={11} />{formErrors.password}
+                    <AlertCircle size={12} />{formErrors.password}
                   </p>
                 )}
               </div>
@@ -1950,7 +1950,7 @@ export default function SuperAdminPanel() {
           <div className="my-auto bg-sidebar-bg border border-red-500/20 rounded-2xl shadow-2xl w-full max-w-sm p-6 animate-fade-in">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
-                <Trash2 size={17} className="text-danger" />
+                <Trash2 size={18} className="text-danger" />
               </div>
               <div>
                 <h2 className="font-black text-fg">Remove User?</h2>
@@ -1996,14 +1996,14 @@ export default function SuperAdminPanel() {
                 </p>
               </div>
               <button onClick={closeClientModal} className="p-2 rounded-xl text-fg/65 hover:text-fg hover:bg-white/10 transition" aria-label="Close">
-                <X size={17} />
+                <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleClientSubmit} className="p-6 space-y-4 overflow-y-auto custom-scrollbar">
               {clientFormError && (
                 <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3">
-                  <AlertCircle size={13} className="flex-shrink-0 mt-0.5" />
+                  <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
                   <span>{clientFormError}</span>
                 </div>
               )}
@@ -2050,7 +2050,7 @@ export default function SuperAdminPanel() {
                     onClick={() => setClientForm(f => ({ ...f, showPassword: !f.showPassword }))}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-fg/65 hover:text-fg/70 transition"
                   >
-                    {clientForm.showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    {clientForm.showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
@@ -2382,7 +2382,7 @@ export default function SuperAdminPanel() {
           <div className="my-auto bg-sidebar-bg border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-6 animate-fade-in">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center flex-shrink-0">
-                <KeyRound size={17} className="text-brand-text" />
+                <KeyRound size={18} className="text-brand-text" />
               </div>
               <div>
                 <h2 className="font-black text-fg">Reset Password</h2>
@@ -2403,7 +2403,7 @@ export default function SuperAdminPanel() {
                     className="p-2 rounded-lg text-fg/70 hover:text-fg hover:bg-white/10 transition"
                     aria-label="Copy password"
                   >
-                    <Copy size={15} />
+                    <Copy size={16} />
                   </button>
                 </div>
                 <p className="text-[10px] text-fg/65 mb-4 leading-relaxed">
@@ -2421,7 +2421,7 @@ export default function SuperAdminPanel() {
                 </p>
                 {resetPwModal.error && (
                   <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-danger text-xs font-bold px-3 py-2.5 rounded-xl">
-                    <AlertCircle size={13} className="flex-shrink-0" /> {resetPwModal.error}
+                    <AlertCircle size={14} className="flex-shrink-0" /> {resetPwModal.error}
                   </div>
                 )}
                 <div>

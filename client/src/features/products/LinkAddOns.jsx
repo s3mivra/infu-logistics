@@ -144,11 +144,11 @@ export default function LinkAddOns({ addOns = [], products = [], categories = []
         <div className="flex gap-2 pt-3">
           <button type="button" onClick={() => run('detach')} disabled={busy || !detachGain}
             className="flex items-center gap-1.5 border border-white/15 text-fg/80 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-50">
-            <Unlink size={13} /> Remove from these
+            <Unlink size={14} /> Remove from these
           </button>
           <button type="button" onClick={() => run('attach')} disabled={busy || !attachGain}
             className="flex items-center gap-1.5 bg-brand hover:bg-brand-dark text-on-brand px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider disabled:opacity-50">
-            <Link2 size={13} /> Attach
+            <Link2 size={14} /> Attach
           </button>
         </div>
       </div>

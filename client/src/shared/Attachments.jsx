@@ -65,7 +65,7 @@ export default function Attachments({ entity, entityId, apiFetch, canAttach = fa
   return (
     <div className="mt-3">
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-[10px] font-bold text-fg/70 uppercase tracking-widest flex items-center gap-1"><Paperclip size={11} /> {title}{rows?.length ? ` (${rows.length})` : ''}</span>
+        <span className="text-[10px] font-bold text-fg/70 uppercase tracking-widest flex items-center gap-1"><Paperclip size={12} /> {title}{rows?.length ? ` (${rows.length})` : ''}</span>
         {canAttach && (
           <>
             <input ref={input} type="file" accept={ACCEPT} className="hidden" onChange={e => upload(e.target.files?.[0])} aria-label={`Attach a document to this ${entity}`} />

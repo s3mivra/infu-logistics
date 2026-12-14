@@ -130,13 +130,13 @@ export default function CommandPalette({ open, onClose }) {
                 </span>
                 {c.hint && <span className="block text-fg/70 text-xs mt-0.5">{c.hint}</span>}
               </span>
-              {i === sel && <CornerDownLeft size={13} className="text-brand-text shrink-0" />}
+              {i === sel && <CornerDownLeft size={14} className="text-brand-text shrink-0" />}
             </button>
           ))}
         </div>
 
         <div className="px-4 py-2 border-t border-white/10 flex items-center gap-3 text-[10px] text-fg/65 font-bold uppercase tracking-wider">
-          <Command size={11} /> Ctrl+K anywhere
+          <Command size={12} /> Ctrl+K anywhere
           <span className="ml-auto hidden sm:inline">↑↓ to move · Enter to open</span>
         </div>
       </div>

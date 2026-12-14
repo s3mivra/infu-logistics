@@ -85,7 +85,7 @@ export default function WithholdingTaxTab() {
 
       {t.outstanding > 0 && (
         <p className="flex items-start gap-2 text-[11px] text-warning bg-amber-400/5 border border-amber-400/20 rounded-xl px-4 py-3">
-          <AlertCircle size={13} className="shrink-0 mt-0.5" />
+          <AlertCircle size={14} className="shrink-0 mt-0.5" />
           <span>
             {peso(t.outstanding)} is being held on the BIR's behalf. Record the remittance as a journal
             entry debiting the withholding account and crediting cash - this screen will then show it as

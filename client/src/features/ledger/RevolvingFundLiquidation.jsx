@@ -98,7 +98,7 @@ export default function RevolvingFundLiquidation({ apiFetch, fund, onChanged }) 
         <button onClick={load} title="Refresh" aria-label="Refresh"
           className="h-9 w-9 rounded-lg bg-white/5 hover:bg-white/10 text-fg/75 flex items-center justify-center"><RefreshCw size={14} className={loading ? 'animate-spin' : ''} /></button>
         <button onClick={exportXlsx} disabled={!data?.rows?.length}
-          className="h-9 px-3 rounded-lg bg-accent text-on-brand text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-40"><Download size={13} /> Excel</button>
+          className="h-9 px-3 rounded-lg bg-accent text-on-brand text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-40"><Download size={14} /> Excel</button>
       </div>
 
       {data?.error && <p className="px-6 py-4 text-danger text-sm">{data.error}</p>}

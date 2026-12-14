@@ -43,7 +43,7 @@ export default function HelpTip({ screen }) {
     <div className="relative shrink-0" ref={ref}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Help for this screen" title="Help for this screen"
         className="flex items-center justify-center bg-white/5 text-fg/75 border border-white/10 p-2 rounded-xl hover:bg-white/10 hover:text-fg transition">
-        <HelpCircle size={15} />
+        <HelpCircle size={16} />
       </button>
       {open && (
         <div role="dialog" aria-label="Help for this screen"

@@ -54,7 +54,7 @@ export default function HomeTab({ apiFetch, can, go, navigate, user, isSuperAdmi
           <p className="text-sm text-fg/70">Here is what needs you today.</p>
         </div>
         <button type="button" onClick={load} disabled={loading} className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-white/5 border border-white/10 text-fg/80 hover:text-fg disabled:opacity-50">
-          <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
       </div>
 
