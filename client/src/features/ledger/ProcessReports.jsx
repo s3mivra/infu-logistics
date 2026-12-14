@@ -462,7 +462,7 @@ export function ClosingChecklist({ apiFetch, can }) {
                   </button>
                 ) : i.status === 'done' ? <CheckCircle size={16} className="text-success mt-1 shrink-0" /> : <AlertTriangle size={16} className={`${i.blocking ? 'text-danger' : 'text-amber-400'} mt-1 shrink-0`} />}
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-fg">{i.label}{i.blocking && i.status !== 'done' ? <span className="ml-2 text-[10px] text-danger uppercase">blocks close</span> : null}{i.manual ? <span className="ml-2 text-[10px] text-fg/60 uppercase">tick when done</span> : null}</p>
+                  <p className="text-sm font-bold text-fg">{i.label}{i.blocking && i.status !== 'done' ? <span className="ml-2 text-[10px] text-danger uppercase whitespace-nowrap">blocks close</span> : null}{i.manual ? <span className="ml-2 text-[10px] text-fg/60 uppercase whitespace-nowrap">tick when done</span> : null}</p>
                   <p className="text-xs text-fg/70">{i.detail}</p>
                 </div>
               </li>

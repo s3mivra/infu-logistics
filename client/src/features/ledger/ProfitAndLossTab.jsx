@@ -14,7 +14,7 @@ export default function ProfitAndLossTab({
         <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:justify-between border-b border-white/10 pb-4">
           <div>
             <h3 className="text-2xl font-black text-fg">Profit &amp; Loss Statement</h3>
-            <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-1">Non-VAT Registered</p>
+            <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-1 whitespace-nowrap">Non-VAT Registered</p>
           </div>
           <div className="flex flex-wrap gap-2 items-end">
             <RangePresets value={pnlRange} onChange={r => setPnlRange(p => ({ ...p, ...r }))} onRun={fetchPnl} />

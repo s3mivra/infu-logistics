@@ -492,3 +492,19 @@ svg.lucide[width="22"], svg.lucide[width="24"], svg.lucide[width="26"],
 svg.lucide[width="28"] { stroke-width: 1.75; }
 svg.lucide[width="32"], svg.lucide[width="36"], svg.lucide[width="40"],
 svg.lucide[width="48"] { stroke-width: 1.5; }
+
+/* Short labels never break onto a second line. A two-word button, badge or
+   column title split across lines ("SUBMIT &" / "LOCK EOD") reads like a
+   typo. These stay whole; the row around them wraps or scrolls instead. */
+button.uppercase, [role="tab"], th, span.rounded-full, .nowrap-label,
+h2, h3 { white-space: nowrap; }
+/* A heading that is genuinely too long for its box ends in an ellipsis
+   rather than pushing the layout wider. */
+h2, h3 { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Small all-caps badges ("CASH IN BANK", "3 SUB") and the little caption
+   over a figure ("ITEMS WITH VARIANCE") stay on one line too; a caption
+   that truly has no room ends in an ellipsis. Longer all-caps notes, which
+   are not badges or captions, still wrap normally. */
+span[class~="text-[10px]"][class~="uppercase"][class*="rounded"],
+span[class~="text-[10px]"][class~="uppercase"][class~="tracking-widest"] { white-space: nowrap; }
+p[class~="text-[10px]"][class~="uppercase"][class~="mb-1"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

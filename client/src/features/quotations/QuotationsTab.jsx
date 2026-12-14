@@ -119,7 +119,7 @@ export default function QuotationsTab() {
           ['Accepted', counts.accepted, 'text-success'],
         ].map(([label, val, cls]) => (
           <div key={label} className="bg-sidebar-bg border border-white/10 rounded-xl p-3">
-            <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
+            <p className="text-[10px] font-black uppercase tracking-wider sm:tracking-widest text-fg/70 truncate" title={label}>{label}</p>
             <p className={`text-lg font-black tabular-nums ${cls}`}>{val ?? 0}</p>
           </div>
         ))}

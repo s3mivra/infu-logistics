@@ -986,7 +986,7 @@ export default function InventoryTab({ ctx }) {
                             <td className="py-4 w-[40%]">
                               <p className="font-bold text-white">{item.itemName}</p>
                               <p className="text-[15px] text-white font-mono mt-1 tabular-nums">
-                                Start: {fmt(calculatedStartDisplay)} {eff.unit}  <span className="p-1 font-bold rounded text-green-600 bg-white">In: +{fmt(realInDisplay)}</span> <span className="p-1 font-bold rounded bg-white font-bold text-red-600">Out: −{fmt(realOutDisplay)}</span>
+                                Start: {fmt(calculatedStartDisplay)} {eff.unit}  <span className="p-1 font-bold rounded text-green-600 bg-white whitespace-nowrap">In: +{fmt(realInDisplay)}</span> <span className="p-1 font-bold rounded bg-white font-bold text-red-600 whitespace-nowrap">Out: −{fmt(realOutDisplay)}</span>
                               </p>
                               
                               {hasInput && variance !== 0 && !isLocked && (

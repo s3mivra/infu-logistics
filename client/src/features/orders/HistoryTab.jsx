@@ -149,7 +149,7 @@ export default function HistoryTab({ ctx }) {
             <div className="bg-surface border border-white/10 rounded-xl overflow-hidden">
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-3">
                 <h3 className="text-fg font-black uppercase tracking-wider text-sm">Staff Hours</h3>
-                <span className="text-[10px] text-fg/70 font-bold">{clockEntriesTotal} records</span>
+                <span className="text-[10px] text-fg/70 font-bold whitespace-nowrap">{clockEntriesTotal} records</span>
                 <button onClick={exportTimesheetsPDF} className="ml-auto text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 <button onClick={() => fetchClockEntries(1)} className="flex items-center gap-2 text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
                   <RefreshCw size={12} /> Load
@@ -197,7 +197,7 @@ export default function HistoryTab({ ctx }) {
               <div className="p-4 border-b border-white/10 flex justify-between items-center">
                 <h3 className="text-fg font-black uppercase tracking-wider text-sm">Shift History Archive</h3>
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] text-fg/70 font-bold uppercase">{shiftHistoryTotal} records</span>
+                  <span className="text-[10px] text-fg/70 font-bold uppercase whitespace-nowrap">{shiftHistoryTotal} records</span>
                   <button onClick={exportShiftHistoryPDF} className="text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 </div>
               </div>

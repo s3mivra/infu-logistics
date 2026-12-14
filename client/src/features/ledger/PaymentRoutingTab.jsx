@@ -27,7 +27,7 @@ export default function PaymentRoutingTab({
       const customSubsAvailable = allEligible.filter(a => a.code && /\d{3,}\d{3}/.test(a.code) && !['111000','112000','113000','120000','220000'].includes(a.code)).length;
       return (
         <div className="bg-surface border border-white/10 rounded-2xl p-6 space-y-4">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-xl font-black text-fg flex items-center gap-2"><CreditCard size={18} className="text-brand-text"/> Payment Method Routing</h3>
               <p className="text-fg/70 text-xs font-bold uppercase tracking-widest mt-1">
