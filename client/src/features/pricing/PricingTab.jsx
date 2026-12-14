@@ -755,7 +755,7 @@ export default function PricingTab({ ctx }) {
               <h3 className="text-xl font-bold text-brand-text flex items-center gap-2">
                 <Tag size={18} /> Market Segment Pricing
               </h3>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
               <button onClick={exportPriceTiersPDF} className="text-[10px] bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition shrink-0">Export PDF</button>
               {/* Bulk pricing round-trip: download the sheet (Code, Product, one
                   column per tier prefilled with its current rate), edit prices
@@ -767,14 +767,14 @@ export default function PricingTab({ ctx }) {
                 <input type="file" accept=".xlsx,.xls" className="hidden"
                   onChange={e => { const f = e.target.files?.[0]; if (f) parsePriceTierExcel(f); e.target.value = ''; }} />
               </label>
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/70 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Search name or code…"
                   value={tierSearch}
                   onChange={e => handleTierSearchChange(e.target.value)}
-                  className="bg-page-bg border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-fg outline-none focus:border-accent w-56"
+                  className="bg-page-bg border border-white/10 rounded-lg pl-8 pr-3 py-2 text-xs text-fg outline-none focus:border-accent w-full sm:w-56"
                 />
               </div>
               </div>

@@ -7785,8 +7785,8 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             <div className="shrink-0"><NotificationBell /></div>
             <button onClick={() => window.location.reload()} title="Reload the app - you stay signed in, and the till's cart is kept" aria-label="Reload the app" data-testid="reload-app"
               className="shrink-0 p-2 rounded-xl bg-white/5 text-fg/75 border border-white/10 hover:bg-white/10 hover:text-fg transition"><RefreshCw size={14} /></button>
-            <button onClick={e => { e.preventDefault(); BUSINESS_TYPE === 'log' ? handleCopyPortalLink() : handleShowQR(); }} className="shrink-0 flex items-center gap-2 bg-brand/20 text-brand-text border border-brand/30 px-3 py-2 rounded-xl font-bold text-xs hover:bg-brand/30 transition">
-              <QrCode size={14} /> {BUSINESS_TYPE === 'log' ? 'Portal' : 'QR'}
+            <button onClick={e => { e.preventDefault(); BUSINESS_TYPE === 'log' ? handleCopyPortalLink() : handleShowQR(); }} aria-label={BUSINESS_TYPE === 'log' ? 'Copy the client portal link' : 'Show the order QR'} className="shrink-0 flex items-center gap-2 bg-brand/20 text-brand-text border border-brand/30 px-3 py-2 rounded-xl font-bold text-xs hover:bg-brand/30 transition">
+              <QrCode size={14} /><span className="hidden sm:inline">{BUSINESS_TYPE === 'log' ? 'Portal' : 'QR'}</span>
             </button>
             {/* Settings and Log Out are in the navigation drawer too; on a phone the
                 bar ran out of room for them and squeezed the business name away. */}
