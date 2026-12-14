@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import mongoose from 'mongoose';
 import request from 'supertest';
-import { bootApp, makeUser, loginStaff } from './helpers/harness.js';
+import { bootApp, makeUser, makeClient, loginStaff, loginClient } from './helpers/harness.js';
 import { setMailTransportForTests } from '../lib/mailer.js';
 
 let ctx, app, staffTok, bossTok;
@@ -40,6 +40,7 @@ describe('forgot password', () => {
   it('emails a link that sets a new password once', async () => {
     const r = await request(app).post('/api/auth/forgot-password').send({ name: 'resetstaff' });
     expect(r.body.success).toBe(true);
+    expect(r.body.message).toContain('s***@example.com');
     expect(sent).toHaveLength(1);
     expect(sent[0].to).toBe('staff@example.com');
     const token = tokenFrom(sent[0]);
@@ -72,5 +73,20 @@ describe('forgot password', () => {
     const r = await request(app).post('/api/auth/reset-password').send({ token, password: 'later-pass-9' });
     expect(r.status).toBe(400);
     expect(r.body.error).toMatch(/expired/);
+  });
+});
+
+describe('clients', () => {
+  it('get a link to the email from sign-up and can set a new password', async () => {
+    await makeClient({ username: 'resetclient', password: 'client-old-1' });
+    await mongoose.model('ClientAccount').updateOne({ username: 'resetclient' }, { $set: { email: 'buyer@shop.ph' } });
+    const r = await request(app).post('/api/client-auth/forgot-password').send({ name: 'ResetClient' });
+    expect(r.body.message).toContain('b***@shop.ph');
+    expect(sent[0].to).toBe('buyer@shop.ph');
+    expect(String(sent[0].text)).toContain('/client-login?reset=');
+    const token = tokenFrom(sent[0]);
+    expect((await request(app).post('/api/client-auth/reset-password').send({ token, password: 'client-new-22' })).body.success).toBe(true);
+    expect(await loginClient(app, 'resetclient', 'client-new-22')).toBeTruthy();
+    expect((await request(app).post('/api/client-auth/login').send({ username: 'resetclient', password: 'client-old-1' })).status).toBe(401);
   });
 });
