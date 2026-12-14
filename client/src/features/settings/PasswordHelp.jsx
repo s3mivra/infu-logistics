@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 
 // On the sign-in screen: "Forgot password?" emails a one-time link to the
 // address saved in Settings → Email; opening that link (…/?reset=<token>)
@@ -23,12 +24,12 @@ export default function PasswordHelp({ apiUrl, base = '/api/auth' }) {
     if (token) { try { window.history.replaceState({}, '', window.location.pathname); } catch { /* leave the URL */ } }
   };
   const ask = async (e) => {
-    e.preventDefault(); setBusy(true);
+    e.preventDefault(); e.stopPropagation(); setBusy(true);
     const d = await post(apiUrl, `${base}/forgot-password`, { name: name.trim() });
     setMsg({ text: d.message || d.error || '', ok: !!d.success }); setBusy(false);
   };
   const reset = async (e) => {
-    e.preventDefault();
+    e.preventDefault(); e.stopPropagation();
     if (pw !== pw2) return setMsg({ text: 'The two passwords do not match.', ok: false });
     setBusy(true);
     const d = await post(apiUrl, `${base}/reset-password`, { token, password: pw });
@@ -40,7 +41,10 @@ export default function PasswordHelp({ apiUrl, base = '/api/auth' }) {
     <>
       <button type="button" onClick={() => { setMode('forgot'); setMsg({ text: '', ok: false }); }}
         className="mt-4 text-xs text-fg/70 hover:text-fg underline">Forgot password?</button>
-      {mode && (
+      {/* Portalled: the client login renders this inside its own <form>, and a
+          form nested in a form is dropped by the browser - "Send link" then
+          submitted the sign-in form and reloaded the page. */}
+      {mode && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={() => !busy && close()}>
           <form onSubmit={mode === 'reset' ? reset : ask} onClick={(e) => e.stopPropagation()}
             className="bg-sidebar-bg border border-white/10 p-6 rounded-2xl w-full max-w-sm text-center" role="dialog" aria-modal="true" aria-labelledby="pw-help-title">
@@ -67,7 +71,8 @@ export default function PasswordHelp({ apiUrl, base = '/api/auth' }) {
               )}
             </div>
           </form>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
