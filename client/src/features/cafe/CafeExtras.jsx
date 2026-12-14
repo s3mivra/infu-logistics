@@ -20,8 +20,8 @@ const Empty = ({ children }) => <p className="text-fg/65 text-sm text-center p-8
 const Tile = ({ label, value, hint }) => (
   <Card className="px-4 py-3">
     <p className="text-[10px] font-black uppercase tracking-wider text-fg/65">{label}</p>
-    <p className="text-xl font-black tabular-nums text-fg mt-0.5">{value}</p>
-    {hint && <p className="text-[10px] text-fg/65 mt-0.5">{hint}</p>}
+    <p className="text-xl font-black tabular-nums text-fg mt-1">{value}</p>
+    {hint && <p className="text-[10px] text-fg/65 mt-1">{hint}</p>}
   </Card>
 );
 const when = (d) => new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -193,7 +193,7 @@ export function LoyaltyDialog({ apiFetch, onClose }) {
           <div className="space-y-3">
             {!found && <p className="text-xs text-fg/70">No card for this number yet. The first stamp starts one.</p>}
             <input value={name} onChange={e => setName(e.target.value)} placeholder="Name (optional)" aria-label="Customer name" maxLength={80} className={`${input} w-full`} />
-            <div className="flex flex-wrap gap-1.5" aria-label={`${card.onCard} of ${card.perReward} stamps`}>
+            <div className="flex flex-wrap gap-2" aria-label={`${card.onCard} of ${card.perReward} stamps`}>
               {Array.from({ length: card.perReward }, (_, i) => (
                 <span key={i} className={`w-7 h-7 rounded-full border flex items-center justify-center ${i < card.onCard ? 'bg-brand border-brand text-on-brand' : 'border-white/20 text-fg/30'}`}><Star size={14} /></span>
               ))}
@@ -353,7 +353,7 @@ export function RateOrder({ apiUrl, orderId }) {
       <p className="text-sm font-black text-fg text-center">How was your order?</p>
       <div className="flex justify-center gap-1" role="radiogroup" aria-label="Rating">
         {[1, 2, 3, 4, 5].map(n => (
-          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n === 1 ? '' : 's'}`} onClick={() => setRating(n)} className="p-1.5">
+          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star${n === 1 ? '' : 's'}`} onClick={() => setRating(n)} className="p-2">
             <Star size={30} className={n <= rating ? 'text-brand-text fill-current' : 'text-fg/30'} />
           </button>
         ))}
