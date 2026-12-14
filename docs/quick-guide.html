@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>INFU Quick Guide</title>
+<meta name="description" content="INFU quick guide: orders, payments, reports and daily rules on 4 pages.">
+<meta property="og:title" content="INFU Quick Guide">
+<style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 297mm; height: 210mm; page-break-after: always; overflow: hidden; position: relative; background: #f8fafc; padding: 0 12mm 10mm; }
+.page:last-child { page-break-after: auto; }
+h1 { margin: 0 -12mm 6mm; padding: 6mm 12mm 5mm; color: #fff; font-size: 26pt; font-weight: 800; letter-spacing: -.5px; display: flex; align-items: baseline; gap: 5mm;
+  }
+h1 small { font-size: 12pt; font-weight: 500; opacity: .9; margin-left: auto; background: rgba(255,255,255,.18); padding: 1.5mm 4mm; border-radius: 20px; }
+.page::after { content: "INFU Quick Guide"; position: absolute; bottom: 4mm; left: 12mm; font-size: 8pt; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+h2 { font-size: 12pt; margin: 0 0 3mm; color: #1e3a8a; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 2mm; }
+h2::before { content: ""; width: 4mm; height: 4mm; border-radius: 1mm; background: #2563eb; }
+.sec { background: #fff; border-radius: 4mm; padding: 4.5mm 5mm; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 0 0 1px #e2e8f0; margin-bottom: 5mm; }
+.flow { display: flex; align-items: stretch; gap: 1.5mm; }
+.f { flex: 1; text-align: center; background: #f1f5f9; border-radius: 3mm; padding: 3mm 1mm; font-size: 10pt; font-weight: 700; color: #334155; }
+.f svg { width: 12mm; height: 12mm; display: block; margin: 0 auto 1.5mm; }
+.arr { align-self: center; font-size: 14pt; color: #94a3b8; }
+.card { background: #18181b; color: #eee; border-radius: 4mm; padding: 4mm 5mm; font-size: 10pt; border-left: 4px solid #22c55e; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.card .no { font-weight: 800; font-size: 13pt; letter-spacing: .5px; }
+.pill { display: inline-block; border-radius: 9px; padding: .6mm 2.8mm; font-size: 9pt; font-weight: 700; margin: 0 1mm 1mm 0; }
+.p-b { background: #1e3a8a; color: #bfdbfe; } .p-g { background: #14532d; color: #bbf7d0; } .p-y { background: #78350f; color: #fde68a; }
+.it { border-bottom: 1px solid #2e2e33; padding: 1.6mm 0; display: flex; justify-content: space-between; }
+.it s { color: #777; } .ok { color: #4ade80; font-weight: 700; font-size: 9pt; }
+.btn { border-radius: 2mm; padding: 2mm; text-align: center; font-weight: 800; font-size: 9.5pt; margin-top: 2mm; }
+.callout { display: block; }
+.notes { font-size: 12pt; }
+.notes div { margin-bottom: 4mm; padding-left: 10mm; position: relative; line-height: 1.3; }
+.notes b.k { position: absolute; left: 0; top: 0; width: 7.5mm; height: 7.5mm; border-radius: 50%; color: #fff; text-align: center; font: 800 10.5pt/7.5mm "Segoe UI"; }
+.box { border-radius: 4mm; padding: 4mm 5mm; font-size: 11.5pt; display: flex; gap: 4mm; align-items: center; background: #ecfdf5; box-shadow: inset 0 0 0 1.5px #34d399; }
+.box svg { width: 11mm; height: 11mm; flex: none; }
+.warn { background: #fef2f2; box-shadow: inset 0 0 0 1.5px #f87171; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.one { grid-template-columns: 1fr !important; }
+.tile { background: #fff; border-radius: 3.5mm; padding: 3.5mm; display: flex; gap: 3mm; align-items: center; font-size: 10pt; color: #475569; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 0 0 1px #e2e8f0; }
+.tile svg { width: 12mm; height: 12mm; flex: none; }
+.tile b { display: block; font-size: 11.5pt; color: #0f172a; }
+.bar { height: 7mm; border-radius: 2mm; display: inline-block; vertical-align: middle; }
+.legend span { margin-right: 3mm; }
+
+/* polish */
+body { font-family: "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif; }
+.page { display: flex; flex-direction: column; padding-bottom: 14mm; background: #f8fafc; }
+.page > .cols { flex: 1; min-height: 0; }
+.cols { align-items: stretch; }
+.cols > div { display: flex; flex-direction: column; }
+
+.cols > div > .sec:last-child { margin-bottom: 0; }
+h1 { background: var(--a); border-bottom: 3mm solid var(--d); font-size: 30pt; padding: 7mm 12mm 6mm; position: relative; }
+h1::before { content: attr(data-n); position: absolute; right: 12mm; top: 50%; transform: translateY(-50%); font-size: 30pt; font-weight: 900; background: #fff; color: var(--a); width: 18mm; height: 18mm; line-height: 18mm; text-align: center; border-radius: 50%; }
+h1 small { margin-right: 26mm; background: var(--d) !important; opacity: 1 !important; }
+h2 { color: var(--d); } h2::before { background: var(--a); }
+.sec { padding: 5mm 6mm; border-radius: 5mm; }
+.f { font-size: 11pt; background: var(--soft); color: var(--d); }
+.f svg { width: 12mm; height: 12mm; }
+.notes { font-size: 13pt; } .notes div { margin-bottom: 3.5mm; }
+.tile { font-size: 11pt; } .tile b { font-size: 13pt; }
+.box { font-size: 13pt; margin-top: 0; }
+
+.page::after { content: "INFU QUICK GUIDE  ·  " attr(data-p) " / 4"; color: #64748b; font-weight: 600; }
+.p1 { --d:#1e3a8a; --a:#2563eb; --l:#38bdf8; --soft:#e0ecff; }
+.p2 { --d:#065f46; --a:#059669; --l:#34d399; --soft:#d1fae5; }
+.p3 { --d:#4c1d95; --a:#7c3aed; --l:#c084fc; --soft:#ede9fe; }
+.p4 { --d:#9a3412; --a:#ea580c; --l:#fbbf24; --soft:#ffedd5; }
+
+.sec { box-shadow: none; border: 1.5px solid #e2e8f0; border-top: 2mm solid var(--a); }
+.tile { box-shadow: none; border: 1.5px solid #e2e8f0; border-left: 2mm solid var(--a); }
+.f { border: 1.5px solid var(--l); }
+.box { box-shadow: none; border: 1.5px solid #34d399; border-left: 3mm solid #059669; }
+.warn { border: 1.5px solid #f87171; border-left: 3mm solid #dc2626; }
+.p1 { --l:#93c5fd; } .p2 { --l:#6ee7b7; } .p3 { --l:#c4b5fd; } .p4 { --l:#fdba74; }
+
+/* rules pass */
+.tile, .sec { border-color: var(--l) !important; }                      /* shades of one hue */
+.sec { border-top-color: var(--a) !important; }
+.tile { border-left-color: var(--a) !important; }
+.card { box-shadow: 0 6px 16px color-mix(in srgb, var(--d) 35%, transparent); } /* tinted shadow */
+.f, .pill, .btn, h1 small, .tile b { white-space: nowrap; }               /* one-line labels */
+.page::after { font-size: 9.5pt; font-weight: 700; color: var(--d); }      /* no thin small text */
+.tile, .f, .notes, .it, .pill { font-weight: 500; }
+.tile b, .f { font-weight: 700; }
+.page { overflow-x: hidden; }
+.q { margin-left: -0.45em; }                                              /* hanging quote */
+.box svg, .tile svg, .f svg { flex: none; }
+.cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; align-items: start; }
+.grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: stretch; }
+.tile b { white-space: normal; }                                      /* fewer alignment lines */
+</style></head><body>
+
+<!-- reusable icons -->
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="cart" viewBox="0 0 24 24"><path fill="none" stroke="#1d4ed8" stroke-width="2" d="M3 4h2l2.5 11h11L21 7H7"/><circle cx="9" cy="19" r="1.6" fill="#1d4ed8"/><circle cx="17" cy="19" r="1.6" fill="#1d4ed8"/></symbol>
+  <symbol id="cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="#16a34a" stroke-width="2"/></symbol>
+  <symbol id="pot" viewBox="0 0 24 24"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><path d="M9 3c0 2 2 2 2 4M13 3c0 2 2 2 2 4" stroke="#1d4ed8" stroke-width="2" fill="none"/></symbol>
+  <symbol id="truck" viewBox="0 0 24 24"><rect x="1" y="6" width="13" height="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><path d="M14 9h4l4 4v3h-8z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><circle cx="6" cy="18" r="2" fill="#d97706"/><circle cx="18" cy="18" r="2" fill="#d97706"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#16a34a"/><path d="M7 12l3.5 3.5L17 9" stroke="#fff" stroke-width="2.5" fill="none"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="#fff" stroke="#1d4ed8" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#1d4ed8" stroke-width="2"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M12 2L22 20H2z" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><path d="M12 9v5" stroke="#dc2626" stroke-width="2.5"/><circle cx="12" cy="17" r="1.3" fill="#dc2626"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="#fde68a" stroke="#d97706" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="#fde68a" stroke="#d97706" stroke-width="2"/></symbol>
+  <symbol id="split" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#dcfce7"/><path d="M12 12V2a10 10 0 0 1 9.5 13z" fill="#fca5a5"/><circle cx="12" cy="12" r="10" fill="none" stroke="#475569" stroke-width="1.5"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><path d="M3 7l9 4 9-4M12 11v10" stroke="#7c3aed" stroke-width="2" fill="none"/></symbol>
+  <symbol id="branch" viewBox="0 0 24 24"><path d="M3 21V9l5-4 5 4v12zM13 21V12h8v9z" fill="#e0e7ff" stroke="#4338ca" stroke-width="2"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z" fill="#fff" stroke="#475569" stroke-width="2"/><path d="M8 10h8M8 14h8M8 18h5" stroke="#475569" stroke-width="2"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A8 8 0 1 1 9 4a6 6 0 0 0 11 11z" fill="#c7d2fe" stroke="#4338ca" stroke-width="2"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/><path d="M3 6l9 7 9-7" stroke="#ea580c" stroke-width="2" fill="none"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.5" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/><path d="M12.5 12H22M18 12v4M21 12v3" stroke="#ea580c" stroke-width="2" fill="none"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11A8 8 0 0 0 5 7M4 13a8 8 0 0 0 15 4" stroke="#1d4ed8" stroke-width="2.5" fill="none"/><path d="M5 2v5h5M19 22v-5h-5" stroke="#1d4ed8" stroke-width="2.5" fill="none"/></symbol>
+ </defs>
+</svg>
+
+<!-- PAGE 1 -->
+<div class="page p1" data-p="1">
+<h1 data-n="01">1 · Orders <small>Order → Customer</small></h1>
+<div class="sec"><div class="flow">
+ <div class="f"><svg><use href="#cart"/></svg>Take order</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#cash"/></svg>Payment</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#pot"/></svg>Preparing</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#truck"/></svg>Give items</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#check"/></svg>Complete</div>
+</div></div>
+
+<div class="cols"><div><div class="sec"><h2>The order card</h2>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between"><span class="no">ORD-2026-A2151</span><span style="text-align:right;font-size:9pt;color:#aaa">Dec 10, 04:46 PM<br><b style="color:#4ade80">Billed Dec 11, 09:00 AM</b></span></div>
+  <div style="font-weight:700;margin:1mm 0">GRANDE PANDESAL <span style="color:#999;font-weight:400">· Client Order</span></div>
+  <span class="pill p-b">Preparing</span><span class="pill p-b">Rev 2 · History</span>
+  <div style="margin-top:3mm">
+   <div class="it"><s>8x COMMERCIAL BLEND</s><span class="ok">✓ GIVEN</span></div>
+   <div class="it"><s>3x VANILLA POWDER</s><span class="ok">✓ GIVEN</span></div>
+   <div class="it"><span>5x DARK CHOCO</span><span style="color:#93c5fd;font-size:9pt;font-weight:700">TAP TO GIVE</span></div>
+  </div>
+  <div class="btn" style="border:1px solid #d97706;color:#fcd34d">▣ GIVE PARTIAL</div>
+  <div class="btn" style="background:#16a34a;color:#fff">✓ COMPLETE ORDER</div>
+  <div class="btn" style="border:1px solid #dc2626;color:#f87171">Drop order</div>
+ </div></div></div>
+ <div><div class="sec"><h2>What to tap</h2><div class="notes">
+  <div><b class="k" style="background:#64748b">1</b><b>Grey date</b> = entered</div>
+  <div><b class="k" style="background:#16a34a">2</b><b><span class="q">"</span>Billed"</b> (green) = completed.<br>Prints on bill &amp; DR.</div>
+  <div><b class="k" style="background:#1d4ed8">3</b>Tap item → <b>GIVEN</b></div>
+  <div><b class="k" style="background:#d97706">4</b><b>Give partial</b> = some now, rest later</div>
+  <div><b class="k" style="background:#16a34a">5</b>All given → <b>Complete</b></div>
+  <div><b class="k" style="background:#dc2626">6</b>Wrong order? <b>Drop</b> before giving</div>
+ </div></div>
+<div class="sec"><h2>Status colors</h2>
+<span class="pill p-y" style="font-size:11pt">Reserved</span> waiting &nbsp;
+<span class="pill p-b" style="font-size:11pt">Preparing</span> being made &nbsp;
+<span class="pill p-y" style="font-size:11pt">Partially Fulfilled</span> some given &nbsp;
+<span class="pill p-g" style="font-size:11pt">Completed</span> done
+</div></div></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page p2" data-p="2">
+<h1 data-n="02">2 · Payments <small>Paid or owed?</small></h1>
+<div class="cols"><div><div class="sec"><h2>Payment types</h2><div class="grid one">
+ <div class="tile" style="border-color:#16a34a"><svg><use href="#cash"/></svg><div><b>Cash · Bank · GCash</b>Paid now ✓</div></div>
+ <div class="tile" style="border-color:#d97706"><svg><use href="#person"/></svg><div><b>On Account / Credit</b>Not paid yet. Customer owes (A/R)</div></div>
+ <div class="tile"><svg><use href="#split"/></svg><div><b>Split</b>2+ ways.<br>Cash 500 + Credit 1,200</div></div>
+ <div class="tile"><svg><use href="#doc"/></svg><div><b>Check / QR</b>Reference no. <b style="display:inline;font-size:10.5pt;color:#dc2626">required</b></div></div>
+ <div class="tile"><svg><use href="#branch"/></svg><div><b>Stock Transfer → branch</b>NOT a sale. Goes to <b style="display:inline;font-size:10.5pt">Due from Affiliates</b>.</div></div>
+</div></div></div>
+<div><div class="sec"><h2>Collecting what customers owe</h2>
+<div class="flow">
+ <div class="f"><svg><use href="#person"/></svg>A/R page<br>find customer</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#cash"/></svg>Record Collection<br>(can split)</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#check"/></svg>Save<br>balance goes down</div>
+</div></div>
+<div class="sec"><h2>Many at once (superadmin)</h2>
+<div class="flow">
+ <div class="f"><svg><use href="#doc"/></svg>Export</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#doc"/></svg>Fill payment</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#refresh"/></svg>Import</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#cal"/></svg>Review</div><div class="arr">➜</div>
+ <div class="f"><svg><use href="#check"/></svg>Post</div>
+</div></div>
+<div class="box"><svg><use href="#person"/></svg><div><b>On Account / Credit</b> is not cash.<br>It's money the customer still owes.</div></div>
+</div></div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page p3" data-p="3">
+<h1 data-n="03">3 · Reports <small>Pick date range first</small></h1>
+<div class="sec"><div class="flow">
+ <div class="f">Today</div><div class="f">This week</div><div class="f" style="border-color:#1d4ed8;background:#dbeafe">This month</div><div class="f">Last month</div><div class="f">Custom</div>
+</div></div>
+<div class="cols"><div><div class="sec"><h2>Sales by payment type</h2>
+<div style="font-size:11pt">
+ <div style="margin-bottom:2mm"><span class="bar" style="width:30mm;background:#16a34a"></span> &nbsp;<b>Cash / Bank / GCash</b> — money in</div>
+ <div style="margin-bottom:2mm"><span class="bar" style="width:20mm;background:#d97706"></span> &nbsp;<b>On Account / Credit (A/R)</b> — still owed</div>
+ <div><span class="bar" style="width:8mm;background:#94a3b8"></span> &nbsp;<b>Collected on account</b> — old debts paid</div>
+</div></div>
+<div class="sec"><h2>Gross Sales Profit Summary</h2>
+<svg viewBox="0 0 400 110" style="width:100%;height:36mm">
+ <rect x="10" y="20" width="80" height="80" fill="#1d4ed8"/><text x="50" y="14" text-anchor="middle" font-size="12" font-weight="700">Sales</text>
+ <text x="100" y="65" font-size="20">−</text>
+ <rect x="120" y="45" width="80" height="55" fill="#94a3b8"/><text x="160" y="39" text-anchor="middle" font-size="12" font-weight="700">Cost</text>
+ <text x="210" y="65" font-size="20">=</text>
+ <rect x="230" y="70" width="70" height="30" fill="#16a34a"/><text x="265" y="64" text-anchor="middle" font-size="12" font-weight="700">Gross profit</text>
+ <text x="305" y="90" font-size="16">−exp</text>
+ <rect x="345" y="82" width="45" height="18" fill="#15803d"/><text x="367" y="76" text-anchor="middle" font-size="12" font-weight="700">Net</text>
+</svg></div><div class="box"><svg><use href="#doc"/></svg><div><b>PDF</b> = print &nbsp;·&nbsp; <b>Excel</b> = edit</div></div></div>
+<div><div class="sec"><h2>Other reports</h2>
+<div class="grid">
+ <div class="tile"><svg><use href="#person"/></svg><div><b>A/R</b>Who owes. "Balance forwarded" = from earlier months</div></div>
+ <div class="tile"><svg><use href="#box"/></svg><div><b>Inventory roll-forward</b>Begin → in → out → end</div></div>
+ <div class="tile"><svg><use href="#branch"/></svg><div><b>Due from Affiliates</b>What each branch owes</div></div>
+ <div class="tile"><svg><use href="#stop"/></svg><div><b>Books health</b>"Find the gap" if numbers don't match</div></div>
+ <div class="tile"><svg><use href="#doc"/></svg><div><b>Vouchers</b>Every payment out: bills, A/P, payroll. Check no. or ref</div></div>
+ <div class="tile"><svg><use href="#cash"/></svg><div><b>Collections</b>Every payment in, with its reference</div></div>
+</div>
+</div>
+
+</div></div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page p4" data-p="4">
+<h1 data-n="04">4 · Daily rules <small>Remember these</small></h1>
+<div class="sec"><h2>Which date counts?</h2>
+<svg viewBox="0 0 400 90" style="width:100%;height:22mm">
+ <line x1="20" y1="45" x2="380" y2="45" stroke="#94a3b8" stroke-width="3"/>
+ <circle cx="90" cy="45" r="10" fill="#94a3b8"/><text x="90" y="20" text-anchor="middle" font-size="13" font-weight="700">Dec 10</text><text x="90" y="78" text-anchor="middle" font-size="12">Order entered</text>
+ <circle cx="300" cy="45" r="13" fill="#16a34a"/><text x="300" y="20" text-anchor="middle" font-size="13" font-weight="700">Dec 11</text><text x="300" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#16a34a">Completed = sale day = bill date</text>
+</svg></div>
+<div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:5mm">
+ <div class="tile"><svg><use href="#moon"/></svg><div><b>Midnight close</b>Completed orders hide. Still in reports.</div></div>
+ <div class="tile"><svg><use href="#pot"/></svg><div><b>Open / Reserved</b>Stay on screen until done</div></div>
+ <div class="tile"><svg><use href="#cal"/></svg><div><b>Backdated sale</b>Keeps its date. Today's SRP. Lower = discount</div></div>
+ <div class="tile"><svg><use href="#box"/></svg><div><b>Receiving</b>Enter qty arrived.<br>120 / 120 = All here ✓</div></div>
+ <div class="tile"><svg><use href="#branch"/></svg><div><b>Stock to branch</b>Use Stock Transfer, not a sale</div></div>
+ <div class="tile"><svg><use href="#refresh"/></svg><div><b>Update all apps</b>Gets the newest version</div></div>
+ <div class="tile"><svg><use href="#mail"/></svg><div><b>Email setup (Owner)</b>Settings → Email → Mail account. Company Gmail + app password → Save → Send a test</div></div>
+ <div class="tile"><svg><use href="#person"/></svg><div><b>Your email</b>Settings → Email for password reset. Type yours → Save</div></div>
+ <div class="tile"><svg><use href="#key"/></svg><div><b>Forgot password?</b>Tap it on sign-in. Link comes by email, works 30 min, once</div></div>
+</div>
+<div class="box warn"><svg><use href="#stop"/></svg><div style="font-size:13pt"><b>Something wrong? Stop</b> - don't delete anything.<br>Send a screenshot and the order number <b>right away</b>.</div></div>
+</div>
+
+</body></html>
