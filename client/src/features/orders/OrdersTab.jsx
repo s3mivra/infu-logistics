@@ -141,7 +141,7 @@ function SendAsTransfer({ order, apiFetch, fetchOrders, pdfDeps, onOpenChange, i
       </label>
       {atCost && (atCost.error ? <p className="text-xs text-danger">{atCost.error}</p> : (
         <div className="rounded-lg border border-white/10 overflow-hidden">
-          <p className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-fg/70 bg-white/5">Goes out at cost, not the order's price</p>
+          <p className="px-2 py-2 text-[10px] font-black uppercase tracking-wider text-fg/70 bg-white/5">Sent at cost, not the sale price</p>
           {atCost.lines.map(l => (
             <div key={l.itemName} className="flex justify-between gap-2 px-2 py-1 text-xs border-t border-white/5">
               <span className="text-fg/85">{(() => { const v = shown(l); return <>{v.qty} {v.unit} {l.itemName}{l.onHand < l.qty && <span className="text-danger"> (only {v.have} {v.unit} on hand)</span>}</>; })()}</span>
@@ -1565,7 +1565,7 @@ export default function OrdersTab({ ctx }) {
                         {/* HEADER - number and actions on one line, then who and
                             how, then status. Only the chevron collapses. */}
                         <div className="px-4 pt-4 pb-3 flex flex-col gap-2">
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             {order.transferRef ? (
                               <span className="flex flex-col leading-tight">
                                 <span className="text-brand-text font-black text-sm whitespace-nowrap tabular-nums" title="Sent as a stock transfer">{order.transferRef}</span>
@@ -1587,7 +1587,7 @@ export default function OrdersTab({ ctx }) {
                                 </span>
                               </span>
                             ) : <span className="text-fg font-black text-sm whitespace-nowrap tabular-nums">{order.orderNumber}</span>}
-                            <div className="flex items-center gap-1 flex-shrink-0 text-fg/65">
+                            <div className="flex flex-wrap items-center justify-end gap-1 ml-auto min-w-0 text-fg/65">
                               {order.isParked && (
                                 <button onClick={() => resumeParked(order._id)} className="mr-1 px-3 py-1 bg-brand text-on-brand rounded-md text-[10px] font-black uppercase tracking-wider hover:bg-brand/90 transition flex items-center gap-1">
                                   <ShoppingCart size={12} /> Resume
@@ -2616,8 +2616,8 @@ export default function OrdersTab({ ctx }) {
                                       )}
                                       <div className="flex gap-2">
                                         {BUSINESS_TYPE === 'log' && (order.items?.length > 0) && (
-                                          <button onClick={() => openPartial(order)} className="flex-1 border border-amber-500/30 text-warning py-2 rounded-lg hover:bg-amber-500/10 font-bold text-[11px] transition">
-                                            Pay partial / part delivery
+                                          <button onClick={() => openPartial(order)} title="Pay part now, or deliver part of the order" className="flex-[2] whitespace-nowrap border border-amber-500/30 text-warning py-2 px-2 rounded-lg hover:bg-amber-500/10 font-bold text-[11px] transition">
+                                            Pay partial / delivery
                                           </button>
                                         )}
                                         <button onClick={() => updateStatus(order._id, 'Cancelled')} className="flex-1 border border-red-500/30 text-danger py-2 rounded-lg hover:bg-red-500/10 font-bold text-[11px] transition">
