@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Eye, EyeOff } from 'lucide-react';
 
 // On the sign-in screen: "Forgot password?" emails a one-time link to the
 // address saved in Settings → Email; opening that link (…/?reset=<token>)
@@ -18,6 +19,7 @@ export default function PasswordHelp({ apiUrl, base = '/api/auth' }) {
   const [pw2, setPw2] = useState('');
   const [msg, setMsg] = useState({ text: '', ok: false });
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
 
   const close = () => {
     setMode(''); setMsg({ text: '', ok: false }); setPw(''); setPw2('');
@@ -58,8 +60,12 @@ export default function PasswordHelp({ apiUrl, base = '/api/auth' }) {
             )}
             {mode === 'reset' && !msg.ok && (
               <>
-                <input type="password" className={box} placeholder="New password" aria-label="New password" autoComplete="new-password" minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus />
-                <input type="password" className={box} placeholder="Type it again" aria-label="Type the new password again" autoComplete="new-password" minLength={8} value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+                <input type={show ? 'text' : 'password'} className={box} placeholder="New password" aria-label="New password" autoComplete="new-password" minLength={8} value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus />
+                <input type={show ? 'text' : 'password'} className={box} placeholder="Type it again" aria-label="Type the new password again" autoComplete="new-password" minLength={8} value={pw2} onChange={(e) => setPw2(e.target.value)} required />
+                <button type="button" onClick={() => setShow((v) => !v)} aria-pressed={show}
+                  className="mb-3 inline-flex items-center gap-1 text-xs text-fg/70 hover:text-fg">
+                  {show ? <EyeOff size={14} /> : <Eye size={14} />}{show ? 'Hide password' : 'Show password'}
+                </button>
               </>
             )}
             <div className="flex gap-2">
