@@ -72,7 +72,7 @@ export default function StockMovement({ apiFetch, can }) {
   const rows = useMemo(() => {
     const term = q.trim().toLowerCase();
     return (data?.rows || []).filter(r => (filter === 'all' || r.class === filter || (filter === 'soon' && r.runOut))
-      && (!term || r.itemName.toLowerCase().includes(term) || r.itemCode.toLowerCase().includes(term)));
+      && (!term || String(r.itemName || '').toLowerCase().includes(term) || String(r.itemCode || '').toLowerCase().includes(term)));
   }, [data, filter, q]);
   // A new filter, search or period starts again at the first page.
   useEffect(() => { setPage(0); }, [data, filter, q, pageSize]);

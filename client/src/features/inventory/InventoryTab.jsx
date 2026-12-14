@@ -1270,7 +1270,7 @@ export default function InventoryTab({ ctx }) {
                       value={invForm.itemName}
                       onChange={e => {
                         const typed = e.target.value.toUpperCase();
-                        const match = inventory.find(i => i.itemName.toLowerCase() === typed.toLowerCase());
+                        const match = inventory.find(i => String(i.itemName || '').toLowerCase() === typed.toLowerCase());
                         setInvForm({...invForm, itemName: typed, unit: match ? match.unit : invForm.unit});
                       }}
                       className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-3 text-fg text-sm uppercase outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/15 transition placeholder:text-fg/65"
@@ -1278,7 +1278,7 @@ export default function InventoryTab({ ctx }) {
                     <datalist id="inventory-names">
                       {inventory.map(inv => <option key={inv._id} value={inv.itemName} />)}
                     </datalist>
-                    {inventory.some(i => i.itemName.toLowerCase() === invForm.itemName.toLowerCase().trim()) && (
+                    {inventory.some(i => String(i.itemName || '').toLowerCase() === String(invForm.itemName || '').toLowerCase().trim()) && (
                       <div className="mt-2 flex items-center gap-2 bg-accent/10 border border-accent/20 rounded-md px-2 py-1">
                         <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse flex-shrink-0" />
                         <p className="text-[10px] text-brand-text font-black uppercase tracking-wide">Restock - existing item</p>
@@ -1337,7 +1337,7 @@ export default function InventoryTab({ ctx }) {
                             className={`w-full bg-page-bg border rounded-lg px-3 py-3 text-sm outline-none transition-all ${isOverBudget ? 'border-red-500/50 text-danger focus:border-red-400 shadow-[0_0_10px_rgba(239,68,68,0.12)]' : 'border-white/10 text-fg focus:border-accent/50 focus:ring-1 focus:ring-accent/15'}`}
                           />
                           {(() => {
-                            const existingItem = inventory.find(i => i.itemName.toLowerCase() === invForm.itemName.toLowerCase().trim());
+                            const existingItem = inventory.find(i => String(i.itemName || '').toLowerCase() === String(invForm.itemName || '').toLowerCase().trim());
                             if (!existingItem || !invForm.costPerPack) return null;
                             const pack = packInfo(existingItem);
                             const packBase = pack.packBase || 1;

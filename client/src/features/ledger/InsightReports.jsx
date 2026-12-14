@@ -397,7 +397,7 @@ export function SupplierPricesReport({ apiFetch }) {
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const term = q.trim().toLowerCase();
   const shown = (data?.items || []).filter(i => (!onlyCompared || i.supplierCount > 1)
-    && (!term || i.itemName.toLowerCase().includes(term) || i.itemCode.toLowerCase().includes(term) || i.suppliers.some(s => s.supplier.toLowerCase().includes(term))));
+    && (!term || String(i.itemName || '').toLowerCase().includes(term) || String(i.itemCode || '').toLowerCase().includes(term) || i.suppliers.some(s => s.supplier.toLowerCase().includes(term))));
   const exportXlsx = () => data && saveSheets('supplier-prices.xlsx', [
     ['Prices', [['Item', 'Code', 'Unit', 'Supplier', 'Last price', 'Last ordered', 'Lowest', 'Highest', 'Orders', 'Cheapest now?'],
       ...shown.flatMap(i => i.suppliers.map(s => [i.itemName, i.itemCode, i.unit, s.supplier, s.lastCost, s.lastAt ? String(s.lastAt).slice(0, 10) : '', s.lowest, s.highest, s.orders, s.supplier === i.cheapest ? 'Yes' : '']))]],

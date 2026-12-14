@@ -676,7 +676,7 @@ export default function HubTab({ ctx }) {
                 const merged = new Map(); // itemName -> { unit, perBranch: {label: qty} }
                 for (const b of branches) {
                   for (const item of b.inv) {
-                    const key = item.itemName.toLowerCase();
+                    const key = String(item.itemName || '').toLowerCase();
                     if (!merged.has(key)) merged.set(key, { itemName: item.itemName, unit: item.unit, perBranch: {} });
                     merged.get(key).perBranch[b.label] = item.stockQty;
                   }

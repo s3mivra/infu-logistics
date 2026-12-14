@@ -586,7 +586,7 @@ export default function ProcurementTab({ ctx }) {
   // product. Otherwise it's a free-text quote for something they sell that we don't
   // stock yet; invId stays null.
   const onCatalogItemNameChange = (typed) => {
-    const match = inventory.find(i => i.itemName.toLowerCase() === typed.toLowerCase().trim());
+    const match = inventory.find(i => String(i.itemName || '').toLowerCase() === typed.toLowerCase().trim());
     setCatalogForm(f => ({
       ...f, itemName: typed,
       invId: match ? match._id : null,

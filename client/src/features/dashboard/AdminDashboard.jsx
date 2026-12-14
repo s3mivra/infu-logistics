@@ -4291,7 +4291,7 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
     const totalCost = qtyBought * costPerPack;
 
     // log: auto-append weight/vol suffix to name for new items
-    const existingItemCheck = inventory.find(i => i.itemName.toLowerCase() === itemNameClean.toLowerCase());
+    const existingItemCheck = inventory.find(i => String(i.itemName || '').toLowerCase() === itemNameClean.toLowerCase());
     if (BUSINESS_TYPE === 'log' && !existingItemCheck && invFormEff.unitPerPack && invFormEff.unit && invFormEff.unit !== 'pcs') {
       const wvSuffix = `${invFormEff.unitPerPack}${invFormEff.unit}`;
       if (!itemNameClean.toLowerCase().includes(wvSuffix.toLowerCase())) {
@@ -4300,7 +4300,7 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
     }
 
     // Check if the item already exists!
-    const existingItem = inventory.find(i => i.itemName.toLowerCase() === itemNameClean.toLowerCase());
+    const existingItem = inventory.find(i => String(i.itemName || '').toLowerCase() === itemNameClean.toLowerCase());
 
     // Resolve display unit → base unit + multiplier
     const resolved = resolveUnitFE(invFormEff.unit);
@@ -4565,7 +4565,7 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
         r.category = currentCategory;
         const resolved = resolveUnitFE(r.displayUnit);
         const newBaseQty = r.qty * resolved.mult;
-        const importKey = r.itemCode || r.itemName.toLowerCase();
+        const importKey = r.itemCode || String(r.itemName || '').toLowerCase();
 
         if (projected.has(importKey)) {
           // Repeat of the same item within this one file - always additive.
@@ -4577,7 +4577,7 @@ const updateStatus = async (orderId, newStatus, extra = {}) => {
 
         const existing = inventory.find(inv =>
           (r.itemCode && inv.itemCode && inv.itemCode === r.itemCode) ||
-          inv.itemName.toLowerCase() === r.itemName.toLowerCase()
+          String(inv.itemName || '').toLowerCase() === String(r.itemName || '').toLowerCase()
         );
         if (existing) {
           const oldDisplay = itemDisplay(existing);
