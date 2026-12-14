@@ -10,10 +10,11 @@
 //   reversal  DR 410000 net  DR 230300 VAT           CR cash/AR gross
 //
 // Non-VAT businesses (vatAmount 0) post exactly as before: one revenue line.
+import { roundMoney } from './money.js';
 export const OUTPUT_VAT = { code: '230300', name: 'Output VAT Payable' };
 export const INPUT_VAT = { code: '170300', name: 'Input VAT (Creditable)' };
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 
 // What an order's VAT is, as a share of one of its amounts. Used when only
 // part of a sale moves - a refunded line, a partly fulfilled delivery - so the

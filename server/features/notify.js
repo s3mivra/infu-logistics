@@ -24,8 +24,9 @@ import { mailConfigured, sendMail, isEmail, mailFrom, mailSource, setStoredMailC
 import { seal, open } from '../lib/secretBox.js';
 import { isInternalHost } from '../lib/netGuard.js';
 import { claimJob } from '../lib/jobLock.js';
+import { roundMoney } from '../lib/money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const peso = (n) => `PHP ${r2(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const SETTINGS_KEY = 'mailSettings';
 const DEFAULTS = { ownerEmail: '', dailySummary: false, lowStock: false, reminders: false, weeklyReport: false, monthlyReport: false, reminderDaysBefore: 3, sendHour: 20 };

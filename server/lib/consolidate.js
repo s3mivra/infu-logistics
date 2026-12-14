@@ -14,8 +14,9 @@
 // change them here too.
 
 import { sectionAncestor } from './chartOfAccounts.js';
+import { roundMoney } from './money.js';
 
-const r2 = (n) => +Number(n || 0).toFixed(2);
+const r2 = (n) => roundMoney(n);
 
 // Which P&L section an account belongs to. Returns null for balance-sheet
 // accounts, which are excluded from the P&L entirely.

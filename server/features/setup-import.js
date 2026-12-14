@@ -33,6 +33,7 @@ import {
 } from '../lib/setupBooks.js';
 import { OPENING_AR_STATUS } from '../lib/credit.js';
 import { OPEN_DEPOSIT_KINDS, openDepositKind } from '../lib/dataSets.js';
+import { roundMoney } from '../lib/money.js';
 
 const OPEN_DEPOSIT_REFS_KEY = 'openDepositRefs';   // Settings: rows already carried in
 
@@ -73,7 +74,7 @@ export default function registerSetupImport(ctx) {
   const canPost = [requireStaff, requirePermission('accounting.manage'), setupWindow];
   const fail = (req, res, err) => (captureError(req, err), res.status(500).json({ success: false, error: IS_PROD ? 'Internal server error' : err.message }));
   const text = (v) => String(v ?? '').trim();
-  const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const r2 = (n) => roundMoney(n);
   const rowsOf = (req, res) => {
     const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
     if (!rows.length) { res.status(400).json({ success: false, error: 'No rows to import.' }); return null; }

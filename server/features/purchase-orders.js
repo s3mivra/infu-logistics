@@ -25,6 +25,7 @@ const packBaseFor = (line, item) => itemPackBase({
 import { splitUpdate } from '../lib/changeApproval.js';
 import { rememberSupplierCosts } from '../lib/supplierCosts.js';
 import { hasPermission } from '../lib/authz.js';
+import { roundMoney } from '../lib/money.js';
 export default function registerPurchaseOrders(ctx) {
   const {
     app,
@@ -72,7 +73,7 @@ export default function registerPurchaseOrders(ctx) {
   const canDeleteProc = [requireStaff, requirePermission('procurement.delete')];
 
   // Round money to 2dp; guard against NaN from bad client input.
-  const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const money = (n) => roundMoney(n);
 
   // Recompute estTotal from ordered qty × unit cost across all lines.
   const estTotalOf = (lines) =>

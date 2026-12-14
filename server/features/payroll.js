@@ -27,6 +27,7 @@ import { commissionsFromDb } from '../lib/commissions.js';
 import { computeLine, mergeRules, readRules, PAY_FREQUENCIES } from '../lib/payrollCalc.js';
 
 import { atomic } from '../lib/atomicRoute.js';
+import { roundMoney } from '../lib/money.js';
 export default function registerPayroll(ctx) {
   const {
     app, mongoose, IS_PROD, log, BUSINESS_TYPE, tenantScope, logAudit, issueCheckVoucher,
@@ -39,7 +40,7 @@ export default function registerPayroll(ctx) {
   const canView = [enabled, requireStaff, requirePermission('payroll.view')];
   const canPost = [enabled, requireStaff, requirePermission('payroll.manage')];
 
-  const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const money = (n) => roundMoney(n);
   const isCashLike = (c) => /^(111|112|113|114)/.test(String(c || ''));
   const nameOf = (code, fallback) => acctMeta(code)?.name || fallback || code;
 

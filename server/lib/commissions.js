@@ -9,8 +9,9 @@
 // that fall to step 3: e.g. 2% on the first 50,000 and 4% on the rest.
 // Complimentary orders earn nothing - no revenue came in.
 
+import { roundMoney } from './money.js';
 export const COMMISSION_RULES_KEY = 'commissionRules';
-const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const money = (n) => roundMoney(n);
 const rateOk = (r) => Number.isFinite(Number(r)) && Number(r) >= 0 && Number(r) <= 100;
 
 /** Cleans what a person sent; returns { rules } or { error }. */

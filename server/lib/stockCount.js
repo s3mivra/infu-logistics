@@ -16,6 +16,7 @@
 //
 // Quantities are base units (g, ml, pcs), like every stock figure on the server.
 
+import { roundMoney } from './money.js';
 export const COUNT_CYCLE_KEY = 'countCycle';
 export const COUNT_CYCLE_DEFAULTS = {
   fastDays: 7,      // fast movers: weekly
@@ -92,7 +93,7 @@ export function varianceTotals(rows = []) {
     if (Math.abs(Number(r.variance) || 0) > 1e-9) withVariance += 1;
     if (v < 0) shortValue += v; else overValue += v;
   }
-  const r2 = (n) => Math.round(n * 100) / 100;
+  const r2 = (n) => roundMoney(n);
   return { counted: rows.length, withVariance, shortValue: r2(shortValue), overValue: r2(overValue), netValue: r2(shortValue + overValue) };
 }
 

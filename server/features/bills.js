@@ -13,6 +13,8 @@ import { threeWayMatch, normalizeInvoiceNo } from '../lib/threeWayMatch.js';
 import { hasPermission } from '../lib/authz.js';
 import { claimJob } from '../lib/jobLock.js';
 import { businessDateStr as todayKey } from '../lib/businessTime.js';
+import { missingReference } from '../lib/paymentRef.js';
+import { roundMoney } from '../lib/money.js';
 export default function registerBills(ctx) {
   const {
     app,
@@ -44,7 +46,7 @@ export default function registerBills(ctx) {
   const canViewAcct = [requireStaff, requirePermission('accounting.view')];
   const canPostAcct = [requireStaff, requirePermission('accounting.manage')];
 
-  const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const money = (n) => roundMoney(n);
 
   // Has this supplier already billed us under this invoice number? A rejected
   // bill does not count - it was never going to be paid. Returns the bill.
@@ -593,6 +595,7 @@ export default function registerBills(ctx) {
       if (outstanding <= 0) return res.status(409).json({ success: false, error: 'This bill is already fully paid.' });
 
       const { amount, payFromAccount, referenceNumber, paymentDate } = req.body || {};
+      { const noRef = missingReference({ accountCode: payFromAccount, reference: referenceNumber }); if (noRef) return res.status(400).json({ success: false, error: noRef }); }
       // Paid on another day (a bulk settlement from a sheet): booked on that day, never in the future.
       const paidOnRaw = /^\d{4}-\d{2}-\d{2}$/.test(String(paymentDate || '')) ? new Date(`${paymentDate}T12:00:00+08:00`) : null;
       const paidOn = paidOnRaw && paidOnRaw <= new Date() ? paidOnRaw : new Date();
@@ -736,6 +739,7 @@ export default function registerBills(ctx) {
       if (available <= 0) return res.status(409).json({ success: false, error: 'This supplier holds no credit to refund.' });
 
       const { amount, referenceNumber, note, intoAccount } = req.body || {};
+      { const noRef = missingReference({ accountCode: intoAccount, reference: referenceNumber }); if (noRef) return res.status(400).json({ success: false, error: noRef }); }
       const requested = money(amount !== undefined && amount !== null && amount !== '' ? amount : available);
       if (!requested || requested <= 0) return res.status(400).json({ success: false, error: 'Amount must be positive.' });
       if (requested > available + 0.01) {

@@ -17,6 +17,7 @@ import { captureError } from '../lib/errorLog.js';
 import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { hasPermission } from '../lib/authz.js';
 import { checkApproval } from '../lib/approval.js';
+import { roundMoney } from '../lib/money.js';
 
 export default function registerQuotations(ctx) {
   const {
@@ -29,7 +30,7 @@ export default function registerQuotations(ctx) {
   const canView = [requireStaff, requirePermission('orders.view')];
   const canQuote = [requireStaff, requirePermission('orders.manage')];
 
-  const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const money = (n) => roundMoney(n);
   const clientIdOf = (req) => req.user?.clientId || req.user?._id;
 
   // The total the business has actually quoted. Null prices mean the quote is

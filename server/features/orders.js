@@ -36,6 +36,7 @@ import { settleBatchPayment } from '../lib/batchReceivable.js';
 import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/stockMoves.js';
 import { syncTransferBooking } from '../lib/stockTransfer.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
+import { missingReference } from '../lib/paymentRef.js';
 export default function registerOrders(ctx) {
   // Every completed sale used to tell every open screen - dashboards, QR
   // phones, portals - to reload the catalogue (2026-11 audit, M112). The stock
@@ -2045,7 +2046,7 @@ async function refundCreditLines(order, amt, session) {
   if (landed.length) return refundFrom(landed, order, amt).map(a => ({ accountCode: a.code, accountName: a.name, debit: 0, credit: a.amount }));
   const one = debitAccountFor(order.paymentMethod);
   if (!((order.payments || []).length >= 2)) return [{ accountCode: one.code, accountName: one.name, debit: 0, credit: amt }];
-  const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const r2 = (n) => roundMoney(n);
   const owed = Math.max(0, r2((order.total || 0) - (order.arPaidAmount || 0) - (order.refundedAmount || 0)));
   const fromReceivable = Math.min(r2(amt), owed);
   const fromCash = r2(amt - fromReceivable);
@@ -3871,6 +3872,7 @@ app.post('/api/orders/:id/reservation-deposit', verifyToken, requireStaff, requi
     const method = String(req.body?.paymentMethod || 'Cash').trim().slice(0, 40) || 'Cash';
     const reference = String(req.body?.reference || '').trim().slice(0, 80);
     const acct = debitAccountFor(method);
+    { const noRef = missingReference({ accountCode: acct.code, method, reference }); if (noRef) return res.status(400).json({ success: false, error: noRef }); }
     const journalRef = await mkSeqRef('RSV');
     const lines = [
       { accountCode: acct.code, accountName: acct.name, debit: amount, credit: 0 },
@@ -4150,6 +4152,7 @@ app.post('/api/client-accounts/:id/credit/refund', verifyToken, requireStaff, re
 
     const isCashLike = (c) => /^(111|112|113)/.test(String(c || ''));
     const { amount, sourceAccount, referenceNumber, notes } = req.body || {};
+      { const noRef = missingReference({ accountCode: sourceAccount, reference: referenceNumber }); if (noRef) return res.status(400).json({ success: false, error: noRef }); }
     const requested = Math.round((amount !== undefined && amount !== null && amount !== '' ? Number(amount) : client.creditBalance) * 100) / 100;
     if (!requested || requested <= 0) return res.status(400).json({ success: false, error: 'Amount must be positive.' });
     if (requested > client.creditBalance + 0.01) return res.status(400).json({ success: false, error: `Only ₱${client.creditBalance.toFixed(2)} of credit is available to refund.` });

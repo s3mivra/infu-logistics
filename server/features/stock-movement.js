@@ -37,6 +37,7 @@ import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
 import { basePerPack } from '../lib/units.js';
 import { itemSuppliers } from '../lib/itemSuppliers.js';
 import { isTransferOrder, transferOrderFilter } from '../lib/stockTransfer.js';
+import { roundMoney } from '../lib/money.js';
 
 const SETTINGS_KEY = 'movementSettings';
 export const MOVEMENT_DEFAULTS = {
@@ -51,7 +52,7 @@ export const MOVEMENT_DEFAULTS = {
 };
 export const MOVEMENT_LIMITS = { fastPercentile: [50, 95], fastMinSoldDays: [1, 30], deadDays: [7, 365], coverDays: [1, 180], leadTimeDays: [0, 90], safetyDays: [0, 60], categoryMinSellers: [2, 100], spikeFactor: [2, 20] };
 const DAY = 86400000;
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const r3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 
 export function cleanMovementSettings(v = {}) {

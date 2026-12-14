@@ -434,7 +434,7 @@ export default function registerClients(ctx) {
       }
       moves.sort((a, b) => new Date(a.at) - new Date(b.at));
 
-      const r2 = (n) => Math.round(n * 100) / 100;
+      const r2 = (n) => roundMoney(n);
       // Brought forward: everything that happened before the window opened.
       let opening = 0;
       for (const m of moves) {

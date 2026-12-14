@@ -8,9 +8,10 @@
 //             missing; or the same but for a near name (CORP / INC.)
 //   regular   looks like the above, but it is how that customer always orders
 import { businessDateStr } from './businessTime.js';
+import { roundMoney } from './money.js';
 
 const DAY = 86400000;
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 export const nameKey = (s) => String(s || '').toUpperCase().normalize('NFKD').replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const SUFFIX = /\b(CORP|CORPORATION|INC|INCORPORATED|CO|COMPANY|OPC|LTD|LLC|ENTERPRISES?|TRADING)\b/g;
 export const nearKey = (s) => nameKey(s).replace(SUFFIX, ' ').replace(/\s+/g, ' ').trim();

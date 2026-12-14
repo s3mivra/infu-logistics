@@ -19,6 +19,7 @@ import { rollUpByLocation, parseBranchCode } from '../lib/branchCode.js';
 import { requirePermission as permit } from '../lib/authz.js';
 import { claimJob } from '../lib/jobLock.js';
 import { releaseCancelledOrderNumber } from '../lib/orderNumbers.js';
+import { roundMoney } from '../lib/money.js';
 
 const TENANT = (() => {
   const m = (process.env.MONGO_URI || '').match(/\/semivra_([^?/]+)/);
@@ -1571,7 +1572,7 @@ export default function registerHub(ctx) {
       // parent by prefix rather than naming each child keeps a branch's own
       // custom sub-account (112001 "BPI Main") inside the total.
       const NON_CASH_CURRENT = new Set(['118000']);
-      const r2 = (n) => +Number(n || 0).toFixed(2);
+      const r2 = (n) => roundMoney(n);
       const balanceOf = (rows, pred, sign) => r2(rows.reduce((t, r) => {
         if (!pred(String(r.code))) return t;
         const d = Number(r.debit || 0), c = Number(r.credit || 0);

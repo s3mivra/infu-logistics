@@ -3,6 +3,7 @@
 // the same way as any other, so the reports tell the two apart here:
 //   - sales and "sold" counts leave transfers out and show them on their own;
 //   - the stock card reads "Transfer Out" for them, not "Sale".
+import { roundMoney } from './money.js';
 export const IS_TRANSFER_METHOD = (m) => /stock\s*transfer|branch\s*transfer/i.test(String(m || ''));
 export const TRANSFER_METHOD_RE = /stock\s*transfer|branch\s*transfer/i;
 
@@ -41,7 +42,7 @@ export async function labelTransferCards(Order, cards, scope = {}) {
 // reverses TRF (TRF-REV-<order>); bringing it back posts it again.
 export const DUE_FROM = { code: '170400', name: 'Due from Affiliates / Branches' };
 const OLD_CLEARING = '160200';
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const costIn = (lines, code) => r2((lines || []).filter((l) => String(l.accountCode) === code).reduce((t, l) => t + (Number(l.debit) || 0) - (Number(l.credit) || 0), 0));
 
 export async function syncTransferBooking(order, { session = null } = {}) {

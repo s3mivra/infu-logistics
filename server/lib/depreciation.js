@@ -15,7 +15,8 @@
 // which is the convention a small business's accountant will expect and is far
 // easier to reconcile than a daily proration.
 
-const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+import { roundMoney } from './money.js';
+const money = (n) => roundMoney(n);
 
 /** Depreciable base: what actually gets written off over the asset's life. */
 export function depreciableBase({ acquisitionCost, salvageValue = 0 } = {}) {

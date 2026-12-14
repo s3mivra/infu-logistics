@@ -7,8 +7,9 @@ import { debitAccountFor } from '../lib/ledger.js';
 import { businessDateStr } from '../lib/businessTime.js';
 import { isAnonymousCustomerName } from '../lib/customerName.js';
 import { saleDebitAccount } from '../lib/saleAccounts.js';
+import { roundMoney } from '../lib/money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const refuse = (error, code = 409) => Object.assign(new Error(error), { httpStatus: code });
 
 export default function registerChangePayment(ctx) {

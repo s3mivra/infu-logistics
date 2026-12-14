@@ -13,8 +13,9 @@ import { captureError } from '../lib/errorLog.js';
 import { requireAnyPermission } from '../lib/authz.js';
 import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { businessDateStr } from '../lib/businessTime.js';
+import { roundMoney } from '../lib/money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const text = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const KINDS = ['opening', 'closing'];
 const DEFAULT_LISTS = {

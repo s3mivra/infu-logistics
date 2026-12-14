@@ -20,6 +20,7 @@ import {
 } from '../lib/depreciation.js';
 
 import { atomic } from '../lib/atomicRoute.js';
+import { roundMoney } from '../lib/money.js';
 export default function registerFixedAssets(ctx) {
   const {
     app, mongoose, IS_PROD, log, BUSINESS_TYPE, tenantScope, logAudit,
@@ -38,7 +39,7 @@ export default function registerFixedAssets(ctx) {
   const canView = [requireStaff, requirePermission('assets.view')];
   const canPost = [requireStaff, requirePermission('assets.manage')];
 
-  const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const money = (n) => roundMoney(n);
   const isCashLike = (c) => /^(111|112|113|114)/.test(String(c || ''));
   const nameOf = (code, fallback) => acctMeta(code)?.name || fallback || code;
 

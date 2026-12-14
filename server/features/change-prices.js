@@ -5,8 +5,9 @@
 import { captureError } from '../lib/errorLog.js';
 import { saleRevenueLines } from '../lib/vatPosting.js';
 import { saleDebitAccount } from '../lib/saleAccounts.js';
+import { roundMoney } from '../lib/money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const refuse = (error, code = 409) => Object.assign(new Error(error), { httpStatus: code });
 const ON_CREDIT = new Set(['On Account', 'Credit', 'Charge', 'A/R']);
 const addOnsOf = (it) => (it.selectedAddOns || []).reduce((t, a) => t + (Number(a.price) || 0), 0);

@@ -19,6 +19,7 @@
 import { captureError } from '../lib/errorLog.js';
 import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { requireModule } from '../lib/optionalModules.js';
+import { roundMoney } from '../lib/money.js';
 
 export default function registerBankReconciliation(ctx) {
   const {
@@ -32,7 +33,7 @@ export default function registerBankReconciliation(ctx) {
   const canView = [enabled, requireStaff, requirePermission('bankrec.view')];
   const canPost = [enabled, requireStaff, requirePermission('bankrec.manage')];
 
-  const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const money = (n) => roundMoney(n);
   // Only cash and bank accounts can be reconciled - reconciling Sales Revenue
   // against a bank statement is a category error, not a report.
   const isBankLike = (c) => /^(111|112|113|114)/.test(String(c || ''));

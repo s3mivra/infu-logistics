@@ -4,7 +4,8 @@
 //
 // (An exchange is not counted: it changed the order's own total and lines, which
 // is what a void reverses.)
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+import { roundMoney } from './money.js';
+const r2 = (n) => roundMoney(n);
 const isExchange = (h) => /^EXCHANGE:/.test(String(h.reason || ''));
 // What a refund entry moves besides money and revenue: stock and cost, which
 // the void works out by quantity instead.

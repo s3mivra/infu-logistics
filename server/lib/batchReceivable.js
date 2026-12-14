@@ -3,8 +3,9 @@
 // order kept the largest tender, and with that being cash the rest of it was in
 // the books' receivable but on nobody's A/R list.
 import { isReceivableMethod } from './ledger.js';
+import { roundMoney } from './money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const TENDER = /([^+(),:]+?) ₱(\d+(?:\.\d+)?)/g;
 
 // Everything its batches put into cash and receivable, less what a dropped

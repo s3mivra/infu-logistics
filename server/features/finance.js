@@ -24,6 +24,7 @@ import { AR_PAYMENT_METHOD_FILTER } from '../lib/ledger.js';
 
 import { atomic } from '../lib/atomicRoute.js';
 import { csvCell } from '../lib/csv.js';
+import { missingReference } from '../lib/paymentRef.js';
 export default function registerFinance(ctx) {
   const {
     app,
@@ -1207,6 +1208,7 @@ app.get('/api/finance/vendor-statement/:supplierId', verifyToken, ...canViewAcct
 app.post('/api/finance/ap-payment', verifyToken, ...canPostAcct, atomic(mongoose, async (req, res) => {
   try {
     const { amount, payFromAccount, description, vendorName, supplierId, referenceNumber, paymentDate } = req.body;
+      { const noRef = missingReference({ accountCode: payFromAccount, reference: referenceNumber }); if (noRef) return res.status(400).json({ success: false, error: noRef }); }
     // Paid on another day (from a sheet): booked on that day, never in the future.
     const paidOnRaw = /^\d{4}-\d{2}-\d{2}$/.test(String(paymentDate || '')) ? new Date(`${paymentDate}T12:00:00+08:00`) : null;
     const paidOn = paidOnRaw && paidOnRaw <= new Date() ? paidOnRaw : new Date();

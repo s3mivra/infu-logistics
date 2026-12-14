@@ -13,8 +13,9 @@ import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
 import { RECEIVABLE_STATUSES, arBalance } from '../lib/credit.js';
 import { AR_PAYMENT_METHOD_FILTER } from '../lib/ledger.js';
 import { projectPayroll } from '../lib/ownerInsights.js';
+import { roundMoney } from '../lib/money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // What the backup job writes into each business's settings after a verified run.
 export const LAST_BACKUP_KEY = 'lastBackupAt';

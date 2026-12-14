@@ -15,6 +15,7 @@
 // coffees in a day are ordinary.
 import mongoose from 'mongoose';
 import { businessDateStr, businessDayStart } from './businessTime.js';
+import { roundMoney } from './money.js';
 
 export const nameKey = (s) => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
 const sameWritten = (a, b) => String(a ?? '').trim().replace(/\s+/g, ' ').toUpperCase() === String(b ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
@@ -32,7 +33,7 @@ const dayRange = (value) => {
   const from = businessDayStart(day);
   return { day, from, to: new Date(from.getTime() + 24 * 3600 * 1000) };
 };
-const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const money = (n) => roundMoney(n);
 const near = (a, b) => Math.abs(money(a) - money(b)) < 0.005;
 
 // 409 the app turns into "save anyway?".

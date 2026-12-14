@@ -12,7 +12,8 @@
 import { withOptionalTransaction } from './txn.js';
 
 import { sameName } from './caps.js';
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
+import { roundMoney } from './money.js';
 const str = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 export const httpError = (status, message) => Object.assign(new Error(message), { httpStatus: status });
 const txn = (env, work) => withOptionalTransaction(env.conn, work);

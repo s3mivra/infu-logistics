@@ -7,8 +7,9 @@
 // So the money is taken back from the accounts its own entry put it in, and
 // stock it never took is never put back.
 import { AR } from './saleAccounts.js';
+import { roundMoney } from './money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Split an amount over accounts by weight, to the centavo.

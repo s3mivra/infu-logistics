@@ -23,8 +23,9 @@
 // everything here is testable without a database.
 
 import { businessDateStr } from './businessTime.js';
+import { roundMoney } from './money.js';
 
-const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const money = (n) => roundMoney(n);
 const round4 = (n) => Math.round((Number(n) || 0) * 1e4) / 1e4;
 const round6 = (n) => Math.round((Number(n) || 0) * 1e6) / 1e6;
 // "1kg", "377g", "2L", "750ml", "100pcs" - the size as it is written on the

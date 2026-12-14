@@ -15,6 +15,8 @@ import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { arBalance, isFullySettled } from '../lib/credit.js';
 
 import { atomic } from '../lib/atomicRoute.js';
+import { missingReference } from '../lib/paymentRef.js';
+import { roundMoney } from '../lib/money.js';
 export default function registerAdvances(ctx) {
   const {
     app,
@@ -45,7 +47,7 @@ export default function registerAdvances(ctx) {
   const canViewAcct = [requireStaff, requirePermission('accounting.view')];
   const canPostAcct = [requireStaff, requirePermission('accounting.manage')];
 
-  const money = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const money = (n) => roundMoney(n);
   const isCashLike = (c) => /^(111|112|113|114)/.test(String(c || ''));
   const outstandingOf = (a) => money(a.amount - (a.liquidatedAmount || 0));
   // Status is always derived, never set by hand, so it cannot drift from the
@@ -103,6 +105,7 @@ export default function registerAdvances(ctx) {
   app.post('/api/advances', verifyToken, ...canPostAcct, atomic(mongoose, async (req, res) => {
     try {
       const { type, payeeId, amount, purpose, sourceAccount, referenceNumber, date, clientId: rawClientId } = req.body || {};
+      { const noRef = missingReference({ accountCode: sourceAccount, reference: referenceNumber }); if (noRef) return res.status(400).json({ success: false, error: noRef }); }
       let { payeeName } = req.body || {};
       // When the money actually moved. An advance is usually recorded after
       // the fact - the cash left on Friday, someone files it on Monday - so

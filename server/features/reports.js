@@ -1054,7 +1054,7 @@ app.get('/api/reports/complimentary', verifyToken, ...canViewReports, requirePer
       orderNumber: 1, createdAt: 1, completedAt: 1, items: 1, subtotal: 1, complimentaryCost: 1, employeeName: 1, customerName: 1,
       complimentaryReasonType: 1, complimentaryReasonNote: 1, complimentaryApprovedBy: 1, complimentaryReferenceNumber: 1, cashier: 1,
     }).sort({ createdAt: -1 }).lean();
-    const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const r2 = (n) => roundMoney(n);
     const rows = orders.map((o) => ({
       orderId: o._id, orderNumber: o.orderNumber, date: o.completedAt || o.createdAt,
       forWhom: o.employeeName || o.customerName || '-',
@@ -1105,7 +1105,7 @@ app.get('/api/reports/daily-closing', verifyToken, requireStaff, requirePermissi
   try {
     const dayKey = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? req.query.date : businessDateStr();
     const from = dayStart(dayKey), to = dayEnd(dayKey);
-    const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const r2 = (n) => roundMoney(n);
     const bizScope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
     const [orders, shifts, deposits] = await Promise.all([
       Order.find({ ...bizScope, status: 'Completed', isComplimentary: { $ne: true }, isBackdated: { $ne: true }, ...saleWhen(from, to) },
@@ -1172,7 +1172,7 @@ app.get('/api/owner/overview', verifyToken, requireStaff, requirePermission('own
     const spanMs = periodEnd.getTime() - monthStart.getTime();
     const lastMonthStart = new Date(monthStart.getTime() - spanMs - 1);
     const lastMonthSameDay = new Date(monthStart.getTime() - 1);
-    const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const r2 = (n) => roundMoney(n);
     const salesBetween = async (from, to) => {
       const [row] = await Order.aggregate([
         { $match: { ...bizScope, status: 'Completed', isComplimentary: { $ne: true }, ...saleWhen(from, to) } },
@@ -2370,7 +2370,7 @@ app.get('/api/reports/vat', verifyToken, ...canViewReports, requirePermission('s
 app.get('/api/reports/books-health', verifyToken, ...canViewReports, async (req, res) => {
   try {
     const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
-    const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+    const r2 = (n) => roundMoney(n);
 
     // Ledger balances, in each account's natural direction, so a positive
     // number always means "what the account is supposed to hold".

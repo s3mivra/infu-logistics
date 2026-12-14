@@ -12,8 +12,9 @@
 import { captureError } from '../lib/errorLog.js';
 import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
+import { roundMoney } from '../lib/money.js';
 
-const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = (n) => roundMoney(n);
 const text = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const DEFAULT_STAMPS_PER_REWARD = 10;
 
