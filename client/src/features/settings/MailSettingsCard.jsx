@@ -43,7 +43,7 @@ function MailAccountForm({ apiFetch, onSaved }) {
   };
   const field = (k, label, props = {}) => (
     <label className="text-[10px] font-bold uppercase tracking-wider text-fg/70 block">{label}
-      <input value={f[k]} onChange={e => setF(x => ({ ...x, [k]: e.target.value }))} className={`${box} w-full mt-1 normal-case tracking-normal`} {...props} /></label>
+      <input value={f[k]} onChange={e => { const v = e.target.value; setF(x => ({ ...x, [k]: v, ...(k === 'user' && (!x.from || x.from === x.user) ? { from: v } : {}) })); }} className={`${box} w-full mt-1 normal-case tracking-normal`} {...props} /></label>
   );
   const saved = d.account;
   return (
@@ -51,7 +51,7 @@ function MailAccountForm({ apiFetch, onSaved }) {
       <p className="text-[10px] font-bold uppercase tracking-wider text-fg/70">Mail account <span className="normal-case tracking-normal font-normal text-fg/60">· superadmin only - the owner does not see this</span></p>
       {d.source === 'server' && <p className="text-xs text-warning">The server has its own mail settings, and those are used. What you save here applies only if they are removed.</p>}
       {d.passwordUnreadable && <p className="text-xs text-danger font-bold">The saved password can no longer be read (the server's secret was changed). Type the app password again and save.</p>}
-      <form onSubmit={e => { e.preventDefault(); put({ ...f, port: Number(f.port) || 587 }); }} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <form onSubmit={e => { e.preventDefault(); put({ ...f, host: f.host || 'smtp.gmail.com', port: Number(f.port) || 587, from: f.from || f.user }); }} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {field('host', 'Mail server', { placeholder: 'smtp.gmail.com', autoComplete: 'off' })}
         {field('port', 'Port', { type: 'number', min: 1, max: 65535, placeholder: '587' })}
         {field('user', 'Login (email)', { type: 'email', placeholder: 'you@gmail.com', autoComplete: 'off' })}
