@@ -85,14 +85,14 @@ export default function PackCheck({ order, lines, products = [], apiFetch, onClo
           <div className="rounded-xl border border-white/10 p-3 flex flex-wrap items-center gap-2">
             <Smartphone size={16} className={phoneOn ? 'text-success' : 'text-fg/60'} />
             <p className="flex-1 text-xs font-bold text-fg/85">{!pair ? 'No phone paired' : elsewhere ? 'The phone picked another order - its scans go there' : phoneOn ? 'Phone scanner connected - scans go to this order' : 'Phone paired - scans go to this order'}</p>
-            {pair && <button type="button" onClick={() => setShowPair(true)} className="px-2.5 py-1.5 rounded-lg bg-white/8 text-fg/85 text-[11px] font-bold">Show QR</button>}
-            {pair ? <button type="button" onClick={unpair} className="px-2.5 py-1.5 rounded-lg bg-white/8 text-fg/85 text-[11px] font-bold">Unpair</button>
-              : <button type="button" onClick={newPair} className="px-2.5 py-1.5 rounded-lg bg-brand text-on-brand text-[11px] font-black">Pair a phone</button>}
+            {pair && <button type="button" onClick={() => setShowPair(true)} className="px-3 py-2 rounded-lg bg-white/8 text-fg/85 text-[11px] font-bold">Show QR</button>}
+            {pair ? <button type="button" onClick={unpair} className="px-3 py-2 rounded-lg bg-white/8 text-fg/85 text-[11px] font-bold">Unpair</button>
+              : <button type="button" onClick={newPair} className="px-3 py-2 rounded-lg bg-brand text-on-brand text-[11px] font-black">Pair a phone</button>}
           </div>
           {pair && showPair && <div className="fixed inset-0 z-[10000] bg-black/75 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Pair a phone" onClick={(e) => { if (e.target === e.currentTarget) setShowPair(false); }}>
             <div className="bg-surface border border-white/10 rounded-2xl w-full max-w-sm p-5 space-y-3 text-center">
               <div className="flex items-center justify-between"><h3 className="text-base font-black text-fg">Scan with the phone</h3>
-                <button type="button" onClick={() => setShowPair(false)} aria-label="Close" className="p-1.5 rounded-lg hover:bg-white/10 text-fg/80"><X size={16} /></button></div>
+                <button type="button" onClick={() => setShowPair(false)} aria-label="Close" className="p-2 rounded-lg hover:bg-white/10 text-fg/80"><X size={16} /></button></div>
               <div className="bg-white p-3 rounded-xl inline-block"><QRCode value={link} size={220} /></div>
               <p className="text-[11px] text-fg/75">Open the phone's camera and point it here. The scanner page shows this business's name - that is how you know it is the right link. It works for 12 hours or until Unpair.</p>
               <p className="text-xs font-bold text-fg/85">{phoneOn ? 'Phone connected.' : 'Waiting for the phone…'}</p>
@@ -121,7 +121,7 @@ export default function PackCheck({ order, lines, products = [], apiFetch, onClo
           </ul>
 
           {state.wrong.length > 0 && <div className="rounded-xl border border-red-500/40 p-3 space-y-1">
-            <p className="text-xs font-black text-danger flex items-center gap-1.5"><AlertTriangle size={14} /> Wrong scans</p>
+            <p className="text-xs font-black text-danger flex items-center gap-2"><AlertTriangle size={14} /> Wrong scans</p>
             {state.wrong.map((w) => <p key={w.at} className="text-xs text-fg/80">{w.code} - {w.extra ? 'one too many' : 'not in this order'}</p>)}
           </div>}
           <button type="button" onClick={async () => { if (await ui.confirm({ title: 'Start the check over?', message: 'Every count on this order goes back to zero, on every screen.', confirmLabel: 'Start over' })) adjust({ reset: true }); }} className="text-[11px] text-fg/65 underline">Start over</button>

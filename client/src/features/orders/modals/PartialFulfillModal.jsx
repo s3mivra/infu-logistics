@@ -51,7 +51,7 @@ const items = partialModal.items || [];
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-lg font-black text-fg">{whole ? 'Pay partial & send' : 'Partial Fulfillment'}</h2>
-              <p className="text-xs text-fg/70 mt-0.5">{partialModal.orderNumber} · set fulfilled quantities</p>
+              <p className="text-xs text-fg/70 mt-1">{partialModal.orderNumber} · set fulfilled quantities</p>
             </div>
             <button onClick={() => setPartialModal(null)} className="text-fg/70 hover:text-fg text-xl font-bold">✕</button>
           </div>
@@ -67,13 +67,13 @@ const items = partialModal.items || [];
                 </div>
               );
               return (
-                <div key={i} className="bg-page-bg border border-white/10 rounded-xl px-3 py-2.5">
+                <div key={i} className="bg-page-bg border border-white/10 rounded-xl px-3 py-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-fg truncate" title={String((it.name) ?? '')}>{it.name}</p>
                       <p className="text-[10px] text-fg/70">Remaining: {remaining} of {it.quantity} · ₱{netUnit(it).toFixed(2)} ea{(it.productDiscountPercent||0) > 0 ? ` (${it.productDiscountPercent}% off)` : ''}</p>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button onClick={() => setPartialQtys(p => ({ ...p, [i]: Math.max(0, fq - 1) }))} className="w-7 h-7 rounded-lg bg-white/5 text-fg hover:bg-white/10 font-black">−</button>
                       <input type="number" min="0" max={remaining} value={fq}
                         onChange={e => setPartialQtys(p => ({ ...p, [i]: e.target.value }))}
@@ -93,9 +93,9 @@ const items = partialModal.items || [];
           </div>
 
           {!isAmount && <div>
-            <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1.5">Payment Method</label>
+            <label className="text-[10px] text-fg/70 font-bold uppercase block mb-2">Payment Method</label>
             <select value={partialPayment} onChange={e => setPartialPayment(e.target.value)}
-              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm font-bold outline-none focus:border-brand/60">
+              className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-3 text-fg text-sm font-bold outline-none focus:border-brand/60">
               <optgroup label="In-Store Payments">
                 <option value="Cash">Cash</option>
                 <option value="Credit">Credit (A/R)</option>
@@ -120,7 +120,7 @@ const items = partialModal.items || [];
           {/* Scan to pay, at the moment of paying. */}
           {scannable && systemSettings?.paymentQrImage && (
             <button type="button" onClick={() => setPayQrOpen?.(true)}
-              className="flex items-center justify-center gap-1.5 w-full px-3 py-2.5 rounded-xl bg-brand/15 text-brand-text hover:bg-brand/25 font-bold text-xs uppercase tracking-wider transition">
+              className="flex items-center justify-center gap-2 w-full px-3 py-3 rounded-xl bg-brand/15 text-brand-text hover:bg-brand/25 font-bold text-xs uppercase tracking-wider transition">
               Show Pay QR
             </button>
           )}
@@ -128,7 +128,7 @@ const items = partialModal.items || [];
           {!isAmount && needsRef && (
             <div className="space-y-2">
               <div>
-                <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1.5">
+                <label className="text-[10px] text-fg/70 font-bold uppercase block mb-2">
                   {isCheck ? 'Check No.' : 'Reference No.'}
                 </label>
                 <input
@@ -136,19 +136,19 @@ const items = partialModal.items || [];
                   value={partialRef || ''}
                   onChange={e => setPartialRef?.(e.target.value)}
                   placeholder={isCheck ? 'Required' : 'Confirmation no. from the payment app'}
-                  className={`w-full bg-page-bg border rounded-xl px-3 py-2.5 text-fg text-sm font-mono outline-none ${
+                  className={`w-full bg-page-bg border rounded-xl px-3 py-3 text-fg text-sm font-mono outline-none ${
                     (partialRef || '').trim() ? 'border-white/10 focus:border-brand/60' : 'border-red-500/60'
                   }`}
                 />
               </div>
               {isCheck && (
                 <div>
-                  <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1.5">Check Date</label>
+                  <label className="text-[10px] text-fg/70 font-bold uppercase block mb-2">Check Date</label>
                   <input
                     type="date"
                     value={partialCheckDate || ''}
                     onChange={e => setPartialCheckDate?.(e.target.value)}
-                    className="w-full bg-page-bg border border-white/10 focus:border-brand/60 rounded-xl px-3 py-2.5 text-fg text-sm font-mono outline-none"
+                    className="w-full bg-page-bg border border-white/10 focus:border-brand/60 rounded-xl px-3 py-3 text-fg text-sm font-mono outline-none"
                   />
                 </div>
               )}
@@ -156,18 +156,18 @@ const items = partialModal.items || [];
           )}
 
           <div>
-            <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1.5">Payment</label>
+            <label className="text-[10px] text-fg/70 font-bold uppercase block mb-2">Payment</label>
             <div className="grid grid-cols-3 gap-2">
               <button type="button" onClick={() => setPartialMode('partial')}
-                className={`py-2.5 rounded-xl border text-xs font-bold transition ${partialMode === 'partial' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
+                className={`py-3 rounded-xl border text-xs font-bold transition ${partialMode === 'partial' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
                 {whole ? 'Pay all, one way' : 'Pay partial only'}<br/><span className="text-[10px] font-normal opacity-70">₱{batch.toFixed(2)} {whole ? '' : 'now · rest billed later'}</span>
               </button>
               {!whole && <button type="button" onClick={() => setPartialMode('full')}
-                className={`py-2.5 rounded-xl border text-xs font-bold transition ${partialMode === 'full' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
+                className={`py-3 rounded-xl border text-xs font-bold transition ${partialMode === 'full' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
                 Pay full now<br/><span className="text-[10px] font-normal opacity-70">remaining prepaid (deposit)</span>
               </button>}
               <button type="button" onClick={() => setPartialMode('amount')}
-                className={`py-2.5 rounded-xl border text-xs font-bold transition ${isAmount ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
+                className={`py-3 rounded-xl border text-xs font-bold transition ${isAmount ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
                 {whole ? 'Pay partial / split' : 'Enter amount'}<br/><span className="text-[10px] font-normal opacity-70">{whole ? 'the rest goes to A/R' : 'type it, or split it'}</span>
               </button>
             </div>
@@ -176,7 +176,7 @@ const items = partialModal.items || [];
           {isAmount && (
             <div className="space-y-2 bg-page-bg border border-white/10 rounded-xl p-3">
               {tenders.map((t, i) => (
-                <div key={i} className="space-y-1.5">
+                <div key={i} className="space-y-2">
                   <div className="flex gap-2">
                     <select value={t.method} onChange={e => setRow(i, 'method', e.target.value)} aria-label={`Payment ${i + 1} method`}
                       className="flex-1 min-w-0 bg-surface border border-white/10 rounded-lg px-2 py-2 text-fg text-sm font-bold outline-none focus:border-brand/60">
@@ -193,7 +193,7 @@ const items = partialModal.items || [];
                   {['QR', 'Check'].includes(t.method) && (
                     <input type="text" value={t.reference} onChange={e => setRow(i, 'reference', e.target.value)}
                       placeholder={t.method === 'Check' ? 'Check No. (required)' : 'Reference No. (required)'} aria-label={`Payment ${i + 1} reference`}
-                      className={`w-full bg-surface border rounded-lg px-2 py-1.5 text-fg text-xs font-mono outline-none ${(t.reference || '').trim() ? 'border-white/10' : 'border-red-500/60'}`} />
+                      className={`w-full bg-surface border rounded-lg px-2 py-2 text-fg text-xs font-mono outline-none ${(t.reference || '').trim() ? 'border-white/10' : 'border-red-500/60'}`} />
                   )}
                 </div>
               ))}

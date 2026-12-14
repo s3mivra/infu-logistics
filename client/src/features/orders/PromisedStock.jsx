@@ -69,7 +69,7 @@ export default function PromisedStock({ apiFetch, onClose, onOpenOrder, loadPdfL
               </div>
               <div className="divide-y divide-white/5">
                 {i.orders.map((o) => (
-                  <div key={o._id} className="flex flex-wrap items-center gap-2 py-1.5 text-xs text-fg/85">
+                  <div key={o._id} className="flex flex-wrap items-center gap-2 py-2 text-xs text-fg/85">
                     <b className="w-14 text-right tabular-nums text-fg">{o.qty}</b>
                     <span className="flex-1 min-w-[180px]">{o.billingNumber || o.orderNumber} · {o.customerName}{o.byClient ? ' (client order)' : ''}<br />
                       <span className="text-fg/65">{o.status} · {formatDateTime(o.createdAt)} · {o.paymentMethod} {formatPeso(o.total)}{o.freesAt ? ` · let go ${formatDateTime(o.freesAt)} at the latest` : ''}</span></span>

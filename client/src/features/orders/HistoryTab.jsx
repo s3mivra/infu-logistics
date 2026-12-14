@@ -83,7 +83,7 @@ export default function HistoryTab({ ctx }) {
       {[['daily','Current Shift'],['closing','Daily Closing Check'],['shifts','Shift History'],['hours','Timesheets'],['deposits','Bank Deposits'], ['checklist','Store Checklist'], ...(BUSINESS_TYPE === 'fb' ? [['tips','Tips']] : [])].map(([id, label]) => (
         <button key={id}
           onClick={() => { setHistorySubTab(id); if (id === 'shifts') fetchShiftHistory(1); if (id === 'hours') fetchClockEntries(1); }}
-          className={`px-5 py-2.5 rounded-xl font-black text-sm uppercase tracking-wider transition ${historySubTab === id ? 'bg-brand text-on-brand shadow-md' : 'bg-surface-2 text-fg/75 hover:text-fg'}`}
+          className={`px-5 py-3 rounded-xl font-black text-sm uppercase tracking-wider transition ${historySubTab === id ? 'bg-brand text-on-brand shadow-md' : 'bg-surface-2 text-fg/75 hover:text-fg'}`}
         >{label}</button>
       ))}
     </div>
@@ -121,10 +121,10 @@ export default function HistoryTab({ ctx }) {
                     <tbody className="text-fg/75">
                       <PagedRows items={deposits} label="deposits" render={(d) => (
                         <tr key={d._id} className="border-b border-white/5">
-                          <td className="py-1.5 text-fg/75 text-xs">{d.createdAt ? formatDate(d.createdAt) : ''}</td>
-                          <td className="py-1.5 font-mono text-xs">{d.reference}</td>
-                          <td className="py-1.5">{d.depositedBy}</td>
-                          <td className="py-1.5 text-right font-mono font-bold text-fg/90">₱{Number(d.amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                          <td className="py-2 text-fg/75 text-xs">{d.createdAt ? formatDate(d.createdAt) : ''}</td>
+                          <td className="py-2 font-mono text-xs">{d.reference}</td>
+                          <td className="py-2">{d.depositedBy}</td>
+                          <td className="py-2 text-right font-mono font-bold text-fg/90">₱{Number(d.amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                         </tr>
                       )} />
                     </tbody>
@@ -150,8 +150,8 @@ export default function HistoryTab({ ctx }) {
               <div className="px-5 py-3 border-b border-white/10 flex items-center gap-3">
                 <h3 className="text-fg font-black uppercase tracking-wider text-sm">Staff Hours</h3>
                 <span className="text-[10px] text-fg/70 font-bold">{clockEntriesTotal} records</span>
-                <button onClick={exportTimesheetsPDF} className="ml-auto text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
-                <button onClick={() => fetchClockEntries(1)} className="flex items-center gap-1.5 text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">
+                <button onClick={exportTimesheetsPDF} className="ml-auto text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
+                <button onClick={() => fetchClockEntries(1)} className="flex items-center gap-2 text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">
                   <RefreshCw size={12} /> Load
                 </button>
               </div>
@@ -162,25 +162,25 @@ export default function HistoryTab({ ctx }) {
                   <table className="w-full text-left text-xs min-w-[480px]">
                     <thead className="text-fg/80 text-[10px] font-black uppercase tracking-wider border-b border-white/5">
                       <tr>
-                        <th className="px-5 py-2.5">Date</th>
-                        <th className="px-5 py-2.5">Staff</th>
-                        <th className="px-5 py-2.5">Role</th>
-                        <th className="px-5 py-2.5">Clock In</th>
-                        <th className="px-5 py-2.5">Clock Out</th>
-                        <th className="px-5 py-2.5 text-right">Duration</th>
+                        <th className="px-5 py-3">Date</th>
+                        <th className="px-5 py-3">Staff</th>
+                        <th className="px-5 py-3">Role</th>
+                        <th className="px-5 py-3">Clock In</th>
+                        <th className="px-5 py-3">Clock Out</th>
+                        <th className="px-5 py-3 text-right">Duration</th>
                       </tr>
                     </thead>
                     <tbody>
                       <PagedRows items={clockEntries} label="entries" render={(e, i) => (
                         <tr key={e._id||i} className={`border-b border-white/5 hover:bg-white/3 ${i%2===0?'':'bg-white/[0.015]'}`}>
-                          <td className="px-5 py-2.5 text-fg/75">{e.date}</td>
-                          <td className="px-5 py-2.5 text-fg font-bold">{e.staffName}</td>
-                          <td className="px-5 py-2.5 text-fg/75 capitalize">{e.staffRole || '-'}</td>
-                          <td className="px-5 py-2.5 text-fg/70">{e.clockIn ? new Date(e.clockIn).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}) : '-'}</td>
-                          <td className={`px-5 py-2.5 ${e.clockOut ? 'text-fg/70' : 'text-warning italic'}`}>
+                          <td className="px-5 py-3 text-fg/75">{e.date}</td>
+                          <td className="px-5 py-3 text-fg font-bold">{e.staffName}</td>
+                          <td className="px-5 py-3 text-fg/75 capitalize">{e.staffRole || '-'}</td>
+                          <td className="px-5 py-3 text-fg/70">{e.clockIn ? new Date(e.clockIn).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}) : '-'}</td>
+                          <td className={`px-5 py-3 ${e.clockOut ? 'text-fg/70' : 'text-warning italic'}`}>
                             {e.clockOut ? new Date(e.clockOut).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}) : 'Still in'}
                           </td>
-                          <td className="px-5 py-2.5 text-right font-bold text-brand-text tabular-nums">
+                          <td className="px-5 py-3 text-right font-bold text-brand-text tabular-nums">
                             {e.durationMinutes != null ? `${Math.floor(e.durationMinutes/60)}h ${e.durationMinutes%60}m` : '-'}
                           </td>
                         </tr>
@@ -198,7 +198,7 @@ export default function HistoryTab({ ctx }) {
                 <h3 className="text-fg font-black uppercase tracking-wider text-sm">Shift History Archive</h3>
                 <div className="flex items-center gap-3">
                   <span className="text-[10px] text-fg/70 font-bold uppercase">{shiftHistoryTotal} records</span>
-                  <button onClick={exportShiftHistoryPDF} className="text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-1.5 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
+                  <button onClick={exportShiftHistoryPDF} className="text-[10px] bg-white/5 text-fg/75 hover:text-fg px-3 py-2 rounded-lg font-bold uppercase tracking-wider transition">Export PDF</button>
                 </div>
               </div>
               <div className="overflow-x-auto">
@@ -232,7 +232,7 @@ export default function HistoryTab({ ctx }) {
                           {(sh.variance||0) >= 0 ? '+' : ''}₱{(sh.variance||0).toFixed(2)}
                         </td>
                         <td className="p-3 text-center">
-                          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${sh.status === 'Reconciled' ? 'bg-green-500/15 text-success' : sh.status === 'Closed' ? 'bg-blue-500/15 text-info' : 'bg-yellow-500/15 text-warning'}`}>{sh.status}</span>
+                          <span className={`text-[10px] font-black uppercase px-2 py-1 rounded-full ${sh.status === 'Reconciled' ? 'bg-green-500/15 text-success' : sh.status === 'Closed' ? 'bg-blue-500/15 text-info' : 'bg-yellow-500/15 text-warning'}`}>{sh.status}</span>
                         </td>
                       </tr>
                     ))}
@@ -242,9 +242,9 @@ export default function HistoryTab({ ctx }) {
               {/* Pagination */}
               {Math.ceil(shiftHistoryTotal / SHIFT_HIST_PAGE_SIZE) > 1 && (
                 <div className="flex justify-between items-center p-3 border-t border-white/10">
-                  <button onClick={() => fetchShiftHistory(shiftHistoryPage - 1)} disabled={shiftHistoryPage === 1} className="px-4 py-1.5 rounded font-bold text-xs bg-surface-2 border border-white/10 text-fg disabled:opacity-30 transition">← Prev</button>
+                  <button onClick={() => fetchShiftHistory(shiftHistoryPage - 1)} disabled={shiftHistoryPage === 1} className="px-4 py-2 rounded font-bold text-xs bg-surface-2 border border-white/10 text-fg disabled:opacity-30 transition">← Prev</button>
                   <span className="text-fg/70 text-xs font-bold">Page {shiftHistoryPage} / {Math.ceil(shiftHistoryTotal / SHIFT_HIST_PAGE_SIZE)}</span>
-                  <button onClick={() => fetchShiftHistory(shiftHistoryPage + 1)} disabled={shiftHistoryPage >= Math.ceil(shiftHistoryTotal / SHIFT_HIST_PAGE_SIZE)} className="px-4 py-1.5 rounded font-bold text-xs bg-surface-2 border border-white/10 text-fg disabled:opacity-30 transition">Next →</button>
+                  <button onClick={() => fetchShiftHistory(shiftHistoryPage + 1)} disabled={shiftHistoryPage >= Math.ceil(shiftHistoryTotal / SHIFT_HIST_PAGE_SIZE)} className="px-4 py-2 rounded font-bold text-xs bg-surface-2 border border-white/10 text-fg disabled:opacity-30 transition">Next →</button>
                 </div>
               )}
             </div>
@@ -257,10 +257,10 @@ export default function HistoryTab({ ctx }) {
                 <span className="w-2 h-2 rounded-full bg-page-bg animate-pulse"></span> Active Register
               </h3>
               <div className="flex flex-wrap items-center gap-2">
-                <button onClick={printXReading} className="flex items-center gap-1.5 bg-page-bg border border-white/10 text-fg/80 hover:text-fg hover:border-brand px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition">
+                <button onClick={printXReading} className="flex items-center gap-2 bg-page-bg border border-white/10 text-fg/80 hover:text-fg hover:border-brand px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">
                   <Printer size={12} /> X-Reading
                 </button>
-                <button onClick={printZReading} className="flex items-center gap-1.5 bg-page-bg border border-white/10 text-fg/80 hover:text-fg hover:border-brand px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition">
+                <button onClick={printZReading} className="flex items-center gap-2 bg-page-bg border border-white/10 text-fg/80 hover:text-fg hover:border-brand px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">
                   <FileText size={12} /> Z-Reading
                 </button>
                 <select className="bg-page-bg text-fg p-2 rounded text-xs font-bold outline-none border border-white/10 shadow-sm" value={shiftFilter} onChange={e => setShiftFilter(e.target.value)}>
@@ -276,7 +276,7 @@ export default function HistoryTab({ ctx }) {
                 <p className="text-4xl font-black text-on-brand">P{shiftRevenue.toFixed(2)}</p>
                 <p className="text-on-brand text-[10px] font-semibold mt-1">Gross P{shiftGross.toFixed(2)} &minus; Discounts P{shiftDisc.toFixed(2)}</p>
                 {shiftCompAmount > 0 && (
-                  <p className="text-on-brand/80 text-[10px] font-bold mt-0.5">+P{shiftCompAmount.toFixed(2)} complimentary (not collected)</p>
+                  <p className="text-on-brand/80 text-[10px] font-bold mt-1">+P{shiftCompAmount.toFixed(2)} complimentary (not collected)</p>
                 )}
               </div>
               <div className="flex justify-between border-t border-white/10 pt-4">
@@ -299,7 +299,7 @@ export default function HistoryTab({ ctx }) {
           <div className="bg-surface border border-white/10 rounded-xl p-1 overflow-hidden flex flex-col">
             <div className="p-4  border-white/10 flex justify-between items-center bg-page-bg/20 rounded-t-xl">
               <h3 className="text-fg font-bold text-sm tracking-wider uppercase">Sales History</h3>
-              <button onClick={exportAllToPDF} className="text-[10px] bg-accent border border-gray-600 text-on-brand px-3 py-1.5 rounded hover:bg-page-bg hover:text-brand-text transition font-bold uppercase tracking-wider">
+              <button onClick={exportAllToPDF} className="text-[10px] bg-accent border border-gray-600 text-on-brand px-3 py-2 rounded hover:bg-page-bg hover:text-brand-text transition font-bold uppercase tracking-wider">
                 Export All
               </button>
             </div>
@@ -377,7 +377,7 @@ export default function HistoryTab({ ctx }) {
                                   <div className="flex justify-between items-center mb-2 border-b border-white/10 pb-2">
                                     <span className="font-bold text-sm text-brand-text">{order.orderNumber}</span>
                                     <div className="flex items-center gap-2">
-                                      <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${order.status === 'Cancelled' ? 'bg-red-400/50 text-red-600' : 'bg-green-400/50 text-green-600'}`}>{order.status}</span>
+                                      <span className={`text-[10px] px-2 py-1 rounded font-bold uppercase ${order.status === 'Cancelled' ? 'bg-red-400/50 text-red-600' : 'bg-green-400/50 text-green-600'}`}>{order.status}</span>
                                       <span className="text-xs font-bold text-fg">P{order.total.toFixed(2)}</span>
                                     </div>
                                   </div>

@@ -9,7 +9,7 @@ import { todayStr } from '../../shared/businessDay.js';
 // to the bank - so a difference is caught the same day, not at month end.
 const peso = formatPeso;
 const Row = ({ label, value, tone = 'text-fg/80', strong = false }) => (
-  <div className="flex items-baseline justify-between gap-3 py-1.5 border-t border-white/5 first:border-0 text-sm">
+  <div className="flex items-baseline justify-between gap-3 py-2 border-t border-white/5 first:border-0 text-sm">
     <span className="text-fg/70">{label}</span>
     <span className={`tabular-nums ${strong ? 'font-black' : 'font-bold'} ${tone}`}>{value}</span>
   </div>
@@ -47,11 +47,11 @@ export default function DailyClosingCheck({ apiFetch }) {
         : d.error ? <p className="text-danger text-sm font-bold p-6 text-center">{d.error}</p>
         : (<>
           <div className={`flex items-start gap-3 rounded-xl border px-4 py-3 ${d.issues.length ? 'bg-amber-500/10 border-amber-500/30' : 'bg-green-900/20 border-green-500/30'}`}>
-            {d.issues.length ? <AlertTriangle size={16} className="text-warning shrink-0 mt-0.5" /> : <CheckCircle size={16} className="text-success shrink-0 mt-0.5" />}
+            {d.issues.length ? <AlertTriangle size={16} className="text-warning shrink-0 mt-1" /> : <CheckCircle size={16} className="text-success shrink-0 mt-1" />}
             <div className="text-sm">
               {d.issues.length === 0
                 ? <p className="font-bold text-success">Nothing to check for this day{d.sales.count === 0 ? ' - there were no sales.' : '.'}</p>
-                : <ul className="space-y-0.5">{d.issues.map(i => <li key={i} className="font-bold text-warning">{i}</li>)}</ul>}
+                : <ul className="space-y-1">{d.issues.map(i => <li key={i} className="font-bold text-warning">{i}</li>)}</ul>}
             </div>
           </div>
 
@@ -90,7 +90,7 @@ export default function DailyClosingCheck({ apiFetch }) {
                 {d.drawers.map(s => (
                   <div key={s._id} className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-xs border-t border-white/5 first:border-0 pt-2 first:pt-0">
                     <span className="font-black text-fg text-sm flex-1 basis-[8rem]">{s.cashier || 'Cashier'}
-                      <span className={`ml-2 text-[10px] font-black uppercase px-1.5 py-0.5 rounded ${s.status === 'Open' ? 'bg-amber-500/20 text-warning' : 'bg-white/10 text-fg/75'}`}>{s.status}</span>
+                      <span className={`ml-2 text-[10px] font-black uppercase px-2 py-1 rounded ${s.status === 'Open' ? 'bg-amber-500/20 text-warning' : 'bg-white/10 text-fg/75'}`}>{s.status}</span>
                     </span>
                     <span className="text-fg/70">Should hold <b className="text-fg tabular-nums">{s.expected == null ? '-' : peso(s.expected)}</b></span>
                     <span className="text-fg/70">Counted <b className="text-fg tabular-nums">{s.counted == null ? '-' : peso(s.counted)}</b></span>

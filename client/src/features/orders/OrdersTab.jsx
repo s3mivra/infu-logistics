@@ -41,19 +41,19 @@ function LineDiscountInput({ unitPrice, percent, onPercent, onPrice }) {
     onPrice(v);
     setDraft('');
   };
-  const box = 'bg-white/5 border border-white/10 rounded py-0.5 text-fg text-[10px] font-bold outline-none focus:border-brand/60 placeholder:text-fg/65 tabular-nums';
+  const box = 'bg-white/5 border border-white/10 rounded py-1 text-fg text-[10px] font-bold outline-none focus:border-brand/60 placeholder:text-fg/65 tabular-nums';
   return (
     <div className="flex items-center gap-1">
       <button type="button" onClick={() => setMode(m => (m === 'percent' ? 'price' : 'percent'))}
         title={mode === 'percent' ? 'Switch to typing the price to charge' : 'Switch to typing a percent off'}
-        className="text-[10px] font-black px-1 py-0.5 rounded border border-white/10 text-fg/70 hover:text-fg hover:border-brand/50">
+        className="text-[10px] font-black px-1 py-1 rounded border border-white/10 text-fg/70 hover:text-fg hover:border-brand/50">
         {mode === 'percent' ? '%' : '₱'}
       </button>
       {mode === 'percent' ? (
         <div className="relative">
           <input type="number" min="0" max="100" step="1" placeholder="0" value={percent || ''}
             onChange={e => onPercent(e.target.value)} title="Percent off this line"
-            className={`w-12 pl-1.5 pr-4 ${box}`} />
+            className={`w-12 pl-2 pr-4 ${box}`} />
           <span className="absolute right-1 top-1/2 -translate-y-1/2 text-fg/65 text-[10px] font-bold pointer-events-none">%</span>
         </div>
       ) : (
@@ -61,7 +61,7 @@ function LineDiscountInput({ unitPrice, percent, onPercent, onPrice }) {
           onChange={e => setDraft(e.target.value)} onBlur={commitPrice}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitPrice(); } }}
           title="Price to charge for one of this item (press Enter)"
-          className={`w-16 px-1.5 ${box}`} />
+          className={`w-16 px-2 ${box}`} />
       )}
     </div>
   );
@@ -126,7 +126,7 @@ function SendAsTransfer({ order, apiFetch, fetchOrders, pdfDeps, onOpenChange, i
       </button>
     );
   }
-  const field = 'mt-1 w-full bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-brand/60 normal-case tracking-normal';
+  const field = 'mt-1 w-full bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-brand/60 normal-case tracking-normal';
   return (
     <div className="flex flex-col gap-2 p-3 rounded-lg bg-brand/5 border border-brand/20">
       <label className="text-[10px] font-bold uppercase tracking-widest text-fg/70">
@@ -141,17 +141,17 @@ function SendAsTransfer({ order, apiFetch, fetchOrders, pdfDeps, onOpenChange, i
       </label>
       {atCost && (atCost.error ? <p className="text-xs text-danger">{atCost.error}</p> : (
         <div className="rounded-lg border border-white/10 overflow-hidden">
-          <p className="px-2 py-1.5 text-[10px] font-black uppercase tracking-widest text-fg/70 bg-white/5">Goes out at cost, not the order's price</p>
+          <p className="px-2 py-2 text-[10px] font-black uppercase tracking-widest text-fg/70 bg-white/5">Goes out at cost, not the order's price</p>
           {atCost.lines.map(l => (
             <div key={l.itemName} className="flex justify-between gap-2 px-2 py-1 text-xs border-t border-white/5">
               <span className="text-fg/85">{(() => { const v = shown(l); return <>{v.qty} {v.unit} {l.itemName}{l.onHand < l.qty && <span className="text-danger"> (only {v.have} {v.unit} on hand)</span>}</>; })()}</span>
               <span className="font-mono tabular-nums text-fg/85">₱{l.value.toFixed(2)}</span>
             </div>
           ))}
-          <div className="flex justify-between px-2 py-1.5 text-xs border-t border-white/10 font-black">
+          <div className="flex justify-between px-2 py-2 text-xs border-t border-white/10 font-black">
             <span>Transfer value (at cost)</span><span className="font-mono tabular-nums text-brand-text">₱{atCost.total.toFixed(2)}</span>
           </div>
-          <p className="px-2 pb-1.5 text-[10px] text-fg/55">Order price was ₱{Number(atCost.orderTotal).toFixed(2)}.</p>
+          <p className="px-2 pb-2 text-[10px] text-fg/55">Order price was ₱{Number(atCost.orderTotal).toFixed(2)}.</p>
         </div>
       ))}
       {isNew && partners !== null && (
@@ -666,9 +666,9 @@ export default function OrdersTab({ ctx }) {
             {pinAsk.error && <p role="alert" className="text-danger text-xs font-bold">{pinAsk.error}</p>}
             <div className="flex gap-2 pt-1">
               <button type="button" disabled={pinAsk.busy} onClick={() => setPinAsk(null)}
-                className="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-white/5 border border-white/10 text-fg/80 hover:text-fg">Cancel</button>
+                className="flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-wider bg-white/5 border border-white/10 text-fg/80 hover:text-fg">Cancel</button>
               <button type="submit" disabled={pinAsk.busy || pinAsk.pin.length < 4}
-                className="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
+                className="flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-wider bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
                 {pinAsk.busy ? 'Checking…' : 'Approve & delete'}
               </button>
             </div>
@@ -696,7 +696,7 @@ export default function OrdersTab({ ctx }) {
                           ringing items up - it belongs on the order card,
                           next to the tender picker and the reference box,
                           which is where the money is actually settled. */}
-                      <button onClick={() => setIsPosOpen(false)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-fg/70 hover:text-danger font-bold text-xs uppercase tracking-wider transition min-h-[40px]">
+                      <button onClick={() => setIsPosOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-fg/70 hover:text-danger font-bold text-xs uppercase tracking-wider transition min-h-[40px]">
                         <ChevronLeft size={14} /> Orders
                       </button>
                     </div>
@@ -719,7 +719,7 @@ export default function OrdersTab({ ctx }) {
                         placeholder="Search menu items…"
                         value={posSearch}
                         onChange={e => { setPosSearch(e.target.value); setPosPage(1); }}
-                        className="w-full bg-page-bg border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-fg text-sm font-medium placeholder-fg/70 outline-none focus:border-brand/60 transition"
+                        className="w-full bg-page-bg border border-white/10 rounded-xl pl-9 pr-3 py-3 text-fg text-sm font-medium placeholder-fg/70 outline-none focus:border-brand/60 transition"
                       />
                     </div>
                     <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
@@ -754,14 +754,14 @@ export default function OrdersTab({ ctx }) {
                         {/* Combo / Promo strip */}
                         {activeCombos.length > 0 && (posCategory === 'All' || posCategory === 'Combos') && (
                           <div className="px-3 pt-1 pb-2 shrink-0">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-brand-text mb-1.5">Combos &amp; Promos</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-brand-text mb-2">Combos &amp; Promos</p>
                             <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
                               {activeCombos.map(c => (
                                 <button key={c._id} onClick={() => addComboToPosCart(c)}
-                                  className="shrink-0 w-28 bg-brand/10 border border-brand/30 rounded-xl p-2.5 text-left hover:bg-brand/20 active-press transition">
+                                  className="shrink-0 w-28 bg-brand/10 border border-brand/30 rounded-xl p-3 text-left hover:bg-brand/20 active-press transition">
                                   <p title={c.name} className="text-[11px] font-black text-fg leading-tight line-clamp-3">{c.name}</p>
                                   <p className="text-brand-text font-black text-sm mt-1 tabular-nums">₱{Number(c.price).toFixed(2)}</p>
-                                  <p className="text-[10px] text-fg/70 uppercase tracking-wide mt-0.5">{(c.items||[]).length} items</p>
+                                  <p className="text-[10px] text-fg/70 uppercase tracking-wide mt-1">{(c.items||[]).length} items</p>
                                 </button>
                               ))}
                             </div>
@@ -790,13 +790,13 @@ export default function OrdersTab({ ctx }) {
                                 }`}
                             >
                               {unavailable && (
-                                <span className="absolute top-1.5 right-1.5 z-10 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg
+                                <span className="absolute top-1.5 right-1.5 z-10 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg
                                   bg-red-600 text-white">
                                   {is86 ? '86' : 'Out'}
                                 </span>
                               )}
                               {!unavailable && p.activeSalePrice != null && (
-                                <span className="absolute top-1.5 left-1.5 z-10 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg bg-orange-500 text-white">SALE</span>
+                                <span className="absolute top-1.5 left-1.5 z-10 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-orange-500 text-white">SALE</span>
                               )}
                               {p.image && systemSettings.imagesEnabled !== false ? (
                                 <img src={p.image} alt="" loading="lazy" decoding="async" className="w-14 h-14 object-contain rounded-xl mb-2 group-hover:scale-105 transition-transform duration-240" style={{ filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.45))' }} />
@@ -816,7 +816,7 @@ export default function OrdersTab({ ctx }) {
                                 <span title={p.name} className="font-bold text-xs text-fg/80 line-clamp-3 leading-tight">{p.name}</span>
                               </div>
                               {p.activeSalePrice != null ? (
-                                <div className="mt-auto pt-1 flex flex-col items-center gap-0.5">
+                                <div className="mt-auto pt-1 flex flex-col items-center gap-1">
                                   <span className="text-warning font-black text-sm tabular-nums">₱{Number(p.activeSalePrice).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                   <span className="text-fg/65 font-bold text-[10px] tabular-nums line-through">₱{Number(p.basePrice || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                                 </div>
@@ -828,7 +828,7 @@ export default function OrdersTab({ ctx }) {
                           })}
                         </div>
                         {posTotalPages > 1 && (
-                          <div className="shrink-0 flex items-center justify-between px-4 py-2.5 border-t white/10 bg-page-bg/40">
+                          <div className="shrink-0 flex items-center justify-between px-4 py-3 border-t white/10 bg-page-bg/40">
                             <button onClick={() => setPosPage(p => Math.max(1, p - 1))} disabled={posPage === 1}
                               className="px-4 py-2 rounded-xl font-bold text-xs uppercase bg-white/5 text-fg/75 hover:text-fg hover:bg-white/10 disabled:opacity-25 transition flex items-center gap-1 min-h-[40px]">
                               <ChevronLeft size={14}/> Prev
@@ -854,7 +854,7 @@ export default function OrdersTab({ ctx }) {
 
                   {/* Customer info - capped on a tall form so the cart and the
                       Place Order button always keep their room; it scrolls instead. */}
-                  <div className="px-3 pt-3 pb-2.5 border-b border-white/10 bg-page-bg/60 shrink-0 space-y-2">
+                  <div className="px-3 pt-3 pb-3 border-b border-white/10 bg-page-bg/60 shrink-0 space-y-2">
                     {/* Client account picker - when set, server applies that client's per-product discount overrides.
                        "Guest"/"Regular" walk-in are UI hints only, not stored state - the actual
                        guest-vs-regular classification is driven by whether a customer name is
@@ -925,7 +925,7 @@ export default function OrdersTab({ ctx }) {
                       const pcts = Object.values(posBuyerDiscounts || {});
                       const best = pcts.length ? Math.max(...pcts) : 0;
                       return best > 0 ? (
-                        <div className="flex items-center gap-1.5 bg-accent/10 border border-accent/20 rounded-lg px-2.5 py-1.5">
+                        <div className="flex items-center gap-2 bg-accent/10 border border-accent/20 rounded-lg px-3 py-2">
                           <Tag size={12} className="text-brand-text flex-shrink-0" />
                           <span className="text-[10px] text-brand-text font-bold">Pricing applied - up to {best}% off {posPriceTier ? `at the ${posPriceTier} tier` : 'for this client'}</span>
                         </div>
@@ -978,7 +978,7 @@ export default function OrdersTab({ ctx }) {
                             className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60 text-sm transition" />
                           {match && (
                             <button type="button" onMouseDown={e => { e.preventDefault(); pick(match); }}
-                              className="absolute left-0 right-0 top-full mt-1 z-20 text-left bg-surface-2 border border-brand/30 rounded-lg px-3 py-1.5 text-xs text-fg shadow-lg">
+                              className="absolute left-0 right-0 top-full mt-1 z-20 text-left bg-surface-2 border border-brand/30 rounded-lg px-3 py-2 text-xs text-fg shadow-lg">
                               <span className="font-bold">{nameOf(match)}</span> <span className="text-fg/60">({match.clientCode})</span>
                               <span className="float-right text-[10px] font-bold text-brand-text uppercase tracking-wider">Tab</span>
                             </button>
@@ -988,7 +988,7 @@ export default function OrdersTab({ ctx }) {
                     })()}
                     </div>
                     {(posTable === 'Manual Delivery' || posTable === 'Pickup' || posTable === 'Lalamove') && (
-                      <div className="space-y-2 border border-brand/20 rounded-xl p-2.5 bg-brand/5">
+                      <div className="space-y-2 border border-brand/20 rounded-xl p-3 bg-brand/5">
                         <input type="tel" placeholder="Phone Number *" value={posCustomerPhone} onChange={e => setPosCustomerPhone(e.target.value)}
                           className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold placeholder-fg/70 outline-none focus:border-brand/50" />
                         {(posTable === 'Manual Delivery' || posTable === 'Lalamove') && (
@@ -1012,7 +1012,7 @@ export default function OrdersTab({ ctx }) {
                         Guests
                         <input type="number" min="1" step="1" inputMode="numeric" aria-label="Number of guests"
                           value={posGuestCount} onChange={e => setPosGuestCount(e.target.value)}
-                          className="w-20 bg-page-bg border border-white/10 rounded-lg px-2.5 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                          className="w-20 bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                       </label>
                     )}
                     {/* Dine-in in the bar's own cups: the take-out cup, lid and
@@ -1092,27 +1092,27 @@ export default function OrdersTab({ ctx }) {
                         + Item not on the menu
                       </button>
                     ) : (
-                      <form onSubmit={addOpenItem} className="bg-white/5 border border-white/10 rounded-lg p-2.5 space-y-2">
+                      <form onSubmit={addOpenItem} className="bg-white/5 border border-white/10 rounded-lg p-3 space-y-2">
                         <input autoFocus value={openItem.name} onChange={e => setOpenItem(o => ({ ...o, name: e.target.value }))} maxLength={120}
                           placeholder="What is it?" aria-label="Item name"
-                          className="w-full bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                          className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                         <div className="flex gap-2">
                           <input type="number" min="0" step="0.01" value={openItem.price} onChange={e => setOpenItem(o => ({ ...o, price: e.target.value }))}
                             placeholder="Price ₱" aria-label="Price"
-                            className="w-1/2 bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                            className="w-1/2 bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                           <input type="number" min="1" step="1" value={openItem.qty} onChange={e => setOpenItem(o => ({ ...o, qty: e.target.value }))}
                             placeholder="Qty" aria-label="Quantity"
-                            className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                            className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                           {departments.length > 1 && (
                             <select value={openItem.department} onChange={e => setOpenItem(o => ({ ...o, department: e.target.value }))} aria-label="Made by"
-                              className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-1.5 py-2 text-fg text-xs font-bold outline-none">
+                              className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-fg text-xs font-bold outline-none">
                               {departments.map(d => <option key={d} value={d}>{d}</option>)}
                             </select>
                           )}
                         </div>
                         <div className="flex gap-2">
-                          <button type="button" onClick={() => setOpenItem(null)} className="flex-1 bg-white/5 text-fg/80 rounded-lg py-1.5 text-[11px] font-bold uppercase tracking-wider">Cancel</button>
-                          <button type="submit" className="flex-1 bg-brand text-on-brand rounded-lg py-1.5 text-[11px] font-black uppercase tracking-wider">Add to order</button>
+                          <button type="button" onClick={() => setOpenItem(null)} className="flex-1 bg-white/5 text-fg/80 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wider">Cancel</button>
+                          <button type="submit" className="flex-1 bg-brand text-on-brand rounded-lg py-2 text-[11px] font-black uppercase tracking-wider">Add to order</button>
                         </div>
                         <p className="text-[10px] text-fg/65">Not on the menu, so nothing is taken from stock. Add it in Menu Setup if it is sold often.</p>
                       </form>
@@ -1145,7 +1145,7 @@ export default function OrdersTab({ ctx }) {
                               onChange={e => setPosCart(posCart.map((c, i) => i === idx ? { ...c, printName: e.target.value } : c))}
                               placeholder="Print as… (optional)" aria-label={`Print name for ${item.name}`}
                               title="Shown on the customer's printed copy only. The duplicate keeps the real product name."
-                              className="mt-1 w-full bg-transparent border-b border-dashed border-white/15 focus:border-brand/60 text-[11px] text-fg/80 placeholder-fg/65 outline-none py-0.5" />
+                              className="mt-1 w-full bg-transparent border-b border-dashed border-white/15 focus:border-brand/60 text-[11px] text-fg/80 placeholder-fg/65 outline-none py-1" />
                             {item.selectedAddOns.map((a, i) => (
                               <p key={i} className="text-[10px] text-fg/70 flex gap-1 min-w-0"><span className="truncate" title={a.name}>+ {a.name}</span><span className="shrink-0 tabular-nums">₱{a.price}</span></p>
                             ))}
@@ -1171,7 +1171,7 @@ export default function OrdersTab({ ctx }) {
                                       value={item.targetPrice ?? ''}
                                       onChange={e => setLine({ targetPrice: e.target.value === '' ? null : Math.max(0, parseFloat(e.target.value) || 0) })}
                                       title={tooHigh ? 'Above the normal price - this is not a discount' : 'Price to charge for one of this item'}
-                                      className={`w-20 bg-white/5 border rounded-lg pl-5 pr-1.5 py-1 text-fg text-xs font-bold outline-none focus:border-brand/60 placeholder-fg/70 tabular-nums ${tooHigh ? 'border-red-500/70' : 'border-white/10'}`}
+                                      className={`w-20 bg-white/5 border rounded-lg pl-5 pr-2 py-1 text-fg text-xs font-bold outline-none focus:border-brand/60 placeholder-fg/70 tabular-nums ${tooHigh ? 'border-red-500/70' : 'border-white/10'}`}
                                     />
                                   ) : (
                                     <input
@@ -1191,7 +1191,7 @@ export default function OrdersTab({ ctx }) {
                                     : { discountMode: 'price', discountPercent: 0 })}
                                   title={priceMode ? 'Type a percent off instead' : 'Type the price to charge instead'}
                                   aria-label={priceMode ? 'Switch to percent discount' : 'Switch to price'}
-                                  className="h-7 px-1.5 rounded-lg border border-white/10 text-fg/70 hover:text-fg hover:border-brand/50 text-[10px] font-black transition">
+                                  className="h-7 px-2 rounded-lg border border-white/10 text-fg/70 hover:text-fg hover:border-brand/50 text-[10px] font-black transition">
                                   {priceMode ? '%' : '₱'}
                                 </button>
                               </div>
@@ -1231,7 +1231,7 @@ export default function OrdersTab({ ctx }) {
                           <span>Delivery Fee</span><span>₱{posDeliveryFeeNum.toFixed(2)}</span>
                         </div>
                       )}
-                      <div className="flex justify-between items-baseline pt-1.5 border-t border-white/10">
+                      <div className="flex justify-between items-baseline pt-2 border-t border-white/10">
                         <span className="text-xs text-fg/75 font-bold uppercase tracking-widest">Total</span>
                         <span className="text-3xl font-black text-fg">₱<span className="tabular-nums">{posGrandTotal.toFixed(2)}</span></span>
                       </div>
@@ -1275,7 +1275,7 @@ export default function OrdersTab({ ctx }) {
                     <div className="flex gap-2">
                       <button
                         onClick={parkCurrentOrder}
-                        className="px-4 py-4 bg-white/5 border border-white/10 text-fg/65 font-black rounded-xl uppercase tracking-wider text-xs hover:bg-white/10 hover:text-fg active:scale-98 transition flex items-center justify-center gap-1.5 min-h-[56px]"
+                        className="px-4 py-4 bg-white/5 border border-white/10 text-fg/65 font-black rounded-xl uppercase tracking-wider text-xs hover:bg-white/10 hover:text-fg active:scale-98 transition flex items-center justify-center gap-2 min-h-[56px]"
                         title="Hold this order as an open tab">
                         <Clock size={16}/> Park
                       </button>
@@ -1410,14 +1410,14 @@ export default function OrdersTab({ ctx }) {
                   
                   <div className="flex items-center gap-2 flex-wrap">
                     {['Cancelled', 'Completed'].includes(orderFilter) && cancelledRange && (
-                      <div className="flex items-center gap-1.5" title={`${orderFilter} orders in this range, closed days included`}>
+                      <div className="flex items-center gap-2" title={`${orderFilter} orders in this range, closed days included`}>
                         <input type="date" aria-label={`${orderFilter} from`} value={cancelledRange.start} max={cancelledRange.end || undefined}
                           onChange={e => setCancelledRange(r => ({ ...r, start: e.target.value }))}
-                          className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                          className="bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                         <span className="text-fg/70 text-xs font-bold">to</span>
                         <input type="date" aria-label={`${orderFilter} to`} value={cancelledRange.end} min={cancelledRange.start || undefined}
                           onChange={e => setCancelledRange(r => ({ ...r, end: e.target.value }))}
-                          className="bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                          className="bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                       </div>
                     )}
                     {BUSINESS_TYPE === 'log' && (
@@ -1457,7 +1457,7 @@ export default function OrdersTab({ ctx }) {
                                 className={`px-4 py-3 text-left text-sm font-bold transition hover:bg-white/5 ${orderFilter === filter ? 'bg-brand/10 text-brand-text border-l-4 border-brand' : 'text-fg/70 border-l-4 border-transparent'} ${showBadge ? 'flex items-center justify-between' : ''}`}
                               >
                                 {filter}
-                                {showBadge && <span className={`text-[10px] ${badgeCls} px-1.5 py-0.5 rounded-full`}>{badge}</span>}
+                                {showBadge && <span className={`text-[10px] ${badgeCls} px-2 py-1 rounded-full`}>{badge}</span>}
                               </button>
                             );
                           })}
@@ -1497,7 +1497,7 @@ export default function OrdersTab({ ctx }) {
                         <button key={table}
                           onClick={() => { setOrderFilter('All'); setOrderSearch(table); }}
                           title={`${count} order${count !== 1 ? 's' : ''} - click to filter`}
-                          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition hover:opacity-90
+                          className={`flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold border transition hover:opacity-90
                             ${ORDER_STATUS_TONE[status] || 'bg-orange-500/15 text-warning'} border-transparent`}>
                           {table}
                           {count > 1 && <span className="bg-white/20 rounded px-1">{count}</span>}
@@ -1516,7 +1516,7 @@ export default function OrdersTab({ ctx }) {
                       <div className="w-16 h-16 rounded-2xl bg-surface-2 border border-white/5 flex items-center justify-center mb-5">
                         <ShoppingCart size={28} className="text-brand-text" />
                       </div>
-                      <p className="text-fg/80 font-black uppercase tracking-widest text-sm mb-1.5">
+                      <p className="text-fg/80 font-black uppercase tracking-widest text-sm mb-2">
                         No orders in {departmentFilter === 'All' ? 'any' : departmentFilter} queue
                       </p>
                       <p className="text-fg/70 text-xs mb-6 max-w-xs">
@@ -1524,7 +1524,7 @@ export default function OrdersTab({ ctx }) {
                       </p>
                       <button
                         onClick={() => setIsPosOpen(true)}
-                        className="px-6 py-2.5 bg-brand text-on-brand rounded-lg text-xs font-black uppercase tracking-widest hover:bg-brand-dark transition shadow-md flex items-center gap-2"
+                        className="px-6 py-3 bg-brand text-on-brand rounded-lg text-xs font-black uppercase tracking-widest hover:bg-brand-dark transition shadow-md flex items-center gap-2"
                       >
                         <Plus size={16} /> Start a Manual Order
                       </button>
@@ -1564,7 +1564,7 @@ export default function OrdersTab({ ctx }) {
 
                         {/* HEADER - number and actions on one line, then who and
                             how, then status. Only the chevron collapses. */}
-                        <div className="px-4 pt-3.5 pb-3 flex flex-col gap-1.5">
+                        <div className="px-4 pt-4 pb-3 flex flex-col gap-2">
                           <div className="flex items-center justify-between gap-2">
                             {order.transferRef ? (
                               <span className="flex flex-col leading-tight">
@@ -1587,40 +1587,40 @@ export default function OrdersTab({ ctx }) {
                                 </span>
                               </span>
                             ) : <span className="text-fg font-black text-sm whitespace-nowrap tabular-nums">{order.orderNumber}</span>}
-                            <div className="flex items-center gap-0.5 flex-shrink-0 text-fg/65">
+                            <div className="flex items-center gap-1 flex-shrink-0 text-fg/65">
                               {order.isParked && (
-                                <button onClick={() => resumeParked(order._id)} className="mr-1 px-2.5 py-1 bg-brand text-on-brand rounded-md text-[10px] font-black uppercase tracking-wider hover:bg-brand/90 transition flex items-center gap-1">
+                                <button onClick={() => resumeParked(order._id)} className="mr-1 px-3 py-1 bg-brand text-on-brand rounded-md text-[10px] font-black uppercase tracking-wider hover:bg-brand/90 transition flex items-center gap-1">
                                   <ShoppingCart size={12} /> Resume
                                 </button>
                               )}
                               {canAmend(order) && (order.clientId || order.clientAccountId) && (
-                                <button onClick={() => holdStock(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title="Hold this order's stock for the client - a held order is not closed at midnight" aria-label="Hold stock for this order">
+                                <button onClick={() => holdStock(order)} className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition" title="Hold this order's stock for the client - a held order is not closed at midnight" aria-label="Hold stock for this order">
                                   <Lock size={14} />
                                 </button>
                               )}
                               {canAmend(order) && (
-                                <button onClick={() => openAmend(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title="Amend order (before completion)" aria-label="Amend order">
+                                <button onClick={() => openAmend(order)} className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition" title="Amend order (before completion)" aria-label="Amend order">
                                   <Edit size={14} />
                                 </button>
                               )}
                               {order.transferRef ? (
-                                <button onClick={() => printTransferOf(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title={`Print stock transfer slip ${order.transferRef}`} aria-label="Print stock transfer slip">
+                                <button onClick={() => printTransferOf(order)} className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition" title={`Print stock transfer slip ${order.transferRef}`} aria-label="Print stock transfer slip">
                                   <Printer size={14} />
                                 </button>
                               ) : (<>
-                              <button onClick={() => printKitchenTicket(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title={`${SEND_TARGET} ticket (no prices)`} aria-label={`Print ${SEND_TARGET} ticket`}>
+                              <button onClick={() => printKitchenTicket(order)} className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition" title={`${SEND_TARGET} ticket (no prices)`} aria-label={`Print ${SEND_TARGET} ticket`}>
                                 <ChefHat size={14} />
                               </button>
                               {BUSINESS_TYPE !== 'log' ? (
-                                <button onClick={() => printOrderSlip(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title="Print receipt" aria-label="Print receipt">
+                                <button onClick={() => printOrderSlip(order)} className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition" title="Print receipt" aria-label="Print receipt">
                                   <Printer size={14} />
                                 </button>
                               ) : (
                                 <>
-                                  <button onClick={() => printBillingStatement(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title="Print billing statement" aria-label="Print billing statement">
+                                  <button onClick={() => printBillingStatement(order)} className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition" title="Print billing statement" aria-label="Print billing statement">
                                     <FileText size={14} />
                                   </button>
-                                  <button onClick={() => printDeliveryReceipt(order)} className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition" title="Print delivery receipt (original + duplicate)" aria-label="Print delivery receipt">
+                                  <button onClick={() => printDeliveryReceipt(order)} className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition" title="Print delivery receipt (original + duplicate)" aria-label="Print delivery receipt">
                                     <Truck size={14} />
                                   </button>
                                 </>
@@ -1628,7 +1628,7 @@ export default function OrdersTab({ ctx }) {
                               </>)}
                               {departmentFilter === 'All' && canDelete(order) && (
                                 <button onClick={() => deleteOrder(order)}
-                                  className="p-1.5 rounded-md hover:bg-red-500/15 hover:text-danger transition"
+                                  className="p-2 rounded-md hover:bg-red-500/15 hover:text-danger transition"
                                   title={order.status === 'Completed' ? 'Void order (completed - it is on the books)' : 'Delete order (entered by mistake)'}
                                   aria-label={order.status === 'Completed' ? 'Void order' : 'Delete order'}>
                                   <Trash2 size={14} />
@@ -1636,7 +1636,7 @@ export default function OrdersTab({ ctx }) {
                               )}
                               <button
                                 onClick={() => setCollapsedOrders(prev => ({ ...prev, [order._id]: !prev[order._id] }))}
-                                className="p-1.5 rounded-md hover:bg-white/10 hover:text-fg transition"
+                                className="p-2 rounded-md hover:bg-white/10 hover:text-fg transition"
                                 aria-label={collapsedOrders[order._id] ? 'Expand order' : 'Collapse order'}
                               >
                                 {collapsedOrders[order._id] ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
@@ -1650,23 +1650,23 @@ export default function OrdersTab({ ctx }) {
                               {order.table && <span className="text-fg/65">{order.table}</span>}
                             </p>
                           )}
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${ORDER_STATUS_TONE[order.status] || 'bg-white/10 text-fg/70'}`}>{order.status}</span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${ORDER_STATUS_TONE[order.status] || 'bg-white/10 text-fg/70'}`}>{order.status}</span>
                             {isUnpaidOnAccount(order) && (
                               <span title="Sent without payment - the owner records it in Reports → Receivables when it is paid"
-                                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-warning">
+                                className="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/15 text-warning">
                                 Not paid yet
                               </span>
                             )}
                             {(order.revision > 0 || ['Completed', 'Cancelled', 'Voided', 'Refunded'].includes(order.status)) && (
                               <button type="button" onClick={(e) => { e.stopPropagation(); setHistoryFor(order); }}
                                 title="See every revision and how this order ended"
-                                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-info hover:bg-sky-500/30 underline underline-offset-2">
+                                className="text-[10px] font-bold px-2 py-1 rounded-full bg-sky-500/15 text-info hover:bg-sky-500/30 underline underline-offset-2">
                                 {order.revision > 0 ? `Rev ${order.revision} · History` : 'History'}
                               </button>
                             )}
                             {allDeptDone && order.status !== 'Completed' && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-500/15 text-success flex items-center gap-1">
+                              <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-green-500/15 text-success flex items-center gap-1">
                                 <CheckCircle size={10}/> All done
                               </span>
                             )}
@@ -1703,7 +1703,7 @@ export default function OrdersTab({ ctx }) {
                             {order.scheduledTime && <><dt className="text-fg/65">Scheduled</dt><dd className="text-fg/85">{order.scheduledTime}</dd></>}
                             {/* DISPATCH PIPELINE */}
                             {order.dispatchStatus && (
-                              <div className="col-span-2 flex items-center gap-1.5 flex-wrap pt-1.5 mt-0.5 border-t border-white/5">
+                              <div className="col-span-2 flex items-center gap-2 flex-wrap pt-2 mt-1 border-t border-white/5">
                                 <span className="text-fg/65">Dispatch</span>
                                 {(['Preparing','Out for Delivery','Awaiting Pickup','Delivered','Picked Up']).map(s => {
                                   const isActive = order.dispatchStatus === s;
@@ -1711,7 +1711,7 @@ export default function OrdersTab({ ctx }) {
                                     <button key={s} onClick={async () => {
                                       const res = await apiFetch(`/api/orders/${order._id}/dispatch`, { method: 'PATCH', body: JSON.stringify({ dispatchStatus: s }) });
                                       if (res.ok) fetchOrders();
-                                    }} className={`px-2 py-0.5 rounded-full text-[10px] font-semibold transition ${isActive ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg'}`}>
+                                    }} className={`px-2 py-1 rounded-full text-[10px] font-semibold transition ${isActive ? 'bg-brand text-on-brand' : 'bg-white/5 text-fg/65 hover:bg-white/10 hover:text-fg'}`}>
                                       {s}
                                     </button>
                                   );
@@ -1772,7 +1772,7 @@ export default function OrdersTab({ ctx }) {
                                   <div key={dept}>
                                     <h4 className="text-[10px] uppercase text-fg/65 font-bold mb-1 tracking-wider">{dept}</h4>
                                     {deptItems.map(item => (
-                                      <div key={item.originalIdx} className="py-1.5 border-b border-white/5 last:border-0">
+                                      <div key={item.originalIdx} className="py-2 border-b border-white/5 last:border-0">
                                         {/* Name always gets the FULL row width - a long product name
                                             competing side-by-side with the price/discount column was
                                             what squeezed both into an unreadable, overlapping mess on a
@@ -1783,37 +1783,37 @@ export default function OrdersTab({ ctx }) {
                                           {Number(item.refundedQty) > 0 && keptQty(item) > 0 ? keptQty(item) : item.quantity}x {item.name}
                                         </span>
                                         {Number(item.refundedQty) > 0 && (
-                                          <span className="block text-[10px] font-bold text-warning mt-0.5">
+                                          <span className="block text-[10px] font-bold text-warning mt-1">
                                             {keptQty(item) > 0 ? `${item.refundedQty} of ${item.quantity} returned` : 'Returned'}
                                           </span>
                                         )}
                                         {(item.fulfilledQty || 0) > 0 && (item.fulfilledQty || 0) < (item.quantity || 0) && (
-                                          <span className="block text-[10px] font-black uppercase tracking-wider text-emerald-600 mt-0.5">
+                                          <span className="block text-[10px] font-black uppercase tracking-wider text-emerald-600 mt-1">
                                             {item.fulfilledQty} fulfilled · {Math.max(0, (item.quantity || 0) - (item.fulfilledQty || 0))} remaining
                                           </span>
                                         )}
                                         {(item.fulfilledQty || 0) >= (item.quantity || 0) && (item.quantity || 0) > 0 && order.status === 'Partially Fulfilled' && (
-                                          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-0.5 mt-0.5"><Check size={10} /> Fully fulfilled</span>
+                                          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-1 mt-1"><Check size={10} /> Fully fulfilled</span>
                                         )}
-                                        <div className="flex items-center justify-end gap-1 mt-0.5">
+                                        <div className="flex items-center justify-end gap-1 mt-1">
                                             {(order.status === 'Preparing' || order.status === 'Ready') ? (
                                               <>
                                                 {item.itemStatus === 'Received' && (
                                                   <span className="text-fg/60 text-[10px] font-bold uppercase">Waiting</span>
                                                 )}
                                                 {item.itemStatus === 'Preparing' && (
-                                                  <button onClick={() => updateItemStatus(order, item.originalIdx, 'Finished')} className="bg-brand/15 text-brand-text hover:bg-brand/25 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition">Mark ready</button>
+                                                  <button onClick={() => updateItemStatus(order, item.originalIdx, 'Finished')} className="bg-brand/15 text-brand-text hover:bg-brand/25 px-3 py-1 rounded-full text-[10px] font-bold transition">Mark ready</button>
                                                 )}
                                                 {item.itemStatus === 'Finished' && departmentFilter === 'All' && (
-                                                  <button onClick={() => updateItemStatus(order, item.originalIdx, 'Delivered')} className="bg-green-500/15 text-success hover:bg-green-500/25 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition flex items-center gap-1">
+                                                  <button onClick={() => updateItemStatus(order, item.originalIdx, 'Delivered')} className="bg-green-500/15 text-success hover:bg-green-500/25 px-3 py-1 rounded-full text-[10px] font-bold transition flex items-center gap-1">
                                                     <Truck size={10} /> Give
                                                   </button>
                                                 )}
                                                 {item.itemStatus === 'Finished' && departmentFilter !== 'All' && (
-                                                  <span className="text-brand-text text-[10px] font-black uppercase flex items-center gap-0.5"><CheckCircle size={10} /> Done</span>
+                                                  <span className="text-brand-text text-[10px] font-black uppercase flex items-center gap-1"><CheckCircle size={10} /> Done</span>
                                                 )}
                                                 {item.itemStatus === 'Delivered' && (
-                                                  <span className="text-green-500/50 text-[10px] font-black uppercase flex items-center gap-0.5"><Check size={10} /> Given</span>
+                                                  <span className="text-green-500/50 text-[10px] font-black uppercase flex items-center gap-1"><Check size={10} /> Given</span>
                                                 )}
                                               </>
                                             ) : (
@@ -1839,14 +1839,14 @@ export default function OrdersTab({ ctx }) {
                                                         reads as a plain, quiet price list instead of every
                                                         row carrying a redundant "0%" edit box. */}
                                                     {effPct > 0 && (
-                                                      <div className="flex items-center gap-1.5">
+                                                      <div className="flex items-center gap-2">
                                                         <span className="text-fg/65 line-through text-[10px] font-mono">₱{lineGross.toFixed(2)}</span>
-                                                        <span title={isClientRate ? 'Set by a pricing rule: client rate, customer tier, or bulk quantity break' : 'Discount entered at the register'} className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${isClientRate ? 'bg-emerald-500/15 text-success' : 'bg-amber-500/15 text-warning'}`}>
+                                                        <span title={isClientRate ? 'Set by a pricing rule: client rate, customer tier, or bulk quantity break' : 'Discount entered at the register'} className={`text-[10px] font-bold px-2 py-1 rounded ${isClientRate ? 'bg-emerald-500/15 text-success' : 'bg-amber-500/15 text-warning'}`}>
                                                           {isClientRate ? `Price rule −${effPct}%` : `Cashier −${effPct}%`}
                                                         </span>
                                                       </div>
                                                     )}
-                                                    <div className="flex items-center gap-1.5">
+                                                    <div className="flex items-center gap-2">
                                                       <span className={`font-mono font-bold text-sm ${effPct > 0 ? 'text-brand-text' : 'text-fg'}`}>
                                                         ₱{(lineGross * (1 - effPct / 100)).toFixed(2)}
                                                       </span>
@@ -1865,7 +1865,7 @@ export default function OrdersTab({ ctx }) {
                                             )}
                                         </div>
                                         {item.isCombo && (item.comboItems || []).length > 0 && (
-                                          <div className="pl-5 mt-1 space-y-0.5">
+                                          <div className="pl-5 mt-1 space-y-1">
                                             {item.comboItems.map((c, cIdx) => (
                                               <div key={cIdx} className="flex items-center gap-1 text-[10px] text-brand-text">
                                                 <ChevronRight size={8} className="flex-shrink-0" /> {c.quantity > 1 ? `${c.quantity}× ` : ''}{c.name}{c.sizeName ? ` (${c.sizeName})` : ''}
@@ -1874,14 +1874,14 @@ export default function OrdersTab({ ctx }) {
                                           </div>
                                         )}
                                         {item.selectedAddOns && item.selectedAddOns.length > 0 && (
-                                          <div className="pl-5 mt-1 space-y-0.5">
+                                          <div className="pl-5 mt-1 space-y-1">
                                             {item.selectedAddOns.map((addon, aIdx) => (
                                               <div key={aIdx} className="flex justify-between items-center text-[10px] text-fg/70">
                                                 <span className="flex items-center gap-1">
                                                   <ChevronRight size={8} className="flex-shrink-0" /> {addon.name} <span className="opacity-70">(+₱{addon.price})</span>
                                                 </span>
                                                 {order.status === 'Pending' && (
-                                                  <button onClick={() => removeAddOnFromOrder(order, item.originalIdx, aIdx)} className="text-fg/70 hover:text-danger transition p-0.5 rounded">
+                                                  <button onClick={() => removeAddOnFromOrder(order, item.originalIdx, aIdx)} className="text-fg/70 hover:text-danger transition p-1 rounded">
                                                     <X size={10} />
                                                   </button>
                                                 )}
@@ -1899,34 +1899,34 @@ export default function OrdersTab({ ctx }) {
                             {order.status === 'Pending' && departmentFilter === 'All' && (() => {
                               const it = cardOpenItem[order._id];
                               return (
-                                <div className="border-t border-white/5 pt-2.5">
+                                <div className="border-t border-white/5 pt-3">
                                   {!it ? (
                                     <button type="button" onClick={() => setCardItem(order._id, { name: '', price: '', qty: 1, department: departments[0] || '' })}
-                                      className="w-full text-[10px] font-bold uppercase tracking-wider text-brand-text border border-dashed border-brand/40 rounded-lg py-1.5 hover:bg-brand/10 transition">
+                                      className="w-full text-[10px] font-bold uppercase tracking-wider text-brand-text border border-dashed border-brand/40 rounded-lg py-2 hover:bg-brand/10 transition">
                                       + Item not on the menu
                                     </button>
                                   ) : (
-                                    <form onSubmit={e => addOpenItemToOrder(e, order)} className="bg-white/5 border border-white/10 rounded-lg p-2.5 space-y-2">
+                                    <form onSubmit={e => addOpenItemToOrder(e, order)} className="bg-white/5 border border-white/10 rounded-lg p-3 space-y-2">
                                       <input autoFocus value={it.name} onChange={e => setCardItem(order._id, { name: e.target.value })} maxLength={120}
                                         placeholder="What is it?" aria-label="Item name"
-                                        className="w-full bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                                        className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                                       <div className="flex gap-2">
                                         <input type="number" min="0" step="0.01" value={it.price} onChange={e => setCardItem(order._id, { price: e.target.value })}
                                           placeholder="Price ₱" aria-label="Price"
-                                          className="w-1/2 bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                                          className="w-1/2 bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                                         <input type="number" min="1" step="1" value={it.qty} onChange={e => setCardItem(order._id, { qty: e.target.value })}
                                           placeholder="Qty" aria-label="Quantity"
-                                          className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-2.5 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
+                                          className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-fg text-xs font-bold outline-none focus:border-brand/50" />
                                         {departments.length > 1 && (
                                           <select value={it.department} onChange={e => setCardItem(order._id, { department: e.target.value })} aria-label="Made by"
-                                            className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-1.5 py-2 text-fg text-xs font-bold outline-none">
+                                            className="w-1/4 bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-fg text-xs font-bold outline-none">
                                             {departments.map(d => <option key={d} value={d}>{d}</option>)}
                                           </select>
                                         )}
                                       </div>
                                       <div className="flex gap-2">
-                                        <button type="button" onClick={() => setCardItem(order._id, null)} className="flex-1 bg-white/5 text-fg/80 rounded-lg py-1.5 text-[11px] font-bold uppercase tracking-wider">Cancel</button>
-                                        <button type="submit" className="flex-1 bg-brand text-on-brand rounded-lg py-1.5 text-[11px] font-black uppercase tracking-wider">Add to order</button>
+                                        <button type="button" onClick={() => setCardItem(order._id, null)} className="flex-1 bg-white/5 text-fg/80 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wider">Cancel</button>
+                                        <button type="submit" className="flex-1 bg-brand text-on-brand rounded-lg py-2 text-[11px] font-black uppercase tracking-wider">Add to order</button>
                                       </div>
                                       <p className="text-[10px] text-fg/65">Not on the menu, so nothing is taken from stock. Add it in Menu Setup if it is sold often.</p>
                                     </form>
@@ -1936,12 +1936,12 @@ export default function OrdersTab({ ctx }) {
                             })()}
 
                             {order.status === 'Pending' && departmentFilter === 'All' && (
-                              <div className="flex flex-col gap-1.5 border-t border-white/5 pt-2.5">
+                              <div className="flex flex-col gap-2 border-t border-white/5 pt-3">
                                 {isComp ? (
                                   /* ── APPLIED STATE: audit badge ── */
                                   <div className="flex items-start gap-2 bg-white/3 border border-white/10 rounded-lg p-2">
-                                    <Gift size={12} className="text-fg/70 flex-shrink-0 mt-0.5" />
-                                    <div className="flex-1 min-w-0 space-y-0.5">
+                                    <Gift size={12} className="text-fg/70 flex-shrink-0 mt-1" />
+                                    <div className="flex-1 min-w-0 space-y-1">
                                       <div className="flex items-center gap-2">
                                         <span className="text-fg/70 text-[10px] font-black uppercase tracking-wider">Complimentary</span>
                                         {order.complimentaryReferenceNumber && (
@@ -1968,20 +1968,20 @@ export default function OrdersTab({ ctx }) {
                                 ) : (
                                   /* ── PENDING STATE: collapsed by default - just a toggle
                                       until someone actually needs to comp this order. ── */
-                                  !can('orders.comp') ? null : <div className="flex flex-col gap-1.5">
+                                  !can('orders.comp') ? null : <div className="flex flex-col gap-2">
                                     <button
                                       onClick={() => setCompFormOpen(prev => ({ ...prev, [order._id]: !prev[order._id] }))}
-                                      className="flex items-center gap-1.5 text-left hover:opacity-80 transition"
+                                      className="flex items-center gap-2 text-left hover:opacity-80 transition"
                                     >
                                       <Gift size={10} className="text-fg/70 flex-shrink-0" />
                                       <span className="text-fg/65 text-[10px] font-bold uppercase tracking-wider">Mark Complimentary</span>
                                       {compFormOpen[order._id] ? <ChevronUp size={12} className="text-fg/70" /> : <ChevronDown size={12} className="text-fg/70" />}
                                     </button>
                                     {!compFormOpen[order._id] ? null : (
-                                    <div className="flex flex-col gap-1.5 bg-white/[0.03] border border-white/10 rounded-lg p-2">
+                                    <div className="flex flex-col gap-2 bg-white/[0.03] border border-white/10 rounded-lg p-2">
                                     {/* Reason type - REQUIRED */}
                                     <select
-                                      className="w-full bg-surface-2 border border-white/10 text-fg text-[10px] rounded p-1.5 outline-none font-semibold"
+                                      className="w-full bg-surface-2 border border-white/10 text-fg text-[10px] rounded p-2 outline-none font-semibold"
                                       value={compReasonTypes[order._id] || ''}
                                       onChange={(e) => setCompReasonTypes(prev => ({ ...prev, [order._id]: e.target.value }))}
                                     >
@@ -1994,14 +1994,14 @@ export default function OrdersTab({ ctx }) {
                                     <input
                                       type="text"
                                       placeholder="Additional note (optional)..."
-                                      className="w-full bg-surface-2 border border-white/10 text-fg text-[10px] rounded p-1.5 outline-none"
+                                      className="w-full bg-surface-2 border border-white/10 text-fg text-[10px] rounded p-2 outline-none"
                                       value={compReasonNotes[order._id] || ''}
                                       onChange={(e) => setCompReasonNotes(prev => ({ ...prev, [order._id]: e.target.value }))}
                                     />
                                     {/* Beneficiary override + apply button */}
-                                    <div className="flex items-center gap-1.5">
+                                    <div className="flex items-center gap-2">
                                       <select
-                                        className="flex-1 min-w-0 bg-surface-2 border border-white/10 text-fg text-[10px] rounded p-1.5 outline-none"
+                                        className="flex-1 min-w-0 bg-surface-2 border border-white/10 text-fg text-[10px] rounded p-2 outline-none"
                                         value={compSelections[order._id] || ''}
                                         onChange={(e) => setCompSelections({ ...compSelections, [order._id]: e.target.value })}
                                       >
@@ -2010,7 +2010,7 @@ export default function OrdersTab({ ctx }) {
                                       </select>
                                       <button
                                         onClick={() => applyComplimentary(order._id)}
-                                        className="flex-shrink-0 bg-yellow-400 hover:bg-yellow-300 text-gray-900 px-2.5 py-1.5 rounded font-black text-[10px] uppercase tracking-wider transition flex items-center gap-1"
+                                        className="flex-shrink-0 bg-yellow-400 hover:bg-yellow-300 text-gray-900 px-3 py-2 rounded font-black text-[10px] uppercase tracking-wider transition flex items-center gap-1"
                                       >
                                         <Check size={12} /> Apply
                                       </button>
@@ -2022,9 +2022,9 @@ export default function OrdersTab({ ctx }) {
                               </div>
                             )}
 
-                            {departmentFilter === 'All' && (<div className="border-t border-white/5 pt-3 space-y-1.5">
+                            {departmentFilter === 'All' && (<div className="border-t border-white/5 pt-3 space-y-2">
                               {(Number(order.refundedAmount) > 0 || order.status === 'Refunded') && (
-                                <div className="rounded-lg border border-orange-500/30 bg-orange-500/10 px-2.5 py-2 text-[11px] text-fg space-y-0.5">
+                                <div className="rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-[11px] text-fg space-y-1">
                                   <p className="flex justify-between font-bold"><span>{order.status === 'Refunded' ? 'Refunded' : 'Partly refunded'}</span><span className="font-mono">{formatPeso(Number(order.refundedAmount) || 0)}</span></p>
                                   {(order.refundHistory || []).map((r, ri) => (
                                     <p key={ri} className="text-fg/75">
@@ -2059,7 +2059,7 @@ export default function OrdersTab({ ctx }) {
                                         switch, because a cashier silently zeroing output VAT on one
                                         sale is exactly what a tax audit looks for. */}
                                     {order.isVatExempt && (
-                                      <span className="bg-amber-400/15 border border-amber-400/30 text-warning px-1.5 py-0.5 rounded text-[10px] uppercase font-black">
+                                      <span className="bg-amber-400/15 border border-amber-400/30 text-warning px-2 py-1 rounded text-[10px] uppercase font-black">
                                         SC/PWD Exempt
                                       </span>
                                     )}
@@ -2082,13 +2082,13 @@ export default function OrdersTab({ ctx }) {
                                     {order.status === 'Pending' && (
                                       <button
                                         onClick={() => setDiscountsOpen(prev => ({ ...prev, [order._id]: !open }))}
-                                        className="w-full flex items-center justify-between text-[10px] uppercase tracking-wider text-fg/65 hover:text-fg transition py-0.5"
+                                        className="w-full flex items-center justify-between text-[10px] uppercase tracking-wider text-fg/65 hover:text-fg transition py-1"
                                       >
-                                        <span className="flex items-center gap-1.5">
+                                        <span className="flex items-center gap-2">
                                           <Tag size={10} />
                                           {anyDiscount ? 'Discount applied' : 'Add a discount'}
                                         </span>
-                                        <span className="flex items-center gap-1.5">
+                                        <span className="flex items-center gap-2">
                                           {/* Only while shut - the row below shows the
                                               same figure once it is open. */}
                                           {!open && displayDiscount > 0 && (
@@ -2099,7 +2099,7 @@ export default function OrdersTab({ ctx }) {
                                       </button>
                                     )}
                                     {(open || order.status !== 'Pending') && (
-                                    <div className="flex justify-between items-center text-[11px] text-fg border-b border-white/5 pb-1.5">
+                                    <div className="flex justify-between items-center text-[11px] text-fg border-b border-white/5 pb-2">
                                       <div className="flex items-center gap-2 flex-1 pr-2">
                                         <span className="whitespace-nowrap uppercase tracking-wider text-[10px]">Promo</span>
                                         {order.status === 'Pending' && !hasScpwd && promoHints[order._id] && !(order.discountPercent > 0) && (
@@ -2107,7 +2107,7 @@ export default function OrdersTab({ ctx }) {
                                             type="button"
                                             title={`Eligible: ${promoHints[order._id].name}. Click to select it, then confirm.`}
                                             onClick={() => setDiscountInputs(prev => ({ ...prev, [order._id]: String(promoHints[order._id].percent) }))}
-                                            className="shrink-0 text-[10px] font-black uppercase tracking-wider bg-amber-400 text-black rounded px-1.5 h-5"
+                                            className="shrink-0 text-[10px] font-black uppercase tracking-wider bg-amber-400 text-black rounded px-2 h-5"
                                           >
                                             ★ {promoHints[order._id].percent}%
                                           </button>
@@ -2193,7 +2193,7 @@ export default function OrdersTab({ ctx }) {
                                     </div>
                                     )}
                                     {open && scpwdDiscounts.length > 0 && order.status === 'Pending' && (
-                                      <div className="border-b border-white/5 pb-1.5 space-y-1">
+                                      <div className="border-b border-white/5 pb-2 space-y-1">
                                         {/* The discount belongs to a named card. Asked for here, while
                                             the customer is still at the counter - the sale will not
                                             complete without it. */}
@@ -2201,19 +2201,19 @@ export default function OrdersTab({ ctx }) {
                                           const entry = scPwdEntry?.[order._id] || {};
                                           const saved = order.scPwdName && order.scPwdIdNumber;
                                           return (
-                                            <div className={`rounded-lg px-2 py-2 mb-1.5 border ${saved ? 'border-green-500/25 bg-green-500/5' : 'border-amber-500/40 bg-amber-500/5'}`}>
+                                            <div className={`rounded-lg px-2 py-2 mb-2 border ${saved ? 'border-green-500/25 bg-green-500/5' : 'border-amber-500/40 bg-amber-500/5'}`}>
                                               {saved ? (
                                                 <p className="text-[10px] text-fg/85">
                                                   <span className="font-bold">{order.scPwdKind || 'SC/PWD'}:</span> {order.scPwdName} · {order.scPwdIdNumber}
                                                 </p>
                                               ) : (
                                                 <>
-                                                  <p className="text-[10px] font-bold text-warning mb-1.5">Card details required before payment</p>
-                                                  <div className="flex flex-wrap gap-1.5">
+                                                  <p className="text-[10px] font-bold text-warning mb-2">Card details required before payment</p>
+                                                  <div className="flex flex-wrap gap-2">
                                                     <select value={entry.kind || 'Senior Citizen'}
                                                       onChange={e => setScPwdEntry(prev => ({ ...prev, [order._id]: { ...entry, kind: e.target.value } }))}
                                                       aria-label="Card type"
-                                                      className="bg-page-bg border border-white/10 rounded px-1.5 py-1 text-[10px] text-fg outline-none">
+                                                      className="bg-page-bg border border-white/10 rounded px-2 py-1 text-[10px] text-fg outline-none">
                                                       <option>Senior Citizen</option>
                                                       <option>PWD</option>
                                                     </select>
@@ -2226,7 +2226,7 @@ export default function OrdersTab({ ctx }) {
                                                       aria-label="Card ID number"
                                                       className="w-[110px] bg-page-bg border border-white/10 rounded px-2 py-1 text-[10px] text-fg font-mono outline-none focus:border-brand" />
                                                     <button onClick={() => saveScPwdId?.(order._id)}
-                                                      className="bg-brand text-on-brand px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-wider hover:bg-brand/90 transition">
+                                                      className="bg-brand text-on-brand px-3 py-1 rounded text-[10px] font-black uppercase tracking-wider hover:bg-brand/90 transition">
                                                       Save
                                                     </button>
                                                   </div>
@@ -2254,14 +2254,14 @@ export default function OrdersTab({ ctx }) {
                                               // one character per line when the available width collapsed.
                                               <div className="max-h-[180px] overflow-y-auto custom-scrollbar space-y-2 pt-1 pr-1">
                                                 {order.items.map((item, idx) => (
-                                                  <div key={idx} className="bg-white/[0.03] rounded-lg px-2 py-1.5">
+                                                  <div key={idx} className="bg-white/[0.03] rounded-lg px-2 py-2">
                                                     <span className="block text-[11px] text-fg font-semibold leading-snug">{item.quantity}x {item.name}</span>
-                                                    <div className="flex items-center justify-end gap-1.5 mt-1">
+                                                    <div className="flex items-center justify-end gap-2 mt-1">
                                                       {item.discountPercent > 0 && (
                                                         <span className="text-brand-text font-mono text-[10px] whitespace-nowrap font-bold">-{item.discountPercent}%</span>
                                                       )}
                                                       <select
-                                                        className="bg-page-bg border border-white/10 rounded text-[10px] text-fg outline-none px-1.5 py-1 h-7 cursor-pointer w-[110px]"
+                                                        className="bg-page-bg border border-white/10 rounded text-[10px] text-fg outline-none px-2 py-1 h-7 cursor-pointer w-[110px]"
                                                         value={item.discountPercent || ''}
                                                         onChange={(e) => applyItemDiscount(order._id, idx, e.target.value)}
                                                       >
@@ -2350,7 +2350,7 @@ export default function OrdersTab({ ctx }) {
                                   the customer - a drink they did not finish. */}
                               {BUSINESS_TYPE === 'fb' && departmentFilter === 'All' && order.status === 'Completed' && isDineInOrder(order) && order.serviceMode !== 'take-out' && barCupLines(order).length === 0 && (
                                 order.takenOutAt ? (
-                                  <p className="w-full text-center text-[10px] font-black uppercase tracking-widest text-fg/70 flex items-center justify-center gap-1.5">
+                                  <p className="w-full text-center text-[10px] font-black uppercase tracking-widest text-fg/70 flex items-center justify-center gap-2">
                                     <ShoppingBag size={12} /> Taken out{order.takenOutBy ? ` · ${order.takenOutBy}` : ''}
                                   </p>
                                 ) : (
@@ -2365,7 +2365,7 @@ export default function OrdersTab({ ctx }) {
                                   which surfaces the normal Pay & Send / Drop controls below. */}
                               {order.status === 'Reserved' && departmentFilter === 'All' && (
                                 <div className="flex flex-col w-full gap-2">
-                                  <div className="flex items-center justify-center gap-2 bg-purple-500/10 border border-purple-500/30 rounded-lg py-2.5 px-3">
+                                  <div className="flex items-center justify-center gap-2 bg-purple-500/10 border border-purple-500/30 rounded-lg py-3 px-3">
                                     <Lock size={12} className="text-special" />
                                     <span className="text-special text-[10px] font-black uppercase tracking-widest">Reserved - Payment Locked</span>
                                   </div>
@@ -2373,12 +2373,12 @@ export default function OrdersTab({ ctx }) {
                                   <div className="flex gap-2">
                                     <button
                                       onClick={() => updateStatus(order._id, 'Pending')}
-                                      className="flex-1 bg-purple-500 text-fg py-2.5 rounded-lg hover:bg-purple-400 font-black text-xs uppercase tracking-widest transition flex items-center justify-center gap-1.5"
+                                      className="flex-1 bg-purple-500 text-fg py-3 rounded-lg hover:bg-purple-400 font-black text-xs uppercase tracking-widest transition flex items-center justify-center gap-2"
                                       title="Unlock - promote to Pending so payment can be collected"
                                     >
                                       <Unlock size={12} /> Unlock & Take Payment
                                     </button>
-                                    <button onClick={() => updateStatus(order._id, 'Cancelled')} className="bg-red-500/10 text-danger py-2.5 px-4 rounded-lg hover:bg-red-500 hover:text-fg font-black text-xs transition uppercase border border-red-500/20">Drop</button>
+                                    <button onClick={() => updateStatus(order._id, 'Cancelled')} className="bg-red-500/10 text-danger py-3 px-4 rounded-lg hover:bg-red-500 hover:text-fg font-black text-xs transition uppercase border border-red-500/20">Drop</button>
                                   </div>
                                 </div>
                               )}
@@ -2390,18 +2390,18 @@ export default function OrdersTab({ ctx }) {
                                 if (isComp) {
                                   return (
                                     <div className="flex flex-col w-full gap-2">
-                                      <div className="flex items-center justify-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-lg py-2.5 px-3">
+                                      <div className="flex items-center justify-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-lg py-3 px-3">
                                         <Gift size={12} className="text-warning" />
                                         <span className="text-warning text-[10px] font-black uppercase tracking-widest">No Payment - Complimentary</span>
                                       </div>
                                       <div className="flex gap-2">
                                         <button
                                           onClick={() => updateStatus(order._id, 'Preparing')}
-                                          className="flex-1 bg-yellow-500 text-fg py-2.5 rounded-lg hover:bg-yellow-400 font-black text-xs uppercase tracking-widest transition"
+                                          className="flex-1 bg-yellow-500 text-fg py-3 rounded-lg hover:bg-yellow-400 font-black text-xs uppercase tracking-widest transition"
                                         >
                                           Send to {SEND_TARGET}
                                         </button>
-                                        <button onClick={() => updateStatus(order._id, 'Cancelled')} className="bg-red-500/10 text-danger py-2.5 px-4 rounded-lg hover:bg-red-500 hover:text-fg font-black text-xs transition uppercase border border-red-500/20">Drop</button>
+                                        <button onClick={() => updateStatus(order._id, 'Cancelled')} className="bg-red-500/10 text-danger py-3 px-4 rounded-lg hover:bg-red-500 hover:text-fg font-black text-xs transition uppercase border border-red-500/20">Drop</button>
                                       </div>
                                     </div>
                                   );
@@ -2527,13 +2527,13 @@ export default function OrdersTab({ ctx }) {
                                         <button
                                           onClick={() => setPayQrOpen(true)}
                                           title="Show the payment QR for the customer to scan"
-                                          className="flex items-center justify-center gap-1.5 w-full px-3 py-2 rounded-lg bg-brand/15 text-brand-text hover:bg-brand/25 font-bold text-xs uppercase tracking-wider transition min-h-[38px]"
+                                          className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-brand/15 text-brand-text hover:bg-brand/25 font-bold text-xs uppercase tracking-wider transition min-h-[38px]"
                                         >
                                           <QrCode size={14} /> Show Pay QR
                                         </button>
                                       )}
                                       {needsRef && (
-                                        <div className="flex flex-col gap-1.5">
+                                        <div className="flex flex-col gap-2">
                                           <div className="flex items-center gap-2">
                                             <span className="text-[10px] text-fg/70 font-bold uppercase tracking-widest whitespace-nowrap">
                                               {isCheck ? 'Check No.' : 'Ref No.'}
@@ -2543,7 +2543,7 @@ export default function OrdersTab({ ctx }) {
                                               placeholder={isCheck ? 'Required' : 'Confirmation no.'}
                                               value={paymentRefs[order._id] || ''}
                                               onChange={(e) => setPaymentRefs(prev => ({ ...prev, [order._id]: e.target.value }))}
-                                              className={`flex-1 bg-white/5 border rounded-lg px-2 py-1.5 text-sm font-mono text-fg outline-none ${missingRef ? 'border-red-500/60' : 'border-white/10 focus:border-accent/50'}`}
+                                              className={`flex-1 bg-white/5 border rounded-lg px-2 py-2 text-sm font-mono text-fg outline-none ${missingRef ? 'border-red-500/60' : 'border-white/10 focus:border-accent/50'}`}
                                               aria-label={isCheck ? 'Check number' : 'Payment reference number'}
                                             />
                                           </div>
@@ -2556,7 +2556,7 @@ export default function OrdersTab({ ctx }) {
                                                 type="date"
                                                 value={paymentCheckDates[order._id] || ''}
                                                 onChange={(e) => setPaymentCheckDates(prev => ({ ...prev, [order._id]: e.target.value }))}
-                                                className="flex-1 bg-white/5 border border-white/10 focus:border-accent/50 rounded-lg px-2 py-1.5 text-sm font-mono text-fg outline-none"
+                                                className="flex-1 bg-white/5 border border-white/10 focus:border-accent/50 rounded-lg px-2 py-2 text-sm font-mono text-fg outline-none"
                                                 aria-label="Check date"
                                               />
                                             </div>
@@ -2574,7 +2574,7 @@ export default function OrdersTab({ ctx }) {
                                               placeholder={`≥ ₱${dueTotal.toFixed(2)}`}
                                               value={cashTendered[order._id] || ''}
                                               onChange={(e) => setCashTendered(prev => ({ ...prev, [order._id]: e.target.value }))}
-                                              className="flex-1 bg-white/5 border border-white/10 focus:border-accent/50 rounded-lg px-2 py-1.5 text-sm font-mono text-fg outline-none"
+                                              className="flex-1 bg-white/5 border border-white/10 focus:border-accent/50 rounded-lg px-2 py-2 text-sm font-mono text-fg outline-none"
                                               aria-label="Cash tendered"
                                             />
                                           </div>
@@ -2649,7 +2649,7 @@ export default function OrdersTab({ ctx }) {
                                         <span className="text-fg/75 text-[11px]">Remaining to fulfill: ₱{remainingValue.toFixed(2)}</span>
                                       )}
                                     </div>
-                                    <button onClick={() => openPartial(order)} className="w-full bg-accent text-on-brand py-2.5 rounded-lg hover:bg-accentShadow font-black text-xs uppercase tracking-widest transition">
+                                    <button onClick={() => openPartial(order)} className="w-full bg-accent text-on-brand py-3 rounded-lg hover:bg-accentShadow font-black text-xs uppercase tracking-widest transition">
                                       Fulfill Remaining
                                     </button>
                                     <button onClick={() => dropRemaining(order)} className="w-full border border-red-500/30 text-danger py-2 rounded-lg hover:bg-red-500/10 font-bold text-[11px] transition">Drop remaining</button>
@@ -2668,24 +2668,24 @@ export default function OrdersTab({ ctx }) {
                                   {departmentFilter !== 'All' ? (
                                     // Kitchen / Bar view: scope progress to this dept only
                                     allDeptDone ? (
-                                      <div className="flex items-center justify-center gap-2 bg-green-500/10 border border-green-500/20 text-success rounded-lg text-[10px] font-bold uppercase tracking-widest py-2.5">
+                                      <div className="flex items-center justify-center gap-2 bg-green-500/10 border border-green-500/20 text-success rounded-lg text-[10px] font-bold uppercase tracking-widest py-3">
                                         <CheckCircle size={12} /> All {departmentFilter === 'All' ? '' : departmentFilter + ' '}Items Done
                                       </div>
                                     ) : (
-                                      <div className="flex items-center justify-center bg-black/20 border border-white/5 text-fg/70 rounded-lg text-[10px] font-bold uppercase tracking-widest py-2.5">
+                                      <div className="flex items-center justify-center bg-black/20 border border-white/5 text-fg/70 rounded-lg text-[10px] font-bold uppercase tracking-widest py-3">
                                         In Preparation... ({deptDoneCount}/{viewItems.length})
                                       </div>
                                     )
                                   ) : allDelivered ? (
-                                    <button onClick={() => updateStatus(order._id, 'Completed')} className="w-full bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition flex items-center justify-center gap-2">
+                                    <button onClick={() => updateStatus(order._id, 'Completed')} className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition flex items-center justify-center gap-2">
                                       <CheckCircle size={14} /> Complete Order
                                     </button>
                                   ) : order.items.every(i => i.itemStatus === 'Finished' || i.itemStatus === 'Delivered') ? (
-                                    <div className="flex items-center justify-center gap-2 bg-blue-500/10 border border-blue-500/20 text-info rounded-lg text-[11px] font-bold py-2.5">
+                                    <div className="flex items-center justify-center gap-2 bg-blue-500/10 border border-blue-500/20 text-info rounded-lg text-[11px] font-bold py-3">
                                       <Truck size={12} /> Give items above to complete
                                     </div>
                                   ) : (
-                                    <div className="flex items-center justify-center bg-white/[0.03] border border-white/5 text-fg/65 rounded-lg text-[11px] font-semibold py-2.5">
+                                    <div className="flex items-center justify-center bg-white/[0.03] border border-white/5 text-fg/65 rounded-lg text-[11px] font-semibold py-3">
                                       In preparation…
                                     </div>
                                   )}
@@ -2693,7 +2693,7 @@ export default function OrdersTab({ ctx }) {
                                       line - and keep the rest open (Partially Fulfilled). */}
                                   {BUSINESS_TYPE === 'log' && departmentFilter === 'All' && !allDelivered && (order.items?.length > 0) && (
                                     <button onClick={() => openPartial(order)} title="Give some of the units now; the rest stays open on this order"
-                                      className="w-full border border-amber-500/40 text-warning py-2.5 rounded-lg hover:bg-amber-500/10 font-black text-xs uppercase tracking-widest transition flex items-center justify-center gap-2">
+                                      className="w-full border border-amber-500/40 text-warning py-3 rounded-lg hover:bg-amber-500/10 font-black text-xs uppercase tracking-widest transition flex items-center justify-center gap-2">
                                       <Package size={14} /> Give partial
                                     </button>
                                   )}
@@ -2712,8 +2712,8 @@ export default function OrdersTab({ ctx }) {
                                     </div>
                                   )}
                                   <div className="flex gap-2">
-                                    <button onClick={() => updateStatus(order._id, 'Completed')} className="flex-1 bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition">Mark All Delivered</button>
-                                    <button onClick={() => updateStatus(order._id, 'Cancelled')} className="bg-red-500/10 text-danger py-2.5 px-3 rounded-lg hover:bg-red-500 hover:text-fg font-black text-xs transition uppercase border border-red-500/20">Drop</button>
+                                    <button onClick={() => updateStatus(order._id, 'Completed')} className="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition">Mark All Delivered</button>
+                                    <button onClick={() => updateStatus(order._id, 'Cancelled')} className="bg-red-500/10 text-danger py-3 px-3 rounded-lg hover:bg-red-500 hover:text-fg font-black text-xs transition uppercase border border-red-500/20">Drop</button>
                                   </div>
                                   <button
                                     onClick={async () => {
@@ -2736,7 +2736,7 @@ export default function OrdersTab({ ctx }) {
                                     <Clock size={14} className="text-warning" />
                                     <span className="text-warning text-[10px] font-black uppercase tracking-widest">Partially Delivered</span>
                                   </div>
-                                  <button onClick={() => updateStatus(order._id, 'Completed')} className="w-full bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition">
+                                  <button onClick={() => updateStatus(order._id, 'Completed')} className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-500 font-black uppercase tracking-widest text-xs transition">
                                     Deliver Remaining Items
                                   </button>
                                 </div>
@@ -2798,14 +2798,14 @@ export default function OrdersTab({ ctx }) {
                             <input type="text" maxLength={120} value={amendModal.printName?.[i] ?? ''}
                               placeholder="Print as… (optional)" aria-label={`Print name for ${it.name}`}
                               onChange={e => setAmendModal(m => ({ ...m, printName: m.printName.map((x, j) => (j === i ? e.target.value : x)), error: '' }))}
-                              className="mt-1 w-full bg-transparent border-0 border-b border-dashed border-white/20 px-0 py-0.5 text-[11px] text-fg/80 placeholder:text-fg/45 outline-none focus:border-brand" />
+                              className="mt-1 w-full bg-transparent border-0 border-b border-dashed border-white/20 px-0 py-1 text-[11px] text-fg/80 placeholder:text-fg/45 outline-none focus:border-brand" />
                             {/* The line's price: a new unit price, or a percent off it. Empty = unchanged. */}
-                            <div className="mt-1.5 flex items-center gap-1.5">
+                            <div className="mt-2 flex items-center gap-2">
                               <div className="inline-flex rounded-md border border-white/10 overflow-hidden" role="radiogroup" aria-label={`How to change the price of ${it.name}`}>
                                 {[['price', '₱'], ['pct', '%']].map(([v, lbl]) => (
                                   <button key={v} type="button" role="radio" aria-checked={(amendModal.priceMode?.[i] || 'price') === v}
                                     onClick={() => setAmendModal(m => ({ ...m, priceMode: m.priceMode.map((x, j) => (j === i ? v : x)), price: m.price.map((x, j) => (j === i ? '' : x)), error: '' }))}
-                                    className={`px-2 py-0.5 text-[10px] font-black ${(amendModal.priceMode?.[i] || 'price') === v ? 'bg-brand text-on-brand' : 'text-fg/70'}`}>{lbl}</button>
+                                    className={`px-2 py-1 text-[10px] font-black ${(amendModal.priceMode?.[i] || 'price') === v ? 'bg-brand text-on-brand' : 'text-fg/70'}`}>{lbl}</button>
                                 ))}
                               </div>
                               <input type="number" min="0" step="0.01" inputMode="decimal" value={amendModal.price?.[i] ?? ''}
@@ -2817,7 +2817,7 @@ export default function OrdersTab({ ctx }) {
                           <label htmlFor={`amend-qty-${i}`} className="sr-only">New quantity for {it.name}</label>
                           <input id={`amend-qty-${i}`} type="number" min="0" step={BUSINESS_TYPE === 'log' ? '1' : 'any'} value={amendModal.qty[i]}
                             onChange={e => setAmendModal(m => ({ ...m, qty: m.qty.map((q, j) => (j === i ? e.target.value : q)), error: '' }))}
-                            className="w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg text-right tabular-nums outline-none focus:border-brand" />
+                            className="w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg text-right tabular-nums outline-none focus:border-brand" />
                         </div>
                       );
                     })}
@@ -2830,7 +2830,7 @@ export default function OrdersTab({ ctx }) {
                         <label htmlFor={`amend-add-${k}`} className="sr-only">Quantity for {a.name}</label>
                         <input id={`amend-add-${k}`} type="number" min="1" step={BUSINESS_TYPE === 'log' ? '1' : 'any'} value={a.quantity}
                           onChange={e => setAmendModal(m => ({ ...m, adds: m.adds.map((x, j) => (j === k ? { ...x, quantity: e.target.value } : x)), error: '' }))}
-                          className="w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg text-right tabular-nums outline-none focus:border-brand" />
+                          className="w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-2 text-sm text-fg text-right tabular-nums outline-none focus:border-brand" />
                         <button onClick={() => setAmendModal(m => ({ ...m, adds: m.adds.filter((_, j) => j !== k) }))} className="p-1 text-fg/65 hover:text-danger" aria-label={`Remove ${a.name}`}>
                           <X size={14} />
                         </button>
@@ -2839,7 +2839,7 @@ export default function OrdersTab({ ctx }) {
                   </div>
 
                   <div className="relative mb-4">
-                    <label htmlFor="amend-search" className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Add a product</label>
+                    <label htmlFor="amend-search" className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Add a product</label>
                     <div className="relative">
                       <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65 pointer-events-none" />
                       <input id="amend-search" type="text" value={amendModal.search} autoComplete="off"
@@ -2856,7 +2856,7 @@ export default function OrdersTab({ ctx }) {
                       return (
                         <div className="absolute z-10 left-0 right-0 mt-1 bg-sidebar-bg border border-white/10 rounded-lg shadow-xl overflow-hidden">
                           {hits.length === 0 ? (
-                            <p className="px-3 py-2.5 text-xs text-fg/65">No matching product. Items that need options picked must go on a new order.</p>
+                            <p className="px-3 py-3 text-xs text-fg/65">No matching product. Items that need options picked must go on a new order.</p>
                           ) : hits.map(p => {
                             const onOrder = amendModal.order.items.some(it => String(it.productId) === String(p._id));
                             return (
@@ -2873,7 +2873,7 @@ export default function OrdersTab({ ctx }) {
                     })()}
                   </div>
 
-                  <label htmlFor="amend-reason" className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-1.5">Reason *</label>
+                  <label htmlFor="amend-reason" className="text-[10px] text-fg/70 uppercase tracking-widest font-bold block mb-2">Reason *</label>
                   <textarea id="amend-reason" rows={2} value={amendModal.reason}
                     onChange={e => setAmendModal(m => ({ ...m, reason: e.target.value, error: '' }))}
                     placeholder="e.g. Client called - only needs 50 sacks"
@@ -2887,8 +2887,8 @@ export default function OrdersTab({ ctx }) {
                   )}
                   {amendModal.error && <p className="text-xs text-danger mb-3" role="alert">{amendModal.error}</p>}
                   <div className="flex gap-2">
-                    <button onClick={() => setAmendModal(null)} disabled={amendModal.busy} className="flex-1 border border-white/10 text-fg/80 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-white/5">Cancel</button>
-                    <button onClick={submitAmend} disabled={amendModal.busy} className="flex-1 bg-brand text-on-brand py-2.5 rounded-lg text-xs font-black uppercase tracking-widest hover:bg-brand/90 disabled:opacity-50">
+                    <button onClick={() => setAmendModal(null)} disabled={amendModal.busy} className="flex-1 border border-white/10 text-fg/80 py-3 rounded-lg text-xs font-bold uppercase tracking-widest hover:bg-white/5">Cancel</button>
+                    <button onClick={submitAmend} disabled={amendModal.busy} className="flex-1 bg-brand text-on-brand py-3 rounded-lg text-xs font-black uppercase tracking-widest hover:bg-brand/90 disabled:opacity-50">
                       {amendModal.busy ? 'Saving…' : 'Amend Order'}
                     </button>
                   </div>
@@ -2950,7 +2950,7 @@ function ReservationInfo({ order, apiFetch, fetchOrders, paymentMethodGroups }) 
     } finally { setBusy(false); }
   };
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs space-y-1.5" data-testid="reservation-info">
+    <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs space-y-2" data-testid="reservation-info">
       <div className="flex items-center justify-between gap-2">
         <span className="text-fg/65 font-bold uppercase tracking-wider text-[10px]">For</span>
         <span className="flex items-center gap-2">
@@ -2964,11 +2964,11 @@ function ReservationInfo({ order, apiFetch, fetchOrders, paymentMethodGroups }) 
         </span>
       </div>
       {editingDate && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <input type="datetime-local" value={newWhen} onChange={e => setNewWhen(e.target.value)}
-            className="flex-1 min-w-[160px] bg-surface border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-brand/60" />
+            className="flex-1 min-w-[160px] bg-surface border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-brand/60" />
           <button type="button" onClick={saveDate} disabled={busy}
-            className="bg-brand text-on-brand px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider disabled:opacity-50">Save</button>
+            className="bg-brand text-on-brand px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider disabled:opacity-50">Save</button>
           <button type="button" onClick={() => setEditingDate(false)} className="text-fg/65 px-1 text-[10px] font-bold underline">Cancel</button>
         </div>
       )}
@@ -2981,20 +2981,20 @@ function ReservationInfo({ order, apiFetch, fetchOrders, paymentMethodGroups }) 
         <span className="font-black tabular-nums text-fg">₱{balance.toFixed(2)}</span>
       </div>
       {balance > 0.005 && (open ? (
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <input type="number" min="0" step="0.01" inputMode="decimal" placeholder={`up to ${balance.toFixed(2)}`} value={amount} onChange={e => setAmount(e.target.value)}
-            className="flex-1 min-w-[90px] bg-surface border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
+            className="flex-1 min-w-[90px] bg-surface border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold tabular-nums outline-none focus:border-brand/60" />
           <select value={method} onChange={e => setMethod(e.target.value)}
-            className="bg-surface border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-brand/60">
+            className="bg-surface border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-brand/60">
             {methods.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
           <button type="button" onClick={save} disabled={busy}
-            className="bg-brand text-on-brand px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider disabled:opacity-50">Save</button>
+            className="bg-brand text-on-brand px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider disabled:opacity-50">Save</button>
           <button type="button" onClick={() => setOpen(false)} className="text-fg/65 px-1 text-[10px] font-bold underline">Cancel</button>
         </div>
       ) : (
         <button type="button" onClick={() => setOpen(true)}
-          className="w-full mt-1 bg-purple-500/15 text-special border border-purple-500/30 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-purple-500/25 transition">
+          className="w-full mt-1 bg-purple-500/15 text-special border border-purple-500/30 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-purple-500/25 transition">
           Take deposit
         </button>
       ))}
@@ -3038,7 +3038,7 @@ function ReserveLater({ order, apiFetch, fetchOrders, paymentMethodGroups }) {
       </button>
     );
   }
-  const field = 'mt-1 w-full bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg font-bold outline-none focus:border-brand/60 normal-case tracking-normal';
+  const field = 'mt-1 w-full bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-xs text-fg font-bold outline-none focus:border-brand/60 normal-case tracking-normal';
   return (
     <div className="grid grid-cols-2 gap-2 p-3 rounded-lg bg-purple-500/5 border border-purple-500/20" data-testid="reserve-later-form">
       <label className="col-span-2 text-[10px] font-bold uppercase tracking-widest text-fg/70">

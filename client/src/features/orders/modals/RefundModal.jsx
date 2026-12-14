@@ -64,7 +64,7 @@ export default function RefundModal() {
   const ItemPicker = () => (
     <div>
       <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">{mode === 'exchange' ? 'Items to Return (optional)' : 'Items to Refund'}</label>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {items.map((item, idx) => {
           const remaining = remainingOf(item);
           if (remaining <= 0) return (
@@ -87,7 +87,7 @@ export default function RefundModal() {
                   const v = Math.max(0, Math.min(remaining, Number(e.target.value) || 0));
                   setSelectedQty(q => ({ ...q, [idx]: v === 0 ? '' : String(v) }));
                 }}
-                className="w-16 bg-surface border border-gray-700 rounded-lg px-2 py-1.5 text-fg text-sm text-right font-bold tabular-nums outline-none focus:border-brand/60 shrink-0" />
+                className="w-16 bg-surface border border-gray-700 rounded-lg px-2 py-2 text-fg text-sm text-right font-bold tabular-nums outline-none focus:border-brand/60 shrink-0" />
             </div>
           );
         })}
@@ -123,7 +123,7 @@ export default function RefundModal() {
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-lg font-black text-fg">Issue Refund</h2>
-              <p className="text-xs text-fg/70 mt-0.5">{refundModal.orderNumber} · ₱{(refundModal.total||0).toFixed(2)}</p>
+              <p className="text-xs text-fg/70 mt-1">{refundModal.orderNumber} · ₱{(refundModal.total||0).toFixed(2)}</p>
             </div>
             <button onClick={close} className="text-fg/70 hover:text-fg text-xl font-bold">✕</button>
           </div>
@@ -145,7 +145,7 @@ export default function RefundModal() {
               <input type="number" min="0.01" max={refundModal.total} step="0.01"
                 value={refundForm.refundAmount || refundModal.total}
                 onChange={e => setRefundForm(p=>({...p,refundAmount:e.target.value}))}
-                className="w-full bg-page-bg border border-gray-700 rounded-xl px-3 py-2.5 text-fg font-black tabular-nums outline-none focus:border-brand/60" />
+                className="w-full bg-page-bg border border-gray-700 rounded-xl px-3 py-3 text-fg font-black tabular-nums outline-none focus:border-brand/60" />
               <p className="text-[10px] text-fg/65 mt-1">Max: ₱{(refundModal.total||0).toFixed(2)}</p>
             </div>
           )}
@@ -153,7 +153,7 @@ export default function RefundModal() {
           {mode === 'items' && (
             <div>
               <button type="button" onClick={() => setSelectedQty(Object.fromEntries(items.map((it, i) => [i, String(remainingOf(it))]).filter(([, n]) => Number(n) > 0)))}
-                className="text-[11px] font-bold text-brand-text mb-1.5 hover:underline">Select everything left</button>
+                className="text-[11px] font-bold text-brand-text mb-2 hover:underline">Select everything left</button>
               <ItemPicker />
               {selectedItemsPayload.length > 0 && (
                 <p className="text-[11px] text-fg/75 mt-2">Estimated refund: <span className="text-fg font-bold">₱{returnValuePreview.toFixed(2)}</span> <span className="text-fg/65">(server computes the exact, discount/VAT-adjusted amount)</span></p>
@@ -170,16 +170,16 @@ export default function RefundModal() {
                   <button type="button" onClick={() => setReplacements(r => [...r, { productId: '', qty: '1' }])}
                     className="text-[10px] font-bold text-brand-text">+ Add another</button>
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {replacements.map((r, i) => (
-                    <div key={i} className="flex items-center gap-1.5">
+                    <div key={i} className="flex items-center gap-2">
                       <SearchSelect value={r.productId} onChange={e => setReplacements(rs => rs.map((x, xi) => xi === i ? { ...x, productId: e.target.value } : x))}
-                        className="flex-1 min-w-0 bg-page-bg border border-gray-700 rounded-lg px-2 py-1.5 text-fg text-xs outline-none focus:border-brand/60"
+                        className="flex-1 min-w-0 bg-page-bg border border-gray-700 rounded-lg px-2 py-2 text-fg text-xs outline-none focus:border-brand/60"
                         placeholder="Type to find an item"
                         options={sellableProducts.map(p => ({ value: p._id, label: p.name, hint: `₱${Number(p.basePrice || 0).toFixed(2)}` }))} />
                       <input type="number" min="1" step="1" value={r.qty}
                         onChange={e => setReplacements(rs => rs.map((x, xi) => xi === i ? { ...x, qty: e.target.value } : x))}
-                        className="w-14 bg-surface border border-gray-700 rounded-lg px-2 py-1.5 text-fg text-sm text-right font-bold tabular-nums outline-none focus:border-brand/60 shrink-0" />
+                        className="w-14 bg-surface border border-gray-700 rounded-lg px-2 py-2 text-fg text-sm text-right font-bold tabular-nums outline-none focus:border-brand/60 shrink-0" />
                       {replacements.length > 1 && (
                         <button type="button" onClick={() => setReplacements(rs => rs.filter((_, xi) => xi !== i))} className="text-fg/70 hover:text-danger text-sm shrink-0">✕</button>
                       )}
@@ -188,7 +188,7 @@ export default function RefundModal() {
                 </div>
               </div>
               {(selectedItemsPayload.length > 0 || replacementsPayload.length > 0) && (
-                <div className="bg-page-bg border border-gray-700 rounded-lg px-3 py-2 text-[11px] space-y-0.5">
+                <div className="bg-page-bg border border-gray-700 rounded-lg px-3 py-2 text-[11px] space-y-1">
                   <p className="text-fg/75">Returned value: <span className="text-fg font-bold">₱{returnValuePreview.toFixed(2)}</span></p>
                   <p className="text-fg/75">Replacement charge: <span className="text-fg font-bold">₱{newChargePreview.toFixed(2)}</span></p>
                   <p className="text-fg/75 pt-1 border-t border-gray-800 mt-1">
@@ -205,7 +205,7 @@ export default function RefundModal() {
             <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Reason *</label>
             <textarea rows={2} value={refundForm.reason} onChange={e => setRefundForm(p=>({...p,reason:e.target.value}))}
               placeholder="e.g. Wrong order, product defect, customer complaint"
-              className="w-full bg-page-bg border border-gray-700 rounded-xl px-3 py-2.5 text-fg text-sm outline-none focus:border-brand/60 resize-none placeholder-fg/70" />
+              className="w-full bg-page-bg border border-gray-700 rounded-xl px-3 py-3 text-fg text-sm outline-none focus:border-brand/60 resize-none placeholder-fg/70" />
           </div>
 
           {mode === 'full' && (() => {
