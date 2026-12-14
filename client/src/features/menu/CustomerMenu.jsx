@@ -70,7 +70,7 @@ const MenuItemCard = memo(({ product, onAdd }) => {
         : <div className="w-full h-full flex items-center justify-center"><Package size={32} className="text-fg/10" /></div>
       }
       {!outOfStock && product.activeSalePrice != null && (
-        <span className="absolute top-2 left-2 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg bg-orange-500 text-white">SALE</span>
+        <span className="absolute top-2 left-2 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-orange-500 text-white">SALE</span>
       )}
       {outOfStock ? (
         <span className="absolute top-2 left-2 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-red-900/80 text-danger border border-red-700/40">
@@ -88,9 +88,9 @@ const MenuItemCard = memo(({ product, onAdd }) => {
     </div>
     <div className="p-3">
       <h3 className="font-bold text-fg text-sm leading-tight truncate" title={String((product.name) ?? '')}>{product.name}</h3>
-      {product.description && <p className="text-fg/70 text-xs mt-0.5 line-clamp-1">{product.description}</p>}
+      {product.description && <p className="text-fg/70 text-xs mt-1 line-clamp-1">{product.description}</p>}
       {product.activeSalePrice != null ? (
-        <div className="flex items-baseline gap-1.5 mt-2">
+        <div className="flex items-baseline gap-2 mt-2">
           <p className="text-warning font-black text-sm">₱{Number(product.activeSalePrice).toFixed(2)}</p>
           <p className="text-fg/65 font-bold text-[10px] line-through">₱{(product.basePrice || 0).toFixed(2)}</p>
         </div>
@@ -715,7 +715,7 @@ export default function CustomerMenu() {
                   </h1>
                   {totalCount > 0 && (
                     <div className="mb-4">
-                      <div className="flex justify-between text-[10px] text-fg/65 font-bold mb-1.5">
+                      <div className="flex justify-between text-[10px] text-fg/65 font-bold mb-2">
                         <span>{deliveredCount} of {totalCount} items served</span>
                         <span>{progressPct}%</span>
                       </div>
@@ -724,7 +724,7 @@ export default function CustomerMenu() {
                       </div>
                     </div>
                   )}
-                  <div className="space-y-1.5 text-left mt-2 max-h-36 overflow-y-auto pr-1">
+                  <div className="space-y-2 text-left mt-2 max-h-36 overflow-y-auto pr-1">
                     {allItems.map((item, i) => {
                       const done = item.itemStatus === 'Delivered';
                       return (
@@ -798,7 +798,7 @@ export default function CustomerMenu() {
         <div className="w-full max-w-sm">
           <button
             onClick={() => setFlowState('landing')}
-            className="flex items-center gap-1.5 text-fg/65 hover:text-fg text-sm mb-10 transition font-bold"
+            className="flex items-center gap-2 text-fg/65 hover:text-fg text-sm mb-10 transition font-bold"
           >
             <ChevronLeft size={16} /> Back
           </button>
@@ -848,17 +848,17 @@ export default function CustomerMenu() {
       {/* STICKY HEADER */}
       <header className="sticky top-0 z-30 bg-page-bg/90 backdrop-blur-xl border-b border-white/5">
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             {businessLogo && <img src={businessLogo} alt="" className="w-8 h-8 rounded-lg object-cover shrink-0" />}
             <div>
             <h1 className="text-xl font-black text-fg tracking-tight leading-none">{BIZ_NAME}</h1>
-            <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-0.5">Table {tableNum} · {customerName}</p>
+            <p className="text-fg/65 text-xs font-bold uppercase tracking-widest mt-1">Table {tableNum} · {customerName}</p>
             </div>
           </div>
           {cart.length > 0 && (
             <button
               onClick={() => setCartOpen(true)}
-              className="relative flex items-center gap-2 bg-brand text-on-brand px-4 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-brand/20 hover:bg-brand-dark transition"
+              className="relative flex items-center gap-2 bg-brand text-on-brand px-4 py-3 rounded-xl font-bold text-sm shadow-lg shadow-brand/20 hover:bg-brand-dark transition"
             >
               <ShoppingCart size={16} />
               <span>₱{total.toFixed(2)}</span>
@@ -877,7 +877,7 @@ export default function CustomerMenu() {
               value={menuSearch}
               onChange={e => setMenuSearch(e.target.value)}
               placeholder="Search products by name or code…"
-              className="w-full bg-white/5 border border-white/10 focus:border-brand rounded-xl pl-9 pr-9 py-2.5 text-sm text-fg placeholder-fg/70 outline-none transition"
+              className="w-full bg-white/5 border border-white/10 focus:border-brand rounded-xl pl-9 pr-9 py-3 text-sm text-fg placeholder-fg/70 outline-none transition"
             />
             {menuSearch && (
               <button onClick={() => setMenuSearch('')} aria-label="Clear search"
@@ -910,13 +910,13 @@ export default function CustomerMenu() {
         {/* Combos / Promos */}
         {combos.filter(c => c.isActive !== false).length > 0 && (activeCategory === 'All') && (
           <div className="mb-10">
-            <h2 className="text-base font-black text-brand-text mb-4 uppercase tracking-widest px-0.5">Combos &amp; Promos</h2>
+            <h2 className="text-base font-black text-brand-text mb-4 uppercase tracking-widest px-1">Combos &amp; Promos</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {combos.filter(c => c.isActive !== false).map(c => (
                 <div key={c._id} onClick={() => addComboToCart(c)}
                   className="bg-brand/10 rounded-2xl overflow-hidden border border-brand/30 hover:border-brand/60 cursor-pointer active:scale-[0.97] transition-all p-4 flex flex-col">
                   <h3 className="font-black text-fg text-sm leading-tight">{c.name}</h3>
-                  {c.description && <p className="text-fg/70 text-xs mt-0.5 line-clamp-1">{c.description}</p>}
+                  {c.description && <p className="text-fg/70 text-xs mt-1 line-clamp-1">{c.description}</p>}
                   <p className="text-fg/65 text-[10px] mt-1 line-clamp-2">{(c.items||[]).map(i => `${i.quantity>1?i.quantity+'× ':''}${i.name}`).join(' + ')}</p>
                   <p className="text-brand-text font-black text-base mt-auto pt-2">₱{Number(c.price).toFixed(2)}</p>
                 </div>
@@ -934,7 +934,7 @@ export default function CustomerMenu() {
               return (
                 <div key={category} className="mb-10">
                   {activeCategory === 'All' && (
-                    <h2 className="text-base font-black text-fg/65 mb-4 uppercase tracking-widest px-0.5">{category}</h2>
+                    <h2 className="text-base font-black text-fg/65 mb-4 uppercase tracking-widest px-1">{category}</h2>
                   )}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     {catProducts.map(p => (
@@ -990,19 +990,19 @@ export default function CustomerMenu() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2 mb-1">
                         <h4 className="font-bold text-fg text-sm leading-tight">{item.name}</h4>
-                        <button onClick={() => removeFromCart(item.cartItemId)} aria-label={`Remove ${item.name}`} className="text-fg/65 hover:text-danger transition p-0.5 flex-shrink-0">
+                        <button onClick={() => removeFromCart(item.cartItemId)} aria-label={`Remove ${item.name}`} className="text-fg/65 hover:text-danger transition p-1 flex-shrink-0">
                           <X size={14} />
                         </button>
                       </div>
                       {item.selectedAddOns && item.selectedAddOns.length > 0 && (
-                        <div className="space-y-0.5 mb-2">
+                        <div className="space-y-1 mb-2">
                           {item.selectedAddOns.map((a,i) => (
                             <p key={i} className="text-brand-text text-xs">+ {a.name} <span className="text-fg/65">(+₱{a.price.toFixed(2)})</span></p>
                           ))}
                         </div>
                       )}
                       <div className="flex items-center justify-between mt-2">
-                        <div className="flex items-center gap-0.5 bg-black/30 rounded-xl p-1">
+                        <div className="flex items-center gap-1 bg-black/30 rounded-xl p-1">
                           <button onClick={() => updateQuantity(item.cartItemId, -1)} className="w-7 h-7 flex items-center justify-center rounded-lg text-fg/65 hover:text-danger hover:bg-white/10 transition">
                             <Minus size={14} />
                           </button>
@@ -1026,23 +1026,23 @@ export default function CustomerMenu() {
               </div>
               {/* Special instructions */}
               <div>
-                <label className="text-[11px] text-fg/70 font-bold uppercase tracking-wider block mb-1.5">Special Instructions (optional)</label>
+                <label className="text-[11px] text-fg/70 font-bold uppercase tracking-wider block mb-2">Special Instructions (optional)</label>
                 <textarea
                   rows={2}
                   maxLength={300}
                   value={orderNotes}
                   onChange={e => setOrderNotes(e.target.value)}
                   placeholder="e.g. No sugar, extra ice, allergy note…"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-fg text-sm outline-none focus:border-brand/50 resize-none placeholder-fg/70 transition"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-3 text-fg text-sm outline-none focus:border-brand/50 resize-none placeholder-fg/70 transition"
                   aria-label="Special instructions for your order"
                 />
                 {orderNotes.length > 0 && (
-                  <p className="text-[10px] text-fg/65 text-right mt-0.5">{orderNotes.length}/300</p>
+                  <p className="text-[10px] text-fg/65 text-right mt-1">{orderNotes.length}/300</p>
                 )}
               </div>
               {askServiceMode && (
                 <div>
-                  <p className="text-[11px] text-fg/70 font-bold uppercase tracking-wider mb-1.5">Dine in or take out? *</p>
+                  <p className="text-[11px] text-fg/70 font-bold uppercase tracking-wider mb-2">Dine in or take out? *</p>
                   <div role="radiogroup" aria-label="Dine in or take out" className="grid grid-cols-2 gap-2">
                     {[['dine-in', 'Dine in'], ['take-out', 'Take out']].map(([v, label]) => (
                       <button key={v} type="button" role="radio" aria-checked={serviceMode === v} onClick={() => setServiceMode(v)}
@@ -1089,7 +1089,7 @@ export default function CustomerMenu() {
                   </p>
                   <div className="space-y-2">
                     {groupedSizes.Hot.map((size, idx) => (
-                      <label key={`hot-${idx}`} className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${selectedSize?.name === size.name ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
+                      <label key={`hot-${idx}`} className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition ${selectedSize?.name === size.name ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
                         <div className="flex items-center gap-3">
                           <input type="radio" name="size" className="accent-brand" checked={selectedSize?.name === size.name} onChange={() => setSelectedSize(size)} />
                           <span className="font-bold text-fg capitalize text-sm">{size.displayName}</span>
@@ -1107,7 +1107,7 @@ export default function CustomerMenu() {
                   </p>
                   <div className="space-y-2">
                     {groupedSizes.Iced.map((size, idx) => (
-                      <label key={`iced-${idx}`} className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${selectedSize?.name === size.name ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
+                      <label key={`iced-${idx}`} className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition ${selectedSize?.name === size.name ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
                         <div className="flex items-center gap-3">
                           <input type="radio" name="size" className="accent-brand" checked={selectedSize?.name === size.name} onChange={() => setSelectedSize(size)} />
                           <span className="font-bold text-fg capitalize text-sm">{size.displayName}</span>
@@ -1123,7 +1123,7 @@ export default function CustomerMenu() {
                   {Object.keys(groupedSizes).length > 1 && <p className="text-fg/70 text-xs font-black uppercase tracking-widest mb-2">Other Options</p>}
                   <div className="space-y-2">
                     {groupedSizes.Standard.map((size, idx) => (
-                      <label key={`std-${idx}`} className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${selectedSize?.name === size.name ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
+                      <label key={`std-${idx}`} className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition ${selectedSize?.name === size.name ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
                         <div className="flex items-center gap-3">
                           <input type="radio" name="size" className="accent-brand" checked={selectedSize?.name === size.name} onChange={() => setSelectedSize(size)} />
                           <span className="font-bold text-fg text-sm">{size.displayName}</span>
@@ -1141,7 +1141,7 @@ export default function CustomerMenu() {
                     <div key={mgIdx}>
                       <p className="text-fg/80 text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2">
                         {mg.name}
-                        {mg.isRequired && <span className="text-danger text-[10px] font-black bg-red-900/30 px-1.5 py-0.5 rounded uppercase">Required</span>}
+                        {mg.isRequired && <span className="text-danger text-[10px] font-black bg-red-900/30 px-2 py-1 rounded uppercase">Required</span>}
                       </p>
                       <div className="space-y-2">
                         {(mg.options || []).map((opt, optIdx) => {
@@ -1180,7 +1180,7 @@ export default function CustomerMenu() {
                   <p className="text-fg/65 text-xs font-black uppercase tracking-widest mb-3">Optional Add-Ons</p>
                   <div className="space-y-2">
                     {selectedProduct.addOns.map((addOn, idx) => (
-                      <label key={`addon-${idx}`} className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer transition ${selectedAddOns.some(a => a.name === addOn.name) ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
+                      <label key={`addon-${idx}`} className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition ${selectedAddOns.some(a => a.name === addOn.name) ? 'border-brand bg-brand/10' : 'border-white/10 hover:border-white/20 bg-white/5'}`}>
                         <div className="flex items-center gap-3">
                           <input type="checkbox" className="accent-brand" checked={selectedAddOns.some(a => a.name === addOn.name)} onChange={() => toggleAddOn(addOn)} />
                           <span className="font-bold text-fg text-sm">{addOn.name}</span>
@@ -1194,7 +1194,7 @@ export default function CustomerMenu() {
             </div>
             {/* Modal footer - always visible, never scrolled away */}
             <div className="flex gap-3 p-5 border-t border-white/5 flex-shrink-0">
-              <button onClick={() => setSelectedProduct(null)} className="flex-1 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold py-3.5 rounded-2xl transition text-sm">
+              <button onClick={() => setSelectedProduct(null)} className="flex-1 bg-white/5 hover:bg-white/10 text-fg/65 hover:text-fg font-bold py-4 rounded-2xl transition text-sm">
                 Cancel
               </button>
               <button
@@ -1208,7 +1208,7 @@ export default function CustomerMenu() {
                   if (unmet.length > 0) { ui.alert(`Please choose: ${unmet.map(mg=>mg.name).join(', ')}`); return; }
                   addToCart(selectedProduct, selectedSize, selectedAddOns);
                 }}
-                className="flex-2 flex-1 bg-brand hover:bg-brand-dark text-on-brand font-black py-3.5 rounded-2xl transition shadow-lg shadow-brand/20 text-sm">
+                className="flex-2 flex-1 bg-brand hover:bg-brand-dark text-on-brand font-black py-4 rounded-2xl transition shadow-lg shadow-brand/20 text-sm">
                 Add to Cart
               </button>
             </div>
