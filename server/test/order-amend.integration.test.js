@@ -176,3 +176,19 @@ describe('changing a price while amending', () => {
     expect((await Order().findById(order._id).lean()).items[0].price).toBe(100);
   });
 });
+
+describe('print as, on an amended order', () => {
+  it('sets a print name on its own - total untouched, logged - and with a quantity change', async () => {
+    const { body: { order } } = await place([line(sack, 12), line(bag, 5)]);
+    const r = await amend(order._id, { reason: 'Bill as house blend', changes: [{ index: 0, printName: '  HOUSE   BLEND ' }] });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.order.items[0].printName).toBe('HOUSE BLEND');
+    expect(r.body.order.total).toBe(order.total);
+    expect(r.body.order.amendments.at(-1).changes[0].printName).toBe('HOUSE BLEND');
+    const r2 = await amend(order._id, { reason: 'Fewer bags', changes: [{ index: 1, quantity: 3, printName: 'SUGAR' }] });
+    expect(r2.status, JSON.stringify(r2.body)).toBe(200);
+    const saved = await Order().findById(order._id).lean();
+    expect(saved.items.find((i) => i.name === bag.name)).toMatchObject({ quantity: 3, printName: 'SUGAR' });
+    expect(saved.items.find((i) => i.name === sack.name).printName).toBe('HOUSE BLEND');
+  });
+});
