@@ -89,3 +89,18 @@ describe('an order discounted to a total', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('an order discounted by an amount off', () => {
+  it('takes the amount off the normal total', async () => {
+    const order = await place();   // 2,300
+    const res = await put(order, { discountAmount: 300, discountType: 'Promo', isVatExempt: false, discountedIndices: [0, 1] });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    expect(res.body.order.total).toBeCloseTo(2000, 2);
+  });
+  it('refuses more than the ticked items are worth', async () => {
+    const order = await place();
+    const res = await put(order, { discountAmount: 1900, discountType: 'Promo', isVatExempt: false, discountedIndices: [0] });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/cannot be more than/);
+  });
+});
