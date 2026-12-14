@@ -123,13 +123,13 @@ export default function ScannerPage() {
         <div className="bg-surface w-full max-w-md max-h-[80vh] rounded-t-2xl sm:rounded-2xl flex flex-col">
           <div className="flex items-center justify-between p-3 border-b border-white/10">
             <p className="font-black">Pick the order to scan</p>
-            <button type="button" onClick={() => setPicking(false)} className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold">Close</button>
+            <button type="button" onClick={() => setPicking(false)} className="px-3 py-2 rounded-lg bg-white/10 text-xs font-bold">Close</button>
           </div>
-          <div className="overflow-auto p-2 space-y-1.5">
+          <div className="overflow-auto p-2 space-y-2">
             {!orders && <p className="text-sm text-fg/70 p-2">Loading…</p>}
             {orders && !orders.length && <p className="text-sm text-fg/70 p-2">No orders are being prepared right now.</p>}
             {(orders || []).map((o) => (
-              <button key={o._id} type="button" onClick={() => pick(o)} className={`w-full text-left rounded-xl border px-3 py-2.5 ${check?._id === o._id ? 'border-brand bg-brand/10' : 'border-white/10 bg-white/5'}`}>
+              <button key={o._id} type="button" onClick={() => pick(o)} className={`w-full text-left rounded-xl border px-3 py-3 ${check?._id === o._id ? 'border-brand bg-brand/10' : 'border-white/10 bg-white/5'}`}>
                 <p className="text-sm font-black">{o.orderNumber} <span className="text-[10px] font-bold text-fg/60 uppercase">{o.status}</span></p>
                 <p className="text-xs text-fg/75">{o.customerName} · {o.lines} product{o.lines === 1 ? '' : 's'}, {o.qty} pcs</p>
               </button>
