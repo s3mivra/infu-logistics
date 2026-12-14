@@ -305,7 +305,7 @@ export default function InventoryTab({ ctx }) {
                     style={{ top: menuPosition.top, right: menuPosition.right }}
                     className="fixed z-[9999] bg-sidebar-bg border border-white/15 rounded-xl shadow-2xl min-w-[190px] py-1 animate-scale-in origin-top-right"
                   >
-                    <p className="px-4 pt-2 pb-1 text-[9px] font-black uppercase tracking-widest text-fg/65">Counting</p>
+                    <p className="px-4 pt-2 pb-1 text-[10px] font-black uppercase tracking-widest text-fg/65">Counting</p>
                     {/* Direct stock import - posts straight to inventory (distinct from the
                         Procurement "Import Excel", which creates a PO record instead). */}
                     <label className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white/80 hover:bg-white/8 hover:text-brand-text transition cursor-pointer">
@@ -320,7 +320,7 @@ export default function InventoryTab({ ctx }) {
                     </button>
                     {can?.('inventory.manage') && (<>
                       <div className="border-t border-white/8 mx-2 my-1" />
-                      <p className="px-4 pt-1 pb-1 text-[9px] font-black uppercase tracking-widest text-fg/65">Purchases</p>
+                      <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-widest text-fg/65">Purchases</p>
                       {/* Purchases kept in Excel or a Google Sheet: previewed, then
                           added to stock and/or the books (features/purchases.js). */}
                       <button onClick={() => { setPurchasesOpen(true); setOpenActionMenu(null); }}
@@ -329,7 +329,7 @@ export default function InventoryTab({ ctx }) {
                       </button>
                     </>)}
                     <div className="border-t border-white/8 mx-2 my-1" />
-                    <p className="px-4 pt-1 pb-1 text-[9px] font-black uppercase tracking-widest text-fg/65">Linked sheet</p>
+                    <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-widest text-fg/65">Linked sheet</p>
                     {isSuperAdmin && (
                       <button onClick={() => { setSheetOpen(true); setOpenActionMenu(null); }}
                         className="w-full text-left px-4 py-2.5 text-xs font-bold text-white/80 hover:bg-white/8 hover:text-brand-text transition">
@@ -337,7 +337,7 @@ export default function InventoryTab({ ctx }) {
                       </button>
                     )}
                     <div className="border-t border-white/8 mx-2 my-1" />
-                    <p className="px-4 pt-1 pb-1 text-[9px] font-black uppercase tracking-widest text-fg/65">Exports</p>
+                    <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-widest text-fg/65">Exports</p>
                     {/* PDF is for printing and signing; the spreadsheet is for
                         working with. Both, because they are not the same job. */}
                     <button onClick={() => { downloadDataset?.('inventory'); setOpenActionMenu(null); }}
@@ -567,14 +567,14 @@ export default function InventoryTab({ ctx }) {
                       <tr data-notif-id={item._id} className={`border-b border-white/30 hover:bg-page-bg/30 transition ${rowExpiredTint || (isLow ? 'bg-red-900/10' : '')}`}>
                         <td className="py-3 font-bold text-on-brand uppercase">
                           {item.itemName}
-                          {isLow && <span className="ml-2 text-[9px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase animate-pulse">LOW</span>}
-                          {isPhaseOut && <span title="Out of stock and costs more than its SRP - not worth restocking" className="ml-2 text-[9px] font-black bg-gray-700 text-white px-1.5 py-0.5 rounded uppercase">PHASE OUT</span>}
+                          {isLow && <span className="ml-2 text-[10px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase animate-pulse">LOW</span>}
+                          {isPhaseOut && <span title="Out of stock and costs more than its SRP - not worth restocking" className="ml-2 text-[10px] font-black bg-gray-700 text-white px-1.5 py-0.5 rounded uppercase">PHASE OUT</span>}
                           {/* A finished good: made here, from its own recipe in Production. */}
                           {(item.productionRecipe || []).length > 0 && (
-                            <span title="Made here - it has a production recipe. Make more from the Production tab." className="ml-2 text-[9px] font-black bg-brand text-on-brand border border-brand px-1.5 py-0.5 rounded uppercase">MADE HERE</span>
+                            <span title="Made here - it has a production recipe. Make more from the Production tab." className="ml-2 text-[10px] font-black bg-brand text-on-brand border border-brand px-1.5 py-0.5 rounded uppercase">MADE HERE</span>
                           )}
                           {!itemDisplay(item).buysInPacks && !(item.productionRecipe || []).length && (
-                            <span title="No pack size in the name - add e.g. 250G / 1L / 500ML so cost shows per package" className="ml-2 text-[9px] font-black bg-amber-400 text-gray-900 border border-amber-500 px-1.5 py-0.5 rounded uppercase">SET SIZE</span>
+                            <span title="No pack size in the name - add e.g. 250G / 1L / 500ML so cost shows per package" className="ml-2 text-[10px] font-black bg-amber-400 text-gray-900 border border-amber-500 px-1.5 py-0.5 rounded uppercase">SET SIZE</span>
                           )}
                         </td>
                         {(() => { const d = itemDisplay(item); return (<>
@@ -592,7 +592,7 @@ export default function InventoryTab({ ctx }) {
                           // (never down, or the alert would fire a piece too late) instead
                           // of printing e.g. "11.867 pcs".
                           return d.isPacked ? Math.ceil(raw).toLocaleString() : raw.toLocaleString(undefined, { maximumFractionDigits: 3 });
-                        })()}{item.thresholdIsAuto && <span title="Auto-suggested from sales velocity - set your own to override" className="ml-1 text-[8px] font-black text-brand-text align-top">AUTO</span>}</>) : '-'}</td>
+                        })()}{item.thresholdIsAuto && <span title="Auto-suggested from sales velocity - set your own to override" className="ml-1 text-[10px] font-black text-brand-text align-top">AUTO</span>}</>) : '-'}</td>
                         <td className="py-3 text-on-brand pl-2 font-bold">{d.isPacked ? PACK_UNIT : d.unit}</td>
                         <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums">{cat && Number(cat.p.costOverride) > 0 ? <>{peso(costPerBase * (d.packBase || 1))}<span className="text-on-brand font-normal">/{d.isPacked ? PACK_UNIT : d.unit}</span></> : <>{peso(d.packCost)}<span className="text-on-brand font-normal">/{d.packLabel}</span></>}</td>
                         <td className="py-3 text-right text-on-brand font-bold font-mono text-xs tabular-nums">{peso((item.stockQty || 0) * costPerBase)}</td>
@@ -602,11 +602,11 @@ export default function InventoryTab({ ctx }) {
                         <td className="py-3 text-center">
                           {expBadge ? (
                             <div className="inline-flex items-center gap-1.5">
-                              <span title={item.expiryDate ? fmtMDY(item.expiryDate) : ''} className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide ${expBadge.cls}`}>{expBadge.text}</span>
+                              <span title={item.expiryDate ? fmtMDY(item.expiryDate) : ''} className={`text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide ${expBadge.cls}`}>{expBadge.text}</span>
                               {(item.expiryBatches?.length || 0) > 1 && (
                                 <button onClick={() => setExpandedBatchRows(s => ({ ...s, [item._id]: !s[item._id] }))}
                                   title={`${item.expiryBatches.length} batches`}
-                                  className="text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide bg-white/10 text-on-brand hover:bg-white/20 transition flex items-center gap-0.5">
+                                  className="text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide bg-white/10 text-on-brand hover:bg-white/20 transition flex items-center gap-0.5">
                                   {expandedBatchRows[item._id] ? <ChevronUp size={10}/> : <ChevronDown size={10}/>} {item.expiryBatches.length}
                                 </button>
                               )}
@@ -616,7 +616,7 @@ export default function InventoryTab({ ctx }) {
                             // roasted coffee): the batches still open from here.
                             <button onClick={() => setExpandedBatchRows(s => ({ ...s, [item._id]: !s[item._id] }))}
                               title={`${item.expiryBatches.length} batch${item.expiryBatches.length === 1 ? '' : 'es'}`} data-testid="batch-toggle"
-                              className="text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide bg-white/10 text-on-brand hover:bg-white/20 transition inline-flex items-center gap-0.5">
+                              className="text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide bg-white/10 text-on-brand hover:bg-white/20 transition inline-flex items-center gap-0.5">
                               {expandedBatchRows[item._id] ? <ChevronUp size={10}/> : <ChevronDown size={10}/>} {item.expiryBatches.length} batch{item.expiryBatches.length === 1 ? '' : 'es'}
                             </button>
                           ) : <span className="text-on-brand text-xs">-</span>}
@@ -734,7 +734,7 @@ export default function InventoryTab({ ctx }) {
                                       return (
                                         <tr key={b._originalIdx} className="border-t border-white/5">
                                           <td className="py-1.5 text-white font-bold">
-                                            {isOldest ? <span className="text-[9px] bg-brand text-on-brand px-1.5 py-0.5 rounded font-black uppercase tracking-wider shadow-sm">NEXT</span> : `#${displayIdx + 1}`}
+                                            {isOldest ? <span className="text-[10px] bg-brand text-on-brand px-1.5 py-0.5 rounded font-black uppercase tracking-wider shadow-sm">NEXT</span> : `#${displayIdx + 1}`}
                                           </td>
                                           <td className="py-1.5 text-right text-white font-bold tabular-nums">{dispQty.toLocaleString(undefined, { maximumFractionDigits: 3 })} {bUnit}</td>
                                           {(() => {
@@ -765,7 +765,7 @@ export default function InventoryTab({ ctx }) {
                                                     {diffDays !== null && <span className="ml-1.5 text-[10px] opacity-70">({diffDays < 0 ? `${Math.abs(diffDays)}d ago` : diffDays === 0 ? 'today' : `in ${diffDays}d`})</span>}
                                                   </>
                                                 ) : prod ? (
-                                                  <><span className="text-white text-[9px] uppercase font-bold mr-1">Prod</span>{fmtMDY(prod)}</>
+                                                  <><span className="text-white text-[10px] uppercase font-bold mr-1">Prod</span>{fmtMDY(prod)}</>
                                                 ) : '-'}
                                               </td>
                                               <td className="py-1.5 pl-3 text-white text-[10px] tabular-nums">{b.receivedAt ? fmtMDY(b.receivedAt) : '-'}</td>
@@ -994,14 +994,14 @@ export default function InventoryTab({ ctx }) {
                                   {varianceNoteMode[item._id] ? (
                                     <div className="flex flex-col gap-1">
                                       <div className="flex items-center gap-1">
-                                        <span className="text-[9px] text-white uppercase font-bold tracking-wider">Note</span>
+                                        <span className="text-[10px] text-white uppercase font-bold tracking-wider">Note</span>
                                         <button
                                           type="button"
                                           onClick={() => {
                                             setVarianceNoteMode({...varianceNoteMode, [item._id]: false});
                                             setVarianceReasons({...varianceReasons, [item._id]: ''});
                                           }}
-                                          className="text-[9px] text-white hover:text-fg ml-auto"
+                                          className="text-[10px] text-white hover:text-fg ml-auto"
                                         >← back</button>
                                       </div>
                                       <textarea
@@ -1217,7 +1217,7 @@ export default function InventoryTab({ ctx }) {
                   <div className="bg-orange-900/5 border border-orange-500/30 rounded-xl p-4 space-y-2">
                     <h4 className="text-caution font-black uppercase tracking-wider text-xs flex items-center gap-1.5">
                       <Clock size={13} /> Expiry Watch
-                      <span className="ml-auto text-[9px] bg-orange-500 text-white px-1.5 py-0.5 rounded">{watch.length}</span>
+                      <span className="ml-auto text-[10px] bg-orange-500 text-white px-1.5 py-0.5 rounded">{watch.length}</span>
                     </h4>
                     {watch.filter(i => i._days < 0).length > 0 && <p className="text-[10px] text-danger font-black uppercase tracking-wider">{watch.filter(i => i._days < 0).length} Expired - log spoilage</p>}
                     <div className="space-y-1">
@@ -1258,7 +1258,7 @@ export default function InventoryTab({ ctx }) {
                 <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="w-[3px] h-4 rounded-full bg-accent" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-fg/70">Item</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-fg/70">Item</span>
                   </div>
 
                   <div>
@@ -1307,7 +1307,7 @@ export default function InventoryTab({ ctx }) {
                       Per-Pack Size <span className="text-fg/65 normal-case font-normal">· {invForm.unit || 'unit'}/pack</span>
                     </label>
                     <input type="number" placeholder="e.g., 1" value={invForm.unitPerPack} onChange={e => setInvForm({...invForm, unitPerPack: e.target.value})} className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2.5 text-fg text-sm outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/15 transition placeholder:text-fg/65" />
-                    <p className="text-[9px] text-fg/65 mt-1">{BUSINESS_TYPE === 'log' ? 'Appended to item name, e.g. "Milk 1L".' : 'How much one pack holds in the selected unit.'}</p>
+                    <p className="text-[10px] text-fg/65 mt-1">{BUSINESS_TYPE === 'log' ? 'Appended to item name, e.g. "Milk 1L".' : 'How much one pack holds in the selected unit.'}</p>
                   </div>
                 </div>
 
@@ -1315,7 +1315,7 @@ export default function InventoryTab({ ctx }) {
                 <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="w-[3px] h-4 rounded-full bg-yellow-400/70" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-fg/70">Pricing</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-fg/70">Pricing</span>
                   </div>
                   {(() => {
                     const totalPurchaseCost = (parseFloat(invForm.packQty) || 0) * (parseFloat(invForm.costPerPack) || 0);
@@ -1361,7 +1361,7 @@ export default function InventoryTab({ ctx }) {
                         </div>
                         {(invForm.packQty && invForm.unitPerPack && invForm.costPerPack && invForm.unit) && (
                           <div className="bg-accent/8 border border-accent/15 rounded-lg px-4 py-3 space-y-1.5">
-                            <p className="text-[9px] font-black uppercase tracking-widest text-brand-text mb-2">Summary</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-brand-text mb-2">Summary</p>
                             <div className="flex justify-between text-[11px]"><span className="text-fg/75">Stock added</span><span className="font-bold text-fg tabular-nums">{(invForm.packQty * invForm.unitPerPack).toLocaleString()} {invForm.unit}</span></div>
                             <div className="flex justify-between text-[11px]"><span className="text-fg/75">Cost per {invForm.unit}</span><span className="font-bold text-fg tabular-nums">₱{(invForm.costPerPack / invForm.unitPerPack).toFixed(4)}</span></div>
                             <div className="flex justify-between text-[13px] font-black border-t border-accent/15 pt-2 mt-1">
@@ -1379,7 +1379,7 @@ export default function InventoryTab({ ctx }) {
                 <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="w-[3px] h-4 rounded-full bg-blue-400/70" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-fg/70">Storage & Expiry</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-fg/70">Storage & Expiry</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -1411,13 +1411,13 @@ export default function InventoryTab({ ctx }) {
                     <div>
                       <label className="text-[10px] text-fg/70 font-bold uppercase tracking-wider block mb-1">Warn days before expiry</label>
                       <input type="number" min="1" max="365" value={invForm.expiryWarnDays} onChange={e => setInvForm({...invForm, expiryWarnDays: e.target.value})} className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2.5 text-fg text-sm outline-none focus:border-accent/50 transition" />
-                      <p className="text-[9px] text-fg/65 mt-1">FEFO: oldest expiry consumed first.</p>
+                      <p className="text-[10px] text-fg/65 mt-1">FEFO: oldest expiry consumed first.</p>
                     </div>
                   ) : (
                     <div>
                       <label className="text-[10px] text-fg/70 font-bold uppercase tracking-wider block mb-1">Production Date <span className="text-fg/65 font-normal normal-case">(goods with no real expiry, e.g. beans)</span></label>
                       <input type="date" value={invForm.productionDate || ''} onChange={e => setInvForm({...invForm, productionDate: e.target.value})} className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2.5 text-fg text-sm outline-none focus:border-accent/50 transition" />
-                      <p className="text-[9px] text-fg/65 mt-1">FPFO: oldest produced consumed first.</p>
+                      <p className="text-[10px] text-fg/65 mt-1">FPFO: oldest produced consumed first.</p>
                     </div>
                   )}
                 </div>
@@ -1426,7 +1426,7 @@ export default function InventoryTab({ ctx }) {
                 <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3 space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="w-[3px] h-4 rounded-full bg-green-400/70" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-fg/70">Payment</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-fg/70">Payment</span>
                   </div>
                   <div>
                     <label className="text-[10px] text-fg/70 font-bold uppercase tracking-wider block mb-1">Paid From / Charge To</label>
@@ -1469,7 +1469,7 @@ export default function InventoryTab({ ctx }) {
                         "how much do we owe X" can't be answered later. */}
                     {String(invForm.creditAccount || '').startsWith('220') && !invForm.revolvingFundId && (
                       <>
-                        <p className="text-[9px] text-warning mt-1.5 bg-yellow-500/8 border border-yellow-500/15 rounded-md px-2 py-1">
+                        <p className="text-[10px] text-warning mt-1.5 bg-yellow-500/8 border border-yellow-500/15 rounded-md px-2 py-1">
                           Goods on credit - settle later via AP payment.
                         </p>
                         <select
@@ -1492,7 +1492,7 @@ export default function InventoryTab({ ctx }) {
                       const cost = (parseFloat(invForm.packQty) || 0) * (parseFloat(invForm.costPerPack) || 0);
                       const short = f && cost > (f.currentBalance || 0);
                       return (
-                        <p className={`text-[9px] mt-1.5 rounded-md px-2 py-1 border ${short ? 'text-danger bg-red-500/8 border-red-500/20' : 'text-fg/75 bg-white/[0.03] border-white/10'}`}>
+                        <p className={`text-[10px] mt-1.5 rounded-md px-2 py-1 border ${short ? 'text-danger bg-red-500/8 border-red-500/20' : 'text-fg/75 bg-white/[0.03] border-white/10'}`}>
                           {short
                             ? `Cost ₱${cost.toFixed(2)} exceeds the ₱${(f.currentBalance || 0).toFixed(2)} left in ${f.name}.`
                             : `Draws ₱${cost.toFixed(2)} from ${f?.name || 'the fund'} - its balance and its own transaction log both move.`}

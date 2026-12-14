@@ -117,13 +117,13 @@ export default function PriceLogTab({
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Changes</p>
                   <p className="text-xl font-black tabular-nums text-fg">{priceChangeLog.summary.total}</p>
-                  <p className="text-[9px] text-fg/70 mt-0.5">{priceChangeLog.summary.priceChanges} price · {priceChangeLog.summary.costChanges} cost</p>
+                  <p className="text-[10px] text-fg/70 mt-0.5">{priceChangeLog.summary.priceChanges} price · {priceChangeLog.summary.costChanges} cost</p>
                 </div>
                 <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Increases</p>
                   <p className="text-xl font-black tabular-nums text-danger">{priceChangeLog.summary.increases}</p>
                   {priceChangeLog.summary.largestIncrease && (
-                    <p className="text-[9px] text-fg/70 mt-0.5 truncate">
+                    <p className="text-[10px] text-fg/70 mt-0.5 truncate">
                       max +{priceChangeLog.summary.largestIncrease.percent}% · {priceChangeLog.summary.largestIncrease.productName}
                     </p>
                   )}
@@ -132,7 +132,7 @@ export default function PriceLogTab({
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Decreases</p>
                   <p className="text-xl font-black tabular-nums text-success">{priceChangeLog.summary.decreases}</p>
                   {priceChangeLog.summary.largestDecrease && (
-                    <p className="text-[9px] text-fg/70 mt-0.5 truncate">
+                    <p className="text-[10px] text-fg/70 mt-0.5 truncate">
                       max {priceChangeLog.summary.largestDecrease.percent}% · {priceChangeLog.summary.largestDecrease.productName}
                     </p>
                   )}
@@ -142,7 +142,7 @@ export default function PriceLogTab({
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Reviewed</p>
                   <p className="text-xl font-black tabular-nums text-fg/70">{priceChangeLog.summary.viaApproval}</p>
-                  <p className="text-[9px] text-fg/70 mt-0.5">{priceChangeLog.summary.pendingCount} still pending</p>
+                  <p className="text-[10px] text-fg/70 mt-0.5">{priceChangeLog.summary.pendingCount} still pending</p>
                 </div>
               </div>
 
@@ -166,10 +166,10 @@ export default function PriceLogTab({
                         <td className="py-2.5 text-fg/75 text-xs">{formatDate(c.date)}</td>
                         <td className="py-2.5 text-fg font-bold text-xs">
                           {c.productName}
-                          {c.productCode && <span className="block text-[9px] text-fg/65">{c.productCode}</span>}
+                          {c.productCode && <span className="block text-[10px] text-fg/65">{c.productCode}</span>}
                         </td>
                         <td className="py-2.5">
-                          <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${c.type === 'price' ? 'bg-brand/20 text-brand-text' : 'bg-orange-500/20 text-warning'}`}>
+                          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${c.type === 'price' ? 'bg-brand/20 text-brand-text' : 'bg-orange-500/20 text-warning'}`}>
                             {c.type === 'price' ? 'Price' : 'Cost'}
                           </span>
                         </td>
@@ -182,7 +182,7 @@ export default function PriceLogTab({
                           {c.viaApproval ? (
                             <>
                               <span className="text-fg/70">{c.requestedBy || '-'}</span>
-                              <span className="block text-[9px] text-success">approved by {c.approvedBy || '-'}</span>
+                              <span className="block text-[10px] text-success">approved by {c.approvedBy || '-'}</span>
                             </>
                           ) : (
                             <span className="text-fg/70">{c.changedBy || '-'}</span>

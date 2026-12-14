@@ -225,14 +225,14 @@ export default function HistoryTab({ ctx }) {
                         <td className="p-3 text-fg/70 text-xs">{formatDateTime(sh.shiftStart)}</td>
                         <td className="p-3 text-fg/70 text-xs">{sh.shiftEnd ? formatDateTime(sh.shiftEnd) : '- (ongoing)'}</td>
                         <td className="p-3 text-right font-mono text-sm text-fg">₱{(sh.startingCash||0).toFixed(2)}</td>
-                        <td className="p-3 text-right font-mono text-sm text-brand-text">₱{(sh.salesTotal||0).toFixed(2)}{(sh.isLive || sh.status === 'Open') && <span className="text-[8px] text-warning font-black ml-1 align-top">LIVE</span>}</td>
+                        <td className="p-3 text-right font-mono text-sm text-brand-text">₱{(sh.salesTotal||0).toFixed(2)}{(sh.isLive || sh.status === 'Open') && <span className="text-[10px] text-warning font-black ml-1 align-top">LIVE</span>}</td>
                         <td className="p-3 text-right font-mono text-sm text-fg">₱{(sh.expectedCash||0).toFixed(2)}</td>
                         <td className="p-3 text-right font-mono text-sm text-fg">₱{(sh.actualCash||0).toFixed(2)}</td>
                         <td className={`p-3 text-right font-black text-sm ${(sh.variance||0) < 0 ? 'text-danger' : (sh.variance||0) > 0 ? 'text-warning' : 'text-success'}`}>
                           {(sh.variance||0) >= 0 ? '+' : ''}₱{(sh.variance||0).toFixed(2)}
                         </td>
                         <td className="p-3 text-center">
-                          <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${sh.status === 'Reconciled' ? 'bg-green-500/15 text-success' : sh.status === 'Closed' ? 'bg-blue-500/15 text-info' : 'bg-yellow-500/15 text-warning'}`}>{sh.status}</span>
+                          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${sh.status === 'Reconciled' ? 'bg-green-500/15 text-success' : sh.status === 'Closed' ? 'bg-blue-500/15 text-info' : 'bg-yellow-500/15 text-warning'}`}>{sh.status}</span>
                         </td>
                       </tr>
                     ))}
@@ -283,7 +283,7 @@ export default function HistoryTab({ ctx }) {
                 <div>
                   <p className="text-on-brand text-[10px] font-bold uppercase tracking-wider">Completed Orders</p>
                   <p className="text-lg font-bold text-on-brand">{todayShiftOrders.length}</p>
-                  {shiftComp.length > 0 && <p className="text-[9px] text-on-brand/80 font-bold">{shiftComp.length} complimentary</p>}
+                  {shiftComp.length > 0 && <p className="text-[10px] text-on-brand/80 font-bold">{shiftComp.length} complimentary</p>}
                 </div>
                 <div className="text-right">
                   <p className="text-on-brand text-[10px] font-bold uppercase tracking-wider">Avg Ticket</p>

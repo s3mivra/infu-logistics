@@ -170,7 +170,7 @@ export default function AnalyticsTab({ ctx }) {
                     {byLocation.locations.map((l, i) => (
                       <tr key={l.location} className={`border-b border-white/5 ${i % 2 === 0 ? '' : 'bg-white/[0.015]'} ${i === 0 && byLocation.hasLocationData ? 'bg-brand/5' : ''}`}>
                         <td className="px-5 py-2.5 font-bold text-fg whitespace-nowrap">
-                          {i === 0 && byLocation.hasLocationData && <span className="text-[9px] bg-brand text-on-brand px-1.5 py-0.5 rounded font-black uppercase mr-1.5">TOP</span>}
+                          {i === 0 && byLocation.hasLocationData && <span className="text-[10px] bg-brand text-on-brand px-1.5 py-0.5 rounded font-black uppercase mr-1.5">TOP</span>}
                           {l.location}
                         </td>
                         <td className="px-5 py-2.5 text-right font-mono tabular-nums text-fg">{peso(l.todayRevenue)}</td>

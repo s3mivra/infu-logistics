@@ -230,7 +230,7 @@ export default function PurchasesImportModal({ apiFetch, can, onClose, onDone })
                       {preview.lines.map((l) => (
                         <tr key={l.row} className="border-t border-white/5">
                           <td className="px-2 py-1 text-fg/60">{l.row}</td>
-                          <td className="px-2 py-1">{l.date || ''}{l.backdated && <span className="ml-1 text-[9px] text-warning font-black">PAST</span>}</td>
+                          <td className="px-2 py-1">{l.date || ''}{l.backdated && <span className="ml-1 text-[10px] text-warning font-black">PAST</span>}</td>
                           <td className="px-2 py-1">{l.reference || ''}</td>
                           <td className="px-2 py-1">{l.itemCode || ''}</td>
                           <td className="px-2 py-1">{l.itemName || ''}</td>

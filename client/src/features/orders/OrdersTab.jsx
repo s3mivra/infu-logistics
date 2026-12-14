@@ -46,7 +46,7 @@ function LineDiscountInput({ unitPrice, percent, onPercent, onPrice }) {
     <div className="flex items-center gap-1">
       <button type="button" onClick={() => setMode(m => (m === 'percent' ? 'price' : 'percent'))}
         title={mode === 'percent' ? 'Switch to typing the price to charge' : 'Switch to typing a percent off'}
-        className="text-[9px] font-black px-1 py-0.5 rounded border border-white/10 text-fg/70 hover:text-fg hover:border-brand/50">
+        className="text-[10px] font-black px-1 py-0.5 rounded border border-white/10 text-fg/70 hover:text-fg hover:border-brand/50">
         {mode === 'percent' ? '%' : '₱'}
       </button>
       {mode === 'percent' ? (
@@ -54,7 +54,7 @@ function LineDiscountInput({ unitPrice, percent, onPercent, onPrice }) {
           <input type="number" min="0" max="100" step="1" placeholder="0" value={percent || ''}
             onChange={e => onPercent(e.target.value)} title="Percent off this line"
             className={`w-12 pl-1.5 pr-4 ${box}`} />
-          <span className="absolute right-1 top-1/2 -translate-y-1/2 text-fg/65 text-[9px] font-bold pointer-events-none">%</span>
+          <span className="absolute right-1 top-1/2 -translate-y-1/2 text-fg/65 text-[10px] font-bold pointer-events-none">%</span>
         </div>
       ) : (
         <input type="number" min="0" step="0.01" placeholder={unitPrice.toFixed(2)} value={draft}
@@ -761,7 +761,7 @@ export default function OrdersTab({ ctx }) {
                                   className="shrink-0 w-28 bg-brand/10 border border-brand/30 rounded-xl p-2.5 text-left hover:bg-brand/20 active-press transition">
                                   <p title={c.name} className="text-[11px] font-black text-fg leading-tight line-clamp-3">{c.name}</p>
                                   <p className="text-brand-text font-black text-sm mt-1 tabular-nums">₱{Number(c.price).toFixed(2)}</p>
-                                  <p className="text-[8px] text-fg/70 uppercase tracking-wide mt-0.5">{(c.items||[]).length} items</p>
+                                  <p className="text-[10px] text-fg/70 uppercase tracking-wide mt-0.5">{(c.items||[]).length} items</p>
                                 </button>
                               ))}
                             </div>
@@ -790,13 +790,13 @@ export default function OrdersTab({ ctx }) {
                                 }`}
                             >
                               {unavailable && (
-                                <span className="absolute top-1.5 right-1.5 z-10 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg
+                                <span className="absolute top-1.5 right-1.5 z-10 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg
                                   bg-red-600 text-white">
                                   {is86 ? '86' : 'Out'}
                                 </span>
                               )}
                               {!unavailable && p.activeSalePrice != null && (
-                                <span className="absolute top-1.5 left-1.5 z-10 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg bg-orange-500 text-white">SALE</span>
+                                <span className="absolute top-1.5 left-1.5 z-10 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg bg-orange-500 text-white">SALE</span>
                               )}
                               {p.image && systemSettings.imagesEnabled !== false ? (
                                 <img src={p.image} alt="" loading="lazy" decoding="async" className="w-14 h-14 object-contain rounded-xl mb-2 group-hover:scale-105 transition-transform duration-240" style={{ filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.45))' }} />
@@ -1236,14 +1236,14 @@ export default function OrdersTab({ ctx }) {
                         <span className="text-3xl font-black text-fg">₱<span className="tabular-nums">{posGrandTotal.toFixed(2)}</span></span>
                       </div>
                     </div>
-                    <p className="text-center text-[9px] text-fg/65 font-black uppercase tracking-[0.2em] mb-2">NON-VAT TRANSACTION</p>
+                    <p className="text-center text-[10px] text-fg/65 font-black uppercase tracking-[0.2em] mb-2">NON-VAT TRANSACTION</p>
                     {/* Reserve-only: skip payment now. Order is held with status Reserved
                         and the cashier promotes it later (Pending → Preparing). */}
                     <label className="flex items-center gap-2 px-3 py-2 mb-2 rounded-lg bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition">
                       <input type="checkbox" checked={!!posReserveOnly} onChange={e => setPosReserveOnly(e.target.checked)}
                         className="w-4 h-4 accent-brand" />
                       <span className="text-[11px] font-bold text-fg/70">Reserve only (pay later)</span>
-                      <span className="ml-auto text-[9px] uppercase tracking-widest font-black text-fg/65">Status: {posReserveOnly ? 'Reserved' : 'Pending'}</span>
+                      <span className="ml-auto text-[10px] uppercase tracking-widest font-black text-fg/65">Status: {posReserveOnly ? 'Reserved' : 'Pending'}</span>
                     </label>
                     {/* A reservation for a later day: when it is for, and a
                         deposit taken now (held for the customer, used first
@@ -1788,12 +1788,12 @@ export default function OrdersTab({ ctx }) {
                                           </span>
                                         )}
                                         {(item.fulfilledQty || 0) > 0 && (item.fulfilledQty || 0) < (item.quantity || 0) && (
-                                          <span className="block text-[9px] font-black uppercase tracking-wider text-emerald-600 mt-0.5">
+                                          <span className="block text-[10px] font-black uppercase tracking-wider text-emerald-600 mt-0.5">
                                             {item.fulfilledQty} fulfilled · {Math.max(0, (item.quantity || 0) - (item.fulfilledQty || 0))} remaining
                                           </span>
                                         )}
                                         {(item.fulfilledQty || 0) >= (item.quantity || 0) && (item.quantity || 0) > 0 && order.status === 'Partially Fulfilled' && (
-                                          <span className="text-[9px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-0.5 mt-0.5"><Check size={9} /> Fully fulfilled</span>
+                                          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 flex items-center gap-0.5 mt-0.5"><Check size={9} /> Fully fulfilled</span>
                                         )}
                                         <div className="flex items-center justify-end gap-1 mt-0.5">
                                             {(order.status === 'Preparing' || order.status === 'Ready') ? (
@@ -1945,20 +1945,20 @@ export default function OrdersTab({ ctx }) {
                                       <div className="flex items-center gap-2">
                                         <span className="text-fg/70 text-[10px] font-black uppercase tracking-wider">Complimentary</span>
                                         {order.complimentaryReferenceNumber && (
-                                          <span className="text-fg/70 text-[9px] font-mono">{order.complimentaryReferenceNumber}</span>
+                                          <span className="text-fg/70 text-[10px] font-mono">{order.complimentaryReferenceNumber}</span>
                                         )}
                                       </div>
-                                      <div className="text-fg/70 text-[9px]">
+                                      <div className="text-fg/70 text-[10px]">
                                         <span className="text-fg/70">Reason:</span> {COMP_REASON_LABELS[order.complimentaryReasonType] || '-'}
                                       </div>
                                       {order.complimentaryReasonNote && (
-                                        <div className="text-fg/70 text-[9px] italic truncate">&ldquo;{order.complimentaryReasonNote}&rdquo;</div>
+                                        <div className="text-fg/70 text-[10px] italic truncate">&ldquo;{order.complimentaryReasonNote}&rdquo;</div>
                                       )}
-                                      <div className="text-fg/70 text-[9px]">
+                                      <div className="text-fg/70 text-[10px]">
                                         <span className="text-fg/65">For:</span> {compEmpName} &nbsp;·&nbsp; <span className="text-fg/65">By:</span> {order.complimentaryApprovedBy || activeAdmin?.name || '-'}
                                       </div>
                                       {order.complimentaryApprovedAt && (
-                                        <div className="text-fg/65 text-[9px]">{formatDateTime(order.complimentaryApprovedAt)}</div>
+                                        <div className="text-fg/65 text-[10px]">{formatDateTime(order.complimentaryApprovedAt)}</div>
                                       )}
                                     </div>
                                     {can('orders.comp') && <button onClick={() => removeComplimentary(order._id)} className="flex-shrink-0 bg-red-700 hover:bg-red-800 text-white p-1 rounded font-black transition" title="Remove Complimentary">
@@ -1974,7 +1974,7 @@ export default function OrdersTab({ ctx }) {
                                       className="flex items-center gap-1.5 text-left hover:opacity-80 transition"
                                     >
                                       <Gift size={10} className="text-fg/70 flex-shrink-0" />
-                                      <span className="text-fg/65 text-[9px] font-bold uppercase tracking-wider">Mark Complimentary</span>
+                                      <span className="text-fg/65 text-[10px] font-bold uppercase tracking-wider">Mark Complimentary</span>
                                       {compFormOpen[order._id] ? <ChevronUp size={11} className="text-fg/70" /> : <ChevronDown size={11} className="text-fg/70" />}
                                     </button>
                                     {!compFormOpen[order._id] ? null : (
@@ -2001,7 +2001,7 @@ export default function OrdersTab({ ctx }) {
                                     {/* Beneficiary override + apply button */}
                                     <div className="flex items-center gap-1.5">
                                       <select
-                                        className="flex-1 min-w-0 bg-surface-2 border border-white/10 text-fg text-[9px] rounded p-1.5 outline-none"
+                                        className="flex-1 min-w-0 bg-surface-2 border border-white/10 text-fg text-[10px] rounded p-1.5 outline-none"
                                         value={compSelections[order._id] || ''}
                                         onChange={(e) => setCompSelections({ ...compSelections, [order._id]: e.target.value })}
                                       >
@@ -2059,7 +2059,7 @@ export default function OrdersTab({ ctx }) {
                                         switch, because a cashier silently zeroing output VAT on one
                                         sale is exactly what a tax audit looks for. */}
                                     {order.isVatExempt && (
-                                      <span className="bg-amber-400/15 border border-amber-400/30 text-warning px-1.5 py-0.5 rounded text-[9px] uppercase font-black">
+                                      <span className="bg-amber-400/15 border border-amber-400/30 text-warning px-1.5 py-0.5 rounded text-[10px] uppercase font-black">
                                         SC/PWD Exempt
                                       </span>
                                     )}
@@ -2101,20 +2101,20 @@ export default function OrdersTab({ ctx }) {
                                     {(open || order.status !== 'Pending') && (
                                     <div className="flex justify-between items-center text-[11px] text-fg border-b border-white/5 pb-1.5">
                                       <div className="flex items-center gap-2 flex-1 pr-2">
-                                        <span className="whitespace-nowrap uppercase tracking-wider text-[9px]">Promo</span>
+                                        <span className="whitespace-nowrap uppercase tracking-wider text-[10px]">Promo</span>
                                         {order.status === 'Pending' && !hasScpwd && promoHints[order._id] && !(order.discountPercent > 0) && (
                                           <button
                                             type="button"
                                             title={`Eligible: ${promoHints[order._id].name}. Click to select it, then confirm.`}
                                             onClick={() => setDiscountInputs(prev => ({ ...prev, [order._id]: String(promoHints[order._id].percent) }))}
-                                            className="shrink-0 text-[9px] font-black uppercase tracking-wider bg-amber-400 text-black rounded px-1.5 h-5"
+                                            className="shrink-0 text-[10px] font-black uppercase tracking-wider bg-amber-400 text-black rounded px-1.5 h-5"
                                           >
                                             ★ {promoHints[order._id].percent}%
                                           </button>
                                         )}
                                         {order.status === 'Pending' && (
                                           hasScpwd ? (
-                                            <span className="text-[9px] text-fg italic ml-auto">SC/PWD active</span>
+                                            <span className="text-[10px] text-fg italic ml-auto">SC/PWD active</span>
                                           ) : (
                                             <div className="flex flex-wrap gap-1 items-center flex-1 justify-end min-w-0">
                                               {(() => {
@@ -2236,12 +2236,12 @@ export default function OrdersTab({ ctx }) {
                                           );
                                         })()}
                                         {hasPromo ? (
-                                          <span className="text-[9px] uppercase tracking-wider text-fg italic">SC/PWD - Promo active</span>
+                                          <span className="text-[10px] uppercase tracking-wider text-fg italic">SC/PWD - Promo active</span>
                                         ) : (
                                           <>
                                             <button
                                               onClick={() => setScpwdOpen(prev => ({ ...prev, [order._id]: !prev[order._id] }))}
-                                              className="text-[9px] uppercase tracking-wider text-brand-text font-black flex items-center gap-1 hover:opacity-80 transition"
+                                              className="text-[10px] uppercase tracking-wider text-brand-text font-black flex items-center gap-1 hover:opacity-80 transition"
                                             >
                                               SC/PWD (per item) {scpwdOpen[order._id] ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
                                             </button>

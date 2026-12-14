@@ -109,7 +109,7 @@ export default function RefundModal() {
             className={`flex flex-col items-center py-2 rounded-xl border text-[11px] font-bold transition disabled:opacity-40
               ${refundForm.inventoryAction === opt.v ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-gray-700 text-fg/70 hover:border-brand/40'}`}>
             {opt.label}
-            <span className="text-[9px] font-normal text-fg/65">{opt.hint}</span>
+            <span className="text-[10px] font-normal text-fg/65">{opt.hint}</span>
           </button>
         ))}
       </div>

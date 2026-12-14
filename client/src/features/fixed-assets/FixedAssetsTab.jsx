@@ -36,7 +36,7 @@ const STATUS_TONE = new Proxy({}, { get: (_, k) => statusTone(k) });
 function Field({ label, hint, children, className = '' }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">{label}</span>
+      <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">{label}</span>
       {children}
       {hint && <span className="block text-[10px] text-fg/70 mt-1">{hint}</span>}
     </label>
@@ -205,7 +205,7 @@ export default function FixedAssetsTab() {
           ['Due now', peso(totals.dueNow), totals.dueNow > 0 ? 'text-brand-text' : 'text-fg/70'],
         ].map(([label, val, cls]) => (
           <div key={label} className="bg-sidebar-bg border border-white/10 rounded-xl p-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">{label}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
             <p className={`text-base font-black tabular-nums ${cls}`}>{val}</p>
           </div>
         ))}
@@ -253,7 +253,7 @@ export default function FixedAssetsTab() {
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[900px]">
             <thead>
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2.5 w-6" />
                 <th className="text-left px-3 py-2.5">Asset</th>
                 <th className="text-left px-3 py-2.5">Class</th>
@@ -324,7 +324,7 @@ function FragmentRow({ a, expanded, rows, busy, onToggle, onDepreciate, onDispos
             : <span className="text-fg/65">-</span>}
         </td>
         <td className="px-3 py-2.5">
-          <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded ${STATUS_TONE[a.status] || 'text-fg/70 bg-white/5'}`}>
+          <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${STATUS_TONE[a.status] || 'text-fg/70 bg-white/5'}`}>
             {a.status}
           </span>
         </td>
@@ -332,13 +332,13 @@ function FragmentRow({ a, expanded, rows, busy, onToggle, onDepreciate, onDispos
           <div className="flex items-center justify-end gap-1.5">
             {!disposed && a.due?.amount > 0 && (
               <button onClick={onDepreciate} disabled={busy}
-                className="text-[9px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2 py-1 rounded font-bold uppercase tracking-wider transition disabled:opacity-40">
+                className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2 py-1 rounded font-bold uppercase tracking-wider transition disabled:opacity-40">
                 {busy ? '…' : 'Depreciate'}
               </button>
             )}
             {!disposed && (
               <button onClick={onDispose}
-                className="flex items-center gap-1 text-[9px] border border-white/15 text-fg/75 hover:text-fg hover:bg-white/5 px-2 py-1 rounded font-bold uppercase tracking-wider transition">
+                className="flex items-center gap-1 text-[10px] border border-white/15 text-fg/75 hover:text-fg hover:bg-white/5 px-2 py-1 rounded font-bold uppercase tracking-wider transition">
                 <Archive size={10} /> Dispose
               </button>
             )}
@@ -350,7 +350,7 @@ function FragmentRow({ a, expanded, rows, busy, onToggle, onDepreciate, onDispos
       {expanded && (
         <tr className="bg-page-bg/50">
           <td colSpan={10} className="px-3 py-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-fg/70 mb-2">
+            <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2">
               Schedule from here · {peso(a.monthlyDepreciation)} a month
               {a.salvageValue > 0 && <span className="text-fg/65 font-normal"> · stops at the {peso(a.salvageValue)} salvage floor</span>}
             </p>
@@ -360,7 +360,7 @@ function FragmentRow({ a, expanded, rows, busy, onToggle, onDepreciate, onDispos
               <div className="max-h-52 overflow-y-auto border border-white/10 rounded-lg">
                 <table className="w-full text-[11px]">
                   <thead className="sticky top-0 bg-sidebar-bg">
-                    <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70">
+                    <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70">
                       <th className="text-left px-3 py-1.5">Month</th>
                       <th className="text-right px-3 py-1.5">Charge</th>
                       <th className="text-right px-3 py-1.5">Accumulated</th>
@@ -525,7 +525,7 @@ function DisposeModal({ asset, apiFetch, onClose, onDone }) {
         {[['Cost', peso(asset.acquisitionCost)], ['Depreciated', peso(asset.accumulatedDepreciation)], ['Net book value', peso(nbv)]]
           .map(([l, v]) => (
             <div key={l}>
-              <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">{l}</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{l}</p>
               <p className="text-xs font-black tabular-nums text-fg">{v}</p>
             </div>
           ))}

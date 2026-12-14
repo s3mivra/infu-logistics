@@ -19,7 +19,7 @@ export default function PhoneTabBar({ activeTab, go, can, alertCount = 0, openMe
           <button key={id} type="button" onClick={() => go(id === 'alerts' ? 'home' : id)} aria-current={on ? 'page' : undefined} className={cls(on)}>
             <Icon size={20} />
             {label}
-            {badge > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-700 text-white text-[9px] font-black flex items-center justify-center">{badge > 99 ? '99+' : badge}</span>}
+            {badge > 0 && <span className="absolute top-1 left-1/2 ml-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-700 text-white text-[10px] font-black flex items-center justify-center">{badge > 99 ? '99+' : badge}</span>}
           </button>
         );
       })}

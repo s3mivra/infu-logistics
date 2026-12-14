@@ -262,7 +262,7 @@ export default function PayablesTab({
                     <td className="py-2.5 px-4 font-bold text-fg">
                       {s.supplier}
                       {!s.supplierId && (
-                        <span className="ml-2 text-[8px] font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded uppercase" title="Entries recorded without a supplier record">No record</span>
+                        <span className="ml-2 text-[10px] font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded uppercase" title="Entries recorded without a supplier record">No record</span>
                       )}
                     </td>
                     <td className="py-2.5 text-right tabular-nums text-fg/65">₱{s.incurred.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>

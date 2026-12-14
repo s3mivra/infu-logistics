@@ -104,10 +104,10 @@ export default function ScannerPage() {
     return () => { stop = true; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };
   }, [link]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (error && !link) return <div className="min-h-screen bg-page-bg flex items-center justify-center p-6 text-center"><p className="text-danger font-bold">{error}</p></div>;
-  if (!link) return <div className="min-h-screen bg-page-bg flex items-center justify-center p-6"><p className="text-fg/75">Checking the link…</p></div>;
+  if (error && !link) return <div className="min-h-svh bg-page-bg flex items-center justify-center p-6 text-center"><p className="text-danger font-bold">{error}</p></div>;
+  if (!link) return <div className="min-h-svh bg-page-bg flex items-center justify-center p-6"><p className="text-fg/75">Checking the link…</p></div>;
   return (
-    <div className="min-h-screen bg-page-bg text-fg p-3 space-y-3 max-w-md mx-auto">
+    <div className="min-h-svh bg-page-bg text-fg p-3 space-y-3 max-w-md mx-auto">
       <div className="rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-3 py-2">
         <p className="text-sm font-black text-success">Scanner for {BUSINESS_NAME || 'this business'}</p>
         <p className="text-[11px] text-fg/75">Paired by {link.pairedBy} · works until {new Date(link.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>

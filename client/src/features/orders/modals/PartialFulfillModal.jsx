@@ -160,15 +160,15 @@ const items = partialModal.items || [];
             <div className="grid grid-cols-3 gap-2">
               <button type="button" onClick={() => setPartialMode('partial')}
                 className={`py-2.5 rounded-xl border text-xs font-bold transition ${partialMode === 'partial' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
-                {whole ? 'Pay all, one way' : 'Pay partial only'}<br/><span className="text-[9px] font-normal opacity-70">₱{batch.toFixed(2)} {whole ? '' : 'now · rest billed later'}</span>
+                {whole ? 'Pay all, one way' : 'Pay partial only'}<br/><span className="text-[10px] font-normal opacity-70">₱{batch.toFixed(2)} {whole ? '' : 'now · rest billed later'}</span>
               </button>
               {!whole && <button type="button" onClick={() => setPartialMode('full')}
                 className={`py-2.5 rounded-xl border text-xs font-bold transition ${partialMode === 'full' ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
-                Pay full now<br/><span className="text-[9px] font-normal opacity-70">remaining prepaid (deposit)</span>
+                Pay full now<br/><span className="text-[10px] font-normal opacity-70">remaining prepaid (deposit)</span>
               </button>}
               <button type="button" onClick={() => setPartialMode('amount')}
                 className={`py-2.5 rounded-xl border text-xs font-bold transition ${isAmount ? 'bg-brand/20 border-brand/60 text-fg' : 'bg-page-bg border-white/10 text-fg/75'}`}>
-                {whole ? 'Pay partial / split' : 'Enter amount'}<br/><span className="text-[9px] font-normal opacity-70">{whole ? 'the rest goes to A/R' : 'type it, or split it'}</span>
+                {whole ? 'Pay partial / split' : 'Enter amount'}<br/><span className="text-[10px] font-normal opacity-70">{whole ? 'the rest goes to A/R' : 'type it, or split it'}</span>
               </button>
             </div>
           </div>

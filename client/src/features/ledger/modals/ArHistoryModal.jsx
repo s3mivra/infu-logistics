@@ -67,14 +67,14 @@ export default function ArHistoryModal() {
                     <tr key={p._id || i} className="border-b border-white/5">
                       <td className="py-2.5 text-fg/70 text-xs">
                         {day(p.collectionDate)}
-                        {p.collectedBy && <span className="block text-[9px] text-fg/70">by {p.collectedBy}</span>}
+                        {p.collectedBy && <span className="block text-[10px] text-fg/70">by {p.collectedBy}</span>}
                       </td>
                       <td className="py-2.5 text-fg/70 text-xs">
                         {day(p.depositDate)}
                         {/* Money that sat with the collector before banking -
                             the gap where cash goes missing. */}
                         {p.depositDate && p.collectionDate && new Date(p.depositDate) > new Date(p.collectionDate) && (
-                          <span className="block text-[9px] text-warning">
+                          <span className="block text-[10px] text-warning">
                             +{Math.round((new Date(p.depositDate) - new Date(p.collectionDate)) / 86400000)}d float
                           </span>
                         )}
@@ -82,7 +82,7 @@ export default function ArHistoryModal() {
                       <td className="py-2.5"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{p.paymentMethod || '-'}</span></td>
                       <td className="py-2.5 text-fg/75 text-xs">
                         {p.referenceNumber || <span className="text-fg/65">-</span>}
-                        {p.note && <span className="block text-[9px] text-fg/65 italic">{p.note}</span>}
+                        {p.note && <span className="block text-[10px] text-fg/65 italic">{p.note}</span>}
                       </td>
                       <td className="py-2.5 text-right tabular-nums font-bold text-success">{peso(p.amount)}</td>
                       <td className={`py-2.5 text-right tabular-nums font-black ${p.balanceAfter > 0.01 ? 'text-fg' : 'text-fg/65'}`}>{peso(p.balanceAfter)}</td>

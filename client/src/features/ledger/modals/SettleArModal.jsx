@@ -109,21 +109,21 @@ export default function SettleArModal() {
                 <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Collection Date *</label>
                 <input type="date" value={settleForm.collectionDate || ''} onChange={e => setSettleForm({...settleForm, collectionDate: e.target.value})}
                   className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60" />
-                <p className="text-[9px] text-fg/65 mt-1">When the client paid.</p>
+                <p className="text-[10px] text-fg/65 mt-1">When the client paid.</p>
               </div>
               {isCheck ? (
                 <div>
                   <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Check Date</label>
                   <input type="date" value={settleForm.checkDate || ''} onChange={e => setSettleForm({...settleForm, checkDate: e.target.value})}
                     className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60" />
-                  <p className="text-[9px] text-fg/65 mt-1">Post-dated? It can't be banked before this.</p>
+                  <p className="text-[10px] text-fg/65 mt-1">Post-dated? It can't be banked before this.</p>
                 </div>
               ) : (
                 <div>
                   <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Deposit Date *</label>
                   <input type="date" value={settleForm.depositDate || ''} min={settleForm.collectionDate || undefined} onChange={e => setSettleForm({...settleForm, depositDate: e.target.value})}
                     className={`w-full bg-page-bg border rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-brand/60 ${datesOutOfOrder ? 'border-red-500/60' : 'border-white/10'}`} />
-                  <p className={`text-[9px] mt-1 ${datesOutOfOrder ? 'text-danger font-bold' : 'text-fg/65'}`}>
+                  <p className={`text-[10px] mt-1 ${datesOutOfOrder ? 'text-danger font-bold' : 'text-fg/65'}`}>
                     {datesOutOfOrder ? 'Cannot precede collection.' : 'When it hit the account.'}
                   </p>
                 </div>
@@ -166,7 +166,7 @@ export default function SettleArModal() {
                       className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
                   </div>
                 </div>
-                <p className="text-[9px] text-fg/70">
+                <p className="text-[10px] text-fg/70">
                   Held in Checks on Hand - not counted as bank cash until you clear it in Collections.
                 </p>
               </div>
@@ -205,14 +205,14 @@ export default function SettleArModal() {
               <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Collected By (optional)</label>
               <input type="text" placeholder="Rider / collector name..." value={settleForm.collectedBy || ''} onChange={e => setSettleForm({...settleForm, collectedBy: e.target.value})}
                 className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
-              <p className="text-[9px] text-fg/65 mt-1">Who physically took the money in - the collection report groups by this.</p>
+              <p className="text-[10px] text-fg/65 mt-1">Who physically took the money in - the collection report groups by this.</p>
             </div>
             {!isCheck && (
               <div>
                 <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Reference No. *</label>
                 <input type="text" placeholder="Bank txn ID, GCash ref, transaction no..." value={settleForm.referenceNumber || ''} onChange={e => setSettleForm({...settleForm, referenceNumber: e.target.value})}
                   className={`w-full bg-page-bg border rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60 ${missingReference ? 'border-red-500/60' : 'border-white/10'}`} />
-                <p className="text-[9px] text-fg/65 mt-1">Required - this is what ties the collection back to a real bank/wallet transaction for reconciliation.</p>
+                <p className="text-[10px] text-fg/65 mt-1">Required - this is what ties the collection back to a real bank/wallet transaction for reconciliation.</p>
               </div>
             )}
             <div>

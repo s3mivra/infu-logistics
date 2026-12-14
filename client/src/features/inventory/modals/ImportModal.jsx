@@ -156,13 +156,13 @@ export default function ImportModal() {
                         {r.itemCode && <span className="text-fg/65 font-mono text-[10px] mr-1.5">{r.itemCode}</span>}
                         {r.itemName || <span className="text-danger">(missing)</span>}
                         {r._needsSize && (
-                          <span title="No unit/size found in the name or a Unit column - imported as pcs. Edit the item afterward to set its real size." className="ml-1.5 text-[9px] font-black bg-amber-500 text-white border border-amber-500/40 px-1.5 py-0.5 rounded uppercase align-middle">SET SIZE</span>
+                          <span title="No unit/size found in the name or a Unit column - imported as pcs. Edit the item afterward to set its real size." className="ml-1.5 text-[10px] font-black bg-amber-500 text-white border border-amber-500/40 px-1.5 py-0.5 rounded uppercase align-middle">SET SIZE</span>
                         )}
                         {r._dateFormatWarn && r._dateFormatWarn.corrected && (
-                          <span title={`This cell's Excel format is day-first (d/m/yyyy), not MM/DD/YYYY like the rest of the file - it displayed as "${r._dateFormatWarn.display}". Auto-corrected to ${r.expiryDate || r.productionDate} for this import. Fix the cell's format in the source file so this stops happening.`} className="ml-1.5 text-[9px] font-black bg-amber-500 text-black border border-amber-600/40 px-1.5 py-0.5 rounded uppercase align-middle">✓ Date auto-fixed</span>
+                          <span title={`This cell's Excel format is day-first (d/m/yyyy), not MM/DD/YYYY like the rest of the file - it displayed as "${r._dateFormatWarn.display}". Auto-corrected to ${r.expiryDate || r.productionDate} for this import. Fix the cell's format in the source file so this stops happening.`} className="ml-1.5 text-[10px] font-black bg-amber-500 text-black border border-amber-600/40 px-1.5 py-0.5 rounded uppercase align-middle">✓ Date auto-fixed</span>
                         )}
                         {r._dateFormatWarn && !r._dateFormatWarn.corrected && (
-                          <span title={`This cell's Excel format is day-first (d/m/yyyy) and displayed as "${r._dateFormatWarn.display}" - it couldn't be safely auto-corrected (its day is over 12, so it can't also be read as a month). Verify this date manually and fix the cell's format in the source file.`} className="ml-1.5 text-[9px] font-black bg-red-700 text-white border border-red-600/40 px-1.5 py-0.5 rounded uppercase align-middle">⚠ Check date</span>
+                          <span title={`This cell's Excel format is day-first (d/m/yyyy) and displayed as "${r._dateFormatWarn.display}" - it couldn't be safely auto-corrected (its day is over 12, so it can't also be read as a month). Verify this date manually and fix the cell's format in the source file.`} className="ml-1.5 text-[10px] font-black bg-red-700 text-white border border-red-600/40 px-1.5 py-0.5 rounded uppercase align-middle">⚠ Check date</span>
                         )}
                         {r._notes?.length > 0 && (
                           <p className="text-warning text-[10px] font-normal normal-case mt-1 leading-snug">{r._notes.join(' ')}</p>

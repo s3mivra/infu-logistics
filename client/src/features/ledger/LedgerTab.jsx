@@ -1802,7 +1802,7 @@ It posts only what is not already accrued for that month.`)) return;
                   <label className="text-[10px] text-fg/80 font-bold uppercase block mb-1">Entry date</label>
                   <input type="date" value={jeForm.date || ''} onChange={e => setJeForm({...jeForm, date: e.target.value})}
                     className="w-full bg-page-bg border border-white/10 rounded p-2 text-fg outline-none" />
-                  <p className="text-[9px] text-fg/70 mt-1">The period this entry belongs to. A closed month will refuse it.</p>
+                  <p className="text-[10px] text-fg/70 mt-1">The period this entry belongs to. A closed month will refuse it.</p>
                 </div>
                 <input type="text" placeholder="Description / Memo" value={jeForm.description} onChange={e => setJeForm({...jeForm, description: e.target.value})} className="w-full bg-page-bg border border-white/10 rounded p-2 text-fg outline-none" />
                 {jeForm.lines.map((line, idx) => (
@@ -2846,10 +2846,10 @@ It posts only what is not already accrued for that month.`)) return;
                               <button onClick={() => setReqSlipPreview(s)} className="hover:text-brand-text hover:underline">{s.slipNumber}</button>
                             </td>
                             <td className="px-5 py-2.5 text-fg/65 whitespace-nowrap">{reqTypeLabel(s.type)}</td>
-                            <td className="px-5 py-2.5 text-fg/70 truncate max-w-[260px]">{(s.budgetCheck || []).some(c => c.over) && <span className="mr-1.5 px-1.5 py-0.5 rounded bg-red-500/15 text-danger text-[9px] font-black uppercase" title={s.overBudgetReason ? `Accepted by ${s.overBudgetAcceptedBy}: ${s.overBudgetReason}` : "Over this month's budget"}>Over budget</span>}{reqSummary(s)}</td>
+                            <td className="px-5 py-2.5 text-fg/70 truncate max-w-[260px]">{(s.budgetCheck || []).some(c => c.over) && <span className="mr-1.5 px-1.5 py-0.5 rounded bg-red-500/15 text-danger text-[10px] font-black uppercase" title={s.overBudgetReason ? `Accepted by ${s.overBudgetAcceptedBy}: ${s.overBudgetReason}` : "Over this month's budget"}>Over budget</span>}{reqSummary(s)}</td>
                             <td className="px-5 py-2.5 text-fg/65 whitespace-nowrap">{s.preparedBy || '-'}</td>
                             <td className="px-5 py-2.5">
-                              <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${s.status === 'Pending' ? 'bg-amber-500/20 text-warning' : s.status === 'Approved' ? 'bg-brand/20 text-brand-text' : 'bg-red-500/20 text-danger'}`}>{s.status}</span>
+                              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${s.status === 'Pending' ? 'bg-amber-500/20 text-warning' : s.status === 'Approved' ? 'bg-brand/20 text-brand-text' : 'bg-red-500/20 text-danger'}`}>{s.status}</span>
                             </td>
                             <td className="px-5 py-2.5 text-right font-mono tabular-nums font-bold text-fg">{reqAmount(s) === null ? 'To full' : peso(reqAmount(s))}</td>
                             <td className="px-5 py-2.5 text-right whitespace-nowrap">
@@ -3527,7 +3527,7 @@ It posts only what is not already accrued for that month.`)) return;
                           {g.enteredAgainAs && <span className="text-[10px] font-bold text-warning" title="The same customer and amount was entered again after the midnight close">looks entered again as {g.enteredAgainAs}</span>}
                         </span>
                         <div className="flex items-center gap-2 text-[11px] text-fg/70 font-bold">
-                          {bdImportPreview.multiSheet && g.sheet && <span className="text-[9px] bg-white/10 text-fg/75 px-1.5 py-0.5 rounded uppercase tracking-wider">{g.sheet}</span>}
+                          {bdImportPreview.multiSheet && g.sheet && <span className="text-[10px] bg-white/10 text-fg/75 px-1.5 py-0.5 rounded uppercase tracking-wider">{g.sheet}</span>}
                           {g.transNo && <span>{g.transNo}</span>}
                           <span>{g.date || <span className="text-danger">no date</span>}</span>
                           {g.discountAmount > 0 && <span title="The sheet's discount - its grand total is below the item lines">less {peso(g.discountAmount)}</span>}
@@ -3558,7 +3558,7 @@ It posts only what is not already accrued for that month.`)) return;
                         {g.linkedBy && <span className="text-[10px] text-fg/65">{g.linkedBy === 'code' ? 'by client code' : g.linkedBy === 'name' ? 'by name' : 'picked'}</span>}
                         {g.paymentMethod && (
                           <button onClick={() => setBdImportPreview(p => ({ ...p, groups: p.groups.map((x, i) => i === gi ? { ...x, paymentMethod: null } : x) }))}
-                            className="text-[9px] font-bold uppercase tracking-wider text-fg/65 transition">reset to default</button>
+                            className="text-[10px] font-bold uppercase tracking-wider text-fg/65 transition">reset to default</button>
                         )}
                       </div>
                       {(g.paymentMethod || bdImportSettings.paymentMethod) === 'Check' && (
@@ -3595,7 +3595,7 @@ It posts only what is not already accrued for that month.`)) return;
                           <div key={li} className="flex items-center justify-between text-xs text-fg/65">
                             <span className="truncate pr-2">
                               {it.code ? `${it.code} · ` : ''}{it.name}
-                              {!it.matched && <span className="ml-1.5 text-[9px] font-black bg-amber-500/20 text-warning border border-amber-500/40 px-1 py-0.5 rounded uppercase align-middle">No product match</span>}
+                              {!it.matched && <span className="ml-1.5 text-[10px] font-black bg-amber-500/20 text-warning border border-amber-500/40 px-1 py-0.5 rounded uppercase align-middle">No product match</span>}
                             </span>
                             <span className="whitespace-nowrap font-mono">{it.quantity} × {peso(it.price)}</span>
                           </div>

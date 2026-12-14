@@ -80,7 +80,7 @@ export default function StockTaxonomyPanel({
               ) : (
                 <li key={l._id} className="flex items-center justify-between py-2.5 gap-2">
                   <div className="min-w-0">
-                    <p className="text-white font-bold text-sm truncate">{l.name}{l.isActive === false && <span className="ml-2 text-[9px] text-danger uppercase">inactive</span>}</p>
+                    <p className="text-white font-bold text-sm truncate">{l.name}{l.isActive === false && <span className="ml-2 text-[10px] text-danger uppercase">inactive</span>}</p>
                     {l.note && <p className="text-white/50 text-[11px] truncate">{l.note}</p>}
                   </div>
                   <div className="flex gap-1.5 shrink-0">
@@ -138,7 +138,7 @@ export default function StockTaxonomyPanel({
                     <p className="text-white font-bold text-sm truncate">
                       {c.name}
                       {c.prefix && <span className="ml-2 text-[10px] font-mono bg-brand/20 text-brand-text px-1.5 py-0.5 rounded">{c.prefix}</span>}
-                      {c.isActive === false && <span className="ml-2 text-[9px] text-danger uppercase">inactive</span>}
+                      {c.isActive === false && <span className="ml-2 text-[10px] text-danger uppercase">inactive</span>}
                     </p>
                     {c.note && <p className="text-white/50 text-[11px] truncate">{c.note}</p>}
                   </div>

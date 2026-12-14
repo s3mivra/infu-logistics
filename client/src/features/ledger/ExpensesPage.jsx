@@ -154,7 +154,7 @@ export default function ExpensesPage() {
               <input type="number" min="0" max="15" step="0.5" placeholder="0"
                 value={expenseForm.withholdingRate || ''} onChange={e => set({ withholdingRate: e.target.value })}
                 className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold placeholder-fg/70 outline-none focus:border-brand/60" />
-              <p className="text-[9px] text-fg/70 mt-1 leading-snug">
+              <p className="text-[10px] text-fg/70 mt-1 leading-snug">
                 Rent is usually 5%, professional fees 10%. Leave blank if you do not withhold on this one.
               </p>
             </div>

@@ -90,7 +90,7 @@ export default function SupplierPaymentsTab({
                       <td className="py-2.5 text-fg/70 text-xs">{p.supplier}</td>
                       <td className="py-2.5 text-fg/75 text-xs">
                         {p.reference || '-'}
-                        {p.description && <span className="block text-[9px] text-fg/65 italic max-w-[240px] truncate" title={p.description}>{p.description}</span>}
+                        {p.description && <span className="block text-[10px] text-fg/65 italic max-w-[240px] truncate" title={p.description}>{p.description}</span>}
                       </td>
                       <td className="py-2.5"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{p.paidFrom || '-'}</span></td>
                       <td className="py-2.5 text-right tabular-nums font-black text-danger">₱{p.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>

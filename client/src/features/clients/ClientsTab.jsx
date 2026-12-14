@@ -699,12 +699,12 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                     <span className="inline-flex items-center gap-2">
                       {expanded === c._id ? <ChevronDown size={13} className="text-fg/65" /> : <ChevronRight size={13} className="text-fg/65" />}
                       {c.name}
-                      {!c.isActive && <span className="text-[8px] font-black bg-white/10 text-fg/65 px-1.5 py-0.5 rounded uppercase">Inactive</span>}
-                      {c.overLimit && <span className="text-[8px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase">Over</span>}
-                      {c.source === 'pos' && <span className="text-[8px] font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded uppercase" title="Auto-promoted repeat walk-in">Walk-in</span>}
+                      {!c.isActive && <span className="text-[10px] font-black bg-white/10 text-fg/65 px-1.5 py-0.5 rounded uppercase">Inactive</span>}
+                      {c.overLimit && <span className="text-[10px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase">Over</span>}
+                      {c.source === 'pos' && <span className="text-[10px] font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded uppercase" title="Auto-promoted repeat walk-in">Walk-in</span>}
                       {data.vat?.enabled && (c.vatExempt
-                        ? <span className="text-[8px] font-black bg-warning/15 text-warning px-1.5 py-0.5 rounded uppercase" title="Not VATable: their sales carry no VAT">No VAT</span>
-                        : <span className="text-[8px] font-black bg-brand/10 text-brand-text px-1.5 py-0.5 rounded uppercase" title="VATable: follows the VAT rate in Settings">VAT {Math.round((Number(data.vat.rate) || 0) * 10000) / 100}%</span>)}
+                        ? <span className="text-[10px] font-black bg-warning/15 text-warning px-1.5 py-0.5 rounded uppercase" title="Not VATable: their sales carry no VAT">No VAT</span>
+                        : <span className="text-[10px] font-black bg-brand/10 text-brand-text px-1.5 py-0.5 rounded uppercase" title="VATable: follows the VAT rate in Settings">VAT {Math.round((Number(data.vat.rate) || 0) * 10000) / 100}%</span>)}
                     </span>
                   </td>
                   <td className="py-3 px-4 font-mono text-fg/70 text-[11px] tracking-wide whitespace-nowrap">{c.clientCode}</td>
@@ -882,7 +882,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                       ) : (
                         <table className="w-full text-xs">
                           <thead>
-                            <tr className="text-fg/100 text-[9px] uppercase tracking-wider border-b border-white/5">
+                            <tr className="text-fg/100 text-[10px] uppercase tracking-wider border-b border-white/5">
                               <th className="text-left py-1.5">Order</th>
                               <th className="text-left py-1.5">Date</th>
                               <th className="text-left py-1.5">Status</th>
@@ -900,7 +900,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                                 <td className="py-1.5 text-fg/80">
                                   {o.paymentMethod}
                                   {o.paymentMethod !== 'Cash' && !o.arSettled && !o.paidAtSale && ['Completed', 'Opening Balance'].includes(o.status) && (
-                                    <span className="ml-1.5 text-[8px] font-black bg-yellow-500/20 text-warning px-1 py-0.5 rounded uppercase">Unsettled</span>
+                                    <span className="ml-1.5 text-[10px] font-black bg-yellow-500/20 text-warning px-1 py-0.5 rounded uppercase">Unsettled</span>
                                   )}
                                   {o.status === 'Opening Balance' && o.arSettled && (
                                     <span title={[o.arSettledReference, o.arSettledNote].filter(Boolean).join(' - ')} className="ml-1.5 text-[10px] font-bold text-success">Collected{o.arSettledMethod ? `: ${o.arSettledMethod}` : ''}{o.arSettledAt ? `, ${new Date(o.arSettledAt).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: '2-digit' })}` : ''}</span>
@@ -912,7 +912,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                                   {/* Otherwise this row and the statement disagree, and
                                       nobody can tell which one to believe. */}
                                   {o.refundedAmount > 0 && (
-                                    <span className="block text-[9px] font-bold text-fg/65">less {peso(o.refundedAmount)} refunded</span>
+                                    <span className="block text-[10px] font-bold text-fg/65">less {peso(o.refundedAmount)} refunded</span>
                                   )}
                                 </td>
                               </tr>
@@ -962,7 +962,7 @@ ${peso(owed)} still owed on them. Only the account link changes, and it can be u
                 <>
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-fg/70 text-[9px] uppercase tracking-widest border-b border-white/10">
+                      <tr className="text-fg/70 text-[10px] uppercase tracking-widest border-b border-white/10">
                         <th className="text-left py-1.5">Date</th>
                         <th className="text-left py-1.5">Reference</th>
                         <th className="text-left py-1.5">Particulars</th>

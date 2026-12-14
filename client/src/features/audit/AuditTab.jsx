@@ -148,7 +148,7 @@ export default function AuditTab({ ctx }) {
                             <td className="px-5 py-2.5 text-xs text-fg/65 font-bold">{actor}</td>
                             <td className="px-5 py-2.5 text-xs text-right font-mono text-danger">₱{(o.subtotal || 0).toFixed(2)}</td>
                             <td className="px-5 py-2.5">
-                              <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${o.status === 'Voided' ? 'bg-red-500/20 text-danger' : 'bg-gray-500/20 text-fg/70'}`}>{o.status}</span>
+                              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${o.status === 'Voided' ? 'bg-red-500/20 text-danger' : 'bg-gray-500/20 text-fg/70'}`}>{o.status}</span>
                             </td>
                           </tr>
                           );

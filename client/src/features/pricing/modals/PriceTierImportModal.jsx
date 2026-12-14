@@ -44,10 +44,10 @@ export default function PriceTierImportModal() {
                 <div className="flex items-center gap-2">
                   <span className="text-fg font-black text-sm">{t.name}</span>
                   {!t.tierId && (
-                    <span className="text-[9px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-1.5 py-0.5 rounded">New Tier</span>
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-1.5 py-0.5 rounded">New Tier</span>
                   )}
                   {t.tierId && t.wasPercent && (
-                    <span className="text-[9px] font-black uppercase tracking-wider bg-yellow-500/15 text-warning px-1.5 py-0.5 rounded" title="This tier currently uses a flat % rate - importing prices switches it to a per-product price list.">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-yellow-500/15 text-warning px-1.5 py-0.5 rounded" title="This tier currently uses a flat % rate - importing prices switches it to a per-product price list.">
                       Switches to Price List
                     </span>
                   )}

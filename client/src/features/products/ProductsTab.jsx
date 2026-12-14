@@ -547,7 +547,7 @@ export default function ProductsTab({ ctx }) {
       {viewTabs}
       <div className="flex flex-col gap-6">
         {/* FIX 1: Changed h-fixed to h-auto on mobile, and added gap-6 */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-auto lg:h-[calc(100vh-180px)]">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 h-auto lg:h-[calc(100svh-180px)]">
           
           {/* LEFT COLUMN: Menu Items, Categories, and Add-Ons */}
           {/* FIX 2: Added min-h-[500px] so it doesn't get crushed on mobile */}
@@ -701,7 +701,7 @@ export default function ProductsTab({ ctx }) {
                       ['Need a look', msPreview.counts.needingReview, msPreview.counts.needingReview ? 'text-warning' : 'text-fg/65'],
                     ].map(([label, value, cls]) => (
                       <div key={label} className="bg-page-bg border border-white/10 rounded-xl p-2.5">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-fg/65">{label}</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">{label}</p>
                         <p className={`text-base font-black tabular-nums ${cls}`}>{value}</p>
                       </div>
                     ))}
@@ -734,7 +734,7 @@ export default function ProductsTab({ ctx }) {
                   <div className="border border-white/10 rounded-xl overflow-hidden mb-4">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="bg-page-bg text-[9px] uppercase tracking-widest text-fg/65">
+                        <tr className="bg-page-bg text-[10px] uppercase tracking-widest text-fg/65">
                           <th className="text-left py-2 px-3">Product</th>
                           <th className="text-left py-2">Category</th>
                           <th className="text-left py-2">Sizes</th>
@@ -791,7 +791,7 @@ export default function ProductsTab({ ctx }) {
                       ['Bulk recipes', rsPreview.counts.bulkRecipes, 'text-fg'],
                     ].map(([label, val, cls]) => (
                       <div key={label} className="bg-page-bg border border-white/10 rounded-lg p-2.5">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">{label}</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
                         <p className={`text-lg font-black tabular-nums ${cls}`}>{val}</p>
                       </div>
                     ))}
@@ -1319,7 +1319,7 @@ export default function ProductsTab({ ctx }) {
                     {aoRecipe.map((r, i) => (
                       <div key={`${r.invId || r.name}-${i}`} className="flex items-center gap-2 text-sm">
                         <span className="flex-1 text-fg font-semibold truncate">
-                          {r.name}{r.nonStock && <span className="ml-2 text-[9px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
+                          {r.name}{r.nonStock && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
                         </span>
                         <input type="number" step="any" min="0" value={r.qty}
                           onChange={e => setAoRecipe(aoRecipe.map((x, j) => j === i ? { ...x, qty: parseFloat(e.target.value) || 0 } : x))}
@@ -1868,7 +1868,7 @@ export default function ProductsTab({ ctx }) {
                 ) : modifierGroups.map(g => (
                   <div key={g._id} className="bg-page-bg border border-white/10 rounded-xl p-3 flex justify-between items-start">
                     <div className="min-w-0">
-                      <p className="font-bold text-fg text-sm">{g.name} {g.isRequired && <span className="text-[9px] bg-red-900/40 text-danger px-1.5 py-0.5 rounded uppercase ml-1">Required</span>}</p>
+                      <p className="font-bold text-fg text-sm">{g.name} {g.isRequired && <span className="text-[10px] bg-red-900/40 text-danger px-1.5 py-0.5 rounded uppercase ml-1">Required</span>}</p>
                       <p className="text-[11px] text-fg/70 mt-0.5">Pick {g.minSelect}{g.maxSelect > g.minSelect ? `-${g.maxSelect}` : ''} · {(g.options||[]).map(o => o.name + (o.price ? ` (+₱${o.price})` : '')).join(', ')}</p>
                     </div>
                     <div className="flex gap-1 shrink-0 ml-2">

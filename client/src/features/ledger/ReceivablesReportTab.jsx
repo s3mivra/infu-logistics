@@ -75,7 +75,7 @@ export default function ReceivablesReportTab({
                 <tbody>
                   <PagedRows items={arReport.byClient} label="clients" render={c => (
                     <tr key={c.client} className="border-b border-white/5">
-                      <td className="py-2.5 px-4 font-bold text-fg"><RecordLink kind="client" value={c.client} />{c.clientCode && <span className="ml-2 text-[9px] text-fg/65">{c.clientCode}</span>}</td>
+                      <td className="py-2.5 px-4 font-bold text-fg"><RecordLink kind="client" value={c.client} />{c.clientCode && <span className="ml-2 text-[10px] text-fg/65">{c.clientCode}</span>}</td>
                       <td className="py-2.5 text-right tabular-nums text-fg/70">{c.current ? `₱${c.current.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
                       <td className="py-2.5 text-right tabular-nums text-warning">{c.d31_60 ? `₱${c.d31_60.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>
                       <td className="py-2.5 text-right tabular-nums text-caution">{c.d61_90 ? `₱${c.d61_90.toLocaleString('en-PH', { minimumFractionDigits: 2 })}` : '-'}</td>

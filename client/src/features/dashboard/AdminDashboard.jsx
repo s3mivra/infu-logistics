@@ -6785,7 +6785,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
 
   if (authBootstrapping) {
     return (
-      <div className="min-h-screen bg-page-bg flex items-center justify-center">
+      <div className="min-h-svh bg-page-bg flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 text-fg/65">
           <RefreshCw size={32} className="animate-spin text-brand-text" />
           <span className="text-sm">Restoring session…</span>
@@ -6796,7 +6796,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-page-bg flex flex-col lg:flex-row">
+      <div className="min-h-svh bg-page-bg flex flex-col lg:flex-row">
         <div className="hidden lg:flex lg:w-1/2 bg-surface border-r border-white/5 items-center justify-center">
           <div className="text-center p-12">
             <div className="w-24 h-24 bg-brand/20 border border-brand/30 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-brand/30">
@@ -7048,7 +7048,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
   // don't flash this screen at an already-clocked-in user on load.
   if (!isSuperAdmin && clockStatusLoaded && !clockStatus.isClockedIn) {
     return (
-      <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-6 text-center">
         <div className="w-20 h-20 bg-brand/15 border border-brand/30 rounded-3xl flex items-center justify-center mb-6">
           <Clock size={40} className="text-brand-text" />
         </div>
@@ -7094,10 +7094,10 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           </div>
         </div>
         {!rail && <div className="flex items-center justify-between gap-2 mt-1.5">
-          <p className="text-[9px] text-fg/75 font-bold uppercase tracking-[0.15em] truncate">
+          <p className="text-[10px] text-fg/75 font-bold uppercase tracking-[0.15em] truncate">
             <span className="text-brand-text">{navMode === 'libellus' ? 'Libellus' : 'Negotium'}</span> · {navMode === 'libellus' ? 'Operations' : 'Management'}
           </p>
-          <span title={vatRegLabel} className="shrink-0 text-[8px] font-black bg-brand/10 border border-brand/30 text-brand-text px-2 py-0.5 rounded-full uppercase tracking-widest">{vatRegistered ? 'VAT' : 'Non-VAT'}</span>
+          <span title={vatRegLabel} className="shrink-0 text-[10px] font-black bg-brand/10 border border-brand/30 text-brand-text px-2 py-0.5 rounded-full uppercase tracking-widest">{vatRegistered ? 'VAT' : 'Non-VAT'}</span>
         </div>}
       </div>
 
@@ -7121,7 +7121,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           className={`w-full flex items-center gap-2 py-2 rounded-xl bg-white/5 border border-white/10 text-fg/70 hover:text-fg hover:border-white/25 transition ${rail ? 'justify-center px-0' : 'px-3'}`}>
           <Search size={14} className="shrink-0" />
           {!rail && <span className="text-sm font-bold">Go to…</span>}
-          {!rail && <span className="ml-auto text-[9px] font-black tracking-widest text-fg/65 border border-white/10 rounded px-1.5 py-0.5">CTRL K</span>}
+          {!rail && <span className="ml-auto text-[10px] font-black tracking-widest text-fg/65 border border-white/10 rounded px-1.5 py-0.5">CTRL K</span>}
         </button>
       </div>
 
@@ -7138,11 +7138,11 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                 {rail ? <div className="mx-2 my-2 border-t border-white/10" role="separator" aria-label={group.label} /> : <button
                   onClick={() => toggleNavGroup(group.key)}
                   aria-expanded={!hidden}
-                  className="w-full flex items-center gap-1.5 px-4 pt-4 pb-1 text-[9px] text-fg/80 font-bold uppercase tracking-[0.2em] hover:text-fg transition"
+                  className="w-full flex items-center gap-1.5 px-4 pt-4 pb-1 text-[10px] text-fg/80 font-bold uppercase tracking-[0.2em] hover:text-fg transition"
                 >
                   {hidden ? <ChevronRight size={11} /> : <ChevronDown size={11} />}
                   {group.label}
-                  {hidden && <span className="ml-auto text-[9px] text-fg/65 font-black normal-case tracking-normal">{group.items.length}</span>}
+                  {hidden && <span className="ml-auto text-[10px] text-fg/65 font-black normal-case tracking-normal">{group.items.length}</span>}
                 </button>}
                 {!hidden && group.items.map(item => {
                   const Icon = item.icon;
@@ -7169,8 +7169,8 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                       <Icon size={rail ? 18 : 16} />
                       {!rail && label}
                       {badgeCount > 0 && (rail
-                        ? <span className={`absolute top-1 right-1.5 min-w-[16px] h-4 px-1 text-[9px] leading-4 text-center text-fg font-black rounded-full ${badgeColor}`}>{badgeCount > 99 ? '99+' : badgeCount}</span>
-                        : <span className={`ml-auto text-[9px] text-fg font-black px-1.5 py-0.5 rounded-full ${badgeColor}`}>{badgeCount}</span>)}
+                        ? <span className={`absolute top-1 right-1.5 min-w-[16px] h-4 px-1 text-[10px] leading-4 text-center text-fg font-black rounded-full ${badgeColor}`}>{badgeCount > 99 ? '99+' : badgeCount}</span>
+                        : <span className={`ml-auto text-[10px] text-fg font-black px-1.5 py-0.5 rounded-full ${badgeColor}`}>{badgeCount}</span>)}
                       {!rail && active && badgeCount === 0 && <ChevronRight size={13} className="ml-auto" />}
                     </button>
                   );
@@ -7191,7 +7191,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           >
             <UserCog size={rail ? 18 : 16} className="text-brand-text shrink-0" />
             {!rail && <span className="whitespace-nowrap">Admin Panel</span>}
-            {!rail && <span className="ml-auto shrink-0 text-[8px] font-black uppercase tracking-widest bg-brand border border-brand text-on-brand px-1.5 py-0.5 rounded">Super</span>}
+            {!rail && <span className="ml-auto shrink-0 text-[10px] font-black uppercase tracking-widest bg-brand border border-brand text-on-brand px-1.5 py-0.5 rounded">Super</span>}
           </button>
         )}
       </nav>
@@ -7581,7 +7581,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
 
   return (
     <DashboardProvider value={ctx}>
-    <div className="min-h-screen bg-page-bg flex text-fg">
+    <div className="min-h-svh bg-page-bg flex text-fg">
       {approvalDialog}
 
 
@@ -7731,7 +7731,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
 
       {/* Persistent sidebar - from tablet (768px) up. Narrower on iPad portrait
           so the content pane keeps a usable width, full 16rem from lg. */}
-      <aside className={`hidden md:flex flex-col flex-shrink-0 bg-sidebar-bg border-r border-white/5 h-screen sticky top-0 transition-[width] duration-200 ${navRail ? 'w-16 overflow-visible z-30' : 'w-56 lg:w-64 overflow-hidden'}`}>
+      <aside className={`hidden md:flex flex-col flex-shrink-0 bg-sidebar-bg border-r border-white/5 h-svh sticky top-0 transition-[width] duration-200 ${navRail ? 'w-16 overflow-visible z-30' : 'w-56 lg:w-64 overflow-hidden'}`}>
         {renderSidebarNav(undefined, { rail: navRail })}
       </aside>
 
@@ -7754,7 +7754,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
               <p className="font-black text-fg text-sm uppercase tracking-widest truncate">{BIZ_NAME}</p>
               {/* Hidden on the narrowest screens, where it crowded the business
                   name down to two letters; the sidebar still shows it. */}
-              <span className="hidden min-[400px]:inline text-[8px] font-black bg-brand/20 border border-brand/30 text-brand-text px-1.5 py-0.5 rounded-full uppercase tracking-widest flex-shrink-0">{vatRegistered ? 'VAT' : 'NON-VAT'}</span>
+              <span className="hidden min-[400px]:inline text-[10px] font-black bg-brand/20 border border-brand/30 text-brand-text px-1.5 py-0.5 rounded-full uppercase tracking-widest flex-shrink-0">{vatRegistered ? 'VAT' : 'NON-VAT'}</span>
             </div>
             <p className="text-brand-text text-[10px] font-bold uppercase truncate">{activeAdmin?.name} · {navMode === 'libellus' ? 'Operations' : 'Management'}</p>
           </div>

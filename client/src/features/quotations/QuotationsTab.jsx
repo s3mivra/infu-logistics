@@ -119,7 +119,7 @@ export default function QuotationsTab() {
           ['Accepted', counts.accepted, 'text-success'],
         ].map(([label, val, cls]) => (
           <div key={label} className="bg-sidebar-bg border border-white/10 rounded-xl p-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">{label}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
             <p className={`text-lg font-black tabular-nums ${cls}`}>{val ?? 0}</p>
           </div>
         ))}
@@ -129,7 +129,7 @@ export default function QuotationsTab() {
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[760px]">
             <thead>
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2.5">Quote</th>
                 <th className="text-left px-3 py-2.5">Client</th>
                 <th className="text-left px-3 py-2.5">Asked</th>
@@ -158,7 +158,7 @@ export default function QuotationsTab() {
                       {q.quotedTotal == null ? <span className="text-fg/65">not priced</span> : peso(q.quotedTotal)}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className={`inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded ${st.tone}`}>
+                      <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${st.tone}`}>
                         <Icon size={9} /> {q.status}
                       </span>
                     </td>
@@ -166,18 +166,18 @@ export default function QuotationsTab() {
                       <div className="flex justify-end gap-1.5">
                         {q.quotedTotal != null && (
                           <button onClick={() => printQuote(q)} title="Print or save this quotation as a PDF"
-                            className="text-[9px] border border-white/15 text-fg/80 hover:bg-white/5 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
+                            className="text-[10px] border border-white/15 text-fg/80 hover:bg-white/5 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
                             <Download size={10} /> PDF
                           </button>
                         )}
                         {q.status === 'Quoted' && q.clientAccountId && !q.orderId && (
                           <button onClick={() => acceptAndOrder(q)} title="The client said yes: accept it and make the order"
-                            className="text-[9px] bg-green-500/15 text-success hover:bg-green-500/25 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
+                            className="text-[10px] bg-green-500/15 text-success hover:bg-green-500/25 px-2.5 py-1 rounded font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
                             <ShoppingCart size={10} /> Accept & order
                           </button>
                         )}
                         <button onClick={() => setOpen(q._id)}
-                          className="text-[9px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2.5 py-1 rounded font-bold uppercase tracking-wider transition">
+                          className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2.5 py-1 rounded font-bold uppercase tracking-wider transition">
                           {q.status === 'Requested' ? 'Price it' : 'Open'}
                         </button>
                       </div>
@@ -253,7 +253,7 @@ function QuoteSheet({ id, apiFetch, onBack }) {
 
       {q.clientNotes && (
         <div className="bg-sidebar-bg border border-white/10 rounded-xl px-4 py-3">
-          <p className="text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">What they asked for</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">What they asked for</p>
           <p className="text-xs text-fg/80 leading-relaxed">{q.clientNotes}</p>
         </div>
       )}
@@ -262,7 +262,7 @@ function QuoteSheet({ id, apiFetch, onBack }) {
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[620px]">
             <thead>
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2.5">Item</th>
                 <th className="text-right px-3 py-2.5">Qty</th>
                 <th className="text-right px-3 py-2.5">They expected</th>
@@ -305,14 +305,14 @@ function QuoteSheet({ id, apiFetch, onBack }) {
         <div className="bg-sidebar-bg border border-white/10 rounded-xl p-4 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block">
-              <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">Valid until</span>
+              <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Valid until</span>
               <input type="date" className={inputCls} value={validUntil} onChange={e => setValidUntil(e.target.value)} />
               <span className="block text-[10px] text-fg/70 mt-1">
                 A quote with no end date is a price you are bound to forever.
               </span>
             </label>
             <label className="block">
-              <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">Terms</span>
+              <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Terms</span>
               <input className={inputCls} value={notes} onChange={e => setNotes(e.target.value)}
                 placeholder="Freight, lead time, anything they should know" />
             </label>

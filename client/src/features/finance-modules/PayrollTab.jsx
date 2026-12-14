@@ -161,7 +161,7 @@ export default function PayrollTab() {
           ['Approved, not yet paid', peso(totals.unpaid), totals.unpaid > 0 ? 'text-warning' : 'text-fg/70'],
         ].map(([label, val, cls]) => (
           <div key={label} className="bg-sidebar-bg border border-white/10 rounded-xl p-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">{label}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
             <p className={`text-base font-black tabular-nums ${cls}`}>{val}</p>
           </div>
         ))}
@@ -171,7 +171,7 @@ export default function PayrollTab() {
           schedules - a single pooled figure could not say which is short. */}
       {liabilities.some(l => l.outstanding > 0) && (
         <div className="bg-sidebar-bg border border-white/10 rounded-xl p-4">
-          <p className="text-[9px] font-black uppercase tracking-widest text-fg/70 mb-2">Held, not yet remitted</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-2">Held, not yet remitted</p>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {liabilities.map(l => (
               <div key={l.accountCode}>
@@ -189,7 +189,7 @@ export default function PayrollTab() {
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[820px]">
             <thead>
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2.5">Reference</th>
                 <th className="text-left px-3 py-2.5">Period</th>
                 <th className="text-right px-3 py-2.5">Staff</th>
@@ -217,25 +217,25 @@ export default function PayrollTab() {
                     <td className="px-3 py-2.5 text-right tabular-nums text-warning">{peso(deductions)}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums font-bold text-fg">{peso(r.totals?.net)}</td>
                     <td className="px-3 py-2.5">
-                      <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded ${STATUS_TONE[r.status]}`}>
+                      <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${STATUS_TONE[r.status]}`}>
                         {r.status}
                       </span>
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center justify-end gap-1.5">
                         <button onClick={() => setOpenRun(r)}
-                          className="text-[9px] border border-white/15 text-fg/75 hover:text-fg hover:bg-white/5 px-2 py-1 rounded font-bold uppercase tracking-wider transition">
+                          className="text-[10px] border border-white/15 text-fg/75 hover:text-fg hover:bg-white/5 px-2 py-1 rounded font-bold uppercase tracking-wider transition">
                           Payslips
                         </button>
                         {r.status === 'Draft' && (
                           <button onClick={() => act(r, 'approve')}
-                            className="flex items-center gap-1 text-[9px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2 py-1 rounded font-bold uppercase tracking-wider transition">
+                            className="flex items-center gap-1 text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2 py-1 rounded font-bold uppercase tracking-wider transition">
                             <Check size={10} /> Approve
                           </button>
                         )}
                         {r.status === 'Approved' && (
                           <button onClick={() => act(r, 'pay')}
-                            className="flex items-center gap-1 text-[9px] bg-brand hover:bg-brand/90 text-on-brand px-2 py-1 rounded font-bold uppercase tracking-wider transition">
+                            className="flex items-center gap-1 text-[10px] bg-brand hover:bg-brand/90 text-on-brand px-2 py-1 rounded font-bold uppercase tracking-wider transition">
                             <Banknote size={10} /> Pay out
                           </button>
                         )}
@@ -450,7 +450,7 @@ function DraftModal({ apiFetch, onClose, onDone }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">Paid</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Paid</span>
             <select className={inputCls} value={frequency} onChange={e => { setFrequency(e.target.value); setLines(prev => prev.map(l => ({ ...l, computed: null }))); }}>
               <option value="semiMonthly">Twice a month</option>
               <option value="monthly">Monthly</option>
@@ -459,16 +459,16 @@ function DraftModal({ apiFetch, onClose, onDone }) {
             <span className="block text-[10px] text-fg/70 mt-1">Picks the tax table and splits the monthly contributions.</span>
           </label>
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">Period start</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Period start</span>
             <input type="date" className={inputCls} value={periodStart} onChange={e => setPeriodStart(e.target.value)} />
           </label>
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">Period end</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Period end</span>
             <input type="date" className={inputCls} value={periodEnd} onChange={e => setPeriodEnd(e.target.value)} />
             <span className="block text-[10px] text-fg/70 mt-1">The wages are dated here - that is the month they belong to.</span>
           </label>
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">Pay date</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Pay date</span>
             <input type="date" className={inputCls} value={payDate} onChange={e => setPayDate(e.target.value)} />
             <span className="block text-[10px] text-fg/70 mt-1">When the cash actually leaves. Often a later month.</span>
           </label>
@@ -479,24 +479,24 @@ function DraftModal({ apiFetch, onClose, onDone }) {
             who differs is just typed over. */}
         <div className="flex items-end gap-2 flex-wrap mb-3 p-3 border border-white/10 rounded-lg bg-white/[0.02]">
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">Apply</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">Apply</span>
             <select className={inputCls} value={rule.key} onChange={e => setRule(r => ({ ...r, key: e.target.value }))}>
               {APPLY_TARGETS.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
             </select>
           </label>
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">As</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">As</span>
             <select className={inputCls} value={rule.how} onChange={e => setRule(r => ({ ...r, how: e.target.value }))}>
               <option value="pct">% of {APPLY_TARGETS.find(t => t.key === rule.key)?.base === 'basic' ? 'basic pay' : 'gross pay'}</option>
               <option value="fixed">Fixed amount (₱)</option>
             </select>
           </label>
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">{rule.how === 'pct' ? 'Percent' : 'Amount'}</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">{rule.how === 'pct' ? 'Percent' : 'Amount'}</span>
             <input type="number" min="0" step="0.01" className={`${inputCls} w-28`} value={rule.value} onChange={e => setRule(r => ({ ...r, value: e.target.value }))} placeholder={rule.how === 'pct' ? '10' : '500'} />
           </label>
           <label className="block">
-            <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">To</span>
+            <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">To</span>
             <select className={inputCls} value={rule.scope} onChange={e => setRule(r => ({ ...r, scope: e.target.value }))}>
               <option value="all">All lines</option>
               <option value="selected">Ticked lines ({lines.filter(l => l.sel && String(l.employeeName).trim()).length})</option>
@@ -512,7 +512,7 @@ function DraftModal({ apiFetch, onClose, onDone }) {
         <div className="overflow-x-auto border border-white/10 rounded-lg">
           <table className="w-full text-xs min-w-[1240px]">
             <thead>
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="w-8 px-2 py-2">
                   <input type="checkbox" aria-label="Tick every line"
                     checked={lines.length > 0 && lines.every(l => l.sel)}
@@ -545,7 +545,7 @@ function DraftModal({ apiFetch, onClose, onDone }) {
                     <td className={`px-2 py-1.5 text-right tabular-nums font-bold ${net < 0 ? 'text-danger' : 'text-fg'}`}
                       title={l.computed ? `Taxable income ${peso(l.computed.taxableIncome)} · non-taxable ${peso(l.computed.nonTaxablePay)} · absences ${peso(l.computed.absenceDeduction)}` : 'Not computed yet'}>
                       {peso(net)}
-                      {l.computed && <span className="block text-[9px] font-normal text-fg/60">taxable {peso(l.computed.taxableIncome)}</span>}
+                      {l.computed && <span className="block text-[10px] font-normal text-fg/60">taxable {peso(l.computed.taxableIncome)}</span>}
                     </td>
                     <td className="px-2 py-1.5">
                       {lines.length > 1 && (
@@ -730,7 +730,7 @@ function RemittanceModal({ apiFetch, onClose }) {
               )}
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+                  <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                     <th className="text-left py-2">Employee</th>
                     <th className="text-left py-2">{data.agency.label} no.</th>
                     <th className="text-right py-2">Gross pay</th>
@@ -791,7 +791,7 @@ function RunDetail({ run, apiFetch, systemSettings = {}, onBack }) {
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[760px]">
             <thead>
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2.5">Employee</th>
                 <th className="text-right px-3 py-2.5">Gross</th>
                 <th className="text-right px-3 py-2.5">SSS</th>
@@ -812,7 +812,7 @@ function RunDetail({ run, apiFetch, systemSettings = {}, onBack }) {
                     {/* The numbers each deduction is remitted under, as they
                         stood when this run was made. */}
                     {(l.sssNumber || l.philhealthNumber || l.pagibigNumber || l.tin) && (
-                      <span className="block text-[9px] text-fg/65 leading-snug">
+                      <span className="block text-[10px] text-fg/65 leading-snug">
                         {[l.sssNumber && `SSS ${l.sssNumber}`, l.philhealthNumber && `PH ${l.philhealthNumber}`,
                           l.pagibigNumber && `HDMF ${l.pagibigNumber}`, l.tin && `TIN ${l.tin}`]
                           .filter(Boolean).join(' · ')}

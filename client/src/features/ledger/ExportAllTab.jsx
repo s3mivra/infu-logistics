@@ -129,7 +129,7 @@ export default function ExportAllTab({
                   <label key={d.key} className={chip(dsOn(d.key))}>
                     <input type="checkbox" checked={dsOn(d.key)} onChange={() => toggle('ds', d.key)} />
                     <span className="truncate">{d.label}</span>
-                    {d.dateFiltered && <span className="ml-auto text-[9px] uppercase tracking-widest text-fg/70 shrink-0">dated</span>}
+                    {d.dateFiltered && <span className="ml-auto text-[10px] uppercase tracking-widest text-fg/70 shrink-0">dated</span>}
                   </label>
                 ))}
               </div>

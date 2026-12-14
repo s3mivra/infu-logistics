@@ -76,7 +76,7 @@ export default function PayrollRules({ apiFetch, onClose }) {
           <p className="text-[11px] text-fg/70">Each row: if taxable pay is over the amount, tax = the fixed amount + the rate of the part over it.</p>
           <div className="overflow-x-auto border border-white/10 rounded-lg">
             <table className="w-full text-xs" data-keep-table>
-              <thead><tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <thead><tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2">If taxable pay is over</th><th className="text-right px-3 py-2">Tax = fixed</th><th className="text-right px-3 py-2">+ rate % of the excess</th><th className="text-left px-3 py-2">Example</th><th className="w-8" />
               </tr></thead>
               <tbody>

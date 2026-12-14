@@ -19,7 +19,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const inputCls = 'w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm text-fg focus:border-brand/50 focus:outline-none';
-const labelCls = 'block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1';
+const labelCls = 'block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1';
 const TONE = { Pending: 'text-warning bg-amber-400/10', Approved: 'text-success bg-green-400/10', Rejected: 'text-danger bg-red-400/10' };
 
 export default function TimeOffTab() {

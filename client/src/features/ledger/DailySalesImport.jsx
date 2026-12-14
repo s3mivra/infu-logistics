@@ -170,11 +170,11 @@ export default function DailySalesImport({ apiFetch, data, onClose, onDone }) {
                         <tr key={d.row} className="border-t border-white/5 align-top">
                           <td className="px-2 py-1">{d.date}</td>
                           <td className="px-2 py-1 tabular-nums">{peso(d.cash)}</td>
-                          <td className="px-2 py-1 tabular-nums">{d.discount ? <>{peso(d.discount)}<span className="block text-[9px] text-fg/60">{d.discountType}</span></> : ''}</td>
+                          <td className="px-2 py-1 tabular-nums">{d.discount ? <>{peso(d.discount)}<span className="block text-[10px] text-fg/60">{d.discountType}</span></> : ''}</td>
                           <td className="px-2 py-1 tabular-nums">{peso(d.bank)}</td>
                           <td className="px-2 py-1 tabular-nums">{peso(d.grab)}</td>
                           <td className="px-2 py-1 tabular-nums">{peso(d.commission)}</td>
-                          <td className="px-2 py-1">{d.parts?.deposit ? <>{d.parts.deposit.date}<span className="block text-[9px] text-fg/60">{d.depositSlip}</span></> : ''}</td>
+                          <td className="px-2 py-1">{d.parts?.deposit ? <>{d.parts.deposit.date}<span className="block text-[10px] text-fg/60">{d.depositSlip}</span></> : ''}</td>
                           <td className={`px-2 py-1 ${d.errors.length ? 'text-danger' : status === 'Ready' ? 'text-success' : 'text-fg/60'}`}>
                             {status}
                             {warn.length > 0 && <span className="flex gap-1 text-warning text-[10px]"><AlertTriangle size={11} className="shrink-0 mt-0.5" />{warn.join('; ')}</span>}

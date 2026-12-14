@@ -72,7 +72,7 @@ export default function BounceCheckModal() {
             <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Date Returned</label>
             <input type="date" value={bounceForm.bouncedDate || ''} onChange={e => setBounceForm({ ...bounceForm, bouncedDate: e.target.value })}
               className="w-full bg-page-bg border border-white/10 rounded-xl px-3 py-2.5 text-fg font-bold outline-none focus:border-red-500/60" />
-            <p className="text-[9px] text-fg/65 mt-1">The reversing journal entry is booked on this date.</p>
+            <p className="text-[10px] text-fg/65 mt-1">The reversing journal entry is booked on this date.</p>
           </div>
         </div>
 

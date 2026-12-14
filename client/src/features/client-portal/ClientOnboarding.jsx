@@ -75,7 +75,7 @@ export default function ClientOnboarding() {
   const label = 'text-xs text-fg/75 font-bold uppercase tracking-wider block mb-1.5';
 
   return (
-    <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-4">
+    <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-4">
       <div className="bg-sidebar-bg border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-8">
         <div className="flex flex-col items-center mb-6">
           <PortalBrandMark name={BIZ_NAME} />

@@ -124,7 +124,7 @@ export default function CostingTab({ ctx }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-4">
         {/* Saved costings */}
-        <aside className="bg-surface border border-white/10 rounded-xl p-3 flex flex-col gap-2 min-w-0 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto custom-scrollbar">
+        <aside className="bg-surface border border-white/10 rounded-xl p-3 flex flex-col gap-2 min-w-0 lg:max-h-[calc(100svh-200px)] lg:overflow-y-auto custom-scrollbar">
           <p className="text-[10px] font-black uppercase tracking-wider text-fg/70 px-1">Saved costings</p>
           <span className="relative">
             <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65" />

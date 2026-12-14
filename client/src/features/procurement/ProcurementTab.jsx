@@ -1438,7 +1438,7 @@ export default function ProcurementTab({ ctx }) {
                       const alreadyIn = Number(l.receivedQty) || 0;
                       const more = moreOf(key);
                       const fieldCls = 'w-full bg-page-bg border border-white/15 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60';
-                      const lbl = 'block text-[9px] font-black uppercase tracking-wider text-fg/60 mb-0.5';
+                      const lbl = 'block text-[10px] font-black uppercase tracking-wider text-fg/60 mb-0.5';
                       // One batch's boxes, each labelled: quantity, expiry, production, lot.
                       const batchRow = (b, onChange, idx) => (
                         <div className="grid grid-cols-2 sm:grid-cols-[6.5rem_1fr_1fr_1fr_auto] gap-2 items-end" data-testid="receive-batch">
@@ -1740,7 +1740,7 @@ export default function ProcurementTab({ ctx }) {
                       {l.purchaseType === 'fixedAsset' && (
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Asset account</p>
+                            <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Asset account</p>
                             <select value={l.assetAccountCode || ''} onChange={e => updateLine(idx, { assetAccountCode: e.target.value })}
                               className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
                               <option value="">- Pick the asset class -</option>
@@ -1748,7 +1748,7 @@ export default function ProcurementTab({ ctx }) {
                             </select>
                           </div>
                           <div>
-                            <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Useful life (months)</p>
+                            <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Useful life (months)</p>
                             <input type="number" min="1" value={l.usefulLifeMonths || ''} placeholder="60"
                               onChange={e => updateLine(idx, { usefulLifeMonths: e.target.value })}
                               title="How long it will be depreciated over. The asset register is created when the delivery is received."
@@ -1759,7 +1759,7 @@ export default function ProcurementTab({ ctx }) {
 
                       {l.purchaseType === 'expense' && (
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Charge to</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Charge to</p>
                           <select value={l.expenseAccountCode || ''} onChange={e => updateLine(idx, { expenseAccountCode: e.target.value })}
                             className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- Pick an expense account -</option>
@@ -1789,73 +1789,73 @@ export default function ProcurementTab({ ctx }) {
                           pattern as the storage block below. */}
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {!l.invId && <div className="col-span-2 sm:col-span-3">
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Item Name</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Item Name</p>
                           <input value={l.itemName} onChange={e => updateLine(idx, { itemName: e.target.value, invId: null })} placeholder="e.g. Alaska Barista Milk" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>}
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Qty (packs)</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Qty (packs)</p>
                           <input type="number" min="0" step="any" value={l.orderedQty} onChange={e => updateLine(idx, { orderedQty: e.target.value })} placeholder="10" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Unit</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Unit</p>
                           <select value={l.unit} onChange={e => updateLine(idx, { unit: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg focus:outline-none focus:border-brand/60">
                             {UNIT_OPTIONS.map(u => <option key={u || 'none'} value={u}>{u || 'Unit'}</option>)}
                           </select>
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Cost per Pack</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Cost per Pack</p>
                           <input type="number" min="0" step="any" value={l.unitCost} onChange={e => updateLine(idx, { unitCost: e.target.value, saveCost: true })} placeholder="500.00" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Discount %</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Discount %</p>
                           <input type="number" min="0" max="100" step="any" inputMode="decimal" value={l.discountPercent ?? ''} onChange={e => updateLine(idx, { discountPercent: e.target.value })} placeholder="0" title="Supplier discount on this line" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Size per Pack</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Size per Pack</p>
                           <input type="number" min="0" step="any" value={l.packSize} onChange={e => updateLine(idx, { packSize: e.target.value })} title="Weight / volume per pack, in the selected unit" placeholder="1000" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                       </div>
                       {(lineDetails.has(idx) || lineHasDetails(l)) ? (<>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-white/8">
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Expiry Date</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Expiry Date</p>
                           <input type="date" value={l.expiryDate} onChange={e => updateLine(idx, { expiryDate: e.target.value })} title="Expiry date (optional)" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         {!l.expiryDate && (
                           <div>
-                            <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Production Date</p>
+                            <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Production Date</p>
                             <input type="date" value={l.productionDate || ''} onChange={e => updateLine(idx, { productionDate: e.target.value })} title="For goods with no real expiry, e.g. beans" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
                           </div>
                         )}
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Storage Location</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Storage Location</p>
                           <select value={l.stockLocation || ''} onChange={e => updateLine(idx, { stockLocation: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- None -</option>
                             {(stockLocations || []).filter(loc => loc.isActive !== false).map(loc => <option key={loc._id} value={loc.name}>{loc.name}</option>)}
                           </select>
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Stock Category</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Stock Category</p>
                           <select value={l.stockCategory || ''} onChange={e => updateLine(idx, { stockCategory: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- None -</option>
                             {(stockCategories || []).filter(c => c.isActive !== false).map(c => <option key={c._id} value={c.name}>{c.name}</option>)}
                           </select>
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Payment Method</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Payment Method</p>
                           <select value={l.creditAccount || ''} onChange={e => updateLine(idx, { creditAccount: e.target.value })} className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg focus:outline-none focus:border-brand/60">
                             <option value="">- Select -</option>
                             {(procurementCreditAccounts || []).map(a => <option key={a.code} value={a.code}>{a.name}{String(a.code).startsWith('220') ? ' (Credit)' : ''}</option>)}
                           </select>
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Warn Days (expiry)</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Warn Days (expiry)</p>
                           <input type="number" min="1" max="365" value={l.expiryWarnDays || ''} onChange={e => updateLine(idx, { expiryWarnDays: e.target.value })} placeholder="e.g. 7" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                         <div>
-                          <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Low Stock Alert</p>
+                          <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Low Stock Alert</p>
                           <input type="number" min="0" value={l.lowStockThreshold || ''} onChange={e => updateLine(idx, { lowStockThreshold: e.target.value })} placeholder="e.g. 10" className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                         </div>
                       </div>
@@ -1920,20 +1920,20 @@ export default function ProcurementTab({ ctx }) {
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
                       <div>
-                        <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Amount Paid</p>
+                        <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Amount Paid</p>
                         <input type="number" min="0" step="0.01" value={form.prepaidAmount}
                           onChange={e => setForm(f => ({ ...f, prepaidAmount: e.target.value }))}
                           placeholder={String(formEstTotal ?? '')}
                           className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg placeholder-fg/70 focus:outline-none focus:border-brand/60" />
                       </div>
                       <div>
-                        <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Date Paid</p>
+                        <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Date Paid</p>
                         <input type="date" value={form.prepaidDate}
                           onChange={e => setForm(f => ({ ...f, prepaidDate: e.target.value }))}
                           className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg/70 focus:outline-none focus:border-brand/60" />
                       </div>
                       <div>
-                        <p className="text-[9px] text-fg/65 uppercase font-bold mb-1">Paid From</p>
+                        <p className="text-[10px] text-fg/65 uppercase font-bold mb-1">Paid From</p>
                         <select value={form.prepaidFromAccount}
                           onChange={e => setForm(f => ({ ...f, prepaidFromAccount: e.target.value }))}
                           className="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1.5 text-sm text-fg focus:outline-none focus:border-brand/60">

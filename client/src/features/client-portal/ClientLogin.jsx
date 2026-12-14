@@ -50,7 +50,7 @@ export default function ClientLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-4">
+    <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-4">
       <form
         onSubmit={handleSubmit}
         className="bg-sidebar-bg border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-8"

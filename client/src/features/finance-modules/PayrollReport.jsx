@@ -84,7 +84,7 @@ export default function PayrollReport({ apiFetch, onClose }) {
         ) : (
           <div className="overflow-x-auto border border-white/10 rounded-lg">
             <table className="w-full text-xs min-w-[1100px]">
-              <thead><tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <thead><tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2">Employee</th>
                 {COLS.map(([k, l]) => <th key={k} className="text-right px-3 py-2">{l}</th>)}
               </tr></thead>

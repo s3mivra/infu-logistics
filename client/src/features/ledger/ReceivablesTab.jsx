@@ -211,7 +211,7 @@ export default function ReceivablesTab({
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
               <p className="text-[11px] font-black uppercase tracking-widest text-fg/65">Ageing by Client</p>
               {arAgeing.mode !== 'off' && (
-                <span className="text-[9px] font-black uppercase tracking-widest bg-brand/15 border border-brand/30 text-brand-text px-2 py-1 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-widest bg-brand/15 border border-brand/30 text-brand-text px-2 py-1 rounded-full">
                   Limits: {arAgeing.mode.replace('_', ' ')}
                 </span>
               )}
@@ -227,16 +227,16 @@ export default function ReceivablesTab({
                   <tr key={row.client} className={`flex flex-wrap items-start gap-x-4 gap-y-1 px-4 py-2.5 border-b border-white/5 ${row.overLimit ? 'bg-red-500/5' : ''}`}>
                     <td className="block flex-1 basis-[9rem] min-w-0 font-bold text-fg break-words">
                       <RecordLink kind="client" value={row.client} />
-                      {row.overLimit && <span className="ml-2 text-[8px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase">Over</span>}
+                      {row.overLimit && <span className="ml-2 text-[10px] font-black bg-red-700 text-white px-1.5 py-0.5 rounded uppercase">Over</span>}
                     </td>
                     <td className="block ml-auto text-right tabular-nums text-xs">
                       {ages.length === 0 ? <span className="text-fg/65">-</span> : ages.map(([label, v, tone]) => (
                         <span key={label} className={`block whitespace-nowrap ${tone}`}><span className="text-fg/65">{label}</span> {p2(v)}</span>
                       ))}
                     </td>
-                    <td className="block ml-auto text-right whitespace-nowrap tabular-nums font-black text-fg"><span className="block text-[9px] font-black uppercase tracking-widest text-fg/65">Total</span>{p2(row.total)}</td>
+                    <td className="block ml-auto text-right whitespace-nowrap tabular-nums font-black text-fg"><span className="block text-[10px] font-black uppercase tracking-widest text-fg/65">Total</span>{p2(row.total)}</td>
                     <td className="block ml-auto text-right tabular-nums text-xs">
-                      <span className="block text-[9px] font-black uppercase tracking-widest text-fg/65" title="Everything on account including orders still in flight - what the credit limit spends">Committed</span>
+                      <span className="block text-[10px] font-black uppercase tracking-widest text-fg/65" title="Everything on account including orders still in flight - what the credit limit spends">Committed</span>
                       <span className="block whitespace-nowrap text-brand-text">{row.exposure ? p2(row.exposure) : '-'}</span>
                       {row.creditLimit === null || row.creditLimit === undefined ? (
                         <span className="block text-fg/65">No limit</span>
@@ -341,7 +341,7 @@ export default function ReceivablesTab({
                         </span>
                       </td>
                       <td className="block flex-1 basis-[9rem] min-w-0">
-                        <span className="block text-fg/80 break-words"><RecordLink kind="client" value={o.customerName} />{o.affiliate && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-fg/70 bg-white/5 border border-white/10 rounded px-1 py-0.5 align-middle">Affiliate</span>}</span>
+                        <span className="block text-fg/80 break-words"><RecordLink kind="client" value={o.customerName} />{o.affiliate && <span className="ml-1.5 text-[10px] font-black uppercase tracking-wider text-fg/70 bg-white/5 border border-white/10 rounded px-1 py-0.5 align-middle">Affiliate</span>}</span>
                         <span className="inline-block mt-1 text-[10px] font-black uppercase tracking-wider bg-brand/20 text-brand-text px-2 py-0.5 rounded ">{o.paymentLabel || o.paymentMethod}</span>
                         {/* Amber when the sale is under another name than the account it is on. */}
                         {o.account?.name && (

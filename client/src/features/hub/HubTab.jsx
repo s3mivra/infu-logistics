@@ -63,12 +63,12 @@ function NetworkMap({ info, network, card }) {
     <g className={t}>
       <rect x={x} y={y} width={NW} height={NH} rx={9} fill="rgba(255,255,255,0.04)" stroke="currentColor" strokeWidth="1.5" />
       <text x={cx(x)} y={y + 20} textAnchor="middle" fill="currentColor" className="text-[11px] font-black">{title}</text>
-      <text x={cx(x)} y={y + 34} textAnchor="middle" fill="currentColor" opacity="0.55" className="text-[9px]">{sub}</text>
+      <text x={cx(x)} y={y + 34} textAnchor="middle" fill="currentColor" opacity="0.55" className="text-[10px]">{sub}</text>
     </g>
   );
 
   const RowLabel = ({ y, children }) => (
-    <text x={14} y={y} fill="currentColor" opacity="0.35" className="text-[9px] font-black uppercase tracking-widest text-fg">{children}</text>
+    <text x={14} y={y} fill="currentColor" opacity="0.35" className="text-[10px] font-black uppercase tracking-widest text-fg">{children}</text>
   );
 
   return (
@@ -736,7 +736,7 @@ export default function HubTab({ ctx }) {
                           <tr key={b.label} className="border-b border-white/5">
                             <td className="py-2 font-bold text-fg flex items-center gap-1.5">
                               {b.label}
-                              {b.today && b.today.revenue === best && best > 0 && <span className="text-[9px] font-black bg-green-500/15 text-success px-1.5 py-0.5 rounded uppercase">Top</span>}
+                              {b.today && b.today.revenue === best && best > 0 && <span className="text-[10px] font-black bg-green-500/15 text-success px-1.5 py-0.5 rounded uppercase">Top</span>}
                             </td>
                             {b.today ? (
                               <>
@@ -911,7 +911,7 @@ export default function HubTab({ ctx }) {
                                   <tr key={b.slug} className="border-b border-white/5">
                                     <td className="py-2 pl-3 text-fg/80">
                                       {b.name}
-                                      {b.self && <span className="ml-2 text-[9px] font-black bg-accent/15 text-brand-text px-1.5 py-0.5 rounded uppercase">You</span>}
+                                      {b.self && <span className="ml-2 text-[10px] font-black bg-accent/15 text-brand-text px-1.5 py-0.5 rounded uppercase">You</span>}
                                     </td>
                                     <td className="py-2 pl-3">
                                       {b.branchCodeValid
@@ -1315,8 +1315,8 @@ export default function HubTab({ ctx }) {
                 <div className="min-w-0">
                   <p className="text-fg font-bold text-sm">
                     {r.fromSlug === info?.tenant ? 'To' : 'From'} <span className="text-brand-text">{otherName}</span>
-                    <span className={`ml-2 text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${negoStatusColor[r.status] || 'bg-white/10 text-fg/70'}`}>{r.status}</span>
-                    {r.round > 1 && <span className="ml-1.5 text-[9px] text-fg/65 font-bold uppercase">round {r.round}</span>}
+                    <span className={`ml-2 text-[10px] font-black px-1.5 py-0.5 rounded uppercase ${negoStatusColor[r.status] || 'bg-white/10 text-fg/70'}`}>{r.status}</span>
+                    {r.round > 1 && <span className="ml-1.5 text-[10px] text-fg/65 font-bold uppercase">round {r.round}</span>}
                   </p>
                   <p className="text-fg/70 text-[10px]">{iAmFiler ? 'You asked' : 'They asked'} · {r.requestedBy || 'someone'} · {formatDate(r.createdAt)}</p>
                 </div>
@@ -1362,7 +1362,7 @@ export default function HubTab({ ctx }) {
               )}
               {r.history?.length > 1 && (
                 <details className="mt-1.5">
-                  <summary className="text-[9px] text-fg/65 uppercase tracking-widest font-bold cursor-pointer hover:text-fg/75">History ({r.history.length})</summary>
+                  <summary className="text-[10px] text-fg/65 uppercase tracking-widest font-bold cursor-pointer hover:text-fg/75">History ({r.history.length})</summary>
                   <ul className="mt-1 space-y-0.5">
                     {r.history.map((h, i) => (
                       <li key={i} className="text-[10px] text-fg/70">
@@ -1381,7 +1381,7 @@ export default function HubTab({ ctx }) {
             <div className="flex items-center gap-2 mb-3">
               <RefreshCw size={15} className="text-brand-text" />
               <h3 className="text-fg font-black uppercase tracking-wider text-sm">Transfer Requests</h3>
-              {needsMe.length > 0 && <span className="text-[9px] font-black uppercase bg-brand/20 text-brand-text px-2 py-0.5 rounded-full">{needsMe.length} need{needsMe.length === 1 ? 's' : ''} you</span>}
+              {needsMe.length > 0 && <span className="text-[10px] font-black uppercase bg-brand/20 text-brand-text px-2 py-0.5 rounded-full">{needsMe.length} need{needsMe.length === 1 ? 's' : ''} you</span>}
             </div>
 
             {needsMe.length > 0 && (

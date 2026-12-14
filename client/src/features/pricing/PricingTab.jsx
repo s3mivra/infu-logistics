@@ -256,7 +256,7 @@ export default function PricingTab({ ctx }) {
 
   return (
       <>
-        <div className="flex flex-col lg:flex-row gap-6 h-auto lg:h-[calc(100vh-180px)]">
+        <div className="flex flex-col lg:flex-row gap-6 h-auto lg:h-[calc(100svh-180px)]">
 
           {/* LEFT COLUMN: Read-Only Pricing Table */}
           <div className="flex-1 bg-surface border border-white/10 rounded-xl p-6 overflow-y-auto custom-scrollbar min-h-[400px] lg:min-h-0 lg:h-full">
@@ -348,8 +348,8 @@ export default function PricingTab({ ctx }) {
                     <tr key={row.id} className={`border-white/10 hover:bg-page-bg/30 transition ${row.name !== '' ? 'border-t' : ''} ${isUnavailable ? 'opacity-50' : ''}`}>
                       <td className={`py-2 font-bold ${row.name !== '' ? 'text-fg pt-4' : ''}`}>
                         {row.name}
-                        {isUnavailable && <span className="ml-2 text-[9px] bg-red-700 text-white border border-red-500 rounded px-1 py-0.5 font-black uppercase tracking-wider">Removed</span>}
-                        {row.isBase && row.product.isOutOfStock && <span className="ml-2 text-[9px] bg-amber-500 text-white border border-amber-500 rounded px-1 py-0.5 font-black uppercase tracking-wider">OOS</span>}
+                        {isUnavailable && <span className="ml-2 text-[10px] bg-red-700 text-white border border-red-500 rounded px-1 py-0.5 font-black uppercase tracking-wider">Removed</span>}
+                        {row.isBase && row.product.isOutOfStock && <span className="ml-2 text-[10px] bg-amber-500 text-white border border-amber-500 rounded px-1 py-0.5 font-black uppercase tracking-wider">OOS</span>}
                       </td>
                       <td className={`py-2 text-xs text-fg ${row.name !== '' ? 'pt-4' : ''}`}>{row.cat}</td>
                       <td className={`py-2 text-right text-fg ${row.name !== '' ? 'pt-4' : ''}`}>{row.size}</td>
@@ -415,7 +415,7 @@ export default function PricingTab({ ctx }) {
                             {row.cost > 0 ? (
                               <span className={row.hasOverride ? 'text-warning' : 'text-warning'}>
                                 ₱{row.cost.toFixed(2)}
-                                {row.hasOverride && <span className="ml-1 text-[9px] text-yellow-600 font-bold">✎</span>}
+                                {row.hasOverride && <span className="ml-1 text-[10px] text-yellow-600 font-bold">✎</span>}
                               </span>
                             ) : (
                               <span className="text-fg/70 text-[10px]">set cost</span>
@@ -631,8 +631,8 @@ export default function PricingTab({ ctx }) {
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-bold text-fg text-sm truncate" title={String((r.name) ?? '')}>{r.name}</p>
                           <span className="text-xs font-mono font-black text-brand-text">{r.percent}% OFF</span>
-                          {!r.active && <span className="text-[9px] uppercase tracking-widest font-black text-warning border border-warning/40 rounded px-1.5 py-0.5">Paused</span>}
-                          {!!r.priority && <span className="text-[9px] uppercase tracking-widest font-bold text-fg/70">Priority {r.priority}</span>}
+                          {!r.active && <span className="text-[10px] uppercase tracking-widest font-black text-warning border border-warning/40 rounded px-1.5 py-0.5">Paused</span>}
+                          {!!r.priority && <span className="text-[10px] uppercase tracking-widest font-bold text-fg/70">Priority {r.priority}</span>}
                         </div>
                         <p className="text-[11px] text-fg/70 mt-0.5">Applies to {describeAutoRule(r)}.</p>
                       </div>
@@ -869,8 +869,8 @@ export default function PricingTab({ ctx }) {
                     {pricingTable.tiers.map(t => (
                       <th key={t._id} className="py-3 px-3 text-right uppercase tracking-wider text-xs whitespace-nowrap min-w-[140px] border-b border-r border-white/10 last:border-r-0">
                         <span className="block truncate max-w-[160px] ml-auto" title={t.name}>{t.name}</span>
-                        {t.isActive === false && <span className="text-fg/65 normal-case text-[9px]">(inactive)</span>}
-                        <span className="block text-[9px] text-fg/65 normal-case font-normal mt-0.5">
+                        {t.isActive === false && <span className="text-fg/65 normal-case text-[10px]">(inactive)</span>}
+                        <span className="block text-[10px] text-fg/65 normal-case font-normal mt-0.5">
                           {t.pricingMode === 'per_product' ? 'price list' : t.pricingMode === 'srp' ? 'SRP from stock' : `${t.percent}% off`}
                         </span>
                       </th>
@@ -950,7 +950,7 @@ export default function PricingTab({ ctx }) {
                                   above, only shown for per_product cells. */}
                               {isPerProduct && (
                                 <div className="mt-2 text-left bg-page-bg/60 border border-white/10 rounded-lg p-2 w-52 ml-auto">
-                                  <p className="text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1.5">Quantity Breaks</p>
+                                  <p className="text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1.5">Quantity Breaks</p>
                                   {breaks.map(b => (
                                     <div key={b.minQty} className="flex items-center justify-between text-[11px] mb-1">
                                       <span className="text-fg/65 font-normal">{b.minQty}+ units</span>
@@ -998,7 +998,7 @@ export default function PricingTab({ ctx }) {
                               ) : (
                                 <span className={off > 0 ? (isPerProduct ? 'text-brand-text font-bold' : 'text-fg/70 font-bold') : 'text-fg/70'}>
                                   ₱{price.toFixed(2)}
-                                  {off > 0 && <span className="text-[9px] text-fg/65 ml-1">-{off}%</span>}
+                                  {off > 0 && <span className="text-[10px] text-fg/65 ml-1">-{off}%</span>}
                                 </span>
                               )}
                               <span className="text-[10px] text-fg/70 group-hover:text-brand-text">✎</span>
@@ -1008,7 +1008,7 @@ export default function PricingTab({ ctx }) {
                             {breaks.length > 0 && (
                               <div className="mt-0.5 text-right">
                                 {breaks.map(b => (
-                                  <p key={b.minQty} className="text-[9px] text-fg/70 tabular-nums leading-tight">
+                                  <p key={b.minQty} className="text-[10px] text-fg/70 tabular-nums leading-tight">
                                     {b.minQty}+ <span className="text-fg/65 font-bold">₱{Number(b.price).toFixed(2)}</span>
                                   </p>
                                 ))}

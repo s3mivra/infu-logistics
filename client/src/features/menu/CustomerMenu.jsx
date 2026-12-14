@@ -70,10 +70,10 @@ const MenuItemCard = memo(({ product, onAdd }) => {
         : <div className="w-full h-full flex items-center justify-center"><Package size={32} className="text-fg/10" /></div>
       }
       {!outOfStock && product.activeSalePrice != null && (
-        <span className="absolute top-2 left-2 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg bg-orange-500 text-white">SALE</span>
+        <span className="absolute top-2 left-2 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg bg-orange-500 text-white">SALE</span>
       )}
       {outOfStock ? (
-        <span className="absolute top-2 left-2 text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-red-900/80 text-danger border border-red-700/40">
+        <span className="absolute top-2 left-2 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-red-900/80 text-danger border border-red-700/40">
           Not available
         </span>
       ) : (
@@ -639,7 +639,7 @@ export default function CustomerMenu() {
 
   if (isCheckingSession) {
     return (
-      <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-4">
+      <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-4">
         <div className="w-16 h-16 rounded-2xl bg-brand/20 border border-brand/20 flex items-center justify-center mb-8">
           <Coffee size={28} className="text-brand-text" />
         </div>
@@ -651,7 +651,7 @@ export default function CustomerMenu() {
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-6 text-center">
         <div className="bg-sidebar-bg border border-red-500/20 p-10 rounded-3xl max-w-sm w-full animate-fade-in">
           <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto mb-5">
             <AlertCircle size={28} className="text-danger" />
@@ -665,7 +665,7 @@ export default function CustomerMenu() {
 
   if (isFinished) {
     return (
-      <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-6">
+      <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-6">
         <div className="bg-sidebar-bg border border-brand/20 p-10 rounded-3xl max-w-sm w-full text-center animate-fade-in">
           <div className="w-20 h-20 rounded-full bg-brand/20 flex items-center justify-center mx-auto mb-6">
             <CheckCircle size={36} className="text-brand-text" />
@@ -729,7 +729,7 @@ export default function CustomerMenu() {
                       const done = item.itemStatus === 'Delivered';
                       return (
                         <div key={i} className={`flex items-center gap-2 text-xs font-semibold transition-all ${done ? 'text-fg/65 line-through' : 'text-fg/70'}`}>
-                          <span className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 text-[9px] font-black ${done ? 'bg-green-500/20 text-success' : 'bg-white/10 text-fg/65'}`}>
+                          <span className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 text-[10px] font-black ${done ? 'bg-green-500/20 text-success' : 'bg-white/10 text-fg/65'}`}>
                             {done ? '✓' : '·'}
                           </span>
                           {item.quantity}x {item.name}
@@ -1141,7 +1141,7 @@ export default function CustomerMenu() {
                     <div key={mgIdx}>
                       <p className="text-fg/80 text-xs font-black uppercase tracking-widest mb-2 flex items-center gap-2">
                         {mg.name}
-                        {mg.isRequired && <span className="text-danger text-[9px] font-black bg-red-900/30 px-1.5 py-0.5 rounded uppercase">Required</span>}
+                        {mg.isRequired && <span className="text-danger text-[10px] font-black bg-red-900/30 px-1.5 py-0.5 rounded uppercase">Required</span>}
                       </p>
                       <div className="space-y-2">
                         {(mg.options || []).map((opt, optIdx) => {

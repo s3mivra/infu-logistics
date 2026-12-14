@@ -933,7 +933,7 @@ export default function SuperAdminPanel() {
   // =========================================================================
   if (authBootstrapping) {
     return (
-      <div className="min-h-screen bg-page-bg flex items-center justify-center text-fg/65 text-sm">
+      <div className="min-h-svh bg-page-bg flex items-center justify-center text-fg/65 text-sm">
         Restoring session…
       </div>
     );
@@ -941,7 +941,7 @@ export default function SuperAdminPanel() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-4">
+      <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-4">
         <form onSubmit={handleSystemLogin} className="bg-sidebar-bg border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm p-8">
           <div className="flex flex-col items-center mb-8">
             <div className="w-14 h-14 rounded-2xl bg-brand/20 flex items-center justify-center mb-4">
@@ -1024,7 +1024,7 @@ export default function SuperAdminPanel() {
   // MAIN SHELL
   // =========================================================================
   return (
-    <div className="min-h-screen bg-page-bg flex text-fg">
+    <div className="min-h-svh bg-page-bg flex text-fg">
 
       {/* Toast */}
       <div className={`fixed top-4 right-4 z-[100] transition-all duration-300
@@ -1060,7 +1060,7 @@ export default function SuperAdminPanel() {
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 flex-shrink-0 bg-sidebar-bg border-r border-white/5 h-screen sticky top-0 overflow-y-auto">
+      <aside className="hidden lg:flex flex-col w-64 flex-shrink-0 bg-sidebar-bg border-r border-white/5 h-svh sticky top-0 overflow-y-auto">
         <SidebarNav
           items={isDelegate ? NAV_ITEMS.filter(n => n.id === 'users') : NAV_ITEMS}
           activeSection={activeSection}
@@ -1473,7 +1473,7 @@ export default function SuperAdminPanel() {
                     ['Fastest growing', storage.growth.fastestGrowing || '-'],
                   ].map(([label, val]) => (
                     <div key={label} className="bg-page-bg border border-white/10 rounded-lg p-2.5">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">{label}</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
                       <p className="text-sm font-black text-fg mt-0.5 truncate" title={String(val)}>{val}</p>
                     </div>
                   ))}
@@ -1846,7 +1846,7 @@ export default function SuperAdminPanel() {
               {modal.mode === 'edit' && (
                 <div>
                   <label htmlFor="staff-pin" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
-                    Register PIN {form.hasPin && <span className="text-[9px] text-success normal-case tracking-normal">- one is set</span>}
+                    Register PIN {form.hasPin && <span className="text-[10px] text-success normal-case tracking-normal">- one is set</span>}
                   </label>
                   <input id="staff-pin" type="text" inputMode="numeric" pattern="\d*" maxLength={6}
                     value={form.pin || ''}

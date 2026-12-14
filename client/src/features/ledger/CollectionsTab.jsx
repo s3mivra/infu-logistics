@@ -86,22 +86,22 @@ export default function CollectionsTab({
                 <div className="rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Ready to Deposit</p>
                   <p className="text-xl font-black tabular-nums text-success">₱{checkRegister.summary.readyToDepositTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                  <p className="text-[9px] text-fg/70 mt-0.5">{checkRegister.summary.readyToDepositCount} check(s)</p>
+                  <p className="text-[10px] text-fg/70 mt-0.5">{checkRegister.summary.readyToDepositCount} check(s)</p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Post-Dated</p>
                   <p className="text-xl font-black tabular-nums text-fg/70">₱{checkRegister.summary.postDatedTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                  <p className="text-[9px] text-fg/70 mt-0.5">Not bankable yet</p>
+                  <p className="text-[10px] text-fg/70 mt-0.5">Not bankable yet</p>
                 </div>
                 <div className="rounded-xl border border-yellow-500/20 bg-yellow-500/10 px-4 py-3">
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">In Clearing</p>
                   <p className="text-xl font-black tabular-nums text-warning">₱{checkRegister.summary.inClearingTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                  <p className="text-[9px] text-fg/70 mt-0.5">{checkRegister.summary.inClearingCount} with the bank</p>
+                  <p className="text-[10px] text-fg/70 mt-0.5">{checkRegister.summary.inClearingCount} with the bank</p>
                 </div>
                 <div className={`rounded-xl border px-4 py-3 ${checkRegister.summary.bouncedCount > 0 ? 'border-red-500/25 bg-red-500/10' : 'border-white/10 bg-white/5'}`}>
                   <p className="text-[10px] font-black uppercase tracking-widest text-fg/65">Bounced</p>
                   <p className={`text-xl font-black tabular-nums ${checkRegister.summary.bouncedCount > 0 ? 'text-danger' : 'text-fg/65'}`}>₱{checkRegister.summary.bouncedTotal.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</p>
-                  <p className="text-[9px] text-fg/70 mt-0.5">{checkRegister.summary.bouncedCount} reversed</p>
+                  <p className="text-[10px] text-fg/70 mt-0.5">{checkRegister.summary.bouncedCount} reversed</p>
                 </div>
               </div>
 
@@ -125,7 +125,7 @@ export default function CollectionsTab({
                         <td className="py-2.5 font-black text-fg tabular-nums">{c.checkNumber}</td>
                         <td className="py-2.5 text-fg/65 text-xs">
                           {c.checkBank || <span className="text-fg/65">-</span>}
-                          {c.checkDrawer && <span className="block text-[9px] text-fg/70">{c.checkDrawer}</span>}
+                          {c.checkDrawer && <span className="block text-[10px] text-fg/70">{c.checkDrawer}</span>}
                         </td>
                         <td className="py-2.5 text-fg/70 text-xs"><RecordLink kind="client" value={c.client} /></td>
                         <td className="py-2.5 text-fg/75 text-xs">{c.orderNumber}{c.groupSize > 1 && <span className="block text-[10px] text-fg/65" title="This check paid several sales. Depositing, clearing or bouncing it does so for all of them.">one check, {c.groupSize} sales</span>}</td>
@@ -135,10 +135,10 @@ export default function CollectionsTab({
                               {formatDate(c.checkDate)}
                             </span>
                           ) : <span className="text-fg/65">-</span>}
-                          {c.postDated && <span className="block text-[9px] text-warning">post-dated</span>}
+                          {c.postDated && <span className="block text-[10px] text-warning">post-dated</span>}
                           {/* A check sitting with the bank for a week+ is
                               worth chasing. */}
-                          {c.daysInClearing > 6 && <span className="block text-[9px] text-warning">{c.daysInClearing}d in clearing</span>}
+                          {c.daysInClearing > 6 && <span className="block text-[10px] text-warning">{c.daysInClearing}d in clearing</span>}
                         </td>
                         <td className="py-2.5 text-right tabular-nums font-black text-fg">₱{c.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                         <td className="py-2.5 pl-3">
@@ -148,7 +148,7 @@ export default function CollectionsTab({
                             : c.status === 'Deposited' ? 'bg-yellow-500/15 text-warning'
                             : 'bg-white/10 text-fg/65'}`}>{c.status}</span>
                           {c.status === 'Bounced' && c.bounceReason && (
-                            <span className="block text-[9px] text-danger italic mt-0.5 max-w-[160px]">{c.bounceReason}</span>
+                            <span className="block text-[10px] text-danger italic mt-0.5 max-w-[160px]">{c.bounceReason}</span>
                           )}
                         </td>
                         <td className="py-2.5 text-right">
@@ -320,13 +320,13 @@ export default function CollectionsTab({
                             title="Change the collected / deposited dates" aria-label="Edit dates" className="ml-1.5 text-fg/50 hover:text-fg align-middle"><Pencil size={11} /></button>
                         )}
                         {isSuperAdmin && r.paymentId && <button type="button" onClick={() => deleteCollection(r)} title="Delete this collection: the invoice owes it again" aria-label="Delete collection" className="ml-1.5 text-danger/70 hover:text-danger align-middle"><Trash2 size={11} /></button>}
-                        {r.collectedBy && <span className="block text-[9px] text-fg/70">by {r.collectedBy}</span>}
+                        {r.collectedBy && <span className="block text-[10px] text-fg/70">by {r.collectedBy}</span>}
                       </td>
                       <td className="py-2.5 text-xs">
                         {r.depositDate
                           ? <span className="text-fg/70">{formatDate(r.depositDate)}</span>
                           : <span className="text-[10px] font-black px-2 py-1 rounded bg-yellow-500/15 text-warning">IN TRANSIT</span>}
-                        {r.floatDays > 0 && <span className="block text-[9px] text-warning">+{r.floatDays}d float</span>}
+                        {r.floatDays > 0 && <span className="block text-[10px] text-warning">+{r.floatDays}d float</span>}
                       </td>
                       </>)}
                       <td className="py-2.5 text-fg font-bold"><RecordLink kind="order" value={r.orderNumber} />{r.billingNumber && r.billingNumber !== r.orderNumber && <span className="block text-[10px] font-normal text-fg/65">{r.billingNumber}</span>}</td>
@@ -334,7 +334,7 @@ export default function CollectionsTab({
                       <td className="py-2.5"><span className="text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand-text px-2 py-1 rounded">{r.depositedTo || '-'}</span></td>
                       <td className="py-2.5 text-fg/75 text-xs">
                         {r.referenceNumber || <span className="text-fg/65">-</span>}
-                        {r.note && <span className="block text-[9px] text-fg/65 italic">{r.note}</span>}
+                        {r.note && <span className="block text-[10px] text-fg/65 italic">{r.note}</span>}
                       </td>
                       <td className="py-2.5 text-right tabular-nums font-black text-success">₱{r.amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
                     </tr>

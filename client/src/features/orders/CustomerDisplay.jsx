@@ -34,7 +34,7 @@ export default function CustomerDisplay() {
 function CartView({ state }) {
   const items = state?.items || [];
   return (
-    <div data-testid="customer-display" className="min-h-screen bg-page-bg text-fg flex flex-col p-6 md:p-10">
+    <div data-testid="customer-display" className="min-h-svh bg-page-bg text-fg flex flex-col p-6 md:p-10">
       <h1 className="text-2xl md:text-4xl font-black mb-6">{state?.business || 'Welcome'}</h1>
       {items.length === 0 ? (
         <p className="flex-1 grid place-items-center text-fg/60 text-xl">Your items will appear here.</p>
@@ -80,7 +80,7 @@ function QueueBoard({ state }) {
     </section>
   );
   return (
-    <div data-testid="queue-display" className="min-h-screen bg-page-bg text-fg flex flex-col p-4 md:p-8 gap-4">
+    <div data-testid="queue-display" className="min-h-svh bg-page-bg text-fg flex flex-col p-4 md:p-8 gap-4">
       <h1 className="text-2xl md:text-4xl font-black">{state?.business || 'Welcome'}</h1>
       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 min-h-0">
         <Column title="Preparing" list={state?.preparing || []} tone="text-warning" testid="queue-preparing" />

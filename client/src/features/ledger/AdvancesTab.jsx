@@ -128,13 +128,13 @@ export default function AdvancesTab({
                     <tr key={a._id} className={`border-b border-white/5 hover:bg-white/5 transition ${a.status === 'Cancelled' ? 'opacity-50' : ''}`}>
                       <td className="py-2.5 font-bold text-fg text-xs">
                         {a.advanceNumber}
-                        {a.branchCode && <span className="block text-[9px] text-fg/65 font-normal font-mono">{a.branchCode}</span>}
-                        {a.checkVoucherRef && <span className="block text-[9px] text-fg/65 font-normal">CV {a.checkVoucherRef}</span>}
+                        {a.branchCode && <span className="block text-[10px] text-fg/65 font-normal font-mono">{a.branchCode}</span>}
+                        {a.checkVoucherRef && <span className="block text-[10px] text-fg/65 font-normal">CV {a.checkVoucherRef}</span>}
                       </td>
                       <td className="py-2.5">
-                        <span className={`text-[9px] font-black uppercase px-2 py-1 rounded ${typeCls}`}>{a.type}</span>
+                        <span className={`text-[10px] font-black uppercase px-2 py-1 rounded ${typeCls}`}>{a.type}</span>
                       </td>
-                      <td className="py-2.5 text-fg/70 text-xs">{a.payeeName}{a.clientId && <span className="block text-[9px] text-fg/65">client account</span>}</td>
+                      <td className="py-2.5 text-fg/70 text-xs">{a.payeeName}{a.clientId && <span className="block text-[10px] text-fg/65">client account</span>}</td>
                       <td className="py-2.5 text-fg/70 text-xs max-w-[180px] truncate" title={a.purpose || ''}>{a.purpose || '-'}</td>
                       <td className="py-2.5 text-fg/75 text-xs">{formatDate(a.date)}</td>
                       <td className="py-2.5 text-right tabular-nums text-fg/70">{peso(a.amount)}</td>
@@ -142,7 +142,7 @@ export default function AdvancesTab({
                         {a.outstanding > 0 ? peso(a.outstanding) : '-'}
                       </td>
                       <td className="py-2.5 pl-3">
-                        <span className={`text-[9px] font-black uppercase px-2 py-1 rounded whitespace-nowrap ${stCls}`}
+                        <span className={`text-[10px] font-black uppercase px-2 py-1 rounded whitespace-nowrap ${stCls}`}
                           title={a.status === 'Cancelled' ? (a.cancelReason || '') : ''}>
                           {a.status}
                         </span>

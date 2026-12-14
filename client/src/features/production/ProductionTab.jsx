@@ -562,7 +562,7 @@ export default function ProductionTab({ ctx }) {
                   <li key={lineKey(m)} className="flex items-center justify-between bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm">
                     <span className="text-fg/80">
                       {m.name} <span className="text-fg/70 font-mono">× {m.pieces} {m.pieceLabel}</span>
-                      {m.nonStock && <span className="ml-2 text-[9px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
+                      {m.nonStock && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
                     </span>
                     <button onClick={() => removeMaterial(lineKey(m))} className="text-danger"><Trash2 size={13} /></button>
                   </li>
@@ -625,7 +625,7 @@ export default function ProductionTab({ ctx }) {
                   in - litres of cold brew, kilos of ground coffee, pieces of a
                   packed item. */}
               <div>
-              <label htmlFor="prod-expected" className="text-[9px] text-fg/70 uppercase tracking-wider block mb-1">Expected output (optional)</label>
+              <label htmlFor="prod-expected" className="text-[10px] text-fg/70 uppercase tracking-wider block mb-1">Expected output (optional)</label>
               <div className="flex gap-2">
                 <input id="prod-expected" type="number" min="0" step="any"
                   placeholder="Leave blank if unsure"
@@ -647,12 +647,12 @@ export default function ProductionTab({ ctx }) {
                 <b> Record actual output</b>. Only that amount is added to stock, so moisture lost in roasting or drying is accounted for.
               </p>
               <div>
-                <label className="text-[9px] text-fg/70 uppercase tracking-wider block mb-1">Production date</label>
+                <label className="text-[10px] text-fg/70 uppercase tracking-wider block mb-1">Production date</label>
                 <input type="date" value={productionDate} onChange={e => setProductionDate(e.target.value)}
                   className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm text-fg outline-none focus:border-accent" />
               </div>
               <div>
-                <label className="text-[9px] text-fg/70 uppercase tracking-wider block mb-1">Expiry date (optional)</label>
+                <label className="text-[10px] text-fg/70 uppercase tracking-wider block mb-1">Expiry date (optional)</label>
                 <input type="date" value={outputExpiryDate} onChange={e => setOutputExpiryDate(e.target.value)}
                   className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm text-fg outline-none focus:border-accent" />
               </div>
@@ -723,9 +723,9 @@ export default function ProductionTab({ ctx }) {
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${STATUS_CLS[o.status] || ''}`}>{o.status}</span>
+                  <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${STATUS_CLS[o.status] || ''}`}>{o.status}</span>
                   {o.fulfillmentStatus && (
-                    <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${FULFILLMENT_CLS[o.fulfillmentStatus] || ''}`}>{o.fulfillmentStatus}</span>
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${FULFILLMENT_CLS[o.fulfillmentStatus] || ''}`}>{o.fulfillmentStatus}</span>
                   )}
                 </div>
               </div>
@@ -734,7 +734,7 @@ export default function ProductionTab({ ctx }) {
                 {(o.materials || []).map((m, i) => (
                   <p key={m._id || `${m.invId || 'ns'}:${m.itemName}:${i}`}>
                     {m.itemName} <span className="text-fg/65 font-mono">× {m.qty}{m.unit}</span>
-                    {m.nonStock && <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
+                    {m.nonStock && <span className="ml-1.5 text-[10px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
                   </p>
                 ))}
               </div>
@@ -759,7 +759,7 @@ export default function ProductionTab({ ctx }) {
                       during roasting/drying). A negative value means the
                       batch came in OVER plan - shown as a gain, not hidden. */}
                   {o.moistureLossPercent != null && o.moistureLossPercent !== 0 && (
-                    <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full ${o.moistureLossPercent > 0 ? 'bg-orange-500/15 text-warning' : 'bg-blue-500/15 text-info'}`}>
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full ${o.moistureLossPercent > 0 ? 'bg-orange-500/15 text-warning' : 'bg-blue-500/15 text-info'}`}>
                       {o.moistureLossPercent > 0
                         ? `Moisture loss ${o.moistureLossPercent}%${o.moistureBasis === 'input' ? ' of materials' : ''}`
                         : `Over ${o.moistureBasis === 'input' ? 'materials' : 'expected'} +${Math.abs(o.moistureLossPercent)}%`}
@@ -840,7 +840,7 @@ export default function ProductionTab({ ctx }) {
           <div className="bg-surface border border-white/10 rounded-xl p-5 w-full max-w-sm my-auto" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold text-fg mb-1 flex items-center gap-1.5"><ClipboardCheck size={16} className="text-brand-text" /> Confirm actual output</h3>
             <p className="text-fg/75 text-xs mb-3">{reconciling.outputName}{plannedPieces != null ? ` - expected ${plannedPieces} ${label}` : ' - no expected output was given'}</p>
-            <label className="text-[9px] text-fg/70 uppercase tracking-wider block mb-1">Actual quantity produced</label>
+            <label className="text-[10px] text-fg/70 uppercase tracking-wider block mb-1">Actual quantity produced</label>
             <div className="flex gap-2 mb-1">
               <input type="number" min="0" step="0.01" autoFocus value={actualQty} onChange={e => setActualQty(e.target.value)}
                 className="flex-1 bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm text-fg outline-none focus:border-accent" />

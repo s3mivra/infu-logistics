@@ -342,7 +342,7 @@ export default function SettingsTab({ ctx }) {
                   <li key={i.key} className="text-xs leading-snug">
                     <span className={`font-bold ${i.severity === 'locks' ? 'text-warning' : 'text-fg/80'}`}>{i.label}</span>
                     {i.severity === 'locks' && (
-                      <span className="ml-1.5 text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-warning px-1.5 py-0.5 rounded">locks after the first receipt</span>
+                      <span className="ml-1.5 text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-warning px-1.5 py-0.5 rounded">locks after the first receipt</span>
                     )}
                     <span className="block text-fg/65">{i.note}</span>
                   </li>
@@ -791,7 +791,7 @@ export default function SettingsTab({ ctx }) {
                   <div key={series.key}>
                     <label htmlFor={`series-${series.code}`} className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1">
                       {series.label}
-                      {series.registered && <span className="ml-1.5 text-[9px] text-warning normal-case tracking-normal">registered series</span>}
+                      {series.registered && <span className="ml-1.5 text-[10px] text-warning normal-case tracking-normal">registered series</span>}
                     </label>
                     <div className="flex items-center gap-2">
                       <input

@@ -77,7 +77,7 @@ export default function WithholdingTaxTab() {
           ['Still owed to the BIR', peso(t.outstanding), t.outstanding > 0 ? 'text-warning' : 'text-success'],
         ].map(([label, val, cls]) => (
           <div key={label} className="bg-sidebar-bg border border-white/10 rounded-xl p-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">{label}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
             <p className={`text-lg font-black tabular-nums ${cls}`}>{val}</p>
           </div>
         ))}
@@ -124,7 +124,7 @@ export default function WithholdingTaxTab() {
                 <div className="border-t border-white/5">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70">
+                      <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70">
                         <th className="text-left px-4 py-2">Date</th>
                         <th className="text-left px-4 py-2">Reference</th>
                         <th className="text-left px-4 py-2">Description</th>

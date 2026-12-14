@@ -184,8 +184,8 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
     <div className="flex items-start justify-between gap-2">
       <h3 className="font-bold text-fg text-[13px] sm:text-sm leading-snug">{product.name}</h3>
       <div className="flex flex-col items-end gap-1 shrink-0">
-        {hasSale && <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-orange-500 text-white">Sale</span>}
-        <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
+        {hasSale && <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-orange-500 text-white">Sale</span>}
+        <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
           {unavailable ? 'Out of Stock' : maxOf(product) <= 10 ? `Only ${maxOf(product)} left` : 'In Stock'}
         </span>
       </div>
@@ -320,7 +320,7 @@ const ZoomableImage = ({ src, alt }) => {
         style={{ filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.55))', transform: `translate(${pos.x}px, ${pos.y}px) scale(${scale})` }}
       />
       {scale === 1 && (
-        <span className="absolute bottom-2 right-2 text-[9px] font-bold uppercase tracking-wider text-white/70 bg-black/40 px-2 py-1 rounded-full pointer-events-none">
+        <span className="absolute bottom-2 right-2 text-[10px] font-bold uppercase tracking-wider text-white/70 bg-black/40 px-2 py-1 rounded-full pointer-events-none">
           Pinch or double-tap to zoom
         </span>
       )}
@@ -1039,7 +1039,7 @@ export default function ClientOrderPage() {
   // ── Success screen ──────────────────────────────────────────────────────────
   if (successOrder) {
     return (
-      <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+      <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center p-4 sm:p-6 text-center">
         <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4">
           <CheckCircle size={32} className="text-success" />
         </div>
@@ -1144,7 +1144,7 @@ export default function ClientOrderPage() {
                   <div className="text-right shrink-0">
                     <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand-text">Order Slip</p>
                     <p className="font-mono font-black text-sm mt-0.5">{slipOrder.orderNumber}</p>
-                    <span className={`inline-block mt-1.5 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    <span className={`inline-block mt-1.5 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                       terminated ? 'bg-red-100 text-red-700'
                       : stepIdx >= 4 ? 'bg-emerald-100 text-emerald-700'
                       : slipOrder.status === 'Partially Fulfilled' ? 'bg-blue-100 text-blue-700'
@@ -1158,12 +1158,12 @@ export default function ClientOrderPage() {
               {/* Billed to / order meta */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-5 py-4 border-b border-neutral-200">
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-brand-text mb-1">Billed to</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.15em] text-brand-text mb-1">Billed to</p>
                   <p className="font-bold text-sm leading-tight">{clientInfo?.name || clientInfo?.username || 'Client'}</p>
                   {clientInfo?.clientCode && <p className="text-[11px] text-brand-text font-mono">{clientInfo.clientCode}</p>}
                 </div>
                 <div className="sm:text-right space-y-0.5">
-                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-brand-text mb-1">Details</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.15em] text-brand-text mb-1">Details</p>
                   <p className="text-[11.5px]"><span className="text-brand-text">Placed </span>{formatDateTime(slipOrder.createdAt)}</p>
                   {slipOrder.billingNumber && (
                     <p className="text-[11.5px]"><span className="text-brand-text">Billing </span><span className="font-mono">{slipOrder.billingNumber}</span></p>
@@ -1202,7 +1202,7 @@ export default function ClientOrderPage() {
                             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${done ? 'bg-neutral-900' : 'bg-neutral-300'}`} />
                             <span className={`h-0.5 flex-1 ${i === SLIP_STEPS.length - 1 ? 'bg-transparent' : track(i < stepIdx)}`} />
                           </div>
-                          <p className={`text-[8.5px] leading-tight mt-1.5 px-0.5 text-center ${done ? 'text-neutral-900 font-bold' : 'text-neutral-600'}`}>{s}</p>
+                          <p className={`text-[10px] leading-tight mt-1.5 px-0.5 text-center ${done ? 'text-neutral-900 font-bold' : 'text-neutral-600'}`}>{s}</p>
                         </li>
                       );
                     })}
@@ -1230,7 +1230,7 @@ export default function ClientOrderPage() {
                   recorded on the order itself, so the slip can state what was
                   charged. The footer still notes the team confirms the final total. */}
               <div className="px-5 py-4">
-                <div className="grid gap-2 pb-2 mb-2 border-b border-neutral-300 text-[9px] font-black uppercase tracking-[0.12em] text-brand-text grid-cols-[1rem_1fr_2.75rem_4.25rem_1.75rem_4.5rem]">
+                <div className="grid gap-2 pb-2 mb-2 border-b border-neutral-300 text-[10px] font-black uppercase tracking-[0.12em] text-brand-text grid-cols-[1rem_1fr_2.75rem_4.25rem_1.75rem_4.5rem]">
                   <span>#</span>
                   <span>Item</span>
                   <span className="text-right">Unit</span>
@@ -1287,7 +1287,7 @@ export default function ClientOrderPage() {
                     {totalQty} item{totalQty === 1 ? '' : 's'}
                   </span>
                   <span className="text-right">
-                    <span className="text-[9px] font-black uppercase tracking-[0.12em] text-brand-text block leading-none mb-0.5">{slipOrder.originalTotal ? 'Total after return' : 'Total'}</span>
+                    <span className="text-[10px] font-black uppercase tracking-[0.12em] text-brand-text block leading-none mb-0.5">{slipOrder.originalTotal ? 'Total after return' : 'Total'}</span>
                     <span className="font-black text-base tabular-nums leading-none">{peso(orderTotal(slipOrder))}</span>
                     {slipOrder.originalTotal && <span className="block text-[10px] text-neutral-600">Original {peso(slipOrder.originalTotal)}, less {peso(slipOrder.originalTotal - slipOrder.total)} returned</span>}
                     {orderDiscount(slipOrder) > 0.004 && <span className="block text-[10px] text-success font-bold">incl. ₱{orderDiscount(slipOrder).toFixed(2)} discount</span>}
@@ -1297,7 +1297,7 @@ export default function ClientOrderPage() {
 
               {(slipOrder.amendments || []).length > 0 && (
                 <div className="px-5 pb-3">
-                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-neutral-600 mb-1">Changes to this order</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-600 mb-1">Changes to this order</p>
                   {slipOrder.amendments.map(a => (
                     <p key={a.revision} className="text-[11px] text-neutral-600 leading-snug">
                       {new Date(a.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · {(a.changes || []).map(c => c.to === 0 ? `${c.name} removed` : `${c.name} ${c.from} → ${c.to}`).join(', ')} · {a.reason}
@@ -1308,7 +1308,7 @@ export default function ClientOrderPage() {
               {/* Notes & terms */}
               {slipOrder.orderNotes && (
                 <div className="px-5 pb-3">
-                  <p className="text-[9px] font-black uppercase tracking-[0.15em] text-neutral-600 mb-1">Notes</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-600 mb-1">Notes</p>
                   <p className="text-[11.5px] text-neutral-600 leading-snug whitespace-pre-line">{slipOrder.orderNotes}</p>
                 </div>
               )}
@@ -1415,7 +1415,7 @@ export default function ClientOrderPage() {
 
   // ── Main ordering UI ────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-page-bg flex flex-col text-fg">
+    <div className="min-h-svh bg-page-bg flex flex-col text-fg">
 
       {/* QR Payment modal */}
       {showQr && portal.paymentQrImage && (
@@ -1485,7 +1485,7 @@ export default function ClientOrderPage() {
           >
             <Package size={16} />
             {activeOrders.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-brand text-on-brand text-[9px] font-black flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-brand text-on-brand text-[10px] font-black flex items-center justify-center">
                 {activeOrders.length}
               </span>
             )}
@@ -1516,7 +1516,7 @@ export default function ClientOrderPage() {
         >
           <Menu size={20} />
           {activeOrders.length > 0 && (
-            <span className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-brand text-on-brand text-[9px] font-black flex items-center justify-center">
+            <span className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-brand text-on-brand text-[10px] font-black flex items-center justify-center">
               {activeOrders.length}
             </span>
           )}
@@ -1632,7 +1632,7 @@ export default function ClientOrderPage() {
                         {q.validUntil ? ` \u00b7 valid to ${new Date(q.validUntil).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}` : ''}
                       </p>
                     </div>
-                    <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded shrink-0 ${
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded shrink-0 ${
                       q.status === 'Quoted' ? 'text-brand-text bg-brand/10' : 'text-warning bg-amber-400/10'
                     }`}>
                       {q.status === 'Quoted' ? 'Priced' : 'With us'}
@@ -1797,7 +1797,7 @@ export default function ClientOrderPage() {
               <div className="p-5 overflow-y-auto custom-scrollbar">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-fg text-lg leading-snug">{p.name}</h3>
-                  <span className={`shrink-0 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
+                  <span className={`shrink-0 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
                     {unavailable ? 'Out of Stock' : maxOf(p) <= 10 ? `Only ${maxOf(p)} left` : 'In Stock'}
                   </span>
                 </div>
@@ -2200,7 +2200,7 @@ export default function ClientOrderPage() {
                     <p className="text-[10px] font-black uppercase tracking-widest text-brand-text">
                       {isCheckPayment ? 'Check Number' : 'Reference Number'}
                     </p>
-                    <span className="text-[9px] font-black uppercase text-danger">Required</span>
+                    <span className="text-[10px] font-black uppercase text-danger">Required</span>
                   </div>
                   <input
                     value={paymentReference}

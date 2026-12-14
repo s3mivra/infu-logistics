@@ -24,7 +24,7 @@ const inputCls = 'w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 
 function Field({ label, hint, children }) {
   return (
     <label className="block">
-      <span className="block text-[9px] font-black uppercase tracking-widest text-fg/70 mb-1">{label}</span>
+      <span className="block text-[10px] font-black uppercase tracking-widest text-fg/70 mb-1">{label}</span>
       {children}
       {hint && <span className="block text-[10px] text-fg/70 mt-1">{hint}</span>}
     </label>
@@ -90,7 +90,7 @@ export default function BankReconciliationTab() {
         <div className="overflow-x-auto">
           <table className="w-full text-xs min-w-[720px]">
             <thead>
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2.5">Reference</th>
                 <th className="text-left px-3 py-2.5">Account</th>
                 <th className="text-left px-3 py-2.5">Statement date</th>
@@ -114,7 +114,7 @@ export default function BankReconciliationTab() {
                   <td className="px-3 py-2.5 text-right tabular-nums text-fg">{peso(r.statementBalance)}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums text-fg/70">{peso(r.ledgerBalance)}</td>
                   <td className="px-3 py-2.5">
-                    <span className={`inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded ${
+                    <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded ${
                       r.status === 'Reconciled' ? 'text-success bg-green-400/10' : 'text-warning bg-amber-400/10'
                     }`}>
                       {r.status === 'Reconciled' ? <Lock size={9} /> : <Unlock size={9} />}{r.status}
@@ -122,7 +122,7 @@ export default function BankReconciliationTab() {
                   </td>
                   <td className="px-3 py-2.5 text-right">
                     <button onClick={() => setOpenId(r._id)}
-                      className="text-[9px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2.5 py-1 rounded font-bold uppercase tracking-wider transition">
+                      className="text-[10px] bg-brand/10 hover:bg-brand/20 text-brand-text px-2.5 py-1 rounded font-bold uppercase tracking-wider transition">
                       {r.status === 'Reconciled' ? 'View' : 'Reconcile'}
                     </button>
                   </td>
@@ -344,7 +344,7 @@ function Worksheet({ id, onBack, apiFetch }) {
 
       <div className="bg-sidebar-bg border border-white/10 rounded-xl overflow-hidden">
         <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between">
-          <p className="text-[9px] font-black uppercase tracking-widest text-fg/70">
+          <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">
             Ledger entries to {shortDate(rec.statementDate)}
           </p>
           <p className="text-[10px] text-fg/70">{ticked.size} of {data.lines.length} ticked</p>
@@ -352,7 +352,7 @@ function Worksheet({ id, onBack, apiFetch }) {
         <div className="overflow-x-auto max-h-[28rem] overflow-y-auto">
           <table className="w-full text-xs min-w-[640px]">
             <thead className="sticky top-0 bg-sidebar-bg">
-              <tr className="text-[9px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
+              <tr className="text-[10px] font-black uppercase tracking-widest text-fg/70 border-b border-white/10">
                 <th className="text-left px-3 py-2 w-10">On stmt</th>
                 <th className="text-left px-3 py-2">Date</th>
                 <th className="text-left px-3 py-2">Reference</th>

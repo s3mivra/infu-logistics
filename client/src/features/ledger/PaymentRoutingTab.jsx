@@ -129,7 +129,7 @@ export default function PaymentRoutingTab({
                                   <span className="text-[10px] uppercase tracking-widest font-black text-fg/70">{parentCode}</span>
                                   <span className="text-fg font-black text-sm">{PARENT_LABEL[parentCode] || parentCode}</span>
                                   {childCount > 0 && (
-                                    <span className="text-[9px] uppercase tracking-widest font-black bg-brand/15 text-brand-text border border-brand/30 px-1.5 py-0.5 rounded">
+                                    <span className="text-[10px] uppercase tracking-widest font-black bg-brand/15 text-brand-text border border-brand/30 px-1.5 py-0.5 rounded">
                                       {childCount} sub
                                     </span>
                                   )}
@@ -155,7 +155,7 @@ export default function PaymentRoutingTab({
                                   <span className="text-fg/65 mr-2">↳</span>
                                   <span className={`font-bold ${sa.isActive === false ? 'line-through text-fg/65' : ''}`}>{sa.name}</span>
                                   {sa.isActive === false && (
-                                    <span className="ml-2 text-[9px] uppercase tracking-widest font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded">Inactive</span>
+                                    <span className="ml-2 text-[10px] uppercase tracking-widest font-black bg-white/10 text-fg/70 px-1.5 py-0.5 rounded">Inactive</span>
                                   )}
                                 </td>
                                 <td className="py-2 text-fg/70 text-xs font-mono">{sa.code}</td>
@@ -216,7 +216,7 @@ export default function PaymentRoutingTab({
                                       title={sa.isActive === false
                                         ? 'Bring back as a selectable payment method'
                                         : 'Remove from POS/portal picker without deleting - history stays intact'}
-                                      className={`text-[9px] uppercase tracking-widest font-black px-2 py-1 rounded transition ${
+                                      className={`text-[10px] uppercase tracking-widest font-black px-2 py-1 rounded transition ${
                                         sa.isActive === false
                                           ? 'bg-green-500/10 text-success hover:bg-green-500/20'
                                           : 'bg-white/5 text-fg/75 hover:bg-white/10 hover:text-fg'

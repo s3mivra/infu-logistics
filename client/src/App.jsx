@@ -50,7 +50,7 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center text-center px-6">
+        <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center text-center px-6">
           <p className="text-4xl mb-4">⚠️</p>
           <h1 className="text-fg text-xl font-bold mb-2">Something went wrong</h1>
           <p className="text-fg/70 text-sm mb-6">{this.state.error.message}</p>
@@ -106,7 +106,7 @@ function App() {
       <ProgressPanel />
       <Router>
         <Suspense fallback={
-          <div className="min-h-screen bg-page-bg flex flex-col items-center justify-center">
+          <div className="min-h-svh bg-page-bg flex flex-col items-center justify-center">
             <div className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin mb-4 border-brand"></div>
             <p className="text-brand-text font-bold tracking-widest uppercase">Loading System...</p>
           </div>
