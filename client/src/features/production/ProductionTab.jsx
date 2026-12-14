@@ -448,11 +448,11 @@ export default function ProductionTab({ ctx }) {
               between them - the report doesn't exist until at least one
               batch has been reconciled. */}
           <button onClick={exportProductionOrdersPDF}
-            className="flex items-center gap-1.5 bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition">
+            className="flex items-center gap-2 bg-accent/10 hover:bg-accent/20 text-brand-text px-3 py-2 rounded-lg font-bold text-xs uppercase tracking-wider transition">
             <ClipboardCheck size={14} /> Production Report
           </button>
           <button onClick={() => setFormOpen(o => !o)}
-            className="flex items-center gap-1.5 bg-accent text-on-brand px-3 py-2 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-accent/90 transition">
+            className="flex items-center gap-2 bg-accent text-on-brand px-3 py-2 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-accent/90 transition">
             <Plus size={14} /> {formOpen ? 'Close' : 'New Production Order'}
           </button>
         </div>
@@ -557,7 +557,7 @@ export default function ProductionTab({ ctx }) {
                 base units either way, so a line reads the way the person making
                 the batch would say it out loud. */}
             {materials.length > 0 && (
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {materials.map(m => (
                   <li key={lineKey(m)} className="flex items-center justify-between bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm">
                     <span className="text-fg/80">
@@ -664,7 +664,7 @@ export default function ProductionTab({ ctx }) {
               material again. */}
           {(outputType === 'new' ? outputName.trim() : outputItem) && materials.length > 0 && (
             <label className="flex items-start gap-2 text-xs text-fg/80 cursor-pointer">
-              <input type="checkbox" checked={saveRecipe} onChange={e => setSaveRecipe(e.target.checked)} className="mt-0.5" />
+              <input type="checkbox" checked={saveRecipe} onChange={e => setSaveRecipe(e.target.checked)} className="mt-1" />
               <span>
                 Remember these materials as how <b>{outputType === 'new' ? outputName.trim().toUpperCase() : outputItem.itemName}</b> is made
                 {outputItem && (outputItem.productionRecipe || []).length > 0
@@ -678,7 +678,7 @@ export default function ProductionTab({ ctx }) {
             className="w-full bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-sm text-fg outline-none focus:border-accent resize-none" />
 
           <button onClick={submitOrder} disabled={submitting}
-            className="w-full bg-accent hover:bg-accent/90 disabled:opacity-50 text-on-brand font-bold text-sm py-2.5 rounded-lg transition">
+            className="w-full bg-accent hover:bg-accent/90 disabled:opacity-50 text-on-brand font-bold text-sm py-3 rounded-lg transition">
             {submitting ? 'Filing…' : 'File Production Order'}
           </button>
         </div>
@@ -688,7 +688,7 @@ export default function ProductionTab({ ctx }) {
       <div className="flex gap-2 mb-4">
         {['Pending', 'Approved', 'Rejected', ''].map(s => (
           <button key={s || 'all'} onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition ${statusFilter === s ? 'bg-accent text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}>
+            className={`px-3 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition ${statusFilter === s ? 'bg-accent text-on-brand' : 'bg-white/5 text-fg/75 hover:text-fg'}`}>
             {s || 'All'}
           </button>
         ))}
@@ -717,7 +717,7 @@ export default function ProductionTab({ ctx }) {
                       })()}
                     </span>
                   </p>
-                  <p className="text-[10px] text-fg/70 mt-0.5">
+                  <p className="text-[10px] text-fg/70 mt-1">
                     {o.outputType === 'new' ? 'New product' : 'Adds to existing item'} · filed by {o.requestedBy || '-'}
                     {o.batchNumber && <span className="font-mono text-brand-text"> · {o.batchNumber}</span>}
                   </p>
@@ -730,11 +730,11 @@ export default function ProductionTab({ ctx }) {
                 </div>
               </div>
 
-              <div className="text-xs text-fg/65 space-y-0.5 mb-2">
+              <div className="text-xs text-fg/65 space-y-1 mb-2">
                 {(o.materials || []).map((m, i) => (
                   <p key={m._id || `${m.invId || 'ns'}:${m.itemName}:${i}`}>
                     {m.itemName} <span className="text-fg/65 font-mono">× {m.qty}{m.unit}</span>
-                    {m.nonStock && <span className="ml-1.5 text-[10px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
+                    {m.nonStock && <span className="ml-2 text-[10px] font-black uppercase tracking-wider text-fg/65">not stock</span>}
                   </p>
                 ))}
               </div>
@@ -759,7 +759,7 @@ export default function ProductionTab({ ctx }) {
                       during roasting/drying). A negative value means the
                       batch came in OVER plan - shown as a gain, not hidden. */}
                   {o.moistureLossPercent != null && o.moistureLossPercent !== 0 && (
-                    <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full ${o.moistureLossPercent > 0 ? 'bg-orange-500/15 text-warning' : 'bg-blue-500/15 text-info'}`}>
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${o.moistureLossPercent > 0 ? 'bg-orange-500/15 text-warning' : 'bg-blue-500/15 text-info'}`}>
                       {o.moistureLossPercent > 0
                         ? `Moisture loss ${o.moistureLossPercent}%${o.moistureBasis === 'input' ? ' of materials' : ''}`
                         : `Over ${o.moistureBasis === 'input' ? 'materials' : 'expected'} +${Math.abs(o.moistureLossPercent)}%`}
@@ -769,7 +769,7 @@ export default function ProductionTab({ ctx }) {
                 );
               })()}
 
-              <p className="text-[10px] text-fg/65 flex items-center gap-1.5">
+              <p className="text-[10px] text-fg/65 flex items-center gap-2">
                 <Clock size={12} /> {formatDateTime(o.createdAt)}
               </p>
               {o.notes && <p className="text-fg/75 text-xs mt-1 italic">"{o.notes}"</p>}
@@ -782,11 +782,11 @@ export default function ProductionTab({ ctx }) {
                   {canApprove && (
                     <>
                       <button onClick={() => approveOrder(o)} disabled={busy}
-                        className="flex items-center gap-1.5 bg-green-500 hover:bg-green-400 disabled:opacity-50 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition">
+                        className="flex items-center gap-2 bg-green-500 hover:bg-green-400 disabled:opacity-50 text-white font-bold text-xs px-3 py-2 rounded-lg transition">
                         <Check size={14} /> Approve
                       </button>
                       <button onClick={() => setRejecting(o)} disabled={busy}
-                        className="flex items-center gap-1.5 border border-red-500/30 text-danger hover:bg-red-500/10 font-bold text-xs px-3 py-1.5 rounded-lg transition">
+                        className="flex items-center gap-2 border border-red-500/30 text-danger hover:bg-red-500/10 font-bold text-xs px-3 py-2 rounded-lg transition">
                         <X size={14} /> Reject
                       </button>
                     </>
@@ -801,7 +801,7 @@ export default function ProductionTab({ ctx }) {
               {o.status === 'Approved' && o.fulfillmentStatus === 'Processing' && canApprove && (
                 <div className="flex items-center mt-3 pt-3 border-t border-white/5">
                   <button onClick={() => { setReconciling(o); const u = plannedUnitChoice(o); setReconcileUnit(u.label); setActualQty(o.outputQty != null ? String(inUnit(o.outputQty, u)) : ''); }} disabled={busy}
-                    className="flex items-center gap-1.5 bg-accent hover:bg-accent/90 disabled:opacity-50 text-on-brand font-bold text-xs px-3 py-1.5 rounded-lg transition">
+                    className="flex items-center gap-2 bg-accent hover:bg-accent/90 disabled:opacity-50 text-on-brand font-bold text-xs px-3 py-2 rounded-lg transition">
                     <ClipboardCheck size={14} /> Record actual output
                   </button>
                   <span className="ml-3 text-[10px] text-fg/65">Materials are out of stock. Weigh or count what came out, then record it.</span>
@@ -838,7 +838,7 @@ export default function ProductionTab({ ctx }) {
         return (
         <div className="fixed inset-0 z-50 flex justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto" onClick={() => setReconciling(null)}>
           <div className="bg-surface border border-white/10 rounded-xl p-5 w-full max-w-sm my-auto" onClick={e => e.stopPropagation()}>
-            <h3 className="font-bold text-fg mb-1 flex items-center gap-1.5"><ClipboardCheck size={16} className="text-brand-text" /> Confirm actual output</h3>
+            <h3 className="font-bold text-fg mb-1 flex items-center gap-2"><ClipboardCheck size={16} className="text-brand-text" /> Confirm actual output</h3>
             <p className="text-fg/75 text-xs mb-3">{reconciling.outputName}{plannedPieces != null ? ` - expected ${plannedPieces} ${label}` : ' - no expected output was given'}</p>
             <label className="text-[10px] text-fg/70 uppercase tracking-wider block mb-1">Actual quantity produced</label>
             <div className="flex gap-2 mb-1">
