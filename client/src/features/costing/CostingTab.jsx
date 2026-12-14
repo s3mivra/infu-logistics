@@ -128,7 +128,7 @@ export default function CostingTab({ ctx }) {
           <p className="text-[10px] font-black uppercase tracking-wider text-fg/70 px-1">Saved costings</p>
           <span className="relative">
             <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-fg/65" />
-            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a costing" aria-label="Find a costing" className={`${input} w-full pl-8 py-1.5`} />
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a costing" aria-label="Find a costing" className={`${input} w-full pl-8 py-2`} />
           </span>
           {shown.length === 0 && <p className="text-xs text-fg/65 px-1 py-3">{sheets.length ? 'No match.' : 'None yet. Build one on the right and save it.'}</p>}
           {shown.map(s => (
@@ -175,9 +175,9 @@ export default function CostingTab({ ctx }) {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <h3 className="text-sm font-black uppercase tracking-wider text-fg">Cost of one unit</h3>
               <div className="flex gap-2 flex-wrap">
-                <button type="button" onClick={() => addLine('stock')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Package size={14} /> Stock item</button>
-                <button type="button" onClick={() => addLine('amount')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Coins size={14} /> Fixed amount</button>
-                <button type="button" onClick={() => addLine('percent')} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Percent size={14} /> Percentage</button>
+                <button type="button" onClick={() => addLine('stock')} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Package size={14} /> Stock item</button>
+                <button type="button" onClick={() => addLine('amount')} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Coins size={14} /> Fixed amount</button>
+                <button type="button" onClick={() => addLine('percent')} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 text-xs font-bold"><Percent size={14} /> Percentage</button>
               </div>
             </div>
             {sheet.lines.length === 0 ? (
@@ -186,7 +186,7 @@ export default function CostingTab({ ctx }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm min-w-[620px]">
                   <thead><tr className="text-[10px] font-black uppercase tracking-wider text-fg/65 text-left">
-                    <th className="py-1.5 pr-2">Line</th><th className="py-1.5 pr-2">Quantity</th><th className="py-1.5 pr-2 text-right">Cost</th><th className="w-8" />
+                    <th className="py-2 pr-2">Line</th><th className="py-2 pr-2">Quantity</th><th className="py-2 pr-2 text-right">Cost</th><th className="w-8" />
                   </tr></thead>
                   <tbody>
                     {sheet.lines.map((l, i) => {
@@ -209,7 +209,7 @@ export default function CostingTab({ ctx }) {
                           </td>
                           <td className="py-2 pr-2">
                             {l.kind === 'stock' && (
-                              <div className="flex gap-1.5">
+                              <div className="flex gap-2">
                                 <input type="number" min="0" step="any" value={l.qty} onChange={e => setLine(i, { qty: e.target.value })} aria-label="Quantity" className={`${input} w-24`} />
                                 <select value={l.unit || units[0]?.label || ''} onChange={e => setLine(i, { unit: e.target.value })} aria-label="Unit" disabled={!item} className={`${input} w-20`}>
                                   {units.map(u => <option key={u.label} value={u.label}>{u.label}</option>)}
@@ -217,17 +217,17 @@ export default function CostingTab({ ctx }) {
                               </div>
                             )}
                             {l.kind === 'amount' && (
-                              <div className="flex items-center gap-1.5"><span className="text-fg/65">₱</span>
+                              <div className="flex items-center gap-2"><span className="text-fg/65">₱</span>
                                 <input type="number" min="0" step="any" value={l.amount} onChange={e => setLine(i, { amount: e.target.value })} aria-label="Amount" className={`${input} w-28`} /></div>
                             )}
                             {l.kind === 'percent' && (
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-2">
                                 <input type="number" min="0" step="any" value={l.percent} onChange={e => setLine(i, { percent: e.target.value })} aria-label="Percent" className={`${input} w-20`} />
                                 <span className="text-[11px] text-fg/65">% of the lines above</span></div>
                             )}
                           </td>
                           <td className="py-2 pr-2 text-right tabular-nums font-bold text-fg whitespace-nowrap">{peso(totals.lines[i])}</td>
-                          <td className="py-2 text-right"><button type="button" onClick={() => removeLine(i)} aria-label="Remove line" className="p-1.5 rounded text-fg/65 hover:text-danger hover:bg-red-500/10"><Trash2 size={14} /></button></td>
+                          <td className="py-2 text-right"><button type="button" onClick={() => removeLine(i)} aria-label="Remove line" className="p-2 rounded text-fg/65 hover:text-danger hover:bg-red-500/10"><Trash2 size={14} /></button></td>
                         </tr>
                       );
                     })}
@@ -245,10 +245,10 @@ export default function CostingTab({ ctx }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-surface border border-white/10 rounded-xl p-4 flex flex-col gap-3">
               <h3 className="text-sm font-black uppercase tracking-wider text-fg">Price it</h3>
-              <div className="inline-flex bg-white/5 border border-white/10 rounded-lg p-0.5 self-start" role="group" aria-label="Pricing method">
+              <div className="inline-flex bg-white/5 border border-white/10 rounded-lg p-1 self-start" role="group" aria-label="Pricing method">
                 {[['markup', 'Markup on cost'], ['margin', 'Target margin']].map(([k, t]) => (
                   <button key={k} type="button" onClick={() => set({ method: k })} aria-pressed={sheet.method === k}
-                    className={`px-3 py-1.5 rounded text-xs font-bold ${sheet.method === k ? 'bg-brand text-on-brand' : 'text-fg/75'}`}>{t}</button>
+                    className={`px-3 py-2 rounded text-xs font-bold ${sheet.method === k ? 'bg-brand text-on-brand' : 'text-fg/75'}`}>{t}</button>
                 ))}
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -297,11 +297,11 @@ export default function CostingTab({ ctx }) {
                 </>
               )}
               <div className="flex gap-2 mt-auto pt-1 flex-wrap">
-                {canEdit && <button type="button" onClick={() => save()} disabled={saving} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs disabled:opacity-50"><Save size={14} /> {sheet._id ? 'Save changes' : 'Save costing'}</button>}
+                {canEdit && <button type="button" onClick={() => save()} disabled={saving} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 text-fg/80 font-bold text-xs disabled:opacity-50"><Save size={14} /> {sheet._id ? 'Save changes' : 'Save costing'}</button>}
                 {canEdit && (
                   <button type="button" onClick={apply} disabled={!product || !!price.error || !(price.srp > 0) || saving}
                     title={product ? '' : 'Pick a product first'}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-on-brand font-bold text-xs disabled:opacity-40"><Plus size={14} /> Apply to {product ? (sheet.sizeIndex >= 0 ? `${product.sizes?.[sheet.sizeIndex]?.name} price` : 'SRP') : 'a product'}</button>
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-brand text-on-brand font-bold text-xs disabled:opacity-40"><Plus size={14} /> Apply to {product ? (sheet.sizeIndex >= 0 ? `${product.sizes?.[sheet.sizeIndex]?.name} price` : 'SRP') : 'a product'}</button>
                 )}
               </div>
               {!canEdit && <p className="text-[11px] text-fg/65">You can work out costings here; saving and changing prices needs product management access.</p>}
