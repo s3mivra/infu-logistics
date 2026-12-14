@@ -28,7 +28,7 @@ export default function CashDrawerModal() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-black text-fg">Cash Drawer</h3>
-            <p className="text-[11px] text-fg/70 mt-0.5">One till, shared by everyone on shift.</p>
+            <p className="text-[11px] text-fg/70 mt-1">One till, shared by everyone on shift.</p>
           </div>
           <button onClick={() => setCashDrawerModal(false)}
             className="text-fg/65 hover:text-fg text-xs font-black uppercase tracking-widest">Close</button>
@@ -51,7 +51,7 @@ export default function CashDrawerModal() {
                 </p>
               </div>
             )}
-            <div className="bg-page-bg border border-white/10 rounded-xl p-4 space-y-1.5">
+            <div className="bg-page-bg border border-white/10 rounded-xl p-4 space-y-2">
               <div className="flex justify-between text-xs">
                 <span className="text-fg/70 font-bold">Opened by</span>
                 <span className="text-fg font-black">{s.openedBy || s.cashierName}</span>
@@ -146,7 +146,7 @@ export default function CashDrawerModal() {
             {(s.movements || []).length > 0 && (
               <div className="space-y-1">
                 {(s.movements || []).slice().reverse().map((m, i) => (
-                  <div key={i} className="flex items-center justify-between bg-page-bg border border-white/10 rounded-lg px-3 py-1.5 text-xs">
+                  <div key={i} className="flex items-center justify-between bg-page-bg border border-white/10 rounded-lg px-3 py-2 text-xs">
                     <span className="text-fg/80 truncate pr-2">
                       <span className={m.type === 'in' ? 'text-success font-black' : 'text-warning font-black'}>{m.type === 'in' ? '+' : '-'}{money(m.amount)}</span>
                       <span className="text-fg/65"> · {m.reason}</span>

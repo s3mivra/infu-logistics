@@ -26,7 +26,7 @@ export default function StaffGuide({ open, onClose, user, businessType, can }) {
           </div>
           <div className="min-w-0 flex-1">
             <h2 id="staff-guide-title" className="text-fg font-black text-lg leading-tight">Quick guide</h2>
-            <p className="text-fg/70 text-xs mt-0.5">
+            <p className="text-fg/70 text-xs mt-1">
               Hi {user?.name?.split(' ')[0] || 'there'} - the everyday steps for your role. It is always in the account menu (your name, bottom left).
             </p>
           </div>
@@ -43,7 +43,7 @@ export default function StaffGuide({ open, onClose, user, businessType, can }) {
                 <span className="w-6 h-6 rounded-full bg-brand text-on-brand text-[11px] flex items-center justify-center shrink-0">{i + 1}</span>
                 {s.title}
               </h3>
-              <ul className="space-y-1.5 pl-8">
+              <ul className="space-y-2 pl-8">
                 {s.steps.map((step, j) => (
                   <li key={j} className="text-fg/85 text-[13px] leading-snug list-disc marker:text-fg/40">{step}</li>
                 ))}
@@ -53,7 +53,7 @@ export default function StaffGuide({ open, onClose, user, businessType, can }) {
         </div>
 
         <div className="p-4 border-t border-white/10 flex justify-end">
-          <button onClick={onClose} className="px-5 py-2.5 rounded-xl bg-brand text-on-brand font-black text-xs uppercase tracking-wider hover:bg-brand/90 transition">
+          <button onClick={onClose} className="px-5 py-3 rounded-xl bg-brand text-on-brand font-black text-xs uppercase tracking-wider hover:bg-brand/90 transition">
             Got it
           </button>
         </div>

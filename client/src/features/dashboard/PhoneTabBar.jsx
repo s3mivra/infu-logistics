@@ -10,7 +10,7 @@ export default function PhoneTabBar({ activeTab, go, can, alertCount = 0, openMe
     { id: 'inventory', label: 'Stock', Icon: Package, show: can('inventory.view') },
     { id: 'alerts', label: 'Alerts', Icon: Bell, show: true, badge: alertCount },
   ].filter((i) => i.show);
-  const cls = (on) => `relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold ${on ? 'text-brand-text' : 'text-fg/70'}`;
+  const cls = (on) => `relative flex-1 flex flex-col items-center justify-center gap-1 py-2 text-[10px] font-bold ${on ? 'text-brand-text' : 'text-fg/70'}`;
   return (
     <nav aria-label="Quick" className="md:hidden fixed bottom-0 inset-x-0 z-40 flex bg-sidebar-bg border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
       {items.map(({ id, label, Icon, badge }) => {

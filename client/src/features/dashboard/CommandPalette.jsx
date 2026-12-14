@@ -128,7 +128,7 @@ export default function CommandPalette({ open, onClose }) {
                 <span className={`block text-sm font-bold ${i === sel ? 'text-brand-text' : 'text-fg'}`}>
                   {c.recent && <span className="mr-2 text-[10px] font-black uppercase tracking-wider text-fg/55">Recent</span>}{c.label}
                 </span>
-                {c.hint && <span className="block text-fg/70 text-xs mt-0.5">{c.hint}</span>}
+                {c.hint && <span className="block text-fg/70 text-xs mt-1">{c.hint}</span>}
               </span>
               {i === sel && <CornerDownLeft size={14} className="text-brand-text shrink-0" />}
             </button>

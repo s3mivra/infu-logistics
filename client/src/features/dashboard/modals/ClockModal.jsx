@@ -14,7 +14,7 @@ export default function ClockModal() {
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-lg font-black text-fg uppercase tracking-wider">End Shift or Break?</h2>
-              <p className="text-xs text-fg/70 mt-0.5">Break used: {clockStatus.breakUsedMinutes || 0}m of 60m</p>
+              <p className="text-xs text-fg/70 mt-1">Break used: {clockStatus.breakUsedMinutes || 0}m of 60m</p>
             </div>
             <button onClick={() => setClockModalOpen(false)} className="text-fg/70 hover:text-fg text-xl font-bold">✕</button>
           </div>

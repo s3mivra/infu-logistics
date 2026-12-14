@@ -7073,7 +7073,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           leaving a window of four tabs to scroll through. A long business name
           takes a second line rather than being cut; the full name is its tooltip. */}
       <div className={`${rail ? 'px-2' : 'px-3'} pt-3 pb-2 border-b border-white/5`}>
-        <div className={`flex items-center ${rail ? 'flex-col gap-2' : 'gap-2.5'}`}>
+        <div className={`flex items-center ${rail ? 'flex-col gap-2' : 'gap-3'}`}>
           <div className="shrink-0">
             {systemSettings.businessLogo
               ? <img src={systemSettings.businessLogo} alt="" className="w-9 h-9 object-cover" style={{ borderRadius: systemSettings.logoRadius || '10px', ...(systemSettings.logoColor ? { backgroundColor: systemSettings.logoColor } : {}) }} />
@@ -7093,11 +7093,11 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             <HelpTip screen={activeTab} />
           </div>
         </div>
-        {!rail && <div className="flex items-center justify-between gap-2 mt-1.5">
+        {!rail && <div className="flex items-center justify-between gap-2 mt-2">
           <p className="text-[10px] text-fg/75 font-bold uppercase tracking-[0.15em] truncate">
             <span className="text-brand-text">{navMode === 'libellus' ? 'Libellus' : 'Negotium'}</span> · {navMode === 'libellus' ? 'Operations' : 'Management'}
           </p>
-          <span title={vatRegLabel} className="shrink-0 text-[10px] font-black bg-brand/10 border border-brand/30 text-brand-text px-2 py-0.5 rounded-full uppercase tracking-widest">{vatRegistered ? 'VAT' : 'Non-VAT'}</span>
+          <span title={vatRegLabel} className="shrink-0 text-[10px] font-black bg-brand/10 border border-brand/30 text-brand-text px-2 py-1 rounded-full uppercase tracking-widest">{vatRegistered ? 'VAT' : 'Non-VAT'}</span>
         </div>}
       </div>
 
@@ -7116,16 +7116,16 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           Tools section, so on a desktop nothing on screen said the app could
           be searched at all - and it is the fastest way to any of the fifty
           pages, sub-pages included ("Export All · Ledger → Setup"). */}
-      <div className={rail ? 'px-2 pt-2.5' : 'px-3 pt-2.5'}>
+      <div className={rail ? 'px-2 pt-3' : 'px-3 pt-3'}>
         <button onClick={() => { setPaletteOpen(true); closeFn?.(); }} aria-label="Search screens (Ctrl+K)" title={rail ? 'Go to… (Ctrl+K)' : undefined}
           className={`w-full flex items-center gap-2 py-2 rounded-xl bg-white/5 border border-white/10 text-fg/70 hover:text-fg hover:border-white/25 transition ${rail ? 'justify-center px-0' : 'px-3'}`}>
           <Search size={14} className="shrink-0" />
           {!rail && <span className="text-sm font-bold">Go to…</span>}
-          {!rail && <span className="ml-auto text-[10px] font-black tracking-widest text-fg/65 border border-white/10 rounded px-1.5 py-0.5">CTRL K</span>}
+          {!rail && <span className="ml-auto text-[10px] font-black tracking-widest text-fg/65 border border-white/10 rounded px-2 py-1">CTRL K</span>}
         </button>
       </div>
 
-      <nav className={`${rail ? 'p-2' : 'p-3'} space-y-0.5 md:flex-1 md:min-h-0 md:overflow-y-auto custom-scrollbar`} aria-label="Main">
+      <nav className={`${rail ? 'p-2' : 'p-3'} space-y-1 md:flex-1 md:min-h-0 md:overflow-y-auto custom-scrollbar`} aria-label="Main">
         {visibleNavGroups({ can, isSuperAdmin, moduleOn, businessType: BUSINESS_TYPE })
           .filter(g => g.key !== 'system')
           .map(group => {
@@ -7138,7 +7138,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                 {rail ? <div className="mx-2 my-2 border-t border-white/10" role="separator" aria-label={group.label} /> : <button
                   onClick={() => toggleNavGroup(group.key)}
                   aria-expanded={!hidden}
-                  className="w-full flex items-center gap-1.5 px-4 pt-4 pb-1 text-[10px] text-fg/80 font-bold uppercase tracking-[0.2em] hover:text-fg transition"
+                  className="w-full flex items-center gap-2 px-4 pt-4 pb-1 text-[10px] text-fg/80 font-bold uppercase tracking-[0.2em] hover:text-fg transition"
                 >
                   {hidden ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
                   {group.label}
@@ -7163,14 +7163,14 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                       }}
                       title={rail ? label : undefined} aria-label={rail ? label : undefined} aria-current={active ? 'page' : undefined}
                       className={`w-full flex items-center rounded-xl text-left transition font-bold text-sm relative
-                        ${rail ? 'justify-center py-2.5' : 'gap-3 px-4 py-3'}
+                        ${rail ? 'justify-center py-3' : 'gap-3 px-4 py-3'}
                         ${active ? 'bg-brand text-on-brand shadow-sm' : 'text-fg/75 hover:text-fg hover:bg-white/5'}`}
                     >
                       <Icon size={rail ? 18 : 16} />
                       {!rail && label}
                       {badgeCount > 0 && (rail
                         ? <span className={`absolute top-1 right-1.5 min-w-[16px] h-4 px-1 text-[10px] leading-4 text-center text-fg font-black rounded-full ${badgeColor}`}>{badgeCount > 99 ? '99+' : badgeCount}</span>
-                        : <span className={`ml-auto text-[10px] text-fg font-black px-1.5 py-0.5 rounded-full ${badgeColor}`}>{badgeCount}</span>)}
+                        : <span className={`ml-auto text-[10px] text-fg font-black px-2 py-1 rounded-full ${badgeColor}`}>{badgeCount}</span>)}
                       {!rail && active && badgeCount === 0 && <ChevronRight size={14} className="ml-auto" />}
                     </button>
                   );
@@ -7187,11 +7187,11 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           <button key="admin-panel"
             onClick={() => { closeFn?.(); navigate('/admin/admin-panel'); }}
             title={rail ? 'Admin Panel' : undefined} aria-label={rail ? 'Admin Panel' : undefined}
-            className={`w-full flex items-center mt-1 rounded-xl text-left transition font-bold text-sm text-fg/75 hover:text-fg hover:bg-white/5 ${rail ? 'justify-center py-2.5' : 'gap-3 px-4 py-3'}`}
+            className={`w-full flex items-center mt-1 rounded-xl text-left transition font-bold text-sm text-fg/75 hover:text-fg hover:bg-white/5 ${rail ? 'justify-center py-3' : 'gap-3 px-4 py-3'}`}
           >
             <UserCog size={rail ? 18 : 16} className="text-brand-text shrink-0" />
             {!rail && <span className="whitespace-nowrap">Admin Panel</span>}
-            {!rail && <span className="ml-auto shrink-0 text-[10px] font-black uppercase tracking-widest bg-brand border border-brand text-on-brand px-1.5 py-0.5 rounded">Super</span>}
+            {!rail && <span className="ml-auto shrink-0 text-[10px] font-black uppercase tracking-widest bg-brand border border-brand text-on-brand px-2 py-1 rounded">Super</span>}
           </button>
         )}
       </nav>
@@ -7200,7 +7200,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           the shared drawer. Everything occasional (switching user, settings,
           fullscreen, the QR, logging out) sits behind the account button, the
           way every workspace app does it, so the tabs above get the height. */}
-      <div className={`${rail ? 'p-2' : 'p-2.5'} border-t border-white/5 space-y-1 relative`}>
+      <div className={`${rail ? 'p-2' : 'p-3'} border-t border-white/5 space-y-1 relative`}>
         {/* Desktop only: the phone drawer is already out of the way. */}
         {!closeFn && (
           <button onClick={toggleNavRail} title={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -7237,8 +7237,8 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           <>
             <div className="fixed inset-0 z-40" onClick={() => setAccountMenuOpen(false)} aria-hidden="true" />
             <div role="menu" aria-label="Account"
-              className={`absolute ${rail ? 'left-2 w-60' : 'left-2.5 right-2.5'} bottom-full mb-1 z-50 bg-sidebar-bg border border-white/15 rounded-xl shadow-2xl p-1.5 space-y-0.5 animate-scale-in origin-bottom`}>
-              <p className="px-3 pt-1.5 pb-1 text-[10px] text-fg/65 truncate">
+              className={`absolute ${rail ? 'left-2 w-60' : 'left-2.5 right-2.5'} bottom-full mb-1 z-50 bg-sidebar-bg border border-white/15 rounded-xl shadow-2xl p-2 space-y-1 animate-scale-in origin-bottom`}>
+              <p className="px-3 pt-2 pb-1 text-[10px] text-fg/65 truncate">
                 Signed in as <span className="text-fg font-bold">{activeAdmin?.name}</span> · <span className="uppercase tracking-widest">{activeAdmin?.role}</span>
               </p>
               {(() => {
@@ -7283,7 +7283,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
 
         <button onClick={() => setAccountMenuOpen(o => !o)} aria-haspopup="menu" aria-expanded={accountMenuOpen}
           title={rail ? `${activeAdmin?.name || ''} - account menu` : undefined} aria-label={rail ? 'Account menu' : undefined}
-          className={`w-full flex items-center p-2 rounded-xl transition text-left ${rail ? 'justify-center' : 'gap-2.5'} ${accountMenuOpen ? 'bg-white/10' : 'bg-white/5 hover:bg-white/10'}`}>
+          className={`w-full flex items-center p-2 rounded-xl transition text-left ${rail ? 'justify-center' : 'gap-3'} ${accountMenuOpen ? 'bg-white/10' : 'bg-white/5 hover:bg-white/10'}`}>
           <div className="w-8 h-8 rounded-lg bg-brand/20 border border-brand/30 flex items-center justify-center flex-shrink-0">
             <span className="text-fg font-black text-xs">{activeAdmin?.name?.charAt(0)?.toUpperCase()}</span>
           </div>
@@ -7616,11 +7616,11 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             {/* Tapping a name first is optional: PINs are unique, so the code
                 alone already identifies one person. */}
             {operators.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 mb-4">
+              <div className="flex flex-wrap gap-2 mb-4">
                 {operators.map(o => (
                   <button key={o._id}
                     onClick={() => { setSwitchName(switchName === o.name ? '' : o.name); setSwitchError(''); }}
-                    className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border transition ${
+                    className={`text-[11px] font-bold px-3 py-2 rounded-lg border transition ${
                       switchName === o.name
                         ? 'bg-brand text-on-brand border-brand'
                         : 'bg-white/5 text-fg/70 border-white/10 hover:text-fg hover:bg-white/10'
@@ -7682,7 +7682,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                 locked register with no way past it stops the shop trading. */}
             {switchLocked && (
               <button onClick={handleLogout} disabled={switchBusy}
-                className="w-full mt-2 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-fg/70 font-bold text-xs transition disabled:opacity-40">
+                className="w-full mt-2 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-fg/70 font-bold text-xs transition disabled:opacity-40">
                 No PIN? Sign out and use a password
               </button>
             )}
@@ -7699,7 +7699,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
               <Bell size={16} className="shrink-0 animate-bounce"/>
               <div>
                 <p className="font-black text-sm leading-none">New Order! #{t.orderNumber}</p>
-                <p className="text-fg/70 text-xs mt-0.5">{t.table} · {t.ts}</p>
+                <p className="text-fg/70 text-xs mt-1">{t.table} · {t.ts}</p>
               </div>
             </div>
           ))}
@@ -7711,7 +7711,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
         <div className="fixed bottom-20 md:bottom-4 right-4 z-[99999] flex flex-col gap-2 max-w-sm">
           {mgrAlerts.map(a => (
             <div key={a.id} className="flex items-start gap-2 bg-amber-500/15 border border-amber-500/40 text-warning px-4 py-3 rounded-2xl shadow-lg animate-fade-in">
-              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+              <AlertTriangle size={16} className="shrink-0 mt-1" />
               <p className="text-xs font-bold leading-snug flex-1">{a.message}</p>
               <button onClick={() => dismissMgrAlert(a.id)} className="text-warning hover:text-amber-100 shrink-0"><X size={16} /></button>
             </div>
@@ -7754,7 +7754,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
               <p className="font-black text-fg text-sm uppercase tracking-widest truncate">{BIZ_NAME}</p>
               {/* Hidden on the narrowest screens, where it crowded the business
                   name down to two letters; the sidebar still shows it. */}
-              <span className="hidden min-[400px]:inline text-[10px] font-black bg-brand/20 border border-brand/30 text-brand-text px-1.5 py-0.5 rounded-full uppercase tracking-widest flex-shrink-0">{vatRegistered ? 'VAT' : 'NON-VAT'}</span>
+              <span className="hidden min-[400px]:inline text-[10px] font-black bg-brand/20 border border-brand/30 text-brand-text px-2 py-1 rounded-full uppercase tracking-widest flex-shrink-0">{vatRegistered ? 'VAT' : 'NON-VAT'}</span>
             </div>
             <p className="text-brand-text text-[10px] font-bold uppercase truncate">{activeAdmin?.name} · {navMode === 'libellus' ? 'Operations' : 'Management'}</p>
           </div>
@@ -7770,22 +7770,22 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             )}
             <button onClick={() => setPaletteOpen(true)}
               title="Quick jump (Ctrl+K)" aria-label="Open quick jump"
-              className="shrink-0 flex items-center gap-1.5 bg-white/5 text-fg/75 border border-white/10 px-3 py-2 rounded-xl font-bold text-xs hover:bg-white/10 hover:text-fg transition">
+              className="shrink-0 flex items-center gap-2 bg-white/5 text-fg/75 border border-white/10 px-3 py-2 rounded-xl font-bold text-xs hover:bg-white/10 hover:text-fg transition">
               <Search size={14} /><span className="hidden sm:inline">Jump</span>
             </button>
             <HelpTip screen={activeTab} />
             <div className="shrink-0"><NotificationBell /></div>
             <button onClick={() => window.location.reload()} title="Reload the app - you stay signed in, and the till's cart is kept" aria-label="Reload the app" data-testid="reload-app"
               className="shrink-0 p-2 rounded-xl bg-white/5 text-fg/75 border border-white/10 hover:bg-white/10 hover:text-fg transition"><RefreshCw size={14} /></button>
-            <button onClick={e => { e.preventDefault(); BUSINESS_TYPE === 'log' ? handleCopyPortalLink() : handleShowQR(); }} className="shrink-0 flex items-center gap-1.5 bg-brand/20 text-brand-text border border-brand/30 px-3 py-2 rounded-xl font-bold text-xs hover:bg-brand/30 transition">
+            <button onClick={e => { e.preventDefault(); BUSINESS_TYPE === 'log' ? handleCopyPortalLink() : handleShowQR(); }} className="shrink-0 flex items-center gap-2 bg-brand/20 text-brand-text border border-brand/30 px-3 py-2 rounded-xl font-bold text-xs hover:bg-brand/30 transition">
               <QrCode size={14} /> {BUSINESS_TYPE === 'log' ? 'Portal' : 'QR'}
             </button>
             {/* Settings and Log Out are in the navigation drawer too; on a phone the
                 bar ran out of room for them and squeezed the business name away. */}
-            <button onClick={() => { setChangePwModal(true); setChangePwError(''); }} className="shrink-0 hidden sm:flex items-center gap-1.5 bg-white/5 text-fg/75 border border-white/10 px-3 py-2 rounded-xl font-bold text-xs hover:bg-white/10 transition" title="Change Password">
+            <button onClick={() => { setChangePwModal(true); setChangePwError(''); }} className="shrink-0 hidden sm:flex items-center gap-2 bg-white/5 text-fg/75 border border-white/10 px-3 py-2 rounded-xl font-bold text-xs hover:bg-white/10 transition" title="Change Password">
               <Settings size={14} />
             </button>
-            <button onClick={handleLogout} className="shrink-0 hidden sm:flex items-center gap-1.5 bg-red-500/10 text-danger border border-red-500/20 px-3 py-2 rounded-xl font-bold text-xs hover:bg-red-500/20 transition">
+            <button onClick={handleLogout} className="shrink-0 hidden sm:flex items-center gap-2 bg-red-500/10 text-danger border border-red-500/20 px-3 py-2 rounded-xl font-bold text-xs hover:bg-red-500/20 transition">
               {isSuperAdmin ? 'Log Out' : 'End Shift'}
             </button>
           </div>
@@ -7804,7 +7804,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
                 ? `Syncing ${queuedCount} offline order${queuedCount === 1 ? '' : 's'}…`
                 : 'You are offline - orders are saved locally'}
             </p>
-            <p className="text-xs opacity-70 leading-tight mt-0.5">
+            <p className="text-xs opacity-70 leading-tight mt-1">
               {isOnline
                 ? 'Queued orders are being sent to the server automatically.'
                 : `New orders are queued and will sync when the connection returns.${queuedCount > 0 ? ` (${queuedCount} waiting)` : ''}`}
@@ -7812,7 +7812,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
           </div>
           {isOnline && queuedCount > 0 && (
             <button onClick={() => syncQueue(sendQueuedOrder, auth.getUser()?._id).then(({ sent }) => { if (sent > 0) fetchOrders(); })}
-              className="shrink-0 flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-warning px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition">
+              className="shrink-0 flex items-center gap-2 bg-amber-500/20 hover:bg-amber-500/30 text-warning px-3 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition">
               <RefreshCw size={12} /> Sync now
             </button>
           )}
@@ -8010,7 +8010,7 @@ ${rsPreview.counts.drinksNeedingReview} drink(s) flagged for review are SKIPPED.
             <p className="text-black font-black text-lg uppercase tracking-wider mb-1">Scan to Pay</p>
             <p className="text-fg/70 text-xs mb-4">Open your e-wallet or bank app and scan</p>
             <img src={systemSettings.paymentQrImage} alt="Payment QR" className="w-full max-w-[300px] mx-auto rounded-xl" />
-            <button onClick={() => setPayQrOpen(false)} className="mt-5 w-full bg-brand text-on-brand font-black py-3.5 rounded-2xl uppercase tracking-widest text-sm hover:bg-brand-dark transition">
+            <button onClick={() => setPayQrOpen(false)} className="mt-5 w-full bg-brand text-on-brand font-black py-4 rounded-2xl uppercase tracking-widest text-sm hover:bg-brand-dark transition">
               Done - Paid
             </button>
             <p className="text-fg/70 text-[11px] mt-2">Tap when payment is confirmed</p>
