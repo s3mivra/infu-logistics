@@ -128,11 +128,10 @@ describe('a sale paid by Stock Transfer, in the books', () => {
     expect(credited).toEqual(['170400']);
     expect((await auth('get', '/api/finance/ar-outstanding')).body.orders.find((o) => o.orderNumber === no).balance).toBe(50);
 
+    // The branch has paid part of it: voiding now would leave that ₱30 with no transfer behind it.
     const v = await auth('post', `/api/orders/${id}/void`).send({ reason: 'Restock' });
-    expect(v.status, JSON.stringify(v.body)).toBe(200);
-    const gone = await net();
-    expect(gone.refs).toContain(`TRF-REV-${no}`);
-    expect(gone.refs).toContain(`TRF-REV-${no}`);
+    expect(v.status, JSON.stringify(v.body)).toBe(409);
+    expect((await auth('get', '/api/finance/ar-outstanding')).body.orders.find((o) => o.orderNumber === no).balance).toBe(50);
   });
 });
 

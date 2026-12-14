@@ -3471,7 +3471,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
     // same transaction.
     // Any void, not only one from A/R: voiding a sale with money collected on it
     // reversed the whole sale and left that payment as negative A/R.
-    if ((order.arPayments || []).some((p) => !p.reversed && !p.voided && Number(p.amount) > 0)) {
+    if (!order.arSettled && (order.arPayments || []).some((p) => !p.reversed && !p.voided && Number(p.amount) > 0)) {
       await session.abortTransaction(); session.endSession();
       return res.status(409).json({ success: false, error: `${order.orderNumber} has a payment collected on it. Reverse that first - voiding it would leave the payment with no invoice.` });
     }
