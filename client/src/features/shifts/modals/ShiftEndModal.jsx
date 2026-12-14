@@ -71,7 +71,7 @@ export default function ShiftEndModal() {
                       type="number" min="0" step="0.01" placeholder="Deposit amount"
                       value={depositAmount}
                       onChange={e => { setDepositAmount(e.target.value); setDepositError(''); }}
-                      className="w-full bg-gray-800 border-2 border-blue-500/50 focus:border-blue-400 text-fg py-2.5 pl-8 pr-4 rounded-xl outline-none font-bold text-sm"
+                      className="w-full bg-gray-800 border-2 border-blue-500/50 focus:border-blue-400 text-fg py-3 pl-8 pr-4 rounded-xl outline-none font-bold text-sm"
                     />
                   </div>
                   {depositError && <p className="text-danger text-xs">{depositError}</p>}
@@ -106,9 +106,9 @@ export default function ShiftEndModal() {
               {/* Bill/coin denomination breakdown */}
               <div className="space-y-2">
                 <label className="text-xs font-bold text-fg/70 uppercase tracking-wider block">Count Your Bills & Coins</label>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-3 gap-2">
                   {DENOMS.map(d => (
-                    <div key={d} className="flex items-center gap-1.5 bg-surface-2 rounded-xl px-2.5 py-2 border border-white/5">
+                    <div key={d} className="flex items-center gap-2 bg-surface-2 rounded-xl px-3 py-2 border border-white/5">
                       <span className="text-fg/75 font-bold text-xs w-10 shrink-0">₱{d}</span>
                       <input type="number" min="0" placeholder="0"
                         value={denomCounts[d] || ''}
@@ -118,7 +118,7 @@ export default function ShiftEndModal() {
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-between items-center bg-brand/10 border border-brand/30 rounded-xl px-4 py-2.5">
+                <div className="flex justify-between items-center bg-brand/10 border border-brand/30 rounded-xl px-4 py-3">
                   <span className="text-brand-text font-black uppercase tracking-wider text-xs">Total Count</span>
                   <span className="text-brand-text font-black text-xl tabular-nums">₱{denomTotal.toFixed(2)}</span>
                 </div>
