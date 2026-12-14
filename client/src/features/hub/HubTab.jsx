@@ -521,7 +521,7 @@ export default function HubTab({ ctx }) {
   };
 
   const card  = 'bg-surface border border-white/10 rounded-xl p-4 mb-4';
-  const input = 'w-full bg-page-bg border border-white/10 rounded-lg p-2.5 text-fg text-sm outline-none focus:border-accent';
+  const input = 'w-full bg-page-bg border border-white/10 rounded-lg p-3 text-fg text-sm outline-none focus:border-accent';
   const btn   = (v = 'primary') => `px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider min-h-[40px] disabled:opacity-40 transition ${
     v === 'primary' ? 'bg-accent text-on-brand hover:opacity-90' :
     v === 'ghost'   ? 'border border-white/15 text-fg hover:bg-white/5' :
@@ -579,14 +579,14 @@ export default function HubTab({ ctx }) {
                         role==='hub' means we are the hub, so this partner is
                         our subhost; role==='client' means we are the client,
                         so this partner is our main host. Label accordingly. */}
-                    <span className={`text-[10px] font-black px-2 py-0.5 rounded ${p.role === 'hub' ? 'bg-purple-500/15 text-special' : 'bg-blue-500/15 text-info'}`}>
+                    <span className={`text-[10px] font-black px-2 py-1 rounded ${p.role === 'hub' ? 'bg-purple-500/15 text-special' : 'bg-blue-500/15 text-info'}`}>
                       {p.role === 'hub' ? 'SUBHOST' : 'MAIN HOST'}
                     </span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded ${p.status === 'active' ? 'bg-green-500/15 text-success' : 'bg-red-500/15 text-danger'}`}>
+                    <span className={`text-[10px] px-2 py-1 rounded ${p.status === 'active' ? 'bg-green-500/15 text-success' : 'bg-red-500/15 text-danger'}`}>
                       {p.status}
                     </span>
                   </div>
-                  <p className="text-fg/70 text-xs mt-0.5 ml-5">{p.partnerSlug}</p>
+                  <p className="text-fg/70 text-xs mt-1 ml-5">{p.partnerSlug}</p>
                 </div>
                 {isSuperAdmin && (
                   <button onClick={() => disconnect(p.partnerSlug)} className={btn('red')} title="Disconnect">
@@ -664,7 +664,7 @@ export default function HubTab({ ctx }) {
                   ['books', 'Consolidated Books', Landmark],
                 ].filter(([id]) => can(`screen.hub.${id}`)).map(([id, label, Icon]) => (
                   <button key={id} onClick={() => setNetworkView(id)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition ${networkView === id ? 'bg-accent text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
+                    className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-bold transition ${networkView === id ? 'bg-accent text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
                     <Icon size={14} /> {label}
                   </button>
                 ))}
@@ -734,9 +734,9 @@ export default function HubTab({ ctx }) {
                       <tbody>
                         {branches.map(b => (
                           <tr key={b.label} className="border-b border-white/5">
-                            <td className="py-2 font-bold text-fg flex items-center gap-1.5">
+                            <td className="py-2 font-bold text-fg flex items-center gap-2">
                               {b.label}
-                              {b.today && b.today.revenue === best && best > 0 && <span className="text-[10px] font-black bg-green-500/15 text-success px-1.5 py-0.5 rounded uppercase">Top</span>}
+                              {b.today && b.today.revenue === best && best > 0 && <span className="text-[10px] font-black bg-green-500/15 text-success px-2 py-1 rounded uppercase">Top</span>}
                             </td>
                             {b.today ? (
                               <>
@@ -763,13 +763,13 @@ export default function HubTab({ ctx }) {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between py-2 px-3 bg-page-bg border border-white/8 rounded-lg">
                     <span className="text-fg font-bold text-sm">This Business ({network.own.tenant})</span>
-                    <span className="text-[10px] font-black bg-accent/15 text-brand-text px-2 py-0.5 rounded uppercase">Current</span>
+                    <span className="text-[10px] font-black bg-accent/15 text-brand-text px-2 py-1 rounded uppercase">Current</span>
                   </div>
                   {network.partners.map(p => (
                     <a key={p.partnerSlug} href={p.dashboardUrl} target="_blank" rel="noopener noreferrer"
                       className="flex items-center justify-between py-2 px-3 bg-page-bg border border-white/8 rounded-lg hover:border-accent/40 transition">
                       <span className="text-fg font-bold text-sm">{p.partnerName || p.partnerSlug}</span>
-                      <span className="flex items-center gap-1.5 text-brand-text text-xs font-bold">Open <ExternalLink size={12} /></span>
+                      <span className="flex items-center gap-2 text-brand-text text-xs font-bold">Open <ExternalLink size={12} /></span>
                     </a>
                   ))}
                 </div>
@@ -805,13 +805,13 @@ export default function HubTab({ ctx }) {
                     <>
                       {!fin.complete && (
                         <div className="flex items-start gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/30">
-                          <AlertTriangle size={16} className="text-danger mt-0.5 shrink-0" />
+                          <AlertTriangle size={16} className="text-danger mt-1 shrink-0" />
                           <div className="text-xs">
                             <p className="text-danger font-black uppercase tracking-wider">Incomplete - not a final statement</p>
                             <p className="text-fg/65 mt-1">
                               These branches could not be reached, and the totals below <span className="font-bold">exclude</span> them:
                             </p>
-                            <ul className="mt-1 space-y-0.5">
+                            <ul className="mt-1 space-y-1">
                               {fin.unreachable.map(u => (
                                 <li key={u.slug} className="text-fg/75">• <span className="text-fg/80 font-bold">{u.name}</span> - {u.error}</li>
                               ))}
@@ -822,7 +822,7 @@ export default function HubTab({ ctx }) {
 
                       {fin.unknownAccounts?.length > 0 && (
                         <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-xs">
-                          <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
+                          <AlertTriangle size={16} className="text-warning mt-1 shrink-0" />
                           <div>
                             <p className="text-warning font-black uppercase tracking-wider">Unmapped accounts</p>
                             <p className="text-fg/65 mt-1">
@@ -841,7 +841,7 @@ export default function HubTab({ ctx }) {
                           with the consolidated balance sheet below. */}
                       {Math.abs(fin.interBranch?.unmatched || 0) >= 0.01 && (
                         <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-xs">
-                          <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
+                          <AlertTriangle size={16} className="text-warning mt-1 shrink-0" />
                           <div>
                             <p className="text-warning font-black uppercase tracking-wider">Transfers not yet matched</p>
                             <p className="text-fg/60 mt-1">
@@ -893,7 +893,7 @@ export default function HubTab({ ctx }) {
                             {(fin.byLocation || []).map(group => (
                               <Fragment key={group.locationKey}>
                                 <tr className="bg-white/[0.03]">
-                                  <td colSpan={2} className="py-1.5 text-[10px] font-black uppercase tracking-widest text-fg/75 whitespace-nowrap">
+                                  <td colSpan={2} className="py-2 text-[10px] font-black uppercase tracking-widest text-fg/75 whitespace-nowrap">
                                     {group.locationKey === 'Unassigned'
                                       ? 'No branch code set'
                                       : `Location ${group.location}`}
@@ -901,17 +901,17 @@ export default function HubTab({ ctx }) {
                                       {group.branchCount} {group.branchCount === 1 ? 'inventory' : 'inventories'}
                                     </span>
                                   </td>
-                                  <td className="py-1.5 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.cash)}</td>
-                                  <td className="py-1.5 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.receivables)}</td>
-                                  <td className="py-1.5 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.payables)}</td>
-                                  <td className="py-1.5 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.netIncome)}</td>
-                                  <td className="py-1.5 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.totalAssets)}</td>
+                                  <td className="py-2 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.cash)}</td>
+                                  <td className="py-2 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.receivables)}</td>
+                                  <td className="py-2 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.payables)}</td>
+                                  <td className="py-2 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.netIncome)}</td>
+                                  <td className="py-2 pl-3 text-right tabular-nums font-black text-fg/70">{peso(group.totals.totalAssets)}</td>
                                 </tr>
                                 {group.branches.map(b => (
                                   <tr key={b.slug} className="border-b border-white/5">
                                     <td className="py-2 pl-3 text-fg/80">
                                       {b.name}
-                                      {b.self && <span className="ml-2 text-[10px] font-black bg-accent/15 text-brand-text px-1.5 py-0.5 rounded uppercase">You</span>}
+                                      {b.self && <span className="ml-2 text-[10px] font-black bg-accent/15 text-brand-text px-2 py-1 rounded uppercase">You</span>}
                                     </td>
                                     <td className="py-2 pl-3">
                                       {b.branchCodeValid
@@ -945,12 +945,12 @@ export default function HubTab({ ctx }) {
                             ['Other Income', fin.pnl.totals.otherincome],
                             ['Other Expense', -fin.pnl.totals.otherexpense],
                           ].map(([label, val, strong]) => (
-                            <div key={label} className={`flex justify-between py-1 text-xs ${strong ? 'border-t border-white/10 mt-1 pt-1.5' : ''}`}>
+                            <div key={label} className={`flex justify-between py-1 text-xs ${strong ? 'border-t border-white/10 mt-1 pt-2' : ''}`}>
                               <span className={strong ? 'text-fg font-bold' : 'text-fg/75'}>{label}</span>
                               <span className={`tabular-nums ${strong ? 'text-fg font-black' : 'text-fg/70'}`}>{peso(val)}</span>
                             </div>
                           ))}
-                          <div className="flex justify-between py-1.5 mt-1 border-t-2 border-accent/30">
+                          <div className="flex justify-between py-2 mt-1 border-t-2 border-accent/30">
                             <span className="text-fg font-black text-sm">Net Income</span>
                             <span className={`tabular-nums font-black text-sm ${fin.pnl.totals.netIncome >= 0 ? 'text-success' : 'text-danger'}`}>
                               {peso(fin.pnl.totals.netIncome)}
@@ -969,12 +969,12 @@ export default function HubTab({ ctx }) {
                             ['Total Equity', fin.balanceSheet.totals.equity],
                             ['Liabilities + Equity', fin.balanceSheet.totals.liabilitiesAndEquity, true],
                           ].map(([label, val, strong]) => (
-                            <div key={label} className={`flex justify-between py-1 text-xs ${strong ? 'border-t border-white/10 mt-1 pt-1.5' : ''}`}>
+                            <div key={label} className={`flex justify-between py-1 text-xs ${strong ? 'border-t border-white/10 mt-1 pt-2' : ''}`}>
                               <span className={strong ? 'text-fg font-bold' : 'text-fg/75'}>{label}</span>
                               <span className={`tabular-nums ${strong ? 'text-fg font-black' : 'text-fg/70'}`}>{peso(val)}</span>
                             </div>
                           ))}
-                          <div className={`mt-2 text-[10px] font-black uppercase tracking-widest px-2 py-1.5 rounded text-center ${
+                          <div className={`mt-2 text-[10px] font-black uppercase tracking-widest px-2 py-2 rounded text-center ${
                             fin.balanceSheet.totals.balanced ? 'bg-green-500/15 text-success' : 'bg-red-500/15 text-danger'}`}>
                             {fin.balanceSheet.totals.balanced ? 'Balanced' : 'Out of balance'}
                           </div>
@@ -1006,7 +1006,7 @@ export default function HubTab({ ctx }) {
               <p className="text-fg/70 text-xs mb-3">Share this code with another business. They redeem it to link with you. Code expires in 24 h.</p>
               {inviteCode ? (
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 bg-page-bg border border-white/10 rounded-lg px-3 py-2.5 text-brand-text font-mono font-bold text-sm tracking-widest">
+                  <code className="flex-1 bg-page-bg border border-white/10 rounded-lg px-3 py-3 text-brand-text font-mono font-bold text-sm tracking-widest">
                     {inviteCode}
                   </code>
                   <button onClick={copyCode} className={btn('ghost')}>
@@ -1062,13 +1062,13 @@ export default function HubTab({ ctx }) {
               asked, or counter with what they can actually give before
               anything ships. See the Transfer Requests queue below for the
               negotiation once one is filed. */}
-          <div className="flex gap-1.5 mb-3 bg-page-bg border border-white/8 rounded-xl p-1 w-fit">
+          <div className="flex gap-2 mb-3 bg-page-bg border border-white/8 rounded-xl p-1 w-fit">
             <button onClick={() => setTransferMode('send')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition ${transferMode === 'send' ? 'bg-accent text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
+              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition ${transferMode === 'send' ? 'bg-accent text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
               Send Stock
             </button>
             <button onClick={() => setTransferMode('ask')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition ${transferMode === 'ask' ? 'bg-accent text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
+              className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition ${transferMode === 'ask' ? 'bg-accent text-on-brand' : 'text-fg/75 hover:text-fg'}`}>
               Request Stock
             </button>
           </div>
@@ -1149,7 +1149,7 @@ export default function HubTab({ ctx }) {
                           const out = !(Number(i.stockQty) > 0);
                           return (
                             <button key={i._id} type="button" onClick={() => quickAdd(i)} disabled={out}
-                              className={`relative text-left rounded-xl border p-2.5 transition ${inCart ? 'border-brand bg-brand/10' : 'border-white/8 bg-white/3 hover:border-white/20'} ${out ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                              className={`relative text-left rounded-xl border p-3 transition ${inCart ? 'border-brand bg-brand/10' : 'border-white/8 bg-white/3 hover:border-white/20'} ${out ? 'opacity-40 cursor-not-allowed' : ''}`}>
                               <p className="text-xs font-bold text-fg leading-tight line-clamp-2 pr-5">{i.itemName}</p>
                               <p className={`text-[10px] mt-1 tabular-nums ${out ? 'text-danger' : 'text-fg/65'}`}>{out ? 'Out of stock' : (() => { const c = countOf(i); return `${c.have.toLocaleString()} ${c.unit} on hand`; })()}</p>
                               {inCart && <span className="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-brand text-on-brand text-[10px] font-black flex items-center justify-center">{inCart.qty}</span>}
@@ -1178,12 +1178,12 @@ export default function HubTab({ ctx }) {
                           <p className={`text-[10px] ${over ? 'text-danger' : 'text-fg/60'}`}>{Number.isFinite(have) ? `${have} ${line.unit} on hand${over ? ' - not enough' : ''}` : line.unit}</p>
                         </div>
                         <div className="flex items-center rounded-lg border border-white/10 overflow-hidden">
-                          <button type="button" aria-label={`One less ${line.itemName}`} onClick={() => (Number(line.qty) <= 1 ? removeFromCart(i) : setLine(i, { qty: Number(line.qty) - 1 }))} className="px-2.5 py-1 text-fg/80 hover:bg-white/10 font-black">−</button>
+                          <button type="button" aria-label={`One less ${line.itemName}`} onClick={() => (Number(line.qty) <= 1 ? removeFromCart(i) : setLine(i, { qty: Number(line.qty) - 1 }))} className="px-3 py-1 text-fg/80 hover:bg-white/10 font-black">−</button>
                           <input type="number" min="0.001" step="any" inputMode="decimal" value={line.qty} aria-label={`Quantity of ${line.itemName}`}
                             onChange={e => setLine(i, { qty: e.target.value === '' ? '' : Number(e.target.value) })}
                             onBlur={() => { if (!(Number(line.qty) > 0)) removeFromCart(i); }}
                             className="w-16 bg-transparent text-center text-xs text-fg tabular-nums outline-none" />
-                          <button type="button" aria-label={`One more ${line.itemName}`} onClick={() => setLine(i, { qty: Number(line.qty || 0) + 1 })} className="px-2.5 py-1 text-fg/80 hover:bg-white/10 font-black">+</button>
+                          <button type="button" aria-label={`One more ${line.itemName}`} onClick={() => setLine(i, { qty: Number(line.qty || 0) + 1 })} className="px-3 py-1 text-fg/80 hover:bg-white/10 font-black">+</button>
                         </div>
                         <input value={line.note || ''} onChange={e => setLine(i, { note: e.target.value })} placeholder="Note" aria-label={`Note for ${line.itemName}`}
                           className="w-32 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs text-fg outline-none focus:border-brand" />
@@ -1243,7 +1243,7 @@ export default function HubTab({ ctx }) {
                           const low = !(Number(i.stockQty) > 0);
                           return (
                             <button key={i._id} type="button" onClick={() => { const c = countOf(i); askAdd(i.itemName, c.unit, c.per, i.unit); }}
-                              className={`relative text-left rounded-xl border p-2.5 transition ${inCart ? 'border-brand bg-brand/10' : 'border-white/8 bg-white/3 hover:border-white/20'}`}>
+                              className={`relative text-left rounded-xl border p-3 transition ${inCart ? 'border-brand bg-brand/10' : 'border-white/8 bg-white/3 hover:border-white/20'}`}>
                               <p className="text-xs font-bold text-fg leading-tight line-clamp-2 pr-5">{i.itemName}</p>
                               <p className={`text-[10px] mt-1 tabular-nums ${low ? 'text-warning' : 'text-fg/65'}`}>You have {(() => { const c = countOf(i); return `${c.have.toLocaleString()} ${c.unit}`; })()}</p>
                               {inCart && <span className="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-brand text-on-brand text-[10px] font-black flex items-center justify-center">{inCart.qty}</span>}
@@ -1269,12 +1269,12 @@ export default function HubTab({ ctx }) {
                         <p className="text-[10px] text-fg/60">{line.unit}</p>
                       </div>
                       <div className="flex items-center rounded-lg border border-white/10 overflow-hidden">
-                        <button type="button" aria-label={`One less ${line.itemName}`} onClick={() => (Number(line.qty) <= 1 ? dropAskLine(i) : setAskLine(i, { qty: Number(line.qty) - 1 }))} className="px-2.5 py-1 text-fg/80 hover:bg-white/10 font-black">−</button>
+                        <button type="button" aria-label={`One less ${line.itemName}`} onClick={() => (Number(line.qty) <= 1 ? dropAskLine(i) : setAskLine(i, { qty: Number(line.qty) - 1 }))} className="px-3 py-1 text-fg/80 hover:bg-white/10 font-black">−</button>
                         <input type="number" min="0.001" step="any" inputMode="decimal" value={line.qty} aria-label={`Quantity of ${line.itemName}`}
                           onChange={e => setAskLine(i, { qty: e.target.value === '' ? '' : Number(e.target.value) })}
                           onBlur={() => { if (!(Number(line.qty) > 0)) dropAskLine(i); }}
                           className="w-16 bg-transparent text-center text-xs text-fg tabular-nums outline-none" />
-                        <button type="button" aria-label={`One more ${line.itemName}`} onClick={() => setAskLine(i, { qty: Number(line.qty || 0) + 1 })} className="px-2.5 py-1 text-fg/80 hover:bg-white/10 font-black">+</button>
+                        <button type="button" aria-label={`One more ${line.itemName}`} onClick={() => setAskLine(i, { qty: Number(line.qty || 0) + 1 })} className="px-3 py-1 text-fg/80 hover:bg-white/10 font-black">+</button>
                       </div>
                       <input value={line.note || ''} onChange={e => setAskLine(i, { note: e.target.value })} placeholder="Note" aria-label={`Note for ${line.itemName}`}
                         className="w-32 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs text-fg outline-none focus:border-brand" />
@@ -1315,33 +1315,33 @@ export default function HubTab({ ctx }) {
                 <div className="min-w-0">
                   <p className="text-fg font-bold text-sm">
                     {r.fromSlug === info?.tenant ? 'To' : 'From'} <span className="text-brand-text">{otherName}</span>
-                    <span className={`ml-2 text-[10px] font-black px-1.5 py-0.5 rounded uppercase ${negoStatusColor[r.status] || 'bg-white/10 text-fg/70'}`}>{r.status}</span>
-                    {r.round > 1 && <span className="ml-1.5 text-[10px] text-fg/65 font-bold uppercase">round {r.round}</span>}
+                    <span className={`ml-2 text-[10px] font-black px-2 py-1 rounded uppercase ${negoStatusColor[r.status] || 'bg-white/10 text-fg/70'}`}>{r.status}</span>
+                    {r.round > 1 && <span className="ml-2 text-[10px] text-fg/65 font-bold uppercase">round {r.round}</span>}
                   </p>
                   <p className="text-fg/70 text-[10px]">{iAmFiler ? 'You asked' : 'They asked'} · {r.requestedBy || 'someone'} · {formatDate(r.createdAt)}</p>
                 </div>
                 {actionable && (
-                  <div className="flex gap-1.5 shrink-0">
+                  <div className="flex gap-2 shrink-0">
                     {r.status === 'Pending' && !iAmFiler && (
                       <>
-                        <button onClick={() => actOnRequest(r._id, 'approve-as-is')} className={`${btn()} text-[10px] py-1.5 px-2.5 min-h-0`}>Approve As-Is</button>
-                        <button onClick={() => openCounter(r)} className={`${btn('ghost')} text-[10px] py-1.5 px-2.5 min-h-0`}>Counter</button>
-                        <button onClick={() => setDeclineTarget(r)} className={`${btn('red')} text-[10px] py-1.5 px-2.5 min-h-0`}>Decline</button>
+                        <button onClick={() => actOnRequest(r._id, 'approve-as-is')} className={`${btn()} text-[10px] py-2 px-3 min-h-0`}>Approve As-Is</button>
+                        <button onClick={() => openCounter(r)} className={`${btn('ghost')} text-[10px] py-2 px-3 min-h-0`}>Counter</button>
+                        <button onClick={() => setDeclineTarget(r)} className={`${btn('red')} text-[10px] py-2 px-3 min-h-0`}>Decline</button>
                       </>
                     )}
                     {r.status === 'Pending' && iAmFiler && (
-                      <button onClick={() => actOnRequest(r._id, 'cancel')} className={`${btn('ghost')} text-[10px] py-1.5 px-2.5 min-h-0`}>Withdraw</button>
+                      <button onClick={() => actOnRequest(r._id, 'cancel')} className={`${btn('ghost')} text-[10px] py-2 px-3 min-h-0`}>Withdraw</button>
                     )}
                     {r.status === 'CounterPending' && iAmFiler && (
                       <>
-                        <button onClick={() => actOnRequest(r._id, 'accept-counter')} className={`${btn()} text-[10px] py-1.5 px-2.5 min-h-0`}>Accept Counter</button>
-                        <button onClick={() => setDeclineTarget(r)} className={`${btn('red')} text-[10px] py-1.5 px-2.5 min-h-0`}>Decline</button>
+                        <button onClick={() => actOnRequest(r._id, 'accept-counter')} className={`${btn()} text-[10px] py-2 px-3 min-h-0`}>Accept Counter</button>
+                        <button onClick={() => setDeclineTarget(r)} className={`${btn('red')} text-[10px] py-2 px-3 min-h-0`}>Decline</button>
                       </>
                     )}
                     {r.status === 'AwaitingFinal' && !iAmFiler && (
                       <>
-                        <button onClick={() => actOnRequest(r._id, 'finalize')} className={`${btn()} text-[10px] py-1.5 px-2.5 min-h-0`}>Final Approve</button>
-                        <button onClick={() => setDeclineTarget(r)} className={`${btn('red')} text-[10px] py-1.5 px-2.5 min-h-0`}>Decline</button>
+                        <button onClick={() => actOnRequest(r._id, 'finalize')} className={`${btn()} text-[10px] py-2 px-3 min-h-0`}>Final Approve</button>
+                        <button onClick={() => setDeclineTarget(r)} className={`${btn('red')} text-[10px] py-2 px-3 min-h-0`}>Decline</button>
                       </>
                     )}
                   </div>
@@ -1356,14 +1356,14 @@ export default function HubTab({ ctx }) {
                 ))}
               </ul>
               {r.round > 1 && (
-                <p className="text-[10px] text-fg/65 mt-1.5 italic">
+                <p className="text-[10px] text-fg/65 mt-2 italic">
                   Originally asked: {r.originalLines.map(l => `${l.qty} ${l.unit} ${l.itemName}`).join(', ')}
                 </p>
               )}
               {r.history?.length > 1 && (
-                <details className="mt-1.5">
+                <details className="mt-2">
                   <summary className="text-[10px] text-fg/65 uppercase tracking-widest font-bold cursor-pointer hover:text-fg/75">History ({r.history.length})</summary>
-                  <ul className="mt-1 space-y-0.5">
+                  <ul className="mt-1 space-y-1">
                     {r.history.map((h, i) => (
                       <li key={i} className="text-[10px] text-fg/70">
                         <span className="font-bold text-fg/65">{h.action}</span> by {h.by || h.slug} {h.note && `- "${h.note}"`}
@@ -1381,7 +1381,7 @@ export default function HubTab({ ctx }) {
             <div className="flex items-center gap-2 mb-3">
               <RefreshCw size={16} className="text-brand-text" />
               <h3 className="text-fg font-black uppercase tracking-wider text-sm">Transfer Requests</h3>
-              {needsMe.length > 0 && <span className="text-[10px] font-black uppercase bg-brand/20 text-brand-text px-2 py-0.5 rounded-full">{needsMe.length} need{needsMe.length === 1 ? 's' : ''} you</span>}
+              {needsMe.length > 0 && <span className="text-[10px] font-black uppercase bg-brand/20 text-brand-text px-2 py-1 rounded-full">{needsMe.length} need{needsMe.length === 1 ? 's' : ''} you</span>}
             </div>
 
             {needsMe.length > 0 && (
@@ -1525,7 +1525,7 @@ export default function HubTab({ ctx }) {
                         <td className="py-2 text-fg/70 text-xs whitespace-nowrap">{formatDate(sh.date)}</td>
                         <td className="py-2 text-fg/75 text-xs font-mono whitespace-nowrap">{sh.ref}</td>
                         <td className="py-2">
-                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${sh.direction === 'outbound' ? 'bg-blue-500/15 text-info' : 'bg-purple-500/15 text-special'}`}>
+                          <span className={`text-[10px] font-bold px-2 py-1 rounded ${sh.direction === 'outbound' ? 'bg-blue-500/15 text-info' : 'bg-purple-500/15 text-special'}`}>
                             {sh.direction === 'outbound' ? '↑ OUT' : '↓ IN'}
                           </span>
                         </td>
@@ -1570,17 +1570,17 @@ export default function HubTab({ ctx }) {
                       {open && sh.lines.map(t => (
                         <tr key={t._id} className="border-b border-white/5 bg-white/[0.02]">
                           <td />
-                          <td className="py-1.5 text-fg/60 text-[11px] font-mono" colSpan={2}>{t.reference}</td>
-                          <td className="py-1.5 text-fg/60 text-[11px]">{t.itemCode || ''}</td>
-                          <td className="py-1.5 text-fg font-bold text-xs" colSpan={2}>{t.itemName}{t.note ? <span className="block text-fg/60 font-normal text-[11px]">{t.note}</span> : null}</td>
-                          <td className="py-1.5 text-right text-fg tabular-nums text-xs">
+                          <td className="py-2 text-fg/60 text-[11px] font-mono" colSpan={2}>{t.reference}</td>
+                          <td className="py-2 text-fg/60 text-[11px]">{t.itemCode || ''}</td>
+                          <td className="py-2 text-fg font-bold text-xs" colSpan={2}>{t.itemName}{t.note ? <span className="block text-fg/60 font-normal text-[11px]">{t.note}</span> : null}</td>
+                          <td className="py-2 text-right text-fg tabular-nums text-xs">
                             <span className="font-bold">{displayQty(t)}</span>
                             <span className="block text-fg/60 text-[11px]">{peso ? peso(lineValue(t)) : lineValue(t).toFixed(2)}</span>
                           </td>
-                          <td className="py-1.5 pl-3">
+                          <td className="py-2 pl-3">
                             <span className={`text-[10px] font-black px-2 py-1 rounded ${statusColor[t.status] || 'bg-white/10 text-fg/70'}`}>{t.status}</span>
                           </td>
-                          <td className="py-1.5 text-right">
+                          <td className="py-2 text-right">
                             {t.direction === 'inbound' && t.status === 'Pending' && (
                               <div className="flex gap-1 justify-end">
                                 <button onClick={() => openAccept(t)} className="text-[10px] font-bold uppercase px-2 py-1 rounded bg-accent/15 text-brand-text hover:bg-accent/25 min-h-[28px]">Accept</button>
@@ -1662,7 +1662,7 @@ export default function HubTab({ ctx }) {
 
             <div className="space-y-2 mb-3">
               {counterLines.map((l, i) => (
-                <div key={i} className="flex items-center gap-2 bg-page-bg border border-white/8 rounded-xl p-2.5">
+                <div key={i} className="flex items-center gap-2 bg-page-bg border border-white/8 rounded-xl p-3">
                   <div className="flex-1 min-w-0">
                     <p className="text-fg font-bold text-sm truncate" title={String((l.itemName) ?? '')}>{l.itemName}</p>
                     {l.note && <p className="text-fg/65 text-[10px] italic truncate">{l.note}</p>}
@@ -1670,7 +1670,7 @@ export default function HubTab({ ctx }) {
                   <input
                     type="number" min="0" step="any" value={l.qty}
                     onChange={e => updateCounterQty(i, e.target.value)}
-                    className="w-24 bg-page-bg border border-white/10 rounded-lg px-2 py-1.5 text-fg text-sm text-right outline-none focus:border-accent"
+                    className="w-24 bg-page-bg border border-white/10 rounded-lg px-2 py-2 text-fg text-sm text-right outline-none focus:border-accent"
                   />
                   <span className="text-fg/70 text-xs w-10">{l.unit}</span>
                   <button onClick={() => removeCounterLine(i)} className="text-danger text-[10px] font-bold uppercase px-1">✕</button>
