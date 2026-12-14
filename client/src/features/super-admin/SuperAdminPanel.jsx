@@ -84,7 +84,7 @@ const UserCard = memo(({ user, isSelected, onSelect, onEdit, onDelete }) => {
         <p className="text-xs text-fg/70 font-mono">{user.userCode}</p>
       </div>
 
-      <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full border flex-shrink-0
+      <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border flex-shrink-0
         ${meta.bg} ${meta.text} ${meta.border}`}>
         {meta.label}
       </span>
@@ -140,7 +140,7 @@ function SidebarNav({ items = NAV_ITEMS, activeSection, onSectionChange, onPOS, 
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-black text-fg text-xs uppercase tracking-widest leading-none">Command</p>
-            <p className="font-black text-brand-text text-xs uppercase tracking-widest leading-none mt-0.5">Center</p>
+            <p className="font-black text-brand-text text-xs uppercase tracking-widest leading-none mt-1">Center</p>
           </div>
           {onClose && (
             <button onClick={onClose} className="p-1 rounded text-fg/65 hover:text-fg transition" aria-label="Close menu">
@@ -150,7 +150,7 @@ function SidebarNav({ items = NAV_ITEMS, activeSection, onSectionChange, onPOS, 
         </div>
       </div>
 
-      <nav className="flex-1 p-3 space-y-0.5">
+      <nav className="flex-1 p-3 space-y-1">
         {items.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -166,7 +166,7 @@ function SidebarNav({ items = NAV_ITEMS, activeSection, onSectionChange, onPOS, 
         ))}
       </nav>
 
-      <div className="p-3 border-t border-white/5 space-y-0.5">
+      <div className="p-3 border-t border-white/5 space-y-1">
         <button
           onClick={onPOS}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-fg/70 hover:text-fg hover:bg-white/5 transition font-bold text-sm"
@@ -953,7 +953,7 @@ export default function SuperAdminPanel() {
 
           {loginError && (
             <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3 mb-5">
-              <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
+              <AlertCircle size={14} className="flex-shrink-0 mt-1" />
               <span>{loginError}</span>
             </div>
           )}
@@ -1097,12 +1097,12 @@ export default function SuperAdminPanel() {
             <p className="text-fg/80 text-[10px] font-bold uppercase tracking-[0.2em]">
               Management &rsaquo; {sectionLabel}
             </p>
-            <h1 className="text-xl font-black text-fg mt-0.5">{sectionLabel}</h1>
+            <h1 className="text-xl font-black text-fg mt-1">{sectionLabel}</h1>
           </div>
           {activeSection === 'users' && (
             <button
               onClick={openCreateModal}
-              className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-4 py-2.5 rounded-xl transition shadow-lg shadow-brand/20 text-sm flex-shrink-0"
+              className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-4 py-3 rounded-xl transition shadow-lg shadow-brand/20 text-sm flex-shrink-0"
             >
               <Plus size={16} />
               New User
@@ -1111,7 +1111,7 @@ export default function SuperAdminPanel() {
           {activeSection === 'clients' && (
             <button
               onClick={openClientCreate}
-              className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-4 py-2.5 rounded-xl transition shadow-lg shadow-brand/20 text-sm flex-shrink-0"
+              className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-4 py-3 rounded-xl transition shadow-lg shadow-brand/20 text-sm flex-shrink-0"
             >
               <Plus size={16} />
               New Client
@@ -1135,13 +1135,13 @@ export default function SuperAdminPanel() {
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70
-                    pl-10 pr-4 py-2.5 rounded-xl outline-none transition text-sm"
+                    pl-10 pr-4 py-3 rounded-xl outline-none transition text-sm"
                 />
               </div>
               <select
                 value={filterRole}
                 onChange={e => setFilterRole(e.target.value)}
-                className="bg-white/5 border border-white/10 focus:border-brand text-fg px-4 py-2.5 rounded-xl outline-none text-sm font-medium"
+                className="bg-white/5 border border-white/10 focus:border-brand text-fg px-4 py-3 rounded-xl outline-none text-sm font-medium"
               >
                 <option className="bg-surface text-fg" value="All">All Roles</option>
                 <option className="bg-surface text-fg" value="superadmin">Superadmin</option>
@@ -1214,7 +1214,7 @@ export default function SuperAdminPanel() {
             {clients.length > 0 && (
               <input type="search" value={clientSearch} onChange={e => setClientSearch(e.target.value)}
                 placeholder="Search client accounts - name, code or username" aria-label="Search client accounts"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-fg placeholder:text-fg/50 outline-none focus:border-brand/60" />
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-fg placeholder:text-fg/50 outline-none focus:border-brand/60" />
             )}
             {clientsLoading
               ? Array.from({ length: 4 }).map((_, i) => <SkeletonRow key={i} />)
@@ -1295,7 +1295,7 @@ export default function SuperAdminPanel() {
                 placeholder="Role name (e.g. Barista, Bookkeeper)"
                 value={roleForm.name}
                 onChange={e => setRoleForm(f => ({ ...f, name: e.target.value }))}
-                className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-2.5 rounded-xl outline-none transition text-sm mb-4"
+                className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm mb-4"
               />
 
               <p className="text-[10px] font-bold text-fg/80 uppercase tracking-widest mb-2">What this role can do</p>
@@ -1315,7 +1315,7 @@ export default function SuperAdminPanel() {
                 <button
                   type="submit"
                   disabled={roleLoading || !roleForm.name.trim()}
-                  className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-5 py-2.5 rounded-xl transition disabled:opacity-50 text-sm"
+                  className="flex items-center gap-2 bg-brand hover:bg-brand-dark text-on-brand font-bold px-5 py-3 rounded-xl transition disabled:opacity-50 text-sm"
                 >
                   {roleLoading ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                   {roleForm.id ? 'Save Role' : 'Add Role'}
@@ -1333,12 +1333,12 @@ export default function SuperAdminPanel() {
                       <span className="font-bold text-fg text-sm">{r.name}</span>
                       <span className="text-fg/65 text-xs">{r.permissions.length} permissions</span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/5 text-fg/70 border border-white/10 px-2 py-0.5 rounded-full">Built-in</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-white/5 text-fg/70 border border-white/10 px-2 py-1 rounded-full">Built-in</span>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 mt-2.5 pl-6">
+                  <div className="flex flex-wrap gap-2 mt-3 pl-6">
                     {r.permissions.map(k => {
                       const meta = permCatalog.find(p => p.key === k);
-                      return <span key={k} className="text-[10px] font-bold bg-white/5 border border-white/10 text-fg/75 px-2 py-0.5 rounded-full">{meta ? meta.label : k}</span>;
+                      return <span key={k} className="text-[10px] font-bold bg-white/5 border border-white/10 text-fg/75 px-2 py-1 rounded-full">{meta ? meta.label : k}</span>;
                     })}
                   </div>
                 </div>
@@ -1363,14 +1363,14 @@ export default function SuperAdminPanel() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => editRole(r)}
-                        className="p-1.5 rounded-lg text-fg/70 hover:text-fg hover:bg-white/10 transition"
+                        className="p-2 rounded-lg text-fg/70 hover:text-fg hover:bg-white/10 transition"
                         aria-label={`Edit ${r.name} role`}
                       >
                         <Edit2 size={14} />
                       </button>
                       <button
                         onClick={() => handleDeleteRole(r._id, r.name)}
-                        className="p-1.5 rounded-lg text-danger hover:bg-red-500/10 transition"
+                        className="p-2 rounded-lg text-danger hover:bg-red-500/10 transition"
                         aria-label={`Delete ${r.name} role`}
                       >
                         <Trash2 size={14} />
@@ -1378,10 +1378,10 @@ export default function SuperAdminPanel() {
                     </div>
                   </div>
                   {r.permissions?.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2.5 pl-6">
+                    <div className="flex flex-wrap gap-2 mt-3 pl-6">
                       {r.permissions.map(k => {
                         const meta = permCatalog.find(p => p.key === k);
-                        return <span key={k} className="text-[10px] font-bold bg-brand/10 border border-brand/25 text-brand-text px-2 py-0.5 rounded-full">{meta ? meta.label : k}</span>;
+                        return <span key={k} className="text-[10px] font-bold bg-brand/10 border border-brand/25 text-brand-text px-2 py-1 rounded-full">{meta ? meta.label : k}</span>;
                       })}
                     </div>
                   )}
@@ -1403,7 +1403,7 @@ export default function SuperAdminPanel() {
           <select
             value={batchRole}
             onChange={e => setBatchRole(e.target.value)}
-            className="bg-white/10 border border-white/10 text-fg text-sm px-3 py-1.5 rounded-lg outline-none"
+            className="bg-white/10 border border-white/10 text-fg text-sm px-3 py-2 rounded-lg outline-none"
           >
             <option className="bg-surface text-fg" value="">Change role…</option>
             <option className="bg-surface text-fg" value="Admin">Admin</option>
@@ -1413,7 +1413,7 @@ export default function SuperAdminPanel() {
           <button
             onClick={handleBatchChangeRole}
             disabled={!batchRole || batchLoading}
-            className="flex items-center gap-1.5 bg-brand/20 hover:bg-brand/30 text-brand-text font-bold px-3 py-1.5 rounded-lg text-sm transition disabled:opacity-40"
+            className="flex items-center gap-2 bg-brand/20 hover:bg-brand/30 text-brand-text font-bold px-3 py-2 rounded-lg text-sm transition disabled:opacity-40"
           >
             {batchLoading ? <Loader2 size={14} className="animate-spin" /> : <UserCheck size={14} />}
             Apply
@@ -1421,7 +1421,7 @@ export default function SuperAdminPanel() {
           <button
             onClick={handleBatchDelete}
             disabled={batchLoading}
-            className="flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 text-danger font-bold px-3 py-1.5 rounded-lg text-sm transition disabled:opacity-40"
+            className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-danger font-bold px-3 py-2 rounded-lg text-sm transition disabled:opacity-40"
           >
             <Trash2 size={14} />
             Revoke
@@ -1458,7 +1458,7 @@ export default function SuperAdminPanel() {
                 <p className="text-fg/75 text-xs mt-1">What this branch is holding, and what is growing.</p>
               </div>
               <button onClick={fetchStorage} disabled={storageBusy}
-                className="border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-40">
+                className="border border-white/15 text-fg/70 hover:text-fg hover:bg-white/5 px-3 py-2 rounded-lg font-bold text-[10px] uppercase tracking-wider transition disabled:opacity-40">
                 {storageBusy ? 'Reading…' : storage ? 'Refresh' : 'Load'}
               </button>
             </div>
@@ -1472,9 +1472,9 @@ export default function SuperAdminPanel() {
                     ['Growing /year', fmtBytes(storage.growth.projectedBytesPerYear)],
                     ['Fastest growing', storage.growth.fastestGrowing || '-'],
                   ].map(([label, val]) => (
-                    <div key={label} className="bg-page-bg border border-white/10 rounded-lg p-2.5">
+                    <div key={label} className="bg-page-bg border border-white/10 rounded-lg p-3">
                       <p className="text-[10px] font-black uppercase tracking-widest text-fg/70">{label}</p>
-                      <p className="text-sm font-black text-fg mt-0.5 truncate" title={String(val)}>{val}</p>
+                      <p className="text-sm font-black text-fg mt-1 truncate" title={String(val)}>{val}</p>
                     </div>
                   ))}
                 </div>
@@ -1534,12 +1534,12 @@ export default function SuperAdminPanel() {
             </p>
             <div className="flex flex-wrap gap-2">
               <button onClick={openPurgeModal}
-                className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-danger font-bold text-sm px-4 py-2.5 rounded-lg transition">
+                className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-danger font-bold text-sm px-4 py-3 rounded-lg transition">
                 <Trash2 size={14} /> Purge Data
               </button>
               <button onClick={() => { setRewireModal({ open: true, busy: false, error: '', result: null }); }}
                 title="Re-link any recipe ingredient whose linked inventory item was deleted and recreated (e.g. after a purge) - safe to run anytime"
-                className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/20 text-fg/70 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-lg transition">
+                className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/20 text-fg/70 hover:text-fg font-bold text-sm px-4 py-3 rounded-lg transition">
                 <RefreshCw size={14} /> Rewire Recipe Links
               </button>
             </div>
@@ -1557,7 +1557,7 @@ export default function SuperAdminPanel() {
             </p>
             {!archivedProducts ? (
               <button onClick={checkArchivedProducts} disabled={archivedLoading}
-                className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/20 text-fg/70 hover:text-fg font-bold text-sm px-4 py-2.5 rounded-lg transition disabled:opacity-50">
+                className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/20 text-fg/70 hover:text-fg font-bold text-sm px-4 py-3 rounded-lg transition disabled:opacity-50">
                 {archivedLoading ? 'Checking…' : 'Check Archived Products'}
               </button>
             ) : archivedProducts.count === 0 ? (
@@ -1568,7 +1568,7 @@ export default function SuperAdminPanel() {
                   {archivedProducts.count} archived product(s) · ~{fmtBytes(archivedProducts.totalImageBytes)} of image data
                 </p>
                 <button onClick={deleteArchivedProductsForever} disabled={archivedDeleting}
-                  className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-danger font-bold text-sm px-4 py-2.5 rounded-lg transition disabled:opacity-50">
+                  className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-danger font-bold text-sm px-4 py-3 rounded-lg transition disabled:opacity-50">
                   <Trash2 size={14} /> {archivedDeleting ? 'Deleting…' : 'Delete Forever'}
                 </button>
               </div>
@@ -1607,7 +1607,7 @@ export default function SuperAdminPanel() {
                 </p>
                 <p className="text-fg/70 text-xs">Reloading clears every screen's cached data (P&L, Trial Balance, Balance Sheet, Transfers, Analytics, etc.) so they show the fresh, purged state instead of what was loaded before the purge ran.</p>
                 <button onClick={() => window.location.reload()}
-                  className="w-full bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm py-2.5 rounded-lg transition">Done - Reload App</button>
+                  className="w-full bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm py-3 rounded-lg transition">Done - Reload App</button>
               </div>
             ) : (
               <div className="p-6 space-y-4">
@@ -1616,16 +1616,16 @@ export default function SuperAdminPanel() {
                   never touched here regardless of what's selected below. <span className="text-danger font-bold">This cannot be undone.</span>
                 </p>
                 <div>
-                  <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1.5">What to delete</label>
-                  <div className="space-y-1.5 max-h-[36vh] overflow-y-auto pr-1">
+                  <label className="text-[10px] text-fg/70 font-bold uppercase block mb-2">What to delete</label>
+                  <div className="space-y-2 max-h-[36vh] overflow-y-auto pr-1">
                     {purgeCategories.map(c => {
                       const checked = purgeSelected.has(c.key);
                       return (
-                        <label key={c.key} className={`flex items-start gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition ${checked ? (c.key === 'menu' ? 'bg-amber-500/10 border-amber-500/40' : 'bg-red-500/10 border-red-500/30') : 'bg-page-bg border-white/10'}`}>
-                          <input type="checkbox" checked={checked} onChange={() => togglePurgeCategory(c.key)} className="accent-red-500 w-4 h-4 mt-0.5 shrink-0" />
+                        <label key={c.key} className={`flex items-start gap-3 px-3 py-2 rounded-lg border cursor-pointer transition ${checked ? (c.key === 'menu' ? 'bg-amber-500/10 border-amber-500/40' : 'bg-red-500/10 border-red-500/30') : 'bg-page-bg border-white/10'}`}>
+                          <input type="checkbox" checked={checked} onChange={() => togglePurgeCategory(c.key)} className="accent-red-500 w-4 h-4 mt-1 shrink-0" />
                           <span className="text-sm font-bold text-fg">
                             {c.label}
-                            {c.key === 'menu' && <span className="block text-[10px] font-bold text-warning normal-case mt-0.5">Off by default - only check this if you really want to wipe the menu itself, not just its sales history.</span>}
+                            {c.key === 'menu' && <span className="block text-[10px] font-bold text-warning normal-case mt-1">Off by default - only check this if you really want to wipe the menu itself, not just its sales history.</span>}
                           </span>
                         </label>
                       );
@@ -1635,9 +1635,9 @@ export default function SuperAdminPanel() {
                 <div>
                   <label className="text-[10px] text-fg/70 font-bold uppercase block mb-1">Type PURGE to confirm</label>
                   <input autoFocus type="text" value={purgeModal.phrase} onChange={e => setPurgeModal(m => ({ ...m, phrase: e.target.value, error: '' }))}
-                    className="w-full bg-page-bg border border-red-500/30 rounded-lg px-3 py-2.5 text-fg font-mono font-bold outline-none focus:border-red-500/60 tracking-widest"
+                    className="w-full bg-page-bg border border-red-500/30 rounded-lg px-3 py-3 text-fg font-mono font-bold outline-none focus:border-red-500/60 tracking-widest"
                     placeholder="PURGE" />
-                  {purgeModal.error && <p className="text-danger text-xs mt-1.5 font-bold">{purgeModal.error}</p>}
+                  {purgeModal.error && <p className="text-danger text-xs mt-2 font-bold">{purgeModal.error}</p>}
                 </div>
                 <div className="flex justify-end gap-2">
                   <button onClick={() => setPurgeModal({ open: false, phrase: '', busy: false, error: '', result: null })} disabled={purgeModal.busy}
@@ -1679,12 +1679,12 @@ export default function SuperAdminPanel() {
                 </div>
                 {rewireModal.result.unresolved?.length > 0 && (
                   <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
-                    <p className="text-[10px] text-warning font-bold uppercase tracking-widest mb-1.5">Couldn't resolve (no matching inventory item by name)</p>
+                    <p className="text-[10px] text-warning font-bold uppercase tracking-widest mb-2">Couldn't resolve (no matching inventory item by name)</p>
                     <p className="text-fg/70 text-xs">{rewireModal.result.unresolved.join(', ')}</p>
                   </div>
                 )}
                 <button onClick={() => setRewireModal({ open: false, busy: false, error: '', result: null })}
-                  className="w-full bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm py-2.5 rounded-lg transition">Done</button>
+                  className="w-full bg-brand hover:bg-brand/90 text-on-brand font-bold text-sm py-3 rounded-lg transition">Done</button>
               </div>
             ) : (
               <div className="p-6 space-y-4">
@@ -1720,7 +1720,7 @@ export default function SuperAdminPanel() {
                 <h2 className="font-black text-fg text-lg">
                   {modal.mode === 'create' ? 'New User' : 'Edit User'}
                 </h2>
-                <p className="text-fg/70 text-xs mt-0.5">
+                <p className="text-fg/70 text-xs mt-1">
                   {modal.mode === 'create' ? 'Create a new staff account.' : `Editing ${modal.user?.name}`}
                 </p>
               </div>
@@ -1736,14 +1736,14 @@ export default function SuperAdminPanel() {
             <form onSubmit={handleSubmitModal} className="p-6 space-y-4">
               {formErrors.general && (
                 <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3">
-                  <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
+                  <AlertCircle size={14} className="flex-shrink-0 mt-1" />
                   <span>{formErrors.general}</span>
                 </div>
               )}
 
               {/* Name field */}
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                   Employee Name
                 </label>
                 <input
@@ -1756,7 +1756,7 @@ export default function SuperAdminPanel() {
                     ${formErrors.name ? 'border-red-500/60' : 'border-white/10 focus:border-brand'}`}
                 />
                 {formErrors.name && (
-                  <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5">
+                  <p className="flex items-center gap-2 text-danger text-xs mt-2">
                     <AlertCircle size={12} />{formErrors.name}
                   </p>
                 )}
@@ -1764,7 +1764,7 @@ export default function SuperAdminPanel() {
 
               {/* Password field */}
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                   {modal.mode === 'edit' ? 'New Password (leave blank to keep)' : 'Password / PIN'}
                 </label>
                 <div className="relative">
@@ -1786,7 +1786,7 @@ export default function SuperAdminPanel() {
                   </button>
                 </div>
                 {formErrors.password && (
-                  <p className="flex items-center gap-1.5 text-danger text-xs mt-1.5">
+                  <p className="flex items-center gap-2 text-danger text-xs mt-2">
                     <AlertCircle size={12} />{formErrors.password}
                   </p>
                 )}
@@ -1794,7 +1794,7 @@ export default function SuperAdminPanel() {
 
               {/* Role field */}
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                   Access Level
                 </label>
                 <select
@@ -1811,7 +1811,7 @@ export default function SuperAdminPanel() {
               {/* Commission rate - on a new account too, so a seller starts earning from their first sale */}
               {(
                 <div>
-                  <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                  <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                     Commission Rate (%)
                   </label>
                   <input
@@ -1821,12 +1821,12 @@ export default function SuperAdminPanel() {
                     placeholder="0"
                     className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm"
                   />
-                  <p className="text-[10px] text-fg/65 mt-1.5">Percent of this person's sales, shown on the Commissions report. Product, category and tier rates are in Reports › Commissions.</p>
+                  <p className="text-[10px] text-fg/65 mt-2">Percent of this person's sales, shown on the Commissions report. Product, category and tier rates are in Reports › Commissions.</p>
                 </div>
               )}
               {modal.mode === 'edit' && (
                 <div>
-                  <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                  <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                     Daily Rate (₱)
                   </label>
                   <input
@@ -1836,7 +1836,7 @@ export default function SuperAdminPanel() {
                     placeholder="0.00"
                     className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm"
                   />
-                  <p className="text-[10px] text-fg/65 mt-1.5">Pay per working day. Payroll's "Fill from timesheet" multiplies it by days worked and paid leave, plus overtime at 125%.</p>
+                  <p className="text-[10px] text-fg/65 mt-2">Pay per working day. Payroll's "Fill from timesheet" multiplies it by days worked and paid leave, plus overtime at 125%.</p>
                 </div>
               )}
 
@@ -1845,7 +1845,7 @@ export default function SuperAdminPanel() {
                   what that person may do. */}
               {modal.mode === 'edit' && (
                 <div>
-                  <label htmlFor="staff-pin" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                  <label htmlFor="staff-pin" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                     Register PIN {form.hasPin && <span className="text-[10px] text-success normal-case tracking-normal">- one is set</span>}
                   </label>
                   <input id="staff-pin" type="text" inputMode="numeric" pattern="\d*" maxLength={6}
@@ -1853,7 +1853,7 @@ export default function SuperAdminPanel() {
                     onChange={e => handleFormChange('pin', e.target.value.replace(/\D/g, ''))}
                     placeholder={form.hasPin ? 'Leave blank to keep the current PIN' : '4 to 6 digits'}
                     className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm tracking-[0.3em] font-black" />
-                  <p className="text-[10px] text-fg/65 mt-1.5">
+                  <p className="text-[10px] text-fg/65 mt-2">
                     Lets this person take the register on a shared tablet without a password, so their sales and clock-ins carry their own name. Must be different from everyone else&apos;s.
                   </p>
                 </div>
@@ -1864,9 +1864,9 @@ export default function SuperAdminPanel() {
                   is usually created before HR has the paperwork. */}
               {modal.mode === 'edit' && (
                 <div>
-                  <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Payroll & statutory numbers</label>
-                  <label className="flex items-start gap-2.5 mb-2 cursor-pointer">
-                    <input type="checkbox" checked={!!form.isEmployee} onChange={e => handleFormChange('isEmployee', e.target.checked)} className="mt-0.5 w-4 h-4" />
+                  <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Payroll & statutory numbers</label>
+                  <label className="flex items-start gap-3 mb-2 cursor-pointer">
+                    <input type="checkbox" checked={!!form.isEmployee} onChange={e => handleFormChange('isEmployee', e.target.checked)} className="mt-1 w-4 h-4" />
                     <span>
                       <span className="block text-sm font-bold text-fg">Employee (on payroll)</span>
                       <span className="block text-[10px] text-fg/65">Payroll offers this person by name, with their rate and the numbers below. Leave off for owners and logins that are not paid staff.</span>
@@ -1884,19 +1884,19 @@ export default function SuperAdminPanel() {
                         <label htmlFor={`staff-${key}`} className="text-[10px] font-bold text-fg/65 block mb-1">{label}</label>
                         <input id={`staff-${key}`} type="text" value={form[key] || ''}
                           onChange={e => handleFormChange(key, e.target.value)} placeholder={placeholder}
-                          className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-2.5 rounded-xl outline-none transition text-sm" />
+                          className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-3 py-3 rounded-xl outline-none transition text-sm" />
                       </div>
                     ))}
                   </div>
-                  <p className="text-[10px] text-fg/65 mt-1.5">Copied onto each payroll run when it is created, and printed on the payslip. Leave blank if the paperwork is not in yet.</p>
+                  <p className="text-[10px] text-fg/65 mt-2">Copied onto each payroll run when it is created, and printed on the payslip. Leave blank if the paperwork is not in yet.</p>
                 </div>
               )}
 
               {/* Granular permissions - override the role defaults per user */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center justify-between mb-2">
                   <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest">Permissions</label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-fg/75 hover:text-fg/80 text-xs font-bold transition">
+                  <label className="flex items-center gap-2 cursor-pointer text-fg/75 hover:text-fg/80 text-xs font-bold transition">
                     <input type="checkbox" checked={form.customPerms} onChange={e => handleFormChange('customPerms', e.target.checked)} className="accent-brand" />
                     Customize
                   </label>
@@ -1954,7 +1954,7 @@ export default function SuperAdminPanel() {
               </div>
               <div>
                 <h2 className="font-black text-fg">Remove User?</h2>
-                <p className="text-fg/70 text-xs mt-0.5">{confirmDelete.user?.name}</p>
+                <p className="text-fg/70 text-xs mt-1">{confirmDelete.user?.name}</p>
               </div>
             </div>
             <p className="text-fg/70 text-sm mb-6 pl-[52px]">
@@ -1991,7 +1991,7 @@ export default function SuperAdminPanel() {
                 <h2 className="font-black text-fg text-lg">
                   {clientModal.mode === 'create' ? 'New Client Account' : 'Edit Client'}
                 </h2>
-                <p className="text-fg/70 text-xs mt-0.5">
+                <p className="text-fg/70 text-xs mt-1">
                   {clientModal.mode === 'create' ? 'Pre-register a client for logistics ordering.' : `Editing ${clientModal.client?.name}`}
                 </p>
               </div>
@@ -2003,13 +2003,13 @@ export default function SuperAdminPanel() {
             <form onSubmit={handleClientSubmit} className="p-6 space-y-4 overflow-y-auto custom-scrollbar">
               {clientFormError && (
                 <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/30 text-danger text-sm rounded-xl px-4 py-3">
-                  <AlertCircle size={14} className="flex-shrink-0 mt-0.5" />
+                  <AlertCircle size={14} className="flex-shrink-0 mt-1" />
                   <span>{clientFormError}</span>
                 </div>
               )}
 
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Client / Company Name</label>
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Client / Company Name</label>
                 <input
                   type="text"
                   value={clientForm.name}
@@ -2021,7 +2021,7 @@ export default function SuperAdminPanel() {
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Username</label>
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Username</label>
                 <input
                   type="text"
                   value={clientForm.username}
@@ -2033,7 +2033,7 @@ export default function SuperAdminPanel() {
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">
                   {clientModal.mode === 'edit' ? 'New Password (leave blank to keep)' : 'Password'}
                 </label>
                 <div className="relative">
@@ -2056,7 +2056,7 @@ export default function SuperAdminPanel() {
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Default Payment Method</label>
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Default Payment Method</label>
                 <select
                   value={clientForm.paymentMethod}
                   onChange={e => setClientForm(f => ({ ...f, paymentMethod: e.target.value }))}
@@ -2070,7 +2070,7 @@ export default function SuperAdminPanel() {
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Credit Limit (₱)</label>
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Credit Limit (₱)</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -2079,14 +2079,14 @@ export default function SuperAdminPanel() {
                   placeholder="Leave blank for no limit"
                   className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm tabular-nums"
                 />
-                <p className="text-[10px] text-fg/65 mt-1.5 leading-relaxed">
+                <p className="text-[10px] text-fg/65 mt-2 leading-relaxed">
                   Blank = no limit for this client. <span className="text-fg/75 font-bold">0 = cash only</span> (blocks all on-account orders).
                   Whether limits apply at all is set in Settings &rarr; Credit Limits.
                 </p>
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Payment Terms (days)</label>
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Payment Terms (days)</label>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -2095,7 +2095,7 @@ export default function SuperAdminPanel() {
                   placeholder="e.g. 7, 15, 30"
                   className="w-full bg-white/5 border border-white/10 focus:border-brand text-fg placeholder-fg/70 px-4 py-3 rounded-xl outline-none transition text-sm tabular-nums"
                 />
-                <p className="text-[10px] text-fg/65 mt-1.5 leading-relaxed">
+                <p className="text-[10px] text-fg/65 mt-2 leading-relaxed">
                   Days an on-account (utang) sale has before it turns <span className="text-fg/75 font-bold">overdue</span>. Blank = no terms. 0 = due on receipt.
                   Captured onto each order when it completes, so later changes here don&rsquo;t move existing due dates.
                 </p>
@@ -2105,16 +2105,16 @@ export default function SuperAdminPanel() {
                   with freight, anything priced per job. Off by default, because
                   a regular buying at their tier price should not have to wait
                   for a human. */}
-              <label className="flex items-start gap-2.5 cursor-pointer">
+              <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={!!clientForm.requiresQuote}
                   onChange={e => setClientForm(f => ({ ...f, requiresQuote: e.target.checked }))}
-                  className="mt-0.5"
+                  className="mt-1"
                 />
                 <span className="min-w-0">
                   <span className="block text-[11px] font-bold text-fg">Quote before ordering</span>
-                  <span className="block text-[10px] text-fg/70 leading-relaxed mt-0.5">
+                  <span className="block text-[10px] text-fg/70 leading-relaxed mt-1">
                     Their portal asks for a price instead of placing an order. Nothing is committed
                     until you have priced it and they have accepted.
                   </span>
@@ -2124,23 +2124,23 @@ export default function SuperAdminPanel() {
               {/* A VAT-registered BUYER cannot claim the VAT they pay us unless
                   their invoice carries their registered name, TIN and address.
                   Off by default - most customers are not registered. */}
-              <label className="flex items-start gap-2.5 cursor-pointer">
+              <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={!!clientForm.isVatRegistered}
                   onChange={e => setClientForm(f => ({ ...f, isVatRegistered: e.target.checked }))}
-                  className="mt-0.5"
+                  className="mt-1"
                 />
                 <span className="min-w-0">
                   <span className="block text-[11px] font-bold text-fg">VAT-registered customer</span>
-                  <span className="block text-[10px] text-fg/70 leading-relaxed mt-0.5">
+                  <span className="block text-[10px] text-fg/70 leading-relaxed mt-1">
                     Their invoices are made out to the registered details below, so they can claim the VAT.
                   </span>
                 </span>
               </label>
 
               {clientForm.isVatRegistered && (
-                <div className="space-y-2.5 border-l-2 border-brand/30 pl-3">
+                <div className="space-y-3 border-l-2 border-brand/30 pl-3">
                   <div>
                     <label htmlFor="client-tin" className="text-[10px] font-bold text-fg/70 uppercase tracking-wider block mb-1">TIN</label>
                     <input id="client-tin" type="text" value={clientForm.tin}
@@ -2166,7 +2166,7 @@ export default function SuperAdminPanel() {
 
               {clientModal.mode === 'edit' && (
                 <div>
-                  <label htmlFor="client-rep" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Salesperson</label>
+                  <label htmlFor="client-rep" className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Salesperson</label>
                   <select id="client-rep" value={clientForm.assignedSalesperson}
                     onChange={e => setClientForm(f => ({ ...f, assignedSalesperson: e.target.value }))}
                     className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-fg outline-none focus:border-brand">
@@ -2179,7 +2179,7 @@ export default function SuperAdminPanel() {
               )}
 
               <div>
-                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-1.5">Price Tier</label>
+                <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest block mb-2">Price Tier</label>
                 {(() => {
                   // The form still stores segments as a comma string (that's what
                   // the submit handler splits), but assignment is by click so the
@@ -2217,7 +2217,7 @@ export default function SuperAdminPanel() {
                                 } ${t.isActive === false ? 'opacity-40' : ''}`}
                               >
                                 {t.name}
-                                {t.percent > 0 && <span className="ml-1.5 opacity-70 tabular-nums">{t.percent}%</span>}
+                                {t.percent > 0 && <span className="ml-2 opacity-70 tabular-nums">{t.percent}%</span>}
                               </button>
                             );
                           })}
@@ -2228,7 +2228,7 @@ export default function SuperAdminPanel() {
                           Unrecognised tag{orphans.length === 1 ? '' : 's'}: <span className="font-bold">{orphans.join(', ')}</span>. No tier matches, so no automatic rate applies. Click a tier above to replace, or create a matching tier.
                         </p>
                       )}
-                      <p className="text-[10px] text-fg/65 mt-1.5 leading-relaxed">
+                      <p className="text-[10px] text-fg/65 mt-2 leading-relaxed">
                         The tier&rsquo;s percent applies to every product this client buys. A product&rsquo;s
                         Segment Override (Products tab) can set a different rate for that one product.
                       </p>
@@ -2250,7 +2250,7 @@ export default function SuperAdminPanel() {
                   ) : !clientPricing || clientPricing.length === 0 ? (
                     <p className="text-[11px] text-fg/65 italic">No product-specific rates or volume breaks yet - set one on a product in the Products tab.</p>
                   ) : (
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       {clientPricing.map(p => (
                         <details key={p.productId} className="group bg-page-bg/40 border border-white/10 rounded-lg">
                           <summary className="flex items-center justify-between gap-2 px-3 py-2 cursor-pointer list-none">
@@ -2265,7 +2265,7 @@ export default function SuperAdminPanel() {
                             </span>
                           </summary>
                           {p.breaks.length > 0 && (
-                            <div className="px-3 pb-2 pt-0.5 space-y-0.5 border-t border-white/5 mt-0.5">
+                            <div className="px-3 pb-2 pt-1 space-y-1 border-t border-white/5 mt-1">
                               {p.breaks.map((b, i) => (
                                 <div key={i} className="flex items-center justify-between text-[11px]">
                                   <span className="text-fg/70">{b.minQty}+ units</span>
@@ -2302,14 +2302,14 @@ export default function SuperAdminPanel() {
                       Refund
                     </button>
                   ) : (
-                    <div className="mt-2 space-y-2 bg-page-bg/40 border border-white/10 rounded-lg p-2.5">
+                    <div className="mt-2 space-y-2 bg-page-bg/40 border border-white/10 rounded-lg p-3">
                       <div>
                         <label className="text-[10px] font-bold text-fg/70 uppercase tracking-widest">Amount</label>
                         <input
                           type="number" step="0.01" min="0"
                           value={clientCreditRefundForm.amount}
                           onChange={e => setClientCreditRefundForm(f => ({ ...f, amount: e.target.value }))}
-                          className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-fg text-xs focus:outline-none focus:border-brand/50"
+                          className="w-full mt-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-fg text-xs focus:outline-none focus:border-brand/50"
                         />
                       </div>
                       <div>
@@ -2319,21 +2319,21 @@ export default function SuperAdminPanel() {
                           value={clientCreditRefundForm.referenceNumber}
                           onChange={e => setClientCreditRefundForm(f => ({ ...f, referenceNumber: e.target.value }))}
                           placeholder="Optional"
-                          className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-fg text-xs focus:outline-none focus:border-brand/50"
+                          className="w-full mt-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-fg text-xs focus:outline-none focus:border-brand/50"
                         />
                       </div>
                       <div className="flex items-center gap-2 pt-1">
                         <button
                           type="button" disabled={clientCreditBusy}
                           onClick={submitClientCreditRefund}
-                          className="flex-1 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-page-bg text-xs font-bold transition disabled:opacity-50"
+                          className="flex-1 px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-page-bg text-xs font-bold transition disabled:opacity-50"
                         >
                           {clientCreditBusy ? 'Processing…' : 'Confirm Refund'}
                         </button>
                         <button
                           type="button" disabled={clientCreditBusy}
                           onClick={() => setClientCreditRefundForm(null)}
-                          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-fg/65 text-xs font-bold transition"
+                          className="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-fg/65 text-xs font-bold transition"
                         >
                           Cancel
                         </button>
@@ -2386,7 +2386,7 @@ export default function SuperAdminPanel() {
               </div>
               <div>
                 <h2 className="font-black text-fg">Reset Password</h2>
-                <p className="text-fg/70 text-xs mt-0.5">{resetPwModal.client?.name}</p>
+                <p className="text-fg/70 text-xs mt-1">{resetPwModal.client?.name}</p>
               </div>
             </div>
 
@@ -2420,12 +2420,12 @@ export default function SuperAdminPanel() {
                   will be generated for <span className="text-fg font-bold">@{resetPwModal.client?.username}</span>.
                 </p>
                 {resetPwModal.error && (
-                  <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-danger text-xs font-bold px-3 py-2.5 rounded-xl">
+                  <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-danger text-xs font-bold px-3 py-3 rounded-xl">
                     <AlertCircle size={14} className="flex-shrink-0" /> {resetPwModal.error}
                   </div>
                 )}
                 <div>
-                  <label className="text-xs font-bold text-fg/75 mb-1.5 block">Your Password</label>
+                  <label className="text-xs font-bold text-fg/75 mb-2 block">Your Password</label>
                   <input
                     type="password"
                     autoFocus
