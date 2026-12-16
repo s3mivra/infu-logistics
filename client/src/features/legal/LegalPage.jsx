@@ -34,7 +34,7 @@ function formatDate(iso) {
 function Section({ title, children }) {
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-black text-fg mb-2">{title}</h2>
+      <h2 className="text-lg font-black text-fg mb-2 whitespace-normal">{title}</h2>
       <div className="space-y-3 text-fg/80 text-sm leading-relaxed">{children}</div>
     </section>
   );

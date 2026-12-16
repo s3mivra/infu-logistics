@@ -915,7 +915,7 @@ export default function CustomerMenu() {
               {combos.filter(c => c.isActive !== false).map(c => (
                 <div key={c._id} onClick={() => addComboToCart(c)}
                   className="bg-brand/10 rounded-2xl overflow-hidden border border-brand/30 hover:border-brand/60 cursor-pointer active:scale-[0.97] transition-all p-4 flex flex-col">
-                  <h3 className="font-black text-fg text-sm leading-tight">{c.name}</h3>
+                  <h3 className="font-black text-fg text-sm leading-tight whitespace-normal break-words">{c.name}</h3>
                   {c.description && <p className="text-fg/70 text-xs mt-1 line-clamp-1">{c.description}</p>}
                   <p className="text-fg/65 text-[10px] mt-1 line-clamp-2">{(c.items||[]).map(i => `${i.quantity>1?i.quantity+'× ':''}${i.name}`).join(' + ')}</p>
                   <p className="text-brand-text font-black text-base mt-auto pt-2">₱{Number(c.price).toFixed(2)}</p>
@@ -1073,7 +1073,7 @@ export default function CustomerMenu() {
             {/* Modal header */}
             <div className="flex items-start justify-between p-5 border-b border-white/5 flex-shrink-0">
               <div className="flex-1">
-                <h3 className="text-xl font-black text-fg leading-tight">{selectedProduct.name}</h3>
+                <h3 className="text-xl font-black text-fg leading-tight whitespace-normal break-words">{selectedProduct.name}</h3>
                 {selectedProduct.description && <p className="text-fg/70 text-xs mt-1 line-clamp-2">{selectedProduct.description}</p>}
               </div>
               <button onClick={() => setSelectedProduct(null)} className="p-2 rounded-xl text-fg/70 hover:text-fg hover:bg-white/10 transition ml-3 flex-shrink-0">

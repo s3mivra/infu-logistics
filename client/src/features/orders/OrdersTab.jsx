@@ -1309,7 +1309,7 @@ export default function OrdersTab({ ctx }) {
                     <div className="bg-surface p-6 rounded-xl border border-gray-700 max-w-sm w-full shadow-2xl flex flex-col max-h-[90vh]">
                       
                       <div className="shrink-0 mb-4 border-b border-gray-800 pb-4">
-                        <h3 className="text-2xl font-black text-fg leading-tight">{posSelectedProduct.name}</h3>
+                        <h3 className="text-2xl font-black text-fg leading-tight whitespace-normal break-words">{posSelectedProduct.name}</h3>
                         <p className="text-xs text-fg uppercase tracking-widest mt-1">Configure Options</p>
                       </div>
                       

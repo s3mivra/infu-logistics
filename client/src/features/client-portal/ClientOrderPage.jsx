@@ -163,6 +163,10 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
   // different number from the one charged.
   const hasSale = product.activeSalePrice != null;
   const net = (hasSale ? Number(product.activeSalePrice) : base) * (1 - discount / 100);
+  // SRP = the list price before this client's tier or discount (srpPrice is
+  // kept when a tier's set price replaced basePrice for this buyer).
+  const srp = Number(product.srpPrice ?? base);
+  const offPct = srp > 0 ? Math.round((1 - net / srp) * 100) : 0;
   return (
   <div
     // Tapping the card previews the product (its image, full-size) - it no
@@ -181,9 +185,11 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
         ? <img src={product.image} alt={product.name} loading="lazy" className="w-full h-full object-contain p-2" style={{ filter: 'drop-shadow(0 6px 16px rgba(0,0,0,0.55))' }} />
         : <Package size={32} className="opacity-20" />}
     </div>
-    <div className="flex items-start justify-between gap-2">
-      <h3 className="font-bold text-fg text-[13px] sm:text-sm leading-snug">{product.name}</h3>
-      <div className="flex flex-col items-end gap-1 shrink-0">
+    {/* Stock / sale badges sit on the photo corner so the name below gets
+        the card's full width (on a phone they squeezed it to a few letters). */}
+    <h3 className="font-bold text-fg text-[13px] sm:text-sm leading-snug whitespace-normal break-words line-clamp-2" title={String(product.name ?? '')}>{product.name}</h3>
+    <div>
+      <div className="absolute top-4 right-4 flex flex-col items-end gap-1">
         {hasSale && <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-orange-500 text-white">Sale</span>}
         <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
           {unavailable ? 'Out of Stock' : maxOf(product) <= 10 ? `Only ${maxOf(product)} left` : 'In Stock'}
@@ -195,8 +201,8 @@ const ProductCard = memo(({ product, onAdd, onPreview, showPrices }) => {
       {showPrices ? (
         <div className="min-w-0">
           <p className={`font-black text-sm leading-none ${hasSale ? 'text-warning' : 'text-fg'}`}>{peso(net)}</p>
-          {(hasSale || discount > 0) && (
-            <p className="text-fg/65 text-[10px] line-through mt-1">{peso(base)}</p>
+          {srp - net > 0.004 && (
+            <p className="text-fg/65 text-[10px] mt-1 whitespace-nowrap">SRP <span className="line-through">{peso(srp)}</span>{offPct > 0 && <span className="ml-1 font-bold text-success">-{offPct}%</span>}</p>
           )}
         </div>
       ) : (
@@ -483,7 +489,9 @@ export default function ClientOrderPage() {
     setLoadingProducts(true);
     try {
       const [prodRes, catRes] = await Promise.all([
-        fetch(`${API_URL}/api/products`),
+        // Signed in, so the server prices each product for THIS client (their
+        // discount / tier). Without the token everyone got the plain list price.
+        fetch(`${API_URL}/api/products`, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined),
         fetch(`${API_URL}/api/categories`),
       ]);
       const prodData = await prodRes.json();
@@ -491,11 +499,11 @@ export default function ClientOrderPage() {
       // A price tier above list is this client's price for the product - show
       // and send it as the product's own price (the server charges the same).
       setProducts((prodData.products || []).filter(p => !p.isArchived)
-        .map(p => (p.buyerUnitPrice != null ? { ...p, basePrice: p.buyerUnitPrice } : p)));
+        .map(p => (p.buyerUnitPrice != null ? { ...p, srpPrice: p.basePrice, basePrice: p.buyerUnitPrice } : p)));
       setCategories(catData.categories || []);
     } catch { /* silently retry on socket event */ }
     finally { setLoadingProducts(false); }
-  }, []);
+  }, [token]);
 
   useEffect(() => { if (token) fetchProducts(); }, [token, fetchProducts]);
 
@@ -1260,7 +1268,7 @@ export default function ClientOrderPage() {
                         {sizeLabel && <span className="text-[10px] text-brand-text block sm:hidden">{sizeLabel}</span>}
                         {pct > 0 && (
                           <span className="text-[10px] text-brand-text block">
-                            <span className="line-through">{peso(gross)}</span> <span className="font-bold">-{pct}%</span>
+                            Your price <span className="font-bold">{peso(unit)}</span> <span className="font-bold text-emerald-600">-{pct}%</span>
                           </span>
                         )}
                         {slipOrder.status === 'Partially Fulfilled' && (item.fulfilledQty || 0) > 0 && (item.fulfilledQty || 0) < (item.quantity || 0) && (
@@ -1275,7 +1283,7 @@ export default function ClientOrderPage() {
                         )}
                       </span>
                       <span className="text-right tabular-nums text-brand-text hidden sm:block">{sizeLabel || '-'}</span>
-                      <span className="text-right tabular-nums">{peso(unit)}</span>
+                      <span className={`text-right tabular-nums ${pct > 0 ? 'line-through text-brand-text' : ''}`}>{peso(gross)}</span>
                       <span className="text-right tabular-nums font-semibold">{item.quantity}</span>
                       <span className="text-right tabular-nums font-semibold">{peso(unit * Number(item.quantity || 0))}</span>
                     </div>
@@ -1782,6 +1790,8 @@ export default function ClientOrderPage() {
         const base = Number(p.basePrice || 0);
         const hasSale = p.activeSalePrice != null;
         const net = (hasSale ? Number(p.activeSalePrice) : base) * (1 - discount / 100);
+        const srp = Number(p.srpPrice ?? base);
+        const offPct = srp > 0 ? Math.round((1 - net / srp) * 100) : 0;
         return (
           <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm"
             onClick={() => setPreviewProduct(null)} role="dialog" aria-modal="true" aria-label={p.name}>
@@ -1797,7 +1807,7 @@ export default function ClientOrderPage() {
               </div>
               <div className="p-5 overflow-y-auto custom-scrollbar">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-bold text-fg text-lg leading-snug">{p.name}</h3>
+                  <h3 className="font-bold text-fg text-lg leading-snug whitespace-normal break-words">{p.name}</h3>
                   <span className={`shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full border ${unavailable ? 'bg-white border-white text-black' : 'bg-emerald-400 border-emerald-400 text-white'}`}>
                     {unavailable ? 'Out of Stock' : maxOf(p) <= 10 ? `Only ${maxOf(p)} left` : 'In Stock'}
                   </span>
@@ -1806,7 +1816,7 @@ export default function ClientOrderPage() {
                 {showPrices && (
                   <div className="flex items-center gap-2 mt-3">
                     <p className={`font-black text-xl ${hasSale ? 'text-warning' : 'text-fg'}`}>{peso(net)}</p>
-                    {(hasSale || discount > 0) && <p className="text-fg/65 text-sm line-through">{peso(base)}</p>}
+                    {srp - net > 0.004 && <p className="text-fg/65 text-sm whitespace-nowrap">SRP <span className="line-through">{peso(srp)}</span>{offPct > 0 && <span className="ml-1 font-bold text-success">-{offPct}% your price</span>}</p>}
                   </div>
                 )}
                 {!unavailable && (
