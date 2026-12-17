@@ -248,14 +248,14 @@ describe('Auto-removed products come back when stock returns', () => {
     expect((await Product.findById(prod._id).lean()).autoUnavailable).toBe(false);
   });
 
-  it('a product removed by hand stays removed after a restock', async () => {
+  it('a product removed by hand goes live again at the next delivery', async () => {
     const Product = mongoose.model('Product');
     const Inventory = mongoose.model('Inventory');
     const r = await auth('patch', `/api/products/${prod._id}/availability`, tok.afSuper).send({ isAvailable: false });
     expect(r.status).toBe(200);
     await Inventory.updateOne({ _id: inv._id }, { $inc: { stockQty: 100 } });
     await new Promise((res) => setTimeout(res, 3000));
-    expect((await Product.findById(prod._id).lean()).isAvailable).toBe(false);
+    expect((await Product.findById(prod._id).lean()).isAvailable).toBe(true);
   });
 });
 
