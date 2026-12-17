@@ -46,6 +46,10 @@ RUN test -n "$VITE_BUSINESS_TYPE" || (echo "ERROR: VITE_BUSINESS_TYPE build arg 
 RUN npm run build
 
 FROM nginx:1.30.6-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+# What this image was built as - the control panel compares it with the server's
+# business type to spot a mismatch (platform/control-plane/server.js).
+ARG VITE_BUSINESS_TYPE
+LABEL semivra.business-type=$VITE_BUSINESS_TYPE
 # Which backend this nginx proxies to. Defaults to the compose service name for
 # single-tenant deploys; the control plane overrides it with "<slug>-api" so a
 # shared docker network can't resolve one tenant's nginx to another's backend.

@@ -339,6 +339,30 @@ async function docker(args, { timeout = 15 * 60_000, build = false } = {}) {
   return (stdout || '') + (stderr || '');
 }
 
+// What business type each half of a client's app is really on: its settings
+// file, the running server (its environment), and what the screens were
+// BUILT as (a build argument, so it is in the web image's build history).
+// When they differ the app shows "Configuration mismatch". null = unknown
+// (container not running, image not found).
+async function businessTypesOf(slug) {
+  const out = { file: null, server: null, web: null };
+  try { out.file = parseEnvFile(await fs.readFile(tenantEnvPath(slug), 'utf8')).VITE_BUSINESS_TYPE || null; } catch { /* no file */ }
+  try {
+    const env = await docker(['inspect', '-f', '{{range .Config.Env}}{{println .}}{{end}}', `${slug}-api-1`], { timeout: 15_000 });
+    const m = env.match(/^BUSINESS_TYPE=(.*)$/m);
+    out.server = m ? (m[1].trim() || 'fb') : 'fb'; // unset: the app falls back to fb
+  } catch { /* not running */ }
+  try {
+    const image = (await docker(['inspect', '-f', '{{.Config.Image}}', `${slug}-web-1`], { timeout: 15_000 })).trim();
+    const label = (await docker(['image', 'inspect', '-f', '{{index .Config.Labels "semivra.business-type"}}', image], { timeout: 15_000 })).trim();
+    if (label && label !== '<no value>') out.web = label;
+  } catch { /* not running */ }
+  for (const k of Object.keys(out)) if (out[k]) out[k] = String(out[k]).toLowerCase();
+  const known = Object.values(out).filter(Boolean);
+  out.mismatch = known.length > 1 && new Set(known).size > 1;
+  return out;
+}
+
 async function tenantStatus(slug) {
   try {
     const out = await docker([...composeArgs(slug), 'ps', '--format', 'json'], { timeout: 30_000 });
@@ -481,6 +505,7 @@ app.get('/api/tenants', requireAuth, async (_req, res) => {
     ...(await readMeta(slug)),
     url: publicUrl(slug, `${slug}.${DOMAIN}`),
     status: await tenantStatus(slug),
+    types: await businessTypesOf(slug),
   })));
   res.json({ tenants });
 });
@@ -586,7 +611,30 @@ app.post('/api/tenants', requireAuth, async (req, res) => {
 // one - the "Configuration mismatch: built for LOG but the server is running
 // FB" bar.
 const rebuildWeb = async (slug) => (await docker([...composeArgs(slug), 'up', '-d', '--build', 'web'], { timeout: 20 * 60_000 }))
-  + (await docker([...composeArgs(slug), 'up', '-d'], { timeout: 5 * 60_000 }));
+  + (await docker([...composeArgs(slug), 'up', '-d', '--force-recreate', 'api'], { timeout: 5 * 60_000 }));
+
+// Fix a business-type mismatch: set the type the operator chose in the file,
+// rebuild the screens with it and restart the server with it. Data is kept
+// (records are tagged with the type they were entered under; the other
+// type's records are hidden, not deleted).
+app.post('/api/tenants/:slug/fix-business-type', requireAuth, async (req, res) => {
+  const slug = req.params.slug;
+  if (!(await listSlugs()).includes(slug)) return res.status(404).json({ error: 'No such tenant.' });
+  const type = req.body?.type;
+  if (!['log', 'fb'].includes(type)) return res.status(400).json({ error: 'Choose log or fb.' });
+  try {
+    const current = parseEnvFile(await fs.readFile(tenantEnvPath(slug), 'utf8'));
+    if (current.VITE_BUSINESS_TYPE !== type) {
+      await fs.writeFile(tenantEnvPath(slug), toEnvFile({ ...current, VITE_BUSINESS_TYPE: type }), { mode: 0o600 });
+      const meta = (await readMeta(slug)) || {};
+      await fs.writeFile(tenantMetaPath(slug), JSON.stringify({ ...meta, businessType: type, settingsUpdatedAt: new Date().toISOString() }, null, 2));
+    }
+    const log = await rebuildWeb(slug);
+    res.json({ ok: true, type, types: await businessTypesOf(slug), log: log.slice(-3000) });
+  } catch (err) {
+    res.status(500).json({ error: String(err.stderr || err.message).slice(-4000) });
+  }
+});
 for (const [action, args] of [['start', ['up', '-d']], ['stop', ['stop']], ['rebuild', null]]) {
   app.post(`/api/tenants/:slug/${action}`, requireAuth, async (req, res) => {
     const slug = req.params.slug;

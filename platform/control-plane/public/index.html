@@ -787,6 +787,7 @@ async function refresh() {
             · out ${fmtBytes(u.egressBytes)}/24h</div>
         </div>
         <div>api ${statusPill(t.status.api)} web ${statusPill(t.status.web)}</div>
+        ${typeLine(t)}
         <div class="tenant-actions" style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="ghost" data-act="password" data-slug="${esc(t.slug)}" title="Show / copy this client's superadmin login password">Password</button>
           <button class="ghost" data-act="settings" data-slug="${esc(t.slug)}" title="Business type, name, theme and billing details for this client">Settings</button>
@@ -827,6 +828,24 @@ async function act(slug, action, btn) {
       const t = LAST_TENANTS.find((x) => x.slug === slug);
       const pw = askDanger(); if (!pw) return; const d = await api(`/api/tenants/${slug}/admin-password`, { headers: { 'x-danger-password': pw } });
       openPasswordModal(t?.businessName || slug, d.adminPass || '');
+    }
+    else if (action === 'fixtype') {
+      const t = LAST_TENANTS.find((x) => x.slug === slug);
+      const ty = t?.types || {};
+      const pick = prompt(`Which business type is "${t?.businessName || slug}"?
+
+Type log for logistics, or fb for a café / restaurant.
+
+Now: settings file ${ty.file || '?'}, server ${ty.server || '?'}, screens ${ty.web || '?'}.
+
+Both halves are rebuilt with it - a few minutes. Data is kept: records entered under the other type are hidden, not deleted.`, ty.file || 'log');
+      if (!pick) return;
+      const type = pick.trim().toLowerCase();
+      if (!['log', 'fb'].includes(type)) { alert('Type log or fb.'); return; }
+      btn.textContent = 'Rebuilding… (a few minutes)';
+      const d = await api(`/api/tenants/${slug}/fix-business-type`, { method: 'POST', body: JSON.stringify({ type }) });
+      showLog(`${slug} is now ${type.toUpperCase()}: settings file ${d.types?.file || '?'}, server ${d.types?.server || '?'}, screens ${d.types?.web || '?'}.\n\n${d.log || ''}`);
+      refresh();
     }
     else if (action === 'settings') {
       await openSettings(slug);
@@ -937,6 +956,21 @@ $('st_save').addEventListener('click', async () => {
   } catch (e) { $('st_err').textContent = e.message; }
   finally { btn.disabled = false; btn.textContent = 'Save and rebuild'; $('st_pw').value = ''; }
 });
+
+// The business type line on a client card: one type when both halves agree,
+// a red warning with a Fix button when they don't.
+function typeLine(t) {
+  const ty = t.types || {};
+  const name = (v) => (v === 'log' ? 'Logistics' : v === 'fb' ? 'Food & beverage' : 'unknown');
+  if (!ty.mismatch) {
+    const v = ty.server || ty.file;
+    return `<div class="muted" style="font-size:12px">Type: ${esc(name(v))}${ty.web ? '' : ' <span title="The screens were built before the panel could read their type. Rebuild web or Fix to check.">(screens: not checked)</span>'}
+      <button class="ghost" style="padding:2px 8px;font-size:11px" data-act="fixtype" data-slug="${esc(t.slug)}">Change / fix type</button></div>`;
+  }
+  return `<div style="font-size:12px;color:#ff8a8a;border:1px solid #b33;border-radius:8px;padding:6px 8px;margin:4px 0">
+    Type mismatch - the app shows a red bar. Settings file: <b>${esc(name(ty.file))}</b> · server: <b>${esc(name(ty.server))}</b> · screens: <b>${esc(name(ty.web))}</b>
+    <button class="danger" style="margin-left:6px;padding:2px 10px;font-size:11px" data-act="fixtype" data-slug="${esc(t.slug)}">Fix</button></div>`;
+}
 
 function askDanger() { return prompt('Second password (needed to read passwords, backups and keys):') || ''; }
 
