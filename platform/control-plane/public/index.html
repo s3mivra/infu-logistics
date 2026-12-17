@@ -524,6 +524,26 @@
     </div>
   </div>
 
+  <div id="setModal" class="modal-overlay hide">
+    <div class="modal" style="max-width:560px">
+      <h2 id="st_title">Settings</h2>
+      <p class="muted" style="margin:0 0 14px">This client's settings. Saving rebuilds its app with them - a few minutes, and a short "Update in progress" for this client only. Passwords and keys are not shown or changed here.</p>
+      <div id="st_fields" style="display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:4px"></div>
+      <div id="st_typebox" class="hide" style="margin-top:12px;padding:10px;border:1px solid #b33;border-radius:8px">
+        <p class="err" style="margin:0 0 8px">Changing the business type switches the whole app (screens and rules). Download a backup of this client first.</p>
+        <label for="st_confirm">Type the client name to confirm</label>
+        <input id="st_confirm" autocomplete="off">
+        <label for="st_pw" style="margin-top:8px">Second password</label>
+        <input id="st_pw" type="password" autocomplete="off">
+      </div>
+      <p class="err" id="st_err"></p>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
+        <button class="ghost" id="st_cancel">Cancel</button>
+        <button id="st_save">Save and rebuild</button>
+      </div>
+    </div>
+  </div>
+
   <div id="pwModal" class="modal-overlay hide">
     <div class="modal">
       <h2 id="pw_title">Superadmin password</h2>
@@ -769,6 +789,7 @@ async function refresh() {
         <div>api ${statusPill(t.status.api)} web ${statusPill(t.status.web)}</div>
         <div class="tenant-actions" style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="ghost" data-act="password" data-slug="${esc(t.slug)}" title="Show / copy this client's superadmin login password">Password</button>
+          <button class="ghost" data-act="settings" data-slug="${esc(t.slug)}" title="Business type, name, theme and billing details for this client">Settings</button>
           <button class="ghost" data-act="resources" data-slug="${esc(t.slug)}">Resources</button>
           <button class="ghost" data-act="capitals" data-slug="${esc(t.slug)}" title="Store names and typed text in CAPITALS for this client">Capitals: ${t.capsText ? 'ON' : 'off'}</button>
           <button class="ghost" data-act="rebuild" data-slug="${esc(t.slug)}" title="Rebuilds this tenant's web (branding/theme) image only. To update the server, use &quot;Update all apps&quot; above.">Rebuild web</button>
@@ -806,6 +827,9 @@ async function act(slug, action, btn) {
       const t = LAST_TENANTS.find((x) => x.slug === slug);
       const pw = askDanger(); if (!pw) return; const d = await api(`/api/tenants/${slug}/admin-password`, { headers: { 'x-danger-password': pw } });
       openPasswordModal(t?.businessName || slug, d.adminPass || '');
+    }
+    else if (action === 'settings') {
+      await openSettings(slug);
     }
     else if (action === 'resources') {
       const memMb = prompt(`Memory limit for "${slug}" in MB (256-4096).\n\nThe container is recreated to apply it - a few seconds of downtime for this client only.`, '1024');
@@ -872,6 +896,48 @@ ${d.log || ''}`);
 // Downloads need the session token, which a plain link cannot send.
 // Reading a secret (an admin password, a database, the offsite key) needs the
 // second password as well; it is asked for each time and never kept.
+// Per-client settings (.env): business type, name, theme, billing details.
+let stSlug = '', stOriginal = {};
+async function openSettings(slug) {
+  const d = await api(`/api/tenants/${slug}/settings`);
+  stSlug = slug; stOriginal = d.values;
+  const t = LAST_TENANTS.find((x) => x.slug === slug);
+  $('st_title').textContent = 'Settings - ' + (t?.businessName || slug);
+  $('st_fields').innerHTML = Object.entries(d.fields).map(([k, f]) => {
+    const v = esc(d.values[k] ?? '');
+    const input = f.choices
+      ? `<select data-key="${k}">${f.choices.map((c) => `<option value="${c}" ${c === d.values[k] ? 'selected' : ''}>${c === 'log' ? 'Logistics (log)' : c === 'fb' ? 'Food & beverage (fb)' : c}</option>`).join('')}</select>`
+      : `<input data-key="${k}" value="${v}" maxlength="${f.max || 200}" autocomplete="off">`;
+    return `<label>${esc(f.label)} <span class="muted" style="font-size:11px">${k}</span>${input}</label>`;
+  }).join('');
+  $('st_confirm').value = ''; $('st_pw').value = ''; $('st_err').textContent = '';
+  $('st_typebox').classList.add('hide');
+  $('st_fields').querySelector('[data-key="VITE_BUSINESS_TYPE"]')?.addEventListener('change', (e) => {
+    $('st_typebox').classList.toggle('hide', e.target.value === stOriginal.VITE_BUSINESS_TYPE);
+  });
+  $('setModal').classList.remove('hide');
+}
+$('st_cancel').addEventListener('click', () => $('setModal').classList.add('hide'));
+$('st_save').addEventListener('click', async () => {
+  const values = {};
+  $('st_fields').querySelectorAll('[data-key]').forEach((el) => { values[el.dataset.key] = el.value; });
+  const typeChanged = values.VITE_BUSINESS_TYPE !== stOriginal.VITE_BUSINESS_TYPE;
+  if (typeChanged && $('st_confirm').value !== stSlug) { $('st_err').textContent = `Type "${stSlug}" to confirm the business type change.`; return; }
+  if (typeChanged && !$('st_pw').value) { $('st_err').textContent = 'Enter the second password.'; return; }
+  const btn = $('st_save'); btn.disabled = true; btn.textContent = 'Rebuilding… (a few minutes)'; $('st_err').textContent = '';
+  try {
+    const d = await api(`/api/tenants/${stSlug}/settings`, {
+      method: 'PATCH',
+      headers: typeChanged ? { 'x-danger-password': $('st_pw').value } : {},
+      body: JSON.stringify({ values, confirmSlug: typeChanged ? $('st_confirm').value : undefined }),
+    });
+    $('setModal').classList.add('hide');
+    showLog(d.changed?.length ? `Saved for ${stSlug}: ${d.changed.join(', ')}. The app was rebuilt with them.\n\n${d.log || ''}` : 'Nothing changed.');
+    refresh();
+  } catch (e) { $('st_err').textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = 'Save and rebuild'; $('st_pw').value = ''; }
+});
+
 function askDanger() { return prompt('Second password (needed to read passwords, backups and keys):') || ''; }
 
 async function downloadWithAuth(url, fallbackName) {

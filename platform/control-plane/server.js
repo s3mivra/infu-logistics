@@ -871,6 +871,86 @@ app.patch('/api/tenants/:slug/capitals', requireAuth, requireDangerPassword, asy
   }
 });
 
+// ── Per-client settings (.env) ──────────────────────────────────────────────
+// The client's settings that are safe to change from here: business type,
+// name, theme and the billing details printed on statements. Secrets (JWT,
+// database, admin password) are never read out or written by this. Every
+// other key in the .env is read back and kept as it was.
+const EDITABLE_ENV = {
+  VITE_BUSINESS_TYPE: { label: 'Business type', choices: ['log', 'fb'] },
+  VITE_BUSINESS_NAME: { label: 'Business name', max: 80, required: true },
+  VITE_THEME: { label: 'Theme', max: 40 },
+  VITE_FB_LINK: { label: 'Facebook link', max: 200 },
+  VITE_BILLING_NAME: { label: 'Billing name', max: 120 },
+  VITE_BILLING_ADDRESS1: { label: 'Address line 1', max: 160 },
+  VITE_BILLING_ADDRESS2: { label: 'Address line 2', max: 160 },
+  VITE_BILLING_PHONE: { label: 'Phone', max: 40 },
+  VITE_BILLING_EMAIL: { label: 'Email', max: 120 },
+  VITE_BILLING_BANK: { label: 'Bank', max: 80 },
+  VITE_BILLING_ACCOUNT_NAME: { label: 'Account name', max: 120 },
+  VITE_BILLING_ACCOUNT_NO: { label: 'Account number', max: 60 },
+};
+
+app.get('/api/tenants/:slug/settings', requireAuth, async (req, res) => {
+  const slug = req.params.slug;
+  if (!(await listSlugs()).includes(slug)) return res.status(404).json({ error: 'No such tenant.' });
+  try {
+    const env = parseEnvFile(await fs.readFile(tenantEnvPath(slug), 'utf8'));
+    const values = Object.fromEntries(Object.keys(EDITABLE_ENV).map((k) => [k, env[k] ?? '']));
+    res.json({ fields: EDITABLE_ENV, values });
+  } catch (err) {
+    res.status(500).json({ error: String(err.message).slice(-1000) });
+  }
+});
+
+// Changing the business type switches the whole app (screens, rules, what the
+// data means) and needs the second password and the client's name typed out.
+// The other fields need neither. All of them are built into the web app, so
+// both halves are rebuilt together - the api reads the same business type, and
+// rebuilding only one is what shows "Configuration mismatch".
+app.patch('/api/tenants/:slug/settings', requireAuth, async (req, res) => {
+  const slug = req.params.slug;
+  if (!(await listSlugs()).includes(slug)) return res.status(404).json({ error: 'No such tenant.' });
+  const incoming = req.body?.values || {};
+  try {
+    const current = parseEnvFile(await fs.readFile(tenantEnvPath(slug), 'utf8'));
+    const changes = {};
+    for (const [k, rule] of Object.entries(EDITABLE_ENV)) {
+      if (!(k in incoming)) continue;
+      const v = String(incoming[k] ?? '').replace(/[\r\n]/g, ' ').trim();
+      if (rule.choices && !rule.choices.includes(v)) return res.status(400).json({ error: `${rule.label} must be one of: ${rule.choices.join(', ')}.` });
+      if (rule.required && !v) return res.status(400).json({ error: `${rule.label} is required.` });
+      if (rule.max && v.length > rule.max) return res.status(400).json({ error: `${rule.label} is too long (max ${rule.max}).` });
+      if ((current[k] ?? '') !== v) changes[k] = v;
+    }
+    if (!Object.keys(changes).length) return res.json({ ok: true, changed: [], log: 'Nothing changed.' });
+
+    if ('VITE_BUSINESS_TYPE' in changes) {
+      if (req.body?.confirmSlug !== slug) return res.status(400).json({ error: `Type "${slug}" to confirm the business type change.` });
+      req.limiterKey = `pw:danger:${req.ip}`;
+      if (recentFails(req.limiterKey).length >= MAX_FAILS) return res.status(429).json({ error: 'Too many wrong passwords. Try again in 15 minutes.' });
+      if (!safeEqual(req.get('x-danger-password') || '', CP_DANGER_PASSWORD)) {
+        noteFailure(req);
+        return res.status(403).json({ error: 'Changing the business type needs the second (danger) password.', needsDangerPassword: true });
+      }
+    }
+
+    await fs.writeFile(tenantEnvPath(slug), toEnvFile({ ...current, ...changes }), { mode: 0o600 });
+    const meta = (await readMeta(slug)) || {};
+    await fs.writeFile(tenantMetaPath(slug), JSON.stringify({
+      ...meta,
+      ...(changes.VITE_BUSINESS_TYPE ? { businessType: changes.VITE_BUSINESS_TYPE } : {}),
+      ...(changes.VITE_BUSINESS_NAME ? { businessName: changes.VITE_BUSINESS_NAME } : {}),
+      settingsUpdatedAt: new Date().toISOString(),
+    }, null, 2));
+
+    const log = await docker([...composeArgs(slug), 'up', '-d', '--build'], { timeout: 20 * 60_000 });
+    res.json({ ok: true, changed: Object.keys(changes), log: log.slice(-3000) });
+  } catch (err) {
+    res.status(500).json({ error: String(err.stderr || err.message).slice(-4000) });
+  }
+});
+
 // ── Billing ──────────────────────────────────────────────────────────────────
 // Manual, operator-marked payment tracking. This platform deliberately has no
 // payment gateway integration — "paid" here means the operator confirmed
