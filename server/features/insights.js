@@ -7,7 +7,7 @@
 //
 // None of them posts or changes anything. They read what the spoilage, sales
 // and backup jobs already wrote.
-import { sold, saleWhen, saleDateOf } from '../lib/saleMatch.js';
+import { soldMatch, saleWhen, saleDateOf } from '../lib/saleMatch.js';
 import { captureError } from '../lib/errorLog.js';
 import { dayStart, dayEnd } from '../lib/reportRange.js';
 import { businessDateStr, businessTimeZone } from '../lib/businessTime.js';
@@ -98,7 +98,7 @@ export default function registerInsights(ctx) {
       const { startKey, endKey, from, to } = windowOf(req.query);
       const timezone = businessTimeZone();
       const match = {
-        businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true },
+        businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true },
         createdAt: { $gte: from, $lte: to },
       };
       const [hours, weekdays, places, days, itemHours] = await Promise.all([
@@ -370,7 +370,7 @@ export default function registerInsights(ctx) {
 
       const [agg, targets, users] = await Promise.all([
         Order.aggregate([
-          { $match: { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, ...saleWhen(dayStart(startKey), dayEnd(endKey)) } },
+          { $match: { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, ...saleWhen(dayStart(startKey), dayEnd(endKey)) } },
           { $group: { _id: sellerOf, sales: { $sum: '$total' }, orders: { $sum: 1 } } },
         ]),
         readTargets(),

@@ -18,7 +18,7 @@ export const SOLD = Object.freeze({
   ] }],
 });
 // A copy to spread into a query, so pushes onto its $and never touch SOLD.
-export const sold = () => ({ $and: [...SOLD.$and] });
+export const soldMatch = () => ({ $and: [...SOLD.$and] });
 
 export const saleWhen = (from, to) => {
   const r = {};

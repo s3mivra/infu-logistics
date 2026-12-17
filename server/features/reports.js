@@ -3,7 +3,7 @@
 /* eslint-disable no-unused-vars */
 import { isTransferOrder } from '../lib/stockTransfer.js';
 import { atomic } from '../lib/atomicRoute.js';
-import { sold, saleWhen, SALE_DATE_EXPR, saleDateOf } from '../lib/saleMatch.js';
+import { soldMatch, saleWhen, SALE_DATE_EXPR, saleDateOf } from '../lib/saleMatch.js';
 import { sameName, nameKeyOf } from '../lib/caps.js';
 import { roundMoney } from '../lib/money.js';
 import { buildCashFlow } from '../lib/cashFlow.js';
@@ -597,7 +597,7 @@ app.get('/api/analytics/dashboard', verifyToken, ...canViewAnalytics, async (req
 
       // 1. Today's KPIs
       Order.aggregate([
-        { $match: { ...bizScope, ...sold(), ...saleWhen(todayStart, periodEnd) } },
+        { $match: { ...bizScope, ...soldMatch(), ...saleWhen(todayStart, periodEnd) } },
         { $group: {
           _id: null,
           gross:      { $sum: '$subtotal' },
@@ -627,7 +627,7 @@ app.get('/api/analytics/dashboard', verifyToken, ...canViewAnalytics, async (req
 
       // 3. Daily revenue - last 60 days (grouped in Manila time)
       Order.aggregate([
-        { $match: { ...bizScope, ...sold(), createdAt: { $gte: day60ago } } },
+        { $match: { ...bizScope, ...soldMatch(), createdAt: { $gte: day60ago } } },
         { $group: {
           _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: businessTimeZone() } },
           net:  { $sum: { $cond: ['$isComplimentary', 0, '$total'] } },
@@ -643,13 +643,13 @@ app.get('/api/analytics/dashboard', verifyToken, ...canViewAnalytics, async (req
 
       // 5. Last-30d orders with items (for raw-material velocity)
       Order.find(
-        { ...bizScope, ...sold(), createdAt: { $gte: day30ago } },
+        { ...bizScope, ...soldMatch(), createdAt: { $gte: day30ago } },
         { items: 1, createdAt: 1 }
       ).lean(),
 
       // 6. Last-7d orders with items
       Order.find(
-        { ...bizScope, ...sold(), createdAt: { $gte: new Date(now.getTime() - 7 * 86400000) } },
+        { ...bizScope, ...soldMatch(), createdAt: { $gte: new Date(now.getTime() - 7 * 86400000) } },
         { items: 1, createdAt: 1 }
       ).lean(),
 
@@ -769,7 +769,7 @@ app.get('/api/analytics/dashboard', verifyToken, ...canViewAnalytics, async (req
 
     // Average over the days the business has actually been selling: a shop ten
     // days old that sold 100 uses 10 a day, not 100 / 30.
-    const firstSale = await Order.findOne({ ...bizScope, ...sold() }, { createdAt: 1 }).sort({ createdAt: 1 }).lean();
+    const firstSale = await Order.findOne({ ...bizScope, ...soldMatch() }, { createdAt: 1 }).sort({ createdAt: 1 }).lean();
     const historyDays = firstSale ? Math.max(1, Math.ceil((now.getTime() - new Date(firstSale.createdAt).getTime()) / 86400000)) : 1;
     const daysElapsed30 = Math.max(1, Math.min(30, historyDays));
     const daysElapsed7  = Math.max(1, Math.min(7, historyDays));
@@ -954,11 +954,11 @@ app.get('/api/analytics/by-location', verifyToken, ...canViewAnalytics, async (r
 
     const [allTime, today, inventoryItems] = await Promise.all([
       Order.aggregate([
-        { $match: { ...bizScope, ...sold() } },
+        { $match: { ...bizScope, ...soldMatch() } },
         { $group: groupStage },
       ]),
       Order.aggregate([
-        { $match: { ...bizScope, ...sold(), ...saleWhen(todayStart, null) } },
+        { $match: { ...bizScope, ...soldMatch(), ...saleWhen(todayStart, null) } },
         { $group: groupStage },
       ]),
       Inventory.find(bizScope, { stockQty: 1, unitCost: 1, stockLocation: 1 }).lean(),
@@ -990,7 +990,7 @@ app.get('/api/reports/menu-engineering', verifyToken, ...canViewReports, require
   try {
     const { start, end } = req.query;
     const bizScope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
-    const match = { ...bizScope, ...sold(), isComplimentary: { $ne: true } };
+    const match = { ...bizScope, ...soldMatch(), isComplimentary: { $ne: true } };
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const [ordersData, prods, invItems, globalAddOns] = await Promise.all([
       Order.find(match, { items: 1 }).lean(),
@@ -1042,7 +1042,7 @@ app.get('/api/reports/menu-engineering', verifyToken, ...canViewReports, require
 app.get('/api/reports/complimentary', verifyToken, ...canViewReports, requirePermission('screen.reports.complimentary'), async (req, res) => {
   try {
     const { start, end } = req.query;
-    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: true };
+    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: true };
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const orders = await Order.find(match, {
       orderNumber: 1, createdAt: 1, completedAt: 1, soldAt: 1, items: 1, subtotal: 1, complimentaryCost: 1, employeeName: 1, customerName: 1,
@@ -1102,7 +1102,7 @@ app.get('/api/reports/daily-closing', verifyToken, requireStaff, requirePermissi
     const r2 = (n) => roundMoney(n);
     const bizScope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
     const [orders, shifts, deposits] = await Promise.all([
-      Order.find({ ...bizScope, ...sold(), isComplimentary: { $ne: true }, isBackdated: { $ne: true }, ...saleWhen(from, to) },
+      Order.find({ ...bizScope, ...soldMatch(), isComplimentary: { $ne: true }, isBackdated: { $ne: true }, ...saleWhen(from, to) },
         { total: 1, paymentMethod: 1, payments: 1 }).lean(),
       Shift.find({ shiftStart: { $gte: from, $lte: to } }).sort({ shiftStart: 1 }).lean(),
       BankDeposit.find({ createdAt: { $gte: from, $lte: to } }).sort({ createdAt: 1 }).lean(),
@@ -1169,7 +1169,7 @@ app.get('/api/owner/overview', verifyToken, requireStaff, requirePermission('own
     const r2 = (n) => roundMoney(n);
     const salesBetween = async (from, to) => {
       const [row] = await Order.aggregate([
-        { $match: { ...bizScope, ...sold(), isComplimentary: { $ne: true }, ...saleWhen(from, to) } },
+        { $match: { ...bizScope, ...soldMatch(), isComplimentary: { $ne: true }, ...saleWhen(from, to) } },
         // Paid by Stock Transfer: stock sent to a branch, not a sale - taken off.
         { $addFields: { _sale: { $subtract: ['$total', { $cond: [
           { $regexMatch: { input: { $ifNull: ['$paymentMethod', ''] }, regex: 'stock\\s*transfer|branch\\s*transfer', options: 'i' } }, '$total',
@@ -1250,12 +1250,12 @@ app.get('/api/reports/purchase-order', verifyToken, ...canViewReports, async (re
     const since = new Date(Date.now() - 30 * 86400000);
     const [inv, orders, products] = await Promise.all([
       Inventory.find(bizScope, { itemCode: 1, itemName: 1, stockQty: 1, unit: 1, unitCost: 1, lowStockThreshold: 1, displayUnit: 1, unitMultiplier: 1, packSize: 1 }).lean(),
-      Order.find({ ...bizScope, ...sold(), createdAt: { $gte: since } }, { items: 1 }).lean(),
+      Order.find({ ...bizScope, ...soldMatch(), createdAt: { $gte: since } }, { items: 1 }).lean(),
       Product.find(bizScope, { _id: 1, name: 1, productCode: 1, baseRecipe: 1, sizes: 1 }).lean(),
     ]);
     const prodMap = Object.fromEntries(products.map(p => [p._id.toString(), p]));
     // The days there have actually been sales to average over (a month at most).
-    const firstSale = await Order.findOne({ ...bizScope, ...sold() }, { createdAt: 1 }).sort({ createdAt: 1 }).lean();
+    const firstSale = await Order.findOne({ ...bizScope, ...soldMatch() }, { createdAt: 1 }).sort({ createdAt: 1 }).lean();
     const historyDays = Math.min(30, firstSale ? Math.max(1, Math.ceil((Date.now() - new Date(firstSale.createdAt).getTime()) / 86400000)) : 1);
     // Already on its way on open purchase orders (base units) - not suggested again.
     const onOrder = {};
@@ -1379,7 +1379,7 @@ app.get('/api/reports/profit-by-category', verifyToken, ...canViewReports, requi
   try {
     const { start, end } = req.query;
     const bizScope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
-    const match = { ...bizScope, ...sold(), isComplimentary: { $ne: true } };
+    const match = { ...bizScope, ...soldMatch(), isComplimentary: { $ne: true } };
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const [ordersData, prods, invItems, globalAddOns] = await Promise.all([
       Order.find(match, { items: 1 }).lean(),
@@ -1478,7 +1478,7 @@ app.put('/api/users-commission-rate', verifyToken, requireUserAdmin, async (req,
 app.get('/api/reports/commissions', verifyToken, ...canViewReports, requirePermission('screen.reports.commissions'), async (req, res) => {
   try {
     const { start, end } = req.query;
-    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
+    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const { sellers, totalCommission } = await commissionsFor(match);
     res.json({ success: true, sellers, totalCommission });
@@ -1493,7 +1493,7 @@ app.get('/api/reports/sales-by-channel', verifyToken, ...canViewReports, require
     const { start, end } = req.query;
     if (!start || !end) return res.status(400).json({ success: false, error: 'A start and end date are both required.' });
     const orders = await Order.find({
-      businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true },
+      businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true },
       ...saleWhen(dayStart(start), dayEnd(end)),
     }, { channel: 1, clientId: 1, clientAccountId: 1, subtotal: 1, discount: 1, total: 1, items: 1, refundedAmount: 1 }).limit(50000).lean();
     const ids = [...new Set(orders.map(o => o.clientAccountId || o.clientId).filter(id => id && mongoose.Types.ObjectId.isValid(String(id))))];
@@ -1534,7 +1534,7 @@ app.get('/api/reports/sales-by-customer', verifyToken, ...canViewReports, requir
     const { start, end } = req.query;
     if (!start || !end) return res.status(400).json({ success: false, error: 'A start and end date are both required.' });
     const orders = await Order.find({
-      businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true },
+      businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true },
       ...saleWhen(dayStart(start), dayEnd(end)),
     }, { customerName: 1, clientId: 1, clientAccountId: 1, subtotal: 1, discount: 1, total: 1, refundedAmount: 1, items: 1, createdAt: 1, paymentMethod: 1, arSettled: 1, amountPaid: 1 }).limit(100000).lean();
     const ids = [...new Set(orders.map(o => String(o.clientAccountId || o.clientId || '')).filter(id => mongoose.Types.ObjectId.isValid(id)))];
@@ -1570,7 +1570,7 @@ app.get('/api/reports/sales-by-customer', verifyToken, ...canViewReports, requir
 app.get('/api/reports/sales-by-payment', verifyToken, ...canViewReports, requirePermission('screen.reports.payments'), async (req, res) => {
   try {
     const { start, end } = req.query;
-    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
+    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const result = await Order.aggregate([
       { $match: match },
@@ -1612,7 +1612,7 @@ app.get('/api/reports/sales-trend', verifyToken, ...canViewReports, async (req, 
     const bizScope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
     const [buckets, priorAgg] = await Promise.all([
       Order.aggregate([
-        { $match: { ...bizScope, ...sold(), ...saleWhen(startDate, endDate) } },
+        { $match: { ...bizScope, ...soldMatch(), ...saleWhen(startDate, endDate) } },
         { $group: {
             _id: { $dateToString: { format: '%Y-%m-%d', date: SALE_DATE_EXPR, timezone: businessTimeZone() } },
             net: { $sum: { $cond: ['$isComplimentary', 0, '$total'] } },
@@ -1620,7 +1620,7 @@ app.get('/api/reports/sales-trend', verifyToken, ...canViewReports, async (req, 
         { $sort: { _id: 1 } },
       ]),
       Order.aggregate([
-        { $match: { ...bizScope, ...sold(), ...saleWhen(priorStart, priorEnd) } },
+        { $match: { ...bizScope, ...soldMatch(), ...saleWhen(priorStart, priorEnd) } },
         { $group: { _id: null, net: { $sum: { $cond: ['$isComplimentary', 0, '$total'] } } } },
       ]),
     ]);
@@ -1654,7 +1654,7 @@ app.get('/api/reports/sales-trend', verifyToken, ...canViewReports, async (req, 
 app.get('/api/reports/sales-summary', verifyToken, ...canViewReports, requirePermission('screen.reports.salessummary'), async (req, res) => {
   try {
     const { start, end } = req.query;
-    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
+    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const orders = await Order.find(match, {
       orderNumber: 1, total: 1, subtotal: 1, paymentMethod: 1, payments: 1, createdAt: 1, completedAt: 1, soldAt: 1,
@@ -1888,7 +1888,7 @@ app.get('/api/reports/inventory-sold', verifyToken, ...canViewReports, requirePe
     const { start, end } = req.query;
     if (!start || !end || Number.isNaN(dayStart(start).getTime()) || Number.isNaN(dayEnd(end).getTime())) return res.status(400).json({ success: false, error: 'A start and end date are both required.' });
     const scope = { businessType: BUSINESS_TYPE, ...tenantScope(req) };
-    const match = { ...scope, ...sold(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
+    const match = { ...scope, ...soldMatch(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
     addSaleRange(match, dayStart(start), dayEnd(end));
     const [orders, products, inventory] = await Promise.all([
       Order.find(match, { orderNumber: 1, customerName: 1, clientId: 1, clientAccountId: 1, billingNumber: 1, orNumber: 1, drNumber: 1, stockMoves: 1, paymentMethod: 1, payments: 1,
@@ -1934,7 +1934,7 @@ app.get('/api/reports/inventory-sold', verifyToken, ...canViewReports, requirePe
 app.get('/api/reports/sales-line-items', verifyToken, ...canViewReports, requirePermission('screen.reports.salessummary'), async (req, res) => {
   try {
     const { start, end } = req.query;
-    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
+    const match = { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source) };
     addSaleRange(match, start ? dayStart(start) : null, end ? dayEnd(end) : null);
     const orders = await Order.find(match, {
       orderNumber: 1, paymentMethod: 1, createdAt: 1, completedAt: 1, soldAt: 1, customerName: 1, clientId: 1, clientAccountId: 1, items: 1,
@@ -2080,7 +2080,7 @@ app.get('/api/reports/sales-documents', verifyToken, ...canViewReports, requireP
     const from = dayStart(start), to = dayEnd(end);
     if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return res.status(400).json({ success: false, error: 'Invalid date range.' });
     const orders = await Order.find({
-      businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source),
+      businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, ...salesSourceFilter(req.query.source),
       ...saleWhen(from, to),
     }, {
       orderNumber: 1, createdAt: 1, completedAt: 1, soldAt: 1, customerName: 1, clientId: 1, clientAccountId: 1, paymentMethod: 1,
@@ -2122,7 +2122,7 @@ app.get('/api/reports/sales-documents', verifyToken, ...canViewReports, requireP
 // money handed back on a partial refund was never a receipt, so it comes off.
 async function percentageTaxBetween(req, startDate, endDate) {
   const agg = await Order.aggregate([
-    { $match: { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, vatRate: { $in: [0, null] }, createdAt: { $gte: startDate, $lte: endDate } } },
+    { $match: { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, vatRate: { $in: [0, null] }, createdAt: { $gte: startDate, $lte: endDate } } },
     { $group: {
         _id: null,
         netCollected: { $sum: { $subtract: [{ $ifNull: ['$total', 0] }, { $ifNull: ['$refundedAmount', 0] }] } },
@@ -2317,7 +2317,7 @@ app.get('/api/reports/vat', verifyToken, ...canViewReports, requirePermission('s
     // VAT-exempt (SC/PWD) sales, which the ledger's revenue total does not
     // separate.
     const [sales] = await Order.aggregate([
-      { $match: { businessType: BUSINESS_TYPE, ...tenantScope(req), ...sold(), isComplimentary: { $ne: true }, ...saleWhen(startDate, endDate) } },
+      { $match: { businessType: BUSINESS_TYPE, ...tenantScope(req), ...soldMatch(), isComplimentary: { $ne: true }, ...saleWhen(startDate, endDate) } },
       { $group: {
         _id: null,
         vatableSales: { $sum: { $ifNull: ['$vatableSales', 0] } },
