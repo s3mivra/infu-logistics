@@ -792,7 +792,7 @@ async function refresh() {
           <button class="ghost" data-act="settings" data-slug="${esc(t.slug)}" title="Business type, name, theme and billing details for this client">Settings</button>
           <button class="ghost" data-act="resources" data-slug="${esc(t.slug)}">Resources</button>
           <button class="ghost" data-act="capitals" data-slug="${esc(t.slug)}" title="Store names and typed text in CAPITALS for this client">Capitals: ${t.capsText ? 'ON' : 'off'}</button>
-          <button class="ghost" data-act="rebuild" data-slug="${esc(t.slug)}" title="Rebuilds this tenant's web (branding/theme) image only. To update the server, use &quot;Update all apps&quot; above.">Rebuild web</button>
+          <button class="ghost" data-act="rebuild" data-slug="${esc(t.slug)}" title="Rebuilds this client's screens with its current settings and restarts its server with them too. To update the app's code, use &quot;Update all apps&quot; above.">Rebuild web</button>
           <button class="ghost" data-act="stop" data-slug="${esc(t.slug)}">Stop</button>
           <button class="ghost" data-act="start" data-slug="${esc(t.slug)}">Start</button>
           <button class="ghost" data-act="logs" data-slug="${esc(t.slug)}">Logs</button>

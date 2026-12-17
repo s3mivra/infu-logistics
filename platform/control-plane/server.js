@@ -580,12 +580,19 @@ app.post('/api/tenants', requireAuth, async (req, res) => {
 // deliberate two-phase "Update all apps" flow below. A per-tenant rebuild should
 // only ever touch what's actually per-tenant: the web image (branding/theme).
 // To pick up a server code change, use "Update all apps".
-for (const [action, args] of [['start', ['up', '-d']], ['stop', ['stop']], ['rebuild', ['up', '-d', '--build', 'web']]]) {
+// After the web build, a plain `up -d` recreates the api too WHEN its settings
+// changed (no build: it keeps the shared image). Without it the api kept the
+// business type it was started with while the web was rebuilt with the new
+// one - the "Configuration mismatch: built for LOG but the server is running
+// FB" bar.
+const rebuildWeb = async (slug) => (await docker([...composeArgs(slug), 'up', '-d', '--build', 'web'], { timeout: 20 * 60_000 }))
+  + (await docker([...composeArgs(slug), 'up', '-d'], { timeout: 5 * 60_000 }));
+for (const [action, args] of [['start', ['up', '-d']], ['stop', ['stop']], ['rebuild', null]]) {
   app.post(`/api/tenants/:slug/${action}`, requireAuth, async (req, res) => {
     const slug = req.params.slug;
     if (!(await listSlugs()).includes(slug)) return res.status(404).json({ error: 'No such tenant.' });
     try {
-      const log = await docker([...composeArgs(slug), ...args]);
+      const log = args ? await docker([...composeArgs(slug), ...args]) : await rebuildWeb(slug);
       res.json({ ok: true, log: log.slice(-4000) });
     } catch (err) {
       res.status(500).json({ error: String(err.stderr || err.message).slice(-4000) });
@@ -944,7 +951,9 @@ app.patch('/api/tenants/:slug/settings', requireAuth, async (req, res) => {
       settingsUpdatedAt: new Date().toISOString(),
     }, null, 2));
 
-    const log = await docker([...composeArgs(slug), 'up', '-d', '--build'], { timeout: 20 * 60_000 });
+    // Web rebuilt with the new values; the api recreated on the shared image
+    // with them (never rebuilt from one tenant - see rebuildWeb).
+    const log = await rebuildWeb(slug);
     res.json({ ok: true, changed: Object.keys(changes), log: log.slice(-3000) });
   } catch (err) {
     res.status(500).json({ error: String(err.stderr || err.message).slice(-4000) });
