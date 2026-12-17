@@ -2946,7 +2946,7 @@ const emitToOps  = (evt, data) => {   // operational events
 };
 const emitToAll  = (evt, data) => io.emit(evt, data);                               // menu / archive - everyone
 autoRestorer = createAutoRestorer({
-  Product, Inventory, log,
+  Product, Inventory, resolveLinkedInventory, log,
   onRestored: () => emitToAll('menuUpdated'),
   intervalMs: process.env.NODE_ENV === 'test' ? 0 : 60_000,
 });

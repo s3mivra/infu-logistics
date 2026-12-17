@@ -160,6 +160,11 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
     // menu automatically (isAvailable false). Only these are put back by
     // lib/autoRestore.js once stock returns; a manual removal clears it.
     autoUnavailable: { type: Boolean, default: false, index: true },
+    // Removed by a person: comes back on its own at the next delivery - when
+    // every stock item it uses is above zero AND one of them has more than it
+    // had at removal (lib/autoRestore.js). Stock at removal, by item id.
+    restoreOnRestock: { type: Boolean, default: false, index: true },
+    removedStockSnap: { type: Object, default: undefined },
     // Café: whether customers see it on the table QR menu. Off = counter-only -
     // still sold at the POS, never offered to (or orderable from) a QR code.
     showOnQr:       { type: Boolean, default: true },

@@ -1,6 +1,7 @@
 ﻿// products routes - moved verbatim from server.js (feature-driven restructure).
 // All models/helpers/middleware still live in server.js and arrive via ctx.
 /* eslint-disable no-unused-vars */
+import { stockItemsOf } from '../lib/autoRestore.js';
 import { freeStock, maxUnits, committedStock } from '../lib/clientStock.js';
 import { MONEY_MAX } from '../lib/normalize.js';
 import { sameName } from '../lib/caps.js';
@@ -1694,9 +1695,18 @@ app.patch('/api/products/:id/availability', verifyToken, requireStaff, requirePe
     const { isAvailable } = req.body;
     if (typeof isAvailable !== 'boolean')
       return res.status(400).json({ success: false, error: 'isAvailable must be true or false.' });
-    // A person's decision either way ends any automatic removal: a product
-    // removed by hand is never brought back by a restock.
-    const product = await Product.findByIdAndUpdate(req.params.id, { isAvailable, autoUnavailable: false }, { returnDocument: 'after' });
+    // Removed by hand: it goes live again by itself at the next delivery of its
+    // stock (lib/autoRestore.js). What it has now is remembered, so a product
+    // hidden while it still had stock is not brought straight back.
+    let snap;
+    if (!isAvailable) {
+      const cur = await Product.findById(req.params.id).lean();
+      if (cur) snap = Object.fromEntries((await stockItemsOf(cur, { Inventory, resolveLinkedInventory })).map(i => [String(i._id), Number(i.stockQty) || 0]));
+    }
+    const product = await Product.findByIdAndUpdate(req.params.id, isAvailable
+      ? { isAvailable, autoUnavailable: false, restoreOnRestock: false, $unset: { removedStockSnap: 1 } }
+      : { isAvailable, autoUnavailable: false, restoreOnRestock: !!snap && Object.keys(snap).length > 0, removedStockSnap: snap },
+      { returnDocument: 'after' });
     if (!product) return res.status(404).json({ success: false, error: 'Product not found.' });
     await AuditLog.create({
       userId: req.user?.name || 'System',

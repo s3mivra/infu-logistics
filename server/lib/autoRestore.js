@@ -48,11 +48,44 @@ export async function restoreAutoRemovedProducts({ Product, Inventory }) {
   return restore.map((p) => p.name);
 }
 
+// The stock items a product uses: its recipes' ingredients, or - for goods
+// sold as they are (no recipe) - the stock item linked to it by code or name.
+export async function stockItemsOf(p, { Inventory, resolveLinkedInventory }) {
+  const ids = recipeInvIds(p);
+  if (ids.length) return Inventory.find({ _id: { $in: ids } }, { stockQty: 1 }).lean();
+  const inv = resolveLinkedInventory ? await resolveLinkedInventory(p, p.productCode, null) : null;
+  return inv ? [{ _id: inv._id, stockQty: inv.stockQty }] : [];
+}
+
+// Removed by a person (restoreOnRestock): back once every item it uses has
+// stock and at least one has MORE than at removal - i.e. a delivery came in.
+export async function restoreRestockedProducts({ Product, Inventory, resolveLinkedInventory }) {
+  const candidates = await Product.find(
+    { restoreOnRestock: true, isAvailable: false, isArchived: { $ne: true } },
+    { name: 1, productCode: 1, baseRecipe: 1, sizes: 1, addOns: 1, removedStockSnap: 1 },
+  ).lean();
+  const back = [];
+  for (const p of candidates) {
+    const items = await stockItemsOf(p, { Inventory, resolveLinkedInventory });
+    if (!items.length) continue;
+    const snap = p.removedStockSnap || {};
+    const allIn = items.every((i) => (Number(i.stockQty) || 0) > 0);
+    const grew = items.some((i) => (Number(i.stockQty) || 0) > (Number(snap[String(i._id)]) || 0));
+    if (allIn && grew) back.push(p);
+  }
+  if (!back.length) return [];
+  await Product.updateMany(
+    { _id: { $in: back.map((p) => p._id) }, restoreOnRestock: true, isAvailable: false },
+    { $set: { isAvailable: true, restoreOnRestock: false }, $unset: { removedStockSnap: 1 } },
+  );
+  return back.map((p) => p.name);
+}
+
 // Runs the check shortly after stock changes (debounced: a PO receipt writes
 // many lines at once, and a transaction's writes are only visible once it
 // commits), and on a slow timer as a backstop for any path that changes stock
 // some other way.
-export function createAutoRestorer({ Product, Inventory, log, onRestored, delayMs = 1500, intervalMs = 60_000 }) {
+export function createAutoRestorer({ Product, Inventory, resolveLinkedInventory, log, onRestored, delayMs = 1500, intervalMs = 60_000 }) {
   let timer = null;
   let running = false;
   const run = async () => {
@@ -60,7 +93,7 @@ export function createAutoRestorer({ Product, Inventory, log, onRestored, delayM
     if (running) { schedule(); return; }
     running = true;
     try {
-      const names = await restoreAutoRemovedProducts({ Product, Inventory });
+      const names = [...await restoreAutoRemovedProducts({ Product, Inventory }), ...await restoreRestockedProducts({ Product, Inventory, resolveLinkedInventory })];
       if (names.length) {
         log?.info?.({ products: names }, 'Auto-restored products - ingredients back in stock');
         onRestored?.(names);
