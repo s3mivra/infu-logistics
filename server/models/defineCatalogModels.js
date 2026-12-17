@@ -455,6 +455,8 @@ export default function defineCatalogModels({ BUSINESS_TYPE }) {
     autoClosed: { type: Boolean, default: undefined },
     // When it was paid and sent (or started).
     sentAt: { type: Date, default: undefined },
+    // Sent paid in full: a sale from this day on, before the goods are given (lib/saleMatch.js).
+    soldAt: { type: Date, default: undefined, index: true },
     // The client last changed this (reserved) order from the portal.
     editedByClientAt: { type: Date },
     editedByClientName: { type: String, default: '' },

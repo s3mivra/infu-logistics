@@ -37,6 +37,7 @@ import { stockMovesFrom, movesToReturn, hasStockMoves, roundQty } from '../lib/s
 import { syncTransferBooking } from '../lib/stockTransfer.js';
 import { readNegativeStockMode, saleStockFilter, blockedNote, flagBelowZero } from '../lib/negativeStock.js';
 import { missingReference } from '../lib/paymentRef.js';
+import { paidInFull } from '../lib/orderHold.js';
 export default function registerOrders(ctx) {
   // Every completed sale used to tell every open screen - dashboards, QR
   // phones, portals - to reload the catalogue (2026-11 audit, M112). The stock
@@ -2480,6 +2481,10 @@ const completeOrderOnce = async (req, res, mayRetry) => {
       // Paid again as a single tender: the earlier split no longer applies.
       order.payments = []; order.arPaidAmount = 0;
     }
+    // Sent and paid in full (Pay & send): a sale from today, on the reports
+    // before the goods are handed over (lib/saleMatch.js). Paid on credit,
+    // in part, or not sent yet, it waits for completion as before.
+    if (order.sentAt && !order.soldAt && order.status !== 'Completed' && paidInFull(order)) order.soldAt = new Date();
 
     // Same rule as order creation: a check or a QR payment is unreconcilable
     // without its number, and the POS settles a tender through THIS route
