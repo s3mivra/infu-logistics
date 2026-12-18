@@ -501,12 +501,13 @@ export default function InventoryTab({ ctx }) {
               <div className="overflow-x-auto">
                 {/* A floor width, so a phone scrolls the table instead of
                     crushing its columns into each other. */}
-                <table className="w-full min-w-[860px] text-left text-sm [&_th]:px-2 [&_td]:px-2">
+                <table className="w-full min-w-[920px] text-left text-sm [&_th]:px-2 [&_td]:px-2">
                   <thead>
                     <tr className="text-on-brand border-b border-white/20">
                       <th className="pb-3">Item Name</th>
-                      <th className="pb-3 text-right">Live Qty</th>
-                      <th className="pb-3 text-right" title="Held for a client - not sellable to anyone else">Held</th>
+                      <th className="pb-3 text-right" title="Everything on the shelf, held stock included">Total</th>
+                      <th className="pb-3 text-right" title="Part of the total held for a client order - not sellable to anyone else">Held</th>
+                      <th className="pb-3 text-right" title="Total minus held: what can still be sold">Free</th>
                       <th className="pb-3 text-right">Threshold</th>
                       <th className="pb-3">Unit</th>
                       <th className="pb-3 text-right">Unit Cost</th>
@@ -520,7 +521,7 @@ export default function InventoryTab({ ctx }) {
                   <tbody>
                     {currentInventory.length === 0 && (
                       <tr>
-                        <td colSpan={11} className="py-14 text-center">
+                        <td colSpan={12} className="py-14 text-center">
                           <Package size={26} className="mx-auto mb-3 text-brand-text" />
                           <p className="text-on-brand font-black uppercase tracking-widest text-xs mb-1">No stock items yet</p>
                           <p className="text-on-brand text-xs">Receive your first delivery with the Procurement form to start tracking inventory.</p>
@@ -585,6 +586,9 @@ export default function InventoryTab({ ctx }) {
                           {(item.reservedQty || 0) > 0
                             ? <span className="text-warning font-bold" title="Held for a client">{((item.stockQty || 0) > 0 ? d.packQty * ((item.reservedQty || 0) / item.stockQty) : 0).toLocaleString(undefined, { maximumFractionDigits: 3 })}</span>
                             : <span className="text-on-brand">-</span>}
+                        </td>
+                        <td className="py-3 text-right tabular-nums font-bold text-on-brand" title="Total minus held">
+                          {((item.stockQty || 0) > 0 ? d.packQty * Math.max(0, 1 - (item.reservedQty || 0) / item.stockQty) : 0).toLocaleString(undefined, { maximumFractionDigits: 3 })}
                         </td>
                         <td className="py-3 text-right text-on-brand text-xs font-mono tabular-nums">{effThreshold > 0 ? (<>{(() => {
                           const raw = effThreshold / (d.packBase || 1);
@@ -689,7 +693,7 @@ export default function InventoryTab({ ctx }) {
                       {/* Expanded batches sub-row */}
                       {expandedBatchRows[item._id] && (item.expiryBatches?.length || 0) > 0 && (
                         <tr className="bg-white/5">
-                          <td colSpan={11} className="px-6 py-3">
+                          <td colSpan={12} className="px-6 py-3">
                             <p className="text-[10px] uppercase tracking-widest font-black text-on-brand mb-2">Batches (FEFO - oldest used first)</p>
                             <div className="overflow-x-auto">
                               <table className="w-full text-xs">
@@ -815,7 +819,7 @@ export default function InventoryTab({ ctx }) {
                     return (
                       <tfoot>
                         <tr className="border-t-2 border-white/40 font-black text-on-brand text-xs">
-                          <td className="py-3 uppercase" colSpan={6}>Total{totalInvPages > 1 ? ` (all ${all.length} items)` : ''}</td>
+                          <td className="py-3 uppercase" colSpan={7}>Total{totalInvPages > 1 ? ` (all ${all.length} items)` : ''}</td>
                           <td className="py-3 text-right font-mono tabular-nums">{peso(cost)}</td>
                           <td className="py-3 text-right font-mono tabular-nums text-fg/60" title="Gross margin on stock on hand">{srp > 0 ? `+${peso(srp - cost)}` : ''}</td>
                           <td className="py-3 text-right font-mono tabular-nums">{peso(srp)}</td>
