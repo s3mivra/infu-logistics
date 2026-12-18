@@ -3458,10 +3458,7 @@ const voidOrderOnce = async (req, res, mayRetry) => {
     // A closed day's sale, or a backdated one: voiding it changes figures already
     // reported and can remove a receivable, so it is the superadmin's alone.
     // Everyone else with the void permission voids the open day's orders.
-    if (isPastSale(order) && req.user?.role !== 'superadmin') {
-      await session.abortTransaction(); session.endSession();
-      return res.status(403).json({ success: false, error: 'Only the superadmin can void a past or backdated sale. Please ask them.' });
-    }
+    // (A past or backdated sale follows the same void permission.)
     const orderDateStr = businessDateStr(order.createdAt);
     const eodRecord = await EODRecord.findOne({ dateString: orderDateStr }).session(session);
     // (A void from A/R of a sale that took no stock changes no count. Nor does a
@@ -4701,16 +4698,7 @@ const dropRemainingOnce = async (req, res, mayRetry) => {
 // Undoing a closed day's sale, or a backdated one, changes figures already
 // reported and can clear a receivable: the superadmin's alone, whether by a
 // refund, an exchange or a void. The open day's orders follow the permission.
-const isPastSale = (order) => !!(order?.isBackdated || order?.isArchived);
-async function pastSaleIsSuperadmins(req, res, next) {
-  try {
-    if (req.user?.role === 'superadmin' || !mongoose.Types.ObjectId.isValid(req.params.id)) return next();
-    const order = await Order.findById(req.params.id, { isBackdated: 1, isArchived: 1 }).lean();
-    if (isPastSale(order)) return res.status(403).json({ success: false, error: 'Only the superadmin can refund or exchange a past or backdated sale. Please ask them.' });
-    return next();
-  } catch (err) { return next(err); }
-}
-app.post('/api/orders/:id/refund', verifyToken, requireStaff, requirePermission('orders.refund'), pastSaleIsSuperadmins, async (req, res) => {
+app.post('/api/orders/:id/refund', verifyToken, requireStaff, requirePermission('orders.refund'), async (req, res) => {
   await runWithStatsRetry(refundOnce, req, res);
 });
 
@@ -4895,7 +4883,7 @@ const refundOnce = async (req, res, mayRetry) => {
 // carried through proportionally, never recomputed. Capped against what's
 // already been refunded across prior partial passes so the running total can
 // never exceed the order's collected amount.
-app.post('/api/orders/:id/partial-refund', verifyToken, requireStaff, requirePermission('orders.refund'), pastSaleIsSuperadmins, async (req, res) => {
+app.post('/api/orders/:id/partial-refund', verifyToken, requireStaff, requirePermission('orders.refund'), async (req, res) => {
   await runWithStatsRetry(partialRefundOnce, req, res);
 });
 
@@ -5111,7 +5099,7 @@ const partialRefundOnce = async (req, res, mayRetry) => {
 // prorated against anything). Whichever is bigger, the customer pays the
 // difference or gets it back - never both a refund AND a separate charge.
 // v1 scope: replacement items are base-product only (no size/add-on picker).
-app.post('/api/orders/:id/exchange', verifyToken, requireStaff, requirePermission('orders.refund'), pastSaleIsSuperadmins, async (req, res) => {
+app.post('/api/orders/:id/exchange', verifyToken, requireStaff, requirePermission('orders.refund'), async (req, res) => {
   const session = await mongoose.startSession();
   const fail = async (status, error) => {
     await session.abortTransaction(); session.endSession();

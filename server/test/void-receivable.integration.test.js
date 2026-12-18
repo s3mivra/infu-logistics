@@ -112,7 +112,7 @@ it('refuses without a reason, the permission, or with money collected on it', as
   expect(moved(b, await books())).toEqual({});
 });
 
-it('is the superadmin\'s alone, as is voiding a past or backdated sale; the open day follows the permission', async () => {
+it('is the superadmin\'s alone; voiding a sale, past or backdated too, follows the permission', async () => {
   for (const role of ['admin', 'manager', 'cashier']) await makeUser({ name: `Ar_${role}`, role });
   await M('User').updateMany({}, { $set: { tenantId: null } });
   for (const role of ['admin', 'manager', 'cashier']) {
@@ -124,22 +124,21 @@ it('is the superadmin\'s alone, as is voiding a past or backdated sale; the open
       expect((await call('get', url(o), undefined, t)).status, `${role} sees`).toBe(403);
       expect((await call('post', url(o), { reason: 'x', confirmPaid: true }, t)).status, `${role} A/R`).toBe(403);
     }
-    for (const o of [past, back]) expect((await call('post', `/api/orders/${o._id}/void`, { reason: 'Restock' }, t)).status, `${role} past`).toBe(403);
     expect(moved(b, await books())).toEqual({});
     expect(await stock()).toBe(s);
     expect((await call('post', `/api/orders/${today._id}/void`, { reason: 'Restock' }, t)).status, `${role} today`).toBe(role === 'cashier' ? 403 : 200);
-    // and the superadmin can
-    for (const o of [past, back]) expect((await call('post', `/api/orders/${o._id}/void`, { reason: 'Restock' })).status).toBe(200);
+    // A past or backdated sale follows the same void permission.
+    for (const o of [past, back]) expect((await call('post', `/api/orders/${o._id}/void`, { reason: 'Restock' }, t)).status, `${role} past`).toBe(role === 'cashier' ? 403 : 200);
   }
 });
 
-it('refunding or exchanging a past or backdated sale is the superadmin\'s alone; the open day follows the permission', async () => {
+it('refunding or exchanging a past or backdated sale follows the refund permission', async () => {
   const jobs = (o) => [
     ['refund', { reason: 'x', refundAmount: 500, inventoryAction: 'None' }],
     ['partial-refund', { items: [{ itemIndex: 0, qty: 1 }], reason: 'x', inventoryAction: 'Restock' }],
     ['exchange', { returnItems: [{ itemIndex: 0, qty: 1 }], newItems: [{ productId: prod._id, quantity: 1 }], reason: 'x', inventoryAction: 'Restock' }],
   ].map(([route, body]) => [`/api/orders/${o._id}/${route}`, body]);
-  // A manager given the refund permission is still refused a past sale.
+  // A manager given the refund permission may refund a past sale too.
   await makeUser({ name: 'Ar_refunder', role: 'manager', permissions: ['orders.view', 'orders.manage', 'orders.refund', 'pos.use'] });
   await M('User').updateMany({}, { $set: { tenantId: null } });
   await makeUser({ name: 'Ar_adminR', role: 'admin', permissions: ['orders.view', 'orders.manage', 'orders.refund', 'orders.delete', 'pos.use'] });
@@ -149,16 +148,16 @@ it('refunding or exchanging a past or backdated sale is the superadmin\'s alone;
     const past = await live(); const back = await backdated('On Account');
     await M('Order').updateOne({ _id: past._id }, { $set: { isArchived: true } });
     const b = await books(); const s = await stock();
-    for (const o of [past, back]) for (const [u, body] of jobs(o)) {
-      const r = await call('post', u, body, t);
-      expect(r.status, `${name} ${u}`).toBe(403);
-      if (name !== 'Ar_cashier') expect(r.body.error).toMatch(/superadmin/);
+    if (name === 'Ar_cashier') {
+      for (const o of [past, back]) for (const [u, body] of jobs(o)) expect((await call('post', u, body, t)).status, `${name} ${u}`).toBe(403);
+      expect(moved(b, await books())).toEqual({});
+      expect(await stock()).toBe(s);
     }
-    expect(moved(b, await books())).toEqual({});
-    expect(await stock()).toBe(s);
     for (const [u, body] of jobs(await live()).slice(1)) expect((await call('post', u, body, t)).status, `${name} today ${u}`).toBe(name === 'Ar_cashier' ? 403 : 200);
-    for (const [u, body] of jobs(past).slice(1)) expect((await call('post', u, body)).status, `superadmin ${u}`).toBe(200);
-    expect((await call('post', ...jobs(back)[0])).status).toBe(200);
+    // With the refund permission, a past or backdated sale is theirs to refund too.
+    const who = name === 'Ar_cashier' ? undefined : t;
+    for (const [u, body] of jobs(past).slice(1)) expect((await call('post', u, body, who)).status, `${name} past ${u}`).toBe(200);
+    expect((await call('post', ...jobs(back)[0], who)).status, `${name} backdated refund`).toBe(200);
   }
   expect((await call('post', '/api/orders/not-an-id/refund', { reason: 'x' }, await loginStaff(app, 'Ar_admin'))).status).not.toBe(200);
 });

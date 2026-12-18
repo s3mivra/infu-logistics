@@ -429,9 +429,8 @@ export default function OrdersTab({ ctx }) {
   const isPaid = (order) => (Number(order.amountTendered) || 0) > 0 || (order.payments || []).length > 0
     || !['Pending', 'Parked', 'Reserved'].includes(order.status);
   const mayDeletePaid = isSuperAdmin || !!can?.('orders.delete');
-  // A past or backdated sale is the superadmin's to void or refund (the server refuses
-  // anyone else); the open day's follow the permission.
-  const mayUndo = (order) => isSuperAdmin || !(order.isBackdated || order.isArchived);
+  // Void and refund follow the permissions alone, for past and backdated sales too.
+  const mayUndo = () => true;
   const mayVoid = (order) => !!canVoid && mayUndo(order);
   const canDelete = (order) => order.status === 'Completed'
     ? mayVoid(order)
